@@ -1,0 +1,429 @@
+{
+ "frame": "buzzkill.py frame, mm: +x robot right, +y forward, z = 0 at the shell underside (spec.json z = this z - AXLE_Z)",
+ "model": "u = f*X/Z + w/2, v = f*Y/Z + h/2 with [X Y Z] = R (p - position); X right, Y down, Z into the picture",
+ "scale": "BE1806 base screws, 12 x 16 mm",
+ "views": [
+  {
+   "photo": "buzz_kill_v2.aws77.webp",
+   "size": [
+    1327,
+    1430
+   ],
+   "focal_px": 2529.7,
+   "position": [
+    173.11,
+    61.0,
+    178.88
+   ],
+   "R": [
+    [
+     -0.365761,
+     0.930709,
+     -9e-06
+    ],
+    [
+     0.5884,
+     0.231228,
+     -0.774803
+    ],
+    [
+     -0.721114,
+     -0.283398,
+     -0.632203
+    ]
+   ],
+   "landmarks": [
+    {
+     "id": "A",
+     "what": "notch front corner of the lid",
+     "side": "right",
+     "px": [
+      752,
+      852
+     ],
+     "point": [
+      16.5,
+      8.9,
+      30.3
+     ],
+     "error_px": 17.1
+    },
+    {
+     "id": "N",
+     "what": "notch rear corner of the lid",
+     "side": "right",
+     "px": [
+      650,
+      818
+     ],
+     "point": [
+      16.5,
+      -2.0,
+      30.3
+     ],
+     "error_px": 8.5
+    },
+    {
+     "id": "B",
+     "what": "lid corner B",
+     "side": "right",
+     "px": [
+      680,
+      1003
+     ],
+     "point": [
+      37.7,
+      8.9,
+      30.3
+     ],
+     "error_px": 3.9
+    },
+    {
+     "id": "C",
+     "what": "lid corner C",
+     "side": "right",
+     "px": [
+      325,
+      1040
+     ],
+     "point": [
+      51.3,
+      -16.6,
+      30.3
+     ],
+     "error_px": 9.7
+    },
+    {
+     "id": "D",
+     "what": "lid corner D",
+     "side": "right",
+     "px": [
+      155,
+      985
+     ],
+     "point": [
+      51.3,
+      -31.6,
+      30.3
+     ],
+     "error_px": 3.0
+    },
+    {
+     "id": "C'",
+     "what": "lid corner C",
+     "side": "left",
+     "px": [
+      735,
+      390
+     ],
+     "point": [
+      -51.3,
+      -16.6,
+      30.3
+     ],
+     "error_px": 19.8
+    },
+    {
+     "id": "B'",
+     "what": "lid corner B",
+     "side": "left",
+     "px": [
+      940,
+      505
+     ],
+     "point": [
+      -37.7,
+      8.9,
+      30.3
+     ],
+     "error_px": 6.7
+    },
+    {
+     "id": "N'",
+     "what": "notch rear corner of the lid",
+     "side": "left",
+     "px": [
+      768,
+      603
+     ],
+     "point": [
+      -16.5,
+      -2.0,
+      30.3
+     ],
+     "error_px": 4.6
+    },
+    {
+     "id": "D'",
+     "what": "lid corner D",
+     "side": "left",
+     "px": [
+      640,
+      380
+     ],
+     "point": [
+      -51.3,
+      -31.6,
+      30.3
+     ],
+     "error_px": 16.0
+    },
+    {
+     "id": "G5",
+     "what": "rear corner 2, belly",
+     "side": "right",
+     "px": [
+      65,
+      1130
+     ],
+     "point": [
+      46.0,
+      -48.2,
+      0.0
+     ],
+     "error_px": 6.8
+    },
+    {
+     "id": "G4",
+     "what": "rear corner 1, belly",
+     "side": "right",
+     "px": [
+      120,
+      1180
+     ],
+     "point": [
+      49.6,
+      -40.8,
+      0.0
+     ],
+     "error_px": 1.1
+    },
+    {
+     "id": "G2",
+     "what": "belly under waist corner 1",
+     "side": "right",
+     "px": [
+      550,
+      1330
+     ],
+     "point": [
+      51.3,
+      1.7,
+      0.0
+     ],
+     "error_px": 10.5
+    },
+    {
+     "id": "G1",
+     "what": "front end of the flat belly",
+     "side": "right",
+     "px": [
+      850,
+      1330
+     ],
+     "point": [
+      41.1,
+      26.8,
+      0.0
+     ],
+     "error_px": 4.5
+    },
+    {
+     "id": "T",
+     "what": "toe tip before blunting",
+     "side": "right",
+     "px": [
+      1117,
+      1262
+     ],
+     "point": [
+      19.5,
+      45.8,
+      -6.0
+     ],
+     "error_px": 10.1
+    },
+    {
+     "id": "W1",
+     "what": "waist corner 1",
+     "side": "right",
+     "px": [
+      530,
+      1215
+     ],
+     "point": [
+      51.3,
+      1.7,
+      15.4
+     ],
+     "error_px": 4.7
+    },
+    {
+     "id": "W2",
+     "what": "waist corner 2",
+     "side": "right",
+     "px": [
+      640,
+      1220
+     ],
+     "point": [
+      47.6,
+      9.6,
+      14.5
+     ],
+     "error_px": 1.1
+    },
+    {
+     "id": "Sf",
+     "what": "front lid screw",
+     "side": "right",
+     "px": [
+      620,
+      783
+     ],
+     "point": [
+      15.4,
+      -5.6,
+      31.3
+     ],
+     "error_px": 4.7
+    },
+    {
+     "id": "Sf'",
+     "what": "front lid screw",
+     "side": "left",
+     "px": [
+      740,
+      590
+     ],
+     "point": [
+      -15.4,
+      -5.6,
+      31.3
+     ],
+     "error_px": 6.2
+    },
+    {
+     "id": "Sd",
+     "what": "rear lid screw",
+     "side": "right",
+     "px": [
+      190,
+      902
+     ],
+     "point": [
+      42.8,
+      -32.8,
+      31.3
+     ],
+     "error_px": 5.1
+    },
+    {
+     "id": "Sd'",
+     "what": "rear lid screw",
+     "side": "left",
+     "px": [
+      593,
+      398
+     ],
+     "point": [
+      -42.8,
+      -32.8,
+      31.3
+     ],
+     "error_px": 6.1
+    },
+    {
+     "id": "Sw",
+     "what": "switch screw",
+     "side": "right",
+     "px": [
+      337,
+      650
+     ],
+     "point": [
+      7.5,
+      -38.0,
+      31.3
+     ],
+     "error_px": 5.5
+    },
+    {
+     "id": "Sw'",
+     "what": "switch screw",
+     "side": "left",
+     "px": [
+      402,
+      574
+     ],
+     "point": [
+      -7.5,
+      -38.0,
+      31.3
+     ],
+     "error_px": 8.0
+    },
+    {
+     "id": "m0",
+     "what": "motor base screw head",
+     "side": "right",
+     "px": [
+      855,
+      925
+     ],
+     "point": [
+      26.8,
+      20.29,
+      32.89
+     ],
+     "error_px": 3.8
+    },
+    {
+     "id": "m1",
+     "what": "motor base screw head",
+     "side": "right",
+     "px": [
+      979,
+      1052
+     ],
+     "point": [
+      26.8,
+      32.11,
+      22.11
+     ],
+     "error_px": 4.3
+    },
+    {
+     "id": "m3",
+     "what": "motor base screw head",
+     "side": "right",
+     "px": [
+      967,
+      962
+     ],
+     "point": [
+      26.8,
+      30.25,
+      31.93
+     ],
+     "error_px": 5.3
+    },
+    {
+     "id": "m2",
+     "what": "motor base screw head",
+     "side": "right",
+     "px": [
+      870,
+      1013
+     ],
+     "point": [
+      26.8,
+      22.15,
+      23.07
+     ],
+     "error_px": 4.4
+    }
+   ]
+  }
+ ]
+}
