@@ -153,8 +153,8 @@ RING_WINDOW_FILLET = 0.9
 
 # ---- arms: flat-printed side plates (y, z), screwed on the pillars
 ARM_Y0 = TUB_SIDE_Y1 + GAP
-ARM_OUTLINE = ((ARM_Y0, FLOOR_Z), (ARM_Y0, TUB_TOP), (36.1, 32.6), (44.7, 39.0), (50.8, 46.0), (54.4, 50.6), (57.2, 50.6), (59.6, 46.5),
-               (61.9, 40.3), (64.8, 34.0), (66.0, 28.5), (65.2, 21.9), (62.2, 14.7), (57.5, 8.6), (54.6, FLOOR_Z))
+ARM_OUTLINE = ((ARM_Y0, FLOOR_Z), (ARM_Y0, TUB_TOP), (36.1, 32.6), (44.7, 39.0), (50.8, 46.6), (54.4, 51.6), (57.2, 51.6), (59.6, 47.5),
+               (61.9, 40.9), (64.8, 34.2), (66.0, 28.5), (65.2, 21.9), (62.2, 14.7), (57.5, 8.6), (54.6, FLOOR_Z))
 ARM_WALL_SCREWS = ((33.6, 8.6), (33.6, 25.0))           # into inserts in the ends of the front wall
 WALL_BOSS_L = 4.2          # the insert's bore runs right through, so no blind corner is left
 ARM_LUG_X = 40.8           # lug the guard's front lip is screwed to
