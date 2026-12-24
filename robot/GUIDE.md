@@ -162,6 +162,11 @@ robot's own motion or when inverted.
   stub (so the wheel's width and the footprint stay the same), with shallow lug pockets. It is part of the hub print,
   so mass and BOM stay true. It refuses when the ring would touch the tyre or anything else. Outboard wheel brackets
   change how the axle is carried: design those by hand.
+- `robot hollow spec.json [--part chassis] [--wall 2]` turns a solid printed block (kit chassis, wheels) into a shell:
+  each core prism/box is shrunk by the wall, minus a wall-thick keep box round every part and screw inside it, so
+  pockets keep their walls and the outside (likeness) is unchanged. Use it when `mass.over` lists the chassis as
+  "solid block?"; it typically removes 70-75 % of a kit chassis. Panels fused to the chassis (`fused_with`, one print)
+  need no cover screws.
 - Both change the outline on purpose: keep a change only if the likeness IoU does not drop, and re-run verify.
 
 ## Tips

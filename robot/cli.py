@@ -275,7 +275,7 @@ def main(argv=None):
                  "report_html", "mcp_server", "checks.explain", "llm_pack", "gallery", "solve.jiggle", "probe",
                  "fasten_fill", "mask", "checks.likeness", "fit_photo", "partseg", "pose_photo", "part_pose", "kit", "diff_photo",
                  "looks", "look_screws", "look_outline", "look_colors", "look_plates", "look_brackets",
-                 "look_electronics", "look_decal"):
+                 "look_electronics", "look_decal", "look_hollow"):
         try:
             mod = __import__(f"robot.{name}", fromlist=["add_cli"])
             mod.add_cli(sub)
