@@ -57,7 +57,12 @@ def run(ctx):
     floor = float(r.spec.ground_z) if r.spec.ground_z is not None else min(float(p[2]) for _, p in lows)
     ctx.metrics["ground_z"] = floor
     floating = [(b, float(p[2]) - floor) for b, p in lows if float(p[2]) - floor > 0.5]
-    if not floating:
+    sunk = [(b, floor - float(p[2])) for b, p in lows if floor - float(p[2]) > 0.5]  # only a declared floor can be too high
+    for b, dip in sunk:
+        out.append(fail("ground.wheel_below", G, BLOCKER, "Wheel reaches through the declared floor",
+                        f"`{b.id}` is {dip:.2f} mm below `ground_z` {floor:.2f}; the robot stands on that wheel, and every height measured from `ground_z` is wrong.")
+                   .on(b.id).expect("0 mm (within 0.5)", f"-{dip:.2f} mm").fix("Remove `ground_z` (the lowest wheel point is the floor) or level the wheels."))
+    if not floating and not sunk:
         out.append(ok("ground.wheels_touch", G, "Wheels touch the floor", f"All {len(lows)} wheels reach the floor plane (z = {floor:.2f} mm)."))
     for b, gap in floating:
         out.append(fail("ground.wheel_floating", G, BLOCKER, "Wheel does not touch the floor",
@@ -105,7 +110,7 @@ def run(ctx):
     if "com_x" not in ctx.metrics:
         ctx.not_checked.append("Stance: no centre of mass from the mass group; the origin was used")
     com = (ctx.metrics.get("com_x", 0.0), ctx.metrics.get("com_y", 0.0))
-    support = [(float(b.M[0, 3]), float(p[1])) for b, p in lows]
+    support = [(float(p[0]), float(p[1])) for _, p in lows]
     wheel_y = sum(float(p[1]) for _, p in lows) / max(len(lows), 1)
     share = None
     for b, p in tips:

@@ -23,6 +23,7 @@ from pathlib import Path
 
 import numpy as np
 
+from .. import cache
 from ..finding import BLOCKER, WARNING, fail, ok
 
 G = "integrity"
@@ -64,6 +65,12 @@ def store_path(spec_name):
     from ..geom import cache_dir
 
     return cache_dir() / "integrity" / f"{spec_name or 'spec'}.json"
+
+
+def _store(spec):
+    """One file per spec name and folder: two copies of a template must not share their baseline."""
+    p = store_path(getattr(spec, "name", None))
+    return p.with_name(f"{p.stem}_{cache.h(str(Path(spec.base_dir or '.').resolve()))[:12]}{p.suffix}")
 
 
 def _load(path):
@@ -138,7 +145,7 @@ def run(ctx, parts=None):
         ctx.not_checked.append("Part integrity (solid count, volume collapse): opted out")
         return out
     p = params(raw)
-    store = store_path(getattr(spec, "name", None))
+    store = _store(spec)
     prev = _load(store)
     refs = ref_volumes(spec)
     keep = dict(prev)
@@ -181,6 +188,7 @@ def run(ctx, parts=None):
             msg = f"`{pid}` volume {vol:.0f} mm3 vs {txt}"
             if any(abs(r) <= p["tol"] for r in rel.values()):
                 out.append(ok("integrity.volume", G, "Part volume as expected", msg).on(pid))
+                keep[pid] = vol
             elif rel and all(vol < p["collapse"] * exp[k] for k in rel):
                 blocked = True
                 out.append(fail("integrity.volume", G, BLOCKER, "Part volume collapsed", msg).on(pid)
@@ -190,10 +198,10 @@ def run(ctx, parts=None):
                 out.append(fail("integrity.volume", G, WARNING, "Part volume changed more than "
                                 f"{p['tol']:.0%}", msg).on(pid)
                            .fix("'Previous' is the last passing run's volume, stored in "
-                                f"{store_path(getattr(spec, 'name', None))}. If the change is intended: set `volume_mm3` on the part, or "
+                                f"{store}. If the change is intended: set `volume_mm3` on the part, or "
                                 "delete that file to accept the new geometry as the baseline."))
-        if not blocked:
-            keep[pid] = vol
+        elif not blocked:
+            keep[pid] = vol   # the first volume seen; later it moves only with a pass, or many small losses would add up unseen
     if keep != prev:
         try:
             store.parent.mkdir(parents=True, exist_ok=True)

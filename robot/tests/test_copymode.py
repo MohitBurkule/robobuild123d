@@ -2,6 +2,7 @@
 
 from types import SimpleNamespace
 
+from conftest import photo_folder
 from robot.checks import copymode
 from robot.finding import BLOCKER, WARNING, Finding
 
@@ -10,8 +11,8 @@ def _f(fid, group, sev=BLOCKER, passed=False):
     return Finding(id=fid, group=group, severity=sev, passed=passed, title="t", message="m", parts=["drum"])
 
 
-def test_copy_downgrades_combat_blockers_only():
-    spec = SimpleNamespace(raw={"reference_copy": {"robot": "Baphomet", "source": "AWS wiki photos"}})
+def test_copy_downgrades_combat_blockers_only(tmp_path):
+    spec = SimpleNamespace(raw={"reference_copy": {"robot": "Baphomet", "source": "AWS wiki photos"}}, base_dir=photo_folder(tmp_path))
     reach = _f("spinner.reach", "spinner")
     lead = _f("shape.weapon_leads", "shape")
     inter = _f("interference.overlap", "interference")
@@ -21,6 +22,15 @@ def test_copy_downgrades_combat_blockers_only():
     assert lead.severity == WARNING
     assert inter.severity == BLOCKER and mass.severity == BLOCKER
     assert {u["check"] for u in used} == {"spinner.reach", "shape.weapon_leads"}
+
+
+def test_a_copy_without_source_or_photos_relaxes_nothing(tmp_path):
+    (tmp_path / "bare").mkdir()
+    photos = photo_folder(tmp_path / "photos")
+    for claim, folder in ((True, photos), ({"robot": "Baphomet"}, photos), ({"robot": "Baphomet", "source": "wiki"}, tmp_path / "bare")):
+        reach = _f("spinner.reach", "spinner")
+        assert copymode.apply(SimpleNamespace(raw={"reference_copy": claim}, base_dir=folder), [reach]) == []
+        assert reach.severity == BLOCKER
 
 
 def test_own_robot_keeps_every_rule():
@@ -35,7 +45,7 @@ def test_passed_findings_untouched():
     assert copymode.apply(spec, [ok]) == [] and ok.message == "m"
 
 
-def _motor_rotor(source="AWS wiki photos", joined=True, catalog="gr1507"):
+def _motor_rotor(source="AWS wiki photos", joined=True, catalog="gr1507", folder="."):
     from robot import spec as spec_mod
     d = {"name": "x", "robot_type": "vertical_spinner", "reference_copy": {"robot": "Smash", "source": source},
          "parts": [{"id": "mot", "kind": "motor", "catalog": catalog},
@@ -44,14 +54,15 @@ def _motor_rotor(source="AWS wiki photos", joined=True, catalog="gr1507"):
          "connections": [{"a": "blade", "b": "mot", "method": "bolted"}] if joined else []}
     if catalog is None:
         d["parts"][0] = {"id": "mot", "kind": "motor", "shape": {"type": "cylinder", "r": 9, "h": 12}}
-    return spec_mod.Spec.from_dict(d) if hasattr(spec_mod.Spec, "from_dict") else spec_mod.Spec(d)
+    return spec_mod.Spec(d, folder)
 
 
-def test_rotor_on_its_motor_bell_is_a_warning_only_on_a_sourced_copy():
+def test_rotor_on_its_motor_bell_is_a_warning_only_on_a_sourced_copy(tmp_path):
+    here = photo_folder(tmp_path)
     good = [_f("spinner.bearing", "spinner"), _f("kin.bearing_count", "kinematics")]
-    copymode.apply(_motor_rotor(), good)
+    copymode.apply(_motor_rotor(folder=here), good)
     assert {f.severity for f in good} == {WARNING}
-    for spec in (_motor_rotor(source=""), _motor_rotor(joined=False), _motor_rotor(catalog=None)):
+    for spec in (_motor_rotor(source="", folder=here), _motor_rotor(joined=False, folder=here), _motor_rotor(catalog=None, folder=here)):
         bad = [_f("spinner.bearing", "spinner"), _f("kin.bearing_count", "kinematics")]
         assert copymode.apply(spec, bad) == [] and {f.severity for f in bad} == {BLOCKER}
 

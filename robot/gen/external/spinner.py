@@ -70,5 +70,4 @@ def rotor_connections(plan, weapon_id, motor_id, shaft_id, bearing_id, bearing_h
     plan.allow_overlap += [
         {"a": motor_id, "b": shaft_id, "max_depth_mm": 1.6, "reason": "the motor's own shaft inside its stator bore (catalog motor drawn solid)"},
         {"a": weapon_id, "b": motor_id, "max_depth_mm": hub_depth, "reason": "weapon hub drawn solid over the bell's shaft boss (catalog motor drawn with a solid boss)"},
-        {"a": weapon_id, "b": shaft_id, "max_depth_mm": 1.6, "reason": "3 mm shaft bore drilled and reamed after laser cutting (secondary op), so the hub is drawn solid"},
     ]

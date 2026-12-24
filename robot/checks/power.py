@@ -6,8 +6,9 @@ import math
 
 import numpy as np
 
-from .. import catalog, geom, xform
+from .. import xform
 from ..finding import BLOCKER, WARNING, fail, ok
+from . import rotor
 from .arm_sweep import SPIN_WEAPONS, is_arm
 
 G = "power"
@@ -29,6 +30,18 @@ def rim_radius(body, origin, axis) -> float:
     q = body.mesh.vertices - origin
     perp = q - np.outer(q @ axis, axis)
     return float(np.linalg.norm(perp, axis=1).max()) if len(q) else 0.0
+
+
+def esc_of(r, motor_id):
+    """The ESC wired to a motor (resolved part), or None."""
+    escs = {q.part.id: q for q in r.parts if q.part.kind == "esc"}
+    for wi in r.spec.wires:
+        ends = [str(e or "").split(".")[0] for e in (wi.__dict__.get("from"), wi.to)]
+        if motor_id in ends:
+            other = ends[1 - ends.index(motor_id)]
+            if other in escs:
+                return escs[other]
+    return None
 
 
 ARM_MIN_REDUCTION = 10.0  # a brushless motor drives an arm only through a gearbox at least this ratio
@@ -121,6 +134,8 @@ def run(ctx):
                        .on(pid).fix("Set `weapon.motor` to a `weapon_motor` part that uses a catalog entry with kV."))
             continue
         mc = motor.cat.props.get("max_current_a")
+        if motor.cat.props.get("max_current_assumed"):
+            ctx.not_checked.append(f"`{motor.part.id}`: its maker gives no maximum current; {mc:g} A is assumed")
         if mc is None:
             missing_current.append(motor.part.id)
         elif motor.part.id not in counted:
@@ -130,22 +145,24 @@ def run(ctx):
         ratio = max(float(wd.reduction if wd.reduction is not None else 1.0), 0.01)
         wcells = float(wd.cells if wd.cells is not None else cells)
         rpm = r.profile.max_cell_v * wcells * float(kv) / ratio  # AWS 5e: no-load speed
-        sa = spin_axis(w, r, i)
-        if sa is None:
+        rot = rotor.of(ctx, rp)
+        if rot is None:
             ctx.not_checked.append(f"Weapon `{pid}` tip speed: no spin axis")
             continue
-        origin, axis = sa
-        rmax = rim_radius(w.bodies[i], origin, axis)
+        axis, rmax = rot.axis, rot.radius
         tip = rpm * (2.0 * rmax) * math.pi * 60.0 / 1_609_344.0
-        ctx.metrics["tip_speed_mph"] = tip
-        ctx.metrics["weapon_rpm"] = rpm
+        ctx.metrics[f"tip_speed_mph.{pid}"] = tip
+        ctx.metrics[f"weapon_rpm.{pid}"] = rpm
+        if tip > ctx.metrics.get("tip_speed_mph", 0.0):
+            ctx.metrics["tip_speed_mph"] = tip
+        ctx.metrics.setdefault("weapon_rpm", rpm)
         # a declared archetype names the spinner family (combat_ground.FAMILIES): "vspin" / "hspin" tell the
         # impact group which trade-offs apply (gyro lift, hop); an undeclared spec keeps the measured-axis name
         # ("vertical" = spin axis vertical, i.e. a horizontal spinner; unknown/tilted axes fail closed downstream).
         from .combat_ground import family
         _fam = family(r.spec)[0]
-        ctx.metrics["weapon_orientation"] = _fam if _fam in ("vspin", "hspin") else (
-            "vertical" if abs(float(axis[2])) > 0.7 else "horizontal")
+        orientation = _fam if _fam in ("vspin", "hspin") else ("vertical" if abs(float(axis[2])) > 0.7 else "horizontal")
+        ctx.metrics.setdefault("weapon_orientation", orientation)
         limit = r.profile.max_tip_speed_mph
         if tip > limit:
             out.append(fail("power.tip_speed", G, BLOCKER, "Weapon tip is too fast",
@@ -154,26 +171,19 @@ def run(ctx):
                        .fix("Add a reduction (`weapon.reduction` above 1), fit a lower kV motor, use fewer cells or a smaller disc."))
         else:
             out.append(ok("power.tip_speed", G, "Tip speed is legal", f"{rpm:.0f} rpm at {2 * rmax:.0f} mm diameter is {tip:.0f} mph (limit {limit:.0f})."))
-        dens = catalog.density(rp.part.material)
-        if dens is None:
+        iner = rot.inertia
+        if iner is None:
             ctx.not_checked.append(f"Weapon `{pid}` stored energy: no material density")
             continue
-        b = w.bodies[i]
-        iner = geom.axial_inertia(b.geom, b.M, origin, axis) * dens * 1e-3 * 1e-9  # kg m2
-        # the rest of the rotating stack (second disc, spacer, hub, shaft, rotor nuts) stores energy too
-        from .archetype import rotor_set
-        for oid in sorted(rotor_set(r.spec, pid) - {pid}):
-            ob, orp = w.body(oid), next((q for q in r.parts if q.part.id == oid), None)
-            if ob is None or orp is None or ob.fastener:
-                continue
-            od = catalog.density(orp.part.material) if orp.part.material else None
-            if od is None:
-                continue
-            sf = float(orp.part.solid_fraction) if orp.part.solid_fraction else 1.0
-            iner += geom.axial_inertia(ob.geom, ob.M, origin, axis) * od * sf * 1e-3 * 1e-9
-        omega = rpm * 0.85 * 2.0 * math.pi / 60.0
+        if rot.unknown:
+            ctx.not_checked.append(f"Weapon `{pid}` stored energy leaves out {', '.join(rot.unknown)}: no material density")
+        omega = rpm * rotor.FIGHT_SPEED * 2.0 * math.pi / 60.0
         energy = 0.5 * iner * omega * omega
-        ctx.metrics["weapon_energy_j"] = energy
+        ctx.metrics[f"weapon_energy_j.{pid}"] = energy
+        ctx.metrics[f"weapon_inertia_kgm2.{pid}"] = iner
+        if energy > ctx.metrics.get("weapon_energy_j", 0.0):      # with two weapons the numbers are the stronger one's
+            ctx.metrics.update(weapon_energy_j=energy, weapon_inertia_kgm2=iner, weapon_rpm=rpm, weapon_orientation=orientation,
+                               weapon_main=pid)
         spinups.append((pid, energy, motor.cat.props.get("typ_current_a", mc) if first else 0.0))
         if energy < 3.0:
             out.append(fail("power.weapon_energy", G, WARNING, "Weapon stores very little energy",
@@ -216,14 +226,6 @@ def run(ctx):
         elif max_a <= 0:
             ctx.not_checked.append(f"Battery `{bat_rp.part.id}` current rating: catalog has no capacity or C rating")
     out += runtime(ctx, bat_rp, cells, spinups)
-    for esc in r.parts:
-        if esc.part.kind != "esc" or esc.cat is None:
-            continue
-        cont = float(esc.cat.props.get("cont_current_a", 0.0) or 0.0)
-        if cont > 0 and weapon_current > cont * 1.6 and "brushless" in esc.cat.id:
-            out.append(fail("power.esc", G, WARNING, "ESC is small for this motor",
-                            f"`{esc.part.id}` is rated {cont:.0f} A continuous but the weapon motor can draw {weapon_current:.0f} A.")
-                       .on(esc.part.id).fix("Use a bigger ESC or a weaker motor."))
     return out
 
 

@@ -19,7 +19,7 @@ An earlier version of this file said right, which mirrored the robot.
 
 ## Seen in the photos
 - Black printed tub, eight-sided in plan, with long slanted front corners and shorter rear ones. The wheels sit in wells
-  inside the side walls. The lid is sunk into the rim.
+  inside the side walls. The lid is sunk into the rim. In AWS 69 the side and rear corners are rounded (about 8 mm).
 - Upright stadium-shaped arms in front of the slanted corners, higher than the lid and almost down to the floor. Dark
   screws pass through the slanted wall into them.
 - M5 nyloc nut and washer on the near arm, and a ribbed black collar between that arm and the blade.
@@ -30,8 +30,10 @@ An earlier version of this file said right, which mirrored the robot.
 - Everything inside the tub: gearmotors, 2S 300 mAh pack, receiver with the weapon ESC taped on top.
 - The weapon motor (BE1806) sits in the far arm in both builds and its bell carries the rotor. In AWS 71 it shows as a
   black disc at the far end; the model leaves more of the bell uncovered than the photo does.
-- AWS 69 shows copper and red at the **near** end of the drum, which may be motor windings. The model keeps the motor in the
-  far arm, as in the other build, and has a red collar at the near end instead.
+- **Known fault, AWS 69.** The photo shows red windings at the **near** (left) end of the drum, a black cap at the far end and
+  no axle nut on the near arm: the weapon motor sat in the left arm. Its two arm screws also sit side by side, not one above
+  the other. The model keeps the motor in the far arm with a red collar at the near end, because the mirrored weapon leaves
+  fewer than 60 % of the parts in common with `spec.json`, which `likeness.build` needs for a second build of one robot.
 - Tape on the lid and on the AWS 72 blade is left out. The AWS 72 blade is taken to be the AWS 71 one.
 - Tongues on the arms, heat-set inserts and the tabs under the lid that hold the drive motors.
 

@@ -145,11 +145,19 @@ def _inside(z):
     return room.fillet(ROUND, room.edges().group_by(bd.Axis.Z)[0])
 
 
-def tub():
+def csk_hole(x):
+    """Countersunk hole up through the floor tongue under the name plate."""
+    cone = bd.Cone(CSK_SEAT_R, SCREW_R, CSK_H, align=UP)
+    return bd.Pos(x, LEDGE_SCREW_Y, TUB_Z0) * cone + rod("z", SCREW_R, (x, LEDGE_SCREW_Y, TUB_Z0 - 1), LEDGE_T + 2)
+
+
+def tub(white=False):
+    """`white` is the AWS 66 build: a guard on both sides and a tongue that holds the name plate from below."""
+    sides = (1, -1) if white else (1,)
     shell = span(-TUB_HX, TUB_HX, -TUB_HY, TUB_HY, TUB_Z0, TUB_Z1)
     shell -= _inside(IN_Z)
     pod_r, cav_r = _pod(POD_R_X)
-    pod_l, cav_l = _pod(POD_L_X)
+    pod_l, cav_l = _pod(POD_R_X if white else POD_L_X)
     shell += pod_r + bd.mirror(pod_l, bd.Plane.YZ)
     shell -= cav_r + bd.mirror(cav_l, bd.Plane.YZ)
     quarter = both(_cradle())
@@ -157,7 +165,10 @@ def tub():
     for x, y in LID_SCREWS:
         shell += _lid_boss(x, y)
     boss_in = FRONT_Y0 - INSERT_L - ROUND - 1
-    for x in FRONT_SCREW_X:
+    if white:
+        ledge = span(-LEDGE_HX, LEDGE_HX, IN_Y, LEDGE_Y1, TUB_Z0, LEDGE_Z1)
+        shell += ledge.fillet(LEDGE_EDGE_R, ledge.edges().filter_by(bd.Axis.X).group_by(bd.Axis.Z)[-1].sort_by(bd.Axis.Y)[-1:])
+    for x in () if white else FRONT_SCREW_X:
         shell += span(x - BOSS_R, x + BOSS_R, boss_in, IN_Y + 1, FRONT_SCREW_Z - BOSS_R, FRONT_SCREW_Z + BOSS_R)
     # switch tray on the left wall: floor, ends and inner cheek; the lid closes it
     sx0, sx1 = SW_X - SW_W / 2 - FIT, SW_X + SW_W / 2 + FIT
@@ -172,8 +183,10 @@ def tub():
     shell += tray
     shell += _fence(BAT_X, BAT_W, BAT_L, 0) + _fence(ESC_X, ESC_W, ESC_L, ESC_W - ESC_H)
     loads = along([(x, y, TUB_Z1) for x, y in LID_SCREWS], (0, 0, -1))
-    loads += along([(x, FRONT_Y1, FRONT_SCREW_Z) for x in FRONT_SCREW_X], (0, -1, 0))
-    loads += along([(GUARD_X0 + GUARD_T, y, z) for y, z in GUARD_SCREWS[:2]], (-1, 0, 0))
+    loads += along([(x, LEDGE_SCREW_Y, TUB_Z0) for x in FRONT_SCREW_X], (0, 0, 1)) if white else \
+        along([(x, FRONT_Y1, FRONT_SCREW_Z) for x in FRONT_SCREW_X], (0, -1, 0))
+    for s in sides:
+        loads += along([(s * (GUARD_X0 + GUARD_T), y, z) for y, z in GUARD_SCREWS[:2]], (-s, 0, 0))
     shell = soften(shell, loads, LOAD_REACH)
     # cuts: lid seat, shaft slots (motor drops in from the top), heat-set bores, tab notches
     shell -= _inside(LID_Z0)
@@ -184,10 +197,12 @@ def tub():
     for x, y in LID_SCREWS:
         shell -= bore((x, y, LID_Z0), (0, 0, -1), INSERT_L + ROUND)
     for x in FRONT_SCREW_X:
-        shell -= bore((x, FRONT_Y0, FRONT_SCREW_Z), (0, -1, 0), INSERT_L + ROUND)
-    for y, z in GUARD_SCREWS[:2]:
-        shell -= bore((POD_R_X, y, z), (-1, 0, 0), INSERT_L + ROUND)
-    shell -= both(span(TAB_X - TAB_W / 2 - CLEAR, TAB_X + TAB_W / 2 + CLEAR, IN_Y - 1, TUB_HY + 1, LID_Z0, TUB_Z1 + 1))
+        shell -= csk_hole(x) if white else bore((x, FRONT_Y0, FRONT_SCREW_Z), (0, -1, 0), INSERT_L + ROUND)
+    for s in sides:
+        for y, z in GUARD_SCREWS[:2]:
+            shell -= bore((s * POD_R_X, y, z), (-s, 0, 0), INSERT_L + ROUND)
+    if not white:
+        shell -= both(span(TAB_X - TAB_W / 2 - CLEAR, TAB_X + TAB_W / 2 + CLEAR, IN_Y - 1, TUB_HY + 1, LID_Z0, TUB_Z1 + 1))
     return shell.solid()
 
 
@@ -199,18 +214,33 @@ def _pad(x, y, w, l, z):
     return outer - inner
 
 
-def picture(root=True):
+def _slot(grow=0.0):
+    """Opening over the switch slider, from below the lid to above it."""
+    return span(SLOT_X[0] - grow, SLOT_X[1] + grow, SLOT_Y[0] - grow, SLOT_Y[1] + grow, LID_Z0 - 1, TUB_Z1 + 1)
+
+
+def picture(root=True, white=False):
     """Colour panel printed into the top of the lid, sunk one layer into it so both colours fuse."""
+    if white:
+        p = span(-W_PIC_HX, W_PIC_HX, W_PIC_Y0, W_PIC_Y1, TUB_Z1 - PIC_T - (LAYER if root else 0), TUB_Z1)
+        for x, y in LID_SCREWS:                       # open notches, so no thin tongue is left outside a screw
+            r = HEAD_R + W_PIC_CLEAR
+            p -= rod("z", r, (x, y, LID_Z0), LID_T + 1)
+            p -= span(*sorted((x, x + math.copysign(r, x))) if x else (x - r, x + r), y - r, y + r, LID_Z0, TUB_Z1 + 1)
+        return p - _slot(W_PIC_CLEAR)
     return span(-PIC_HX, PIC_HX, PIC_Y0, PIC_Y1, TUB_Z1 - PIC_T - (LAYER if root else 0), TUB_Z1)
 
 
-def lid():
+def lid(white=False):
     plate = span(-LID_HX, LID_HX, -LID_HY, LID_HY, LID_Z0, TUB_Z1)
     plate = plate.fillet(LID_CORNER_R, plate.edges().filter_by(bd.Axis.Z))
     plate = plate.fillet(LID_EDGE_R, plate.edges().group_by(bd.Axis.Z)[0])
     y1 = FRONT_Y0 + TAB_OVER - 3 * CLEAR
     tab = span(TAB_X - TAB_W / 2, TAB_X + TAB_W / 2, LID_HY - 1, y1, LID_Z0, TUB_Z1)
-    plate += both(tab)
+    if white:
+        plate -= span(-W_VENT_HX, W_VENT_HX, *W_VENT_Y, LID_Z0 - 1, TUB_Z1 + 1)
+    else:
+        plate += both(tab)
     hy = SHAFT_SLOT_R - CLEAR
     corner = _pad(MOTOR_X, AXLE_Y, MOTOR_PAD_W, MOTOR_PAD_L, MOTOR_HZ + FIT)
     corner += span(LID_HX - PAD_WALL, TUB_HX, AXLE_Y - hy, AXLE_Y + hy, LID_Z0, TUB_Z1)
@@ -219,8 +249,8 @@ def lid():
     plate += quad + bd.mirror(quad, bd.Plane.XZ)
     plate += _pad(BAT_X, 0, BAT_PAD_W, PAD_L, IN_Z + BAT_H + 1.5 * FIT)
     plate += _pad(ESC_X, 0, BAT_PAD_W, PAD_L, IN_Z + ESC_H + 1.5 * FIT)
-    plate -= picture(root=False)
-    plate -= span(*SLOT_X, *SLOT_Y, LID_Z0 - 1, TUB_Z1 + 1)
+    plate -= picture(False, white)
+    plate -= _slot()
     for x, y in LID_SCREWS:
         plate -= rod("z", SCREW_R, (x, y, LID_Z0 - 1), LID_T + 2)
     return soften(plate, along([(x, y, TUB_Z1) for x, y in LID_SCREWS], (0, 0, -1)), LOAD_REACH)
@@ -252,22 +282,45 @@ def _front_pocket(ramp_pts):
 
 
 def nameplate_wedgelet():
-    """Front of the AWS 66 build: one full-width wedge with the name on its face, on the same three screws."""
+    """Front of the AWS 66 build: one full-width wedge with the name on its face, screwed on from below."""
     half = prism_z([(0, FRONT_Y0), (TUB_HX, FRONT_Y0), (TUB_HX, FRONT_SIDE_Y), (PRONG_OUT, FRONT_SIDE_Y + PRONG_OUT - TUB_HX),
                     (PRONG_OUT, NAME_RAMP[-1][0]), (0, NAME_RAMP[-1][0])], FRONT_Z0, TUB_Z1)
     side = prism_x([(FRONT_Y0 - 1, FRONT_Z0), (FRONT_Y0 - 1, TUB_Z1), *NAME_RAMP, (NAME_RAMP[-1][0], FRONT_Z0)], -1, GUARD_X0)
     half = (half & side) - rounded(_front_pocket(NAME_RAMP))
-    half -= span(TAB_X - TAB_W / 2 - CLEAR, TAB_X + TAB_W / 2 + CLEAR, FRONT_Y0 - 1, FRONT_Y0 + TAB_OVER - 2 * CLEAR,
-                 LID_Z0 - CLEAR / 2, TUB_Z1 + 1)
-    whole = both(half) + (_lug() & side & span(PRONG_OUT - 1, GUARD_X0, FRONT_Y0, LUG_Y1 + ROUND, FRONT_Z0, TUB_Z1))
+    half += _lug() & side & span(PRONG_OUT - 1, GUARD_X0, FRONT_Y0, LUG_Y1 + ROUND, FRONT_Z0, TUB_Z1)
+    whole = both(half)
+    seat = span(-LEDGE_HX - CLEAR, LEDGE_HX + CLEAR, FRONT_Y0 - 1, LEDGE_Y1 + CLEAR, FRONT_Z0 - 1, LEDGE_Z1)
+    whole -= seat.fillet(ROUND, seat.edges().filter_by(bd.Axis.X).group_by(bd.Axis.Z)[-1].sort_by(bd.Axis.Y)[-1:])
     for x in FRONT_SCREW_X:
-        whole -= rod("y", SCREW_R, (x, FRONT_Y0 - 1, FRONT_SCREW_Z), BLOCK_T + 2)
-        well = NAME_RAMP[-1][0] - FRONT_Y1
-        whole -= bore((x, NAME_RAMP[-1][0], FRONT_SCREW_Z), (0, -1, 0), well, NAME_WELL_R)
-        flare = bd.Cone(NAME_WELL_R, NAME_WELL_R + (well - ROUND) * math.tan(math.radians(NAME_FLARE)), well - ROUND, align=UP)
-        whole -= bd.Plane(origin=(x, FRONT_Y1 + ROUND, FRONT_SCREW_Z), z_dir=(0, 1, 0)) * flare
+        whole -= bore((x, LEDGE_SCREW_Y, LEDGE_Z1), (0, 0, 1), INSERT_L + ROUND)
     y, z = GUARD_SCREWS[2]
-    return (whole - bore((GUARD_X0, y, z), (-1, 0, 0), INSERT_L + ROUND)).solid()
+    for s in (1, -1):
+        whole -= bore((s * GUARD_X0, y, z), (-s, 0, 0), INSERT_L + ROUND)
+    return (whole - name(False)).solid()
+
+
+def name(root=True):
+    """PANTHERK II as dark strokes flush in the ramp, joined by a hidden sheet under the face (one print body)."""
+    (y0, z0), (y1, z1) = NAME_RAMP[:2]
+    n = math.hypot(y1 - y0, z1 - z0)
+    face = bd.Plane(origin=(0, y0, z0), x_dir=(-1, 0, 0), z_dir=(0, (z0 - z1) / n, (y1 - y0) / n))    # read from the front, y up the ramp
+    ink, sheets = [], []
+    for text, down, h, w, pitch in NAME_ROWS:
+        t = NAME_STROKE if len(text) > 2 else NAME_II_STROKE
+        for i, ch in enumerate(text):
+            x0 = (i - (len(text) - 1) / 2) * pitch - w / 2 + t / 2
+            for a, b in GLYPHS[ch]:
+                a, b = (bd.Vector(x0 + u * (w - t), v * (h - t) - down - h / 2 + t / 2) for u, v in (a, b))
+                d = b - a
+                bar = bd.Rectangle(d.length + t, t)
+                ink.append(bd.Pos(*((a + b) / 2)) * bd.Rot(0, 0, math.degrees(math.atan2(d.Y, d.X))) * bar)
+        foot = -down - h / 2 + NAME_SPINE_AT                 # a low spine: the enclosed counters of P, A and R stay part of the plate
+        sheets.append(bd.Pos(0, foot) * bd.Rectangle((len(text) - 1) * pitch + w - t, NAME_SPINE))
+    top, low = (-down - h / 2 + NAME_SPINE_AT for _, down, h, _, _ in NAME_ROWS)
+    sheets.append(bd.Pos(0, (top + low) / 2) * bd.Rectangle(NAME_SPINE, top - low))
+    letters = bd.extrude(bd.Sketch() + ink, -NAME_T - (LAYER / 2 if root else 0))
+    web = bd.Pos(0, 0, -NAME_T) * bd.extrude(bd.Sketch() + sheets, -NAME_WEB - (LAYER if root else 0))
+    return face * (letters + web)
 
 
 def wedgelets():
@@ -344,6 +397,12 @@ def side_guard():
     return b
 
 
+def guard_white(side):
+    """Clear sheet guard of the AWS 66 build: one flat outline with three screw holes."""
+    b = prism_x(W_GUARD_YZ, GUARD_X0, GUARD_X0 + W_GUARD_T) - [rod("x", SCREW_R, (GUARD_X0 - 1, y, z), GUARD_T + 2) for y, z in GUARD_SCREWS]
+    return b if side > 0 else bd.mirror(b, bd.Plane.YZ)
+
+
 # ---------------------------------------------------------------------------------------------------------- wheel
 def wheel(side):
     """Gear-tread wheel in its axle frame, outer face towards +X (right) or -X (left); D bore on the motor shaft."""
@@ -366,6 +425,8 @@ def wheel(side):
 
 PARTS = {
     "tub": tub, "lid": lid, "picture": picture, "wedgelets": wedgelets, "nameplate_wedgelet": nameplate_wedgelet, "side_guard": side_guard,
+    "tub_white": lambda: tub(True), "lid_white": lambda: lid(True), "picture_white": lambda: picture(white=True), "name": name,
+    "guard_white_r": lambda: guard_white(1), "guard_white_l": lambda: guard_white(-1),
     "lip_r": lambda: lip(1), "lip_l": lambda: lip(-1),
     "wheel_r": lambda: wheel(1), "wheel_l": lambda: wheel(-1),
 }
