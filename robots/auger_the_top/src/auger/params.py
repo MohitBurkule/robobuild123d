@@ -27,7 +27,8 @@ SOLID_TUB, SOLID_DECK, SOLID_HEAD = 0.79, 0.89, 0.77
 # --- tub ----------------------------------------------------------------------------------------------------------
 WALL, FLOOR, DECK = 1.4, 1.0, 1.4
 Z_BOT, Z_DECK = 3.0, 23.4               # belly and top of the deck
-Y_REAR, Y_FRONT = -31.0, 15.0
+Y_REAR = -31.0
+Y_FRONT = 15.0
 X_WELL = 37.6  # inner wall of the wheel pocket (wheel side)
 X_WHEEL = X_WELL + WHEEL_GAP + WHEEL_W / 2
 X_CAP_IN = X_WHEEL + WHEEL_W / 2 + WHEEL_GAP

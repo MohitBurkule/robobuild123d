@@ -13,7 +13,9 @@ from robot.cad.chassis import Gearmotor, MotorSeat, Pack, Servo
 WHEEL_ID = "durahubs_25"
 MOTOR_ID = "pololu_hpcb6v_30to1"
 SERVO_ID = "servo_cs07"
-BATTERY_ID, ESC_ID, SWITCH_ID = "lipo_2s_180", "bbb_malenki_nano", "switch_slide_12x4"
+BATTERY_ID = "lipo_2s_180"
+ESC_ID = "bbb_malenki_nano"
+SWITCH_ID = "switch_slide_12x4"
 
 # --- process fits -------------------------------------------------------------------------------
 WALL = 1.6          # printed wall
