@@ -74,7 +74,7 @@ for s, sx in (("r", 1), ("l", -1)):
 for i, x in enumerate((-P.WEDGE_SCREW_X, 0.0, P.WEDGE_SCREW_X)):
     y = P.SLOPE_Y + P.WEDGE_SCREW_S * P.C + P.WEDGE_T * P.S
     z = P.TOP_Z - P.WEDGE_SCREW_S * P.S + P.WEDGE_T * P.C
-    screw(f"scr_wedge_{i}", "M3", P.WEDGE_SCREW_L, [x, y, z], [0, -P.S, -P.C], ["wedge"], "deck", P.WEDGE_T, "hex2", pilot=P.M3_TAP)
+    screw(f"scr_wedge_{i}", "M2.5", P.WEDGE_SCREW_L, [x, y, z], [0, -P.S, -P.C], ["wedge"], "deck", P.WEDGE_T, "hex1.5", pilot=P.M25_TAP)
 
 # wheels and motors
 for s, sx in (("r", 1), ("l", -1)):

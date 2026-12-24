@@ -1,7 +1,7 @@
 """Trappist 1 masters and relations (mm, deg). X robot right, Y forward, Z up, arena floor Z = 0, Y = 0 midway between the axles.
 
-PHOTO numbers come from one camera fit over about 45 points of aws63 (camera behind the robot, 46 deg up); the 5.7 mm
-heads of the plate's M3 button screws give the scale. CAT numbers are read from robot/catalog.py. Everything else is a
+PHOTO numbers come from a camera fit of aws63 (pose/solved_cameras.json: behind the robot, 50 deg up, 0.5 mm rms); the
+5.7 mm heads of the plate's M3 button screws give the scale. CAT numbers are read from robot/catalog.py. Everything else is a
 clearance, a wall or a relation.
 """
 import math
@@ -20,7 +20,7 @@ WHEEL_D = 15.4
 WALL_OUT = 52.6                                       # outer face of the red side walls
 WHEEL_X = 42.6
 WHEEL_W = 12.2
-PLATE_HW = 48.4                                       # carbon plate, wings between the wheels
+PLATE_HW = 48.4                                       # carbon plate, wings between the wheels (photo 50; the rounding inside the red walls needs the gap)
 PLATE_IN = 34.6                                       # plate edge beside the wheels
 WING_F, WING_R = 9.3, -16.9                           # wing ends, ahead of and behind the outer screws
 CUT_HW, CUT_R, CUT_F = 20.7, -23.0, 14.6              # centre cut-out: half width, rear edge, start of the 45 deg flare
@@ -32,7 +32,7 @@ PANEL_HOLES = (18.0, 31.0)                            # small open holes in the 
 WEDGE_SCREW_X = 29.1
 PIVOT_Y = 7.2
 ARM_L_X, ARM_R_X = -16.7, 14.5                        # mid planes of the two strips (the real ones splay: 15.9 to 18.0 and 14.0 to 15.2)
-ARM_LEAN = 15.0                                       # strips lean forward in the photo
+ARM_LEAN = 15.0                                       # strips lean forward in the photo; 23 fits the solved camera as well (STRUGGLES.md)
 ARM_LEN, BOLT_S = 84.0, 42.0                          # pivot to tip, pivot to cross-bar bolts
 WEDGE_SLOPE = 41.0
 
@@ -111,7 +111,7 @@ PIN_X0 = SERVO_X + SERVO_H / 2 + 0.4
 POST_X0 = ARM_R_X + STRIP_T / 2 + 0.6
 POST_X1 = CUT_HW - FIT
 POST_HY = 4.0
-ARM_BACK, ARM_FWD = -70.0, 40.0                       # travel from the photo pose
+ARM_BACK, ARM_FWD = -55.0 - ARM_LEAN, 55.0 - ARM_LEAN  # travel from the photo pose; the end stops are angles from upright
 BAR_W = 6.0
 BAR_T = 1.0                                           # bent cross-bar
 BAR_DROP = 6.4                                        # web below the bolts, toward the pivot
@@ -144,14 +144,14 @@ FRONT_Y = END_Y + SKIN                                # tub bulkhead ahead of th
 BAR_Y0 = FRONT_Y + 2 * FIT
 BAR_HW = BULK_X0 - GAP
 WEDGE_T = 0.8                                         # stainless sheet
-SLOPE_Y = 37.6                                        # where the wedge's underside meets the plate's top face
+SLOPE_Y = 34.4                                        # where the wedge's underside meets the plate's top face (photo 31; the front motors need this)
 S, C, TAN = (f(math.radians(WEDGE_SLOPE)) for f in (math.sin, math.cos, math.tan))
 FLOOR_GAP = 0.3                                       # wedge edge over the floor
 WEDGE_L = (TOP_Z - FLOOR_GAP) / S
 WEDGE_TOP_HW, WEDGE_LOW_HW = 53.2, 51.0               # fold lines of the corner cheeks
 CHEEK_FOLD, CHEEK_W = 62.0, 11.0
-WEDGE_SCREW_S = 5.2                                   # down the slope from the top edge
-WEDGE_SCREW_L = 10.0
+WEDGE_SCREW_S = 7.5                                   # down the slope from the top edge
+WEDGE_SCREW_L = 8.0
 BOSS_R = 3.6
 LIP_TOP = DECK_Z + 2.0                                # round pads that sink the floor screws
 PAD_HW, PAD_Y1 = 3.8, 41.0                              # half width and front end of these pads
@@ -160,7 +160,7 @@ CBORE_R = 2.7
 CHEEK_SHAPE = (0.45, 0), (1, 0.45), (0.9, 0.62)      # corner flap, fractions of its width and the slope length
 LIP_Y = 43.0                                          # floor lip under the bar
 BAR_NOSE = 43.0
-FLOOR_SCREW = 21.5, 37.4
+FLOOR_SCREW = 21.5, 35.6
 FLOOR_SCREW_L = 8.0
 BAR_SKIN = 1.6
 RED_Y = AXLE_Y + WELL_Y                         # red cross pieces ahead of the front wheels
