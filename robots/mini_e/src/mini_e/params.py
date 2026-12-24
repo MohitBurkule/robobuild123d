@@ -28,7 +28,9 @@ FLOOR_T = 1.6
 LID_T = 2.0
 OUT_WALL = 2.6                                # wall outside each wheel
 CORNER_R = 1.5                                # upright corners of the room, the lid and the wheel wells
-LID_PLAY = 0.2                                # lid to the walls it sinks between
+FIT = 0.1                                     # printed pocket to a bought part, per side
+LID_PLAY = 2 * FIT                            # lid to the walls it sinks between
+SEAT_R = 1.4                                  # between the lid's seat and the walls; 1.25 to 1.35 break the kernel's cut
 
 # ---- places: the electronics from above, the lid screws right-hand and mirrored
 BATTERY_AT = (-13.0, 14.2)
@@ -36,18 +38,17 @@ ESC_AT = (16.4, 14.2)
 SWITCH_AT = (0.0, -21.0)
 SCREWS_AT = ((31.8, 20.9), (28.4, -27.4))
 SWITCH_SLOT = (-3.0, 6.2, -2.2, 1.2)          # opening in the lid over the slider, from the middle of the switch
-SWITCH_PLAY = 0.1                             # switch to the lid
+SWITCH_PLAY = FIT                             # switch to the lid
 
 # ---- fittings
-FIT = 0.1                                     # printed pocket to a bought part, per side
 SADDLE = 2.0                                  # ribs under a motor
 RIB = 1.4                                     # cradle walls, switch posts
 CRADLE_UP = 2.0                               # the motor cradle ends this far above the axle
-SHAFT_PLAY = 0.2                              # slot in the wall round the gearbox's bushing
+SHAFT_PLAY = 2 * FIT                          # slot in the wall round the gearbox's bushing
 FENCE_T, FENCE_UP, FENCE_LAP = 1.2, 3.5, 6.5  # low walls round the corners of pack and board
 PRESS_T, PRESS_L = 1.6, 11.0                  # lid ribs on pack and board
 CLAMP_HALF = 1.0                              # half width of the lid rib along each motor
-TONGUE_T = 1.2                                # root of the lid's tongues in the shaft slots
+TONGUE_T = FENCE_T                            # root of the lid's tongues in the shaft slots
 
 # ---- relations
 WHEEL_X = HALF_W - OUT_WALL - RUN - WHEEL_W / 2
@@ -85,7 +86,7 @@ EAR = (58.0, 37.6, 1.8 - WHEEL_R)             # outer point of a folded-back cor
 SCREW_X, SCREW_Z = 24.2, 18.5 - WHEEL_R
 KEEP_T = 1.2                                  # thinnest wall left under the bevel outside a wheel window
 SCREW_LEN, SCREW_DEPTH = 10, 10.4               # slotted M3, and how far the printed columns behind reach back
-BORE_WALL = 1.2                               # plastic left behind the pilot hole of a front screw
+BORE_WALL = FENCE_T                           # plastic left behind the pilot hole of a front screw
 RELIEF = 1.2                                  # the bend stops this far short of the sides, clear of the corner folds
 BEND_RUN = 3.0                                # the corners start this far down the skirt
 SHEET_ROOM = 2 * HALF_W                       # bigger than the folded sheet: where its skins are cut out

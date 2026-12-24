@@ -18,7 +18,7 @@ class SunkLid(Lid):
 
     def recess(self, top):
         seat = super().recess(top).solid()
-        return seat.fillet(ROUND, seat.edges().group_by(bd.Axis.Z)[0])
+        return seat.fillet(SEAT_R, seat.edges().group_by(bd.Axis.Z)[0])
 
 
 def _seat():
