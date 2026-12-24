@@ -1,0 +1,1496 @@
+{
+ "name": "Bzwroink",
+ "profile": "aws2025",
+ "robot_type": "wedge",
+ "locomotion": "roller",
+ "generator": "make_spec.py",
+ "can_run_inverted": true,
+ "reference_copy": {
+  "robot": "Bzwroink...",
+  "source": "AWS fan wiki photos aws61, aws65, aws68"
+ },
+ "parts": [
+  {
+   "id": "body",
+   "kind": "structure",
+   "material": "petg",
+   "process": "fdm",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#f55f9e",
+   "label": "one-piece shell: deck, sides, ramp, motor cells",
+   "shape": {
+    "type": "model",
+    "file": "src/build_bzwroink.py",
+    "params": {
+     "part": "body"
+    }
+   },
+   "print_orientation": "-z"
+  },
+  {
+   "id": "belly",
+   "kind": "armor",
+   "material": "petg",
+   "process": "fdm",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#f55f9e",
+   "label": "belly plate: closes the axle slots and holds motors, battery and radio",
+   "shape": {
+    "type": "model",
+    "file": "src/build_bzwroink.py",
+    "params": {
+     "part": "belly"
+    }
+   },
+   "print_orientation": "+z"
+  },
+  {
+   "id": "plate",
+   "kind": "wedge",
+   "material": "pc",
+   "process": "laser",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#efb9c4",
+   "label": "clear polycarbonate sheet over the pink ramp",
+   "shape": {
+    "type": "model",
+    "file": "src/build_bzwroink.py",
+    "params": {
+     "part": "plate"
+    }
+   },
+   "secondary_ops": [
+    "countersink"
+   ]
+  },
+  {
+   "id": "lip",
+   "kind": "other",
+   "material": "petg",
+   "process": "fdm",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#cdd5da",
+   "label": "clear hinged lip, its edge drags on the floor",
+   "shape": {
+    "type": "model",
+    "file": "src/build_bzwroink.py",
+    "params": {
+     "part": "lip"
+    }
+   },
+   "print_orientation": "+z",
+   "parent": "body",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "pivot": [
+     12.725,
+     55.0,
+     -9.4
+    ],
+    "min": -60.0,
+    "max": 25.0,
+    "default": 0
+   }
+  },
+  {
+   "id": "hinge_pin",
+   "kind": "pin",
+   "material": "steel",
+   "process": "bought",
+   "at": [
+    0.0,
+    55.0,
+    -9.4
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#b9bcc0",
+   "label": "1.5 mm steel wire",
+   "shape": {
+    "type": "model",
+    "file": "src/build_bzwroink.py",
+    "params": {
+     "part": "hinge_pin"
+    }
+   },
+   "stock": "1.5 mm steel rod"
+  },
+  {
+   "id": "battery",
+   "kind": "battery",
+   "catalog": "lipo_2s_180_turnabot",
+   "at": [
+    2.0,
+    0.0,
+    -3.05
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "pocket"
+  },
+  {
+   "id": "esc",
+   "kind": "esc",
+   "catalog": "malenki_nano",
+   "at": [
+    0.0,
+    30.4,
+    -6.05
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "label": "receiver and drive ESC"
+  },
+  {
+   "id": "switch",
+   "kind": "switch",
+   "catalog": "switch_bbb_ant_rvrn2",
+   "at": [
+    -20.2,
+    0.0,
+    -0.25
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    90.0
+   ],
+   "retained": "screws",
+   "tool_free": true,
+   "marked": true,
+   "actuation": [
+    0,
+    1,
+    0
+   ],
+   "off_dir": [
+    0,
+    -1,
+    0
+   ],
+   "label": "ON / OFF, lever in the deck slot"
+  },
+  {
+   "id": "ins_belly_0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    21.8,
+    -23.6,
+    -7.1
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "ins_belly_1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -21.8,
+    -23.6,
+    -7.1
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "ins_belly_2",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    33.6,
+    38.1,
+    -7.1
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "ins_belly_3",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -33.6,
+    38.1,
+    -7.1
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "ins_belly_4",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    23.0,
+    0.0,
+    -7.1
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "ins_plate_0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    21.0,
+    28.3843,
+    3.0535
+   ],
+   "rot": [
+    -28.1582,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "ins_plate_1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -21.0,
+    28.3843,
+    3.0535
+   ],
+   "rot": [
+    -28.1582,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "ins_plate_2",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    16.8,
+    40.5843,
+    -3.4767
+   ],
+   "rot": [
+    -28.1582,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "ins_plate_3",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -16.8,
+    40.5843,
+    -3.4767
+   ],
+   "rot": [
+    -28.1582,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "ins_sw_0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -20.2,
+    -7.5,
+    3.5
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "ins_sw_1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -20.2,
+    7.5,
+    3.5
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "motor_fr",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    13.85,
+    15.75,
+    0.0
+   ],
+   "rot": [
+    90.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "hub_fr",
+   "kind": "pulley",
+   "material": "petg",
+   "process": "fdm",
+   "at": [
+    20.35,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#d3204f",
+   "label": "deep-dish printed hub, D bore",
+   "shape": {
+    "type": "model",
+    "file": "src/build_bzwroink.py",
+    "params": {
+     "part": "hub"
+    }
+   },
+   "print_orientation": "+x",
+   "parent": "motor_fr",
+   "rotates_with": "hub_fr"
+  },
+  {
+   "id": "tyre_fr",
+   "kind": "wheel",
+   "material": "silicone",
+   "process": "molded",
+   "at": [
+    34.2,
+    15.75,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#f0b3b2",
+   "label": "cast silicone tyre",
+   "shape": {
+    "type": "model",
+    "file": "src/build_bzwroink.py",
+    "params": {
+     "part": "tyre"
+    }
+   },
+   "tyre_of": "hub_fr",
+   "rotates_with": "hub_fr"
+  },
+  {
+   "id": "motor_rr",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    13.85,
+    -15.75,
+    0.0
+   ],
+   "rot": [
+    90.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "hub_rr",
+   "kind": "pulley",
+   "material": "petg",
+   "process": "fdm",
+   "at": [
+    20.35,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#d3204f",
+   "label": "deep-dish printed hub, D bore",
+   "shape": {
+    "type": "model",
+    "file": "src/build_bzwroink.py",
+    "params": {
+     "part": "hub"
+    }
+   },
+   "print_orientation": "+x",
+   "parent": "motor_rr",
+   "rotates_with": "hub_rr"
+  },
+  {
+   "id": "tyre_rr",
+   "kind": "wheel",
+   "material": "silicone",
+   "process": "molded",
+   "at": [
+    34.2,
+    -15.75,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#f0b3b2",
+   "label": "cast silicone tyre",
+   "shape": {
+    "type": "model",
+    "file": "src/build_bzwroink.py",
+    "params": {
+     "part": "tyre"
+    }
+   },
+   "tyre_of": "hub_rr",
+   "rotates_with": "hub_rr"
+  },
+  {
+   "id": "motor_fl",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    -13.85,
+    15.75,
+    0.0
+   ],
+   "rot": [
+    90.0,
+    0.0,
+    180.0
+   ]
+  },
+  {
+   "id": "hub_fl",
+   "kind": "pulley",
+   "material": "petg",
+   "process": "fdm",
+   "at": [
+    20.35,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#d3204f",
+   "label": "deep-dish printed hub, D bore",
+   "shape": {
+    "type": "model",
+    "file": "src/build_bzwroink.py",
+    "params": {
+     "part": "hub"
+    }
+   },
+   "print_orientation": "+x",
+   "parent": "motor_fl",
+   "rotates_with": "hub_fl"
+  },
+  {
+   "id": "tyre_fl",
+   "kind": "wheel",
+   "material": "silicone",
+   "process": "molded",
+   "at": [
+    -34.2,
+    15.75,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#f0b3b2",
+   "label": "cast silicone tyre",
+   "shape": {
+    "type": "model",
+    "file": "src/build_bzwroink.py",
+    "params": {
+     "part": "tyre"
+    }
+   },
+   "tyre_of": "hub_fl",
+   "rotates_with": "hub_fl"
+  },
+  {
+   "id": "motor_rl",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    -13.85,
+    -15.75,
+    0.0
+   ],
+   "rot": [
+    90.0,
+    0.0,
+    180.0
+   ]
+  },
+  {
+   "id": "hub_rl",
+   "kind": "pulley",
+   "material": "petg",
+   "process": "fdm",
+   "at": [
+    20.35,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#d3204f",
+   "label": "deep-dish printed hub, D bore",
+   "shape": {
+    "type": "model",
+    "file": "src/build_bzwroink.py",
+    "params": {
+     "part": "hub"
+    }
+   },
+   "print_orientation": "+x",
+   "parent": "motor_rl",
+   "rotates_with": "hub_rl"
+  },
+  {
+   "id": "tyre_rl",
+   "kind": "wheel",
+   "material": "silicone",
+   "process": "molded",
+   "at": [
+    -34.2,
+    -15.75,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#f0b3b2",
+   "label": "cast silicone tyre",
+   "shape": {
+    "type": "model",
+    "file": "src/build_bzwroink.py",
+    "params": {
+     "part": "tyre"
+    }
+   },
+   "tyre_of": "hub_rl",
+   "rotates_with": "hub_rl"
+  }
+ ],
+ "fasteners": [
+  {
+   "id": "s_belly_0",
+   "designation": "M2x6",
+   "at": [
+    21.8,
+    -23.6,
+    -10.6
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "belly"
+   ],
+   "threads_into": "ins_belly_0",
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 4.6,
+    "csk_depth": 1.1,
+    "sink": 0.0,
+    "grip": 2.0,
+    "insert_d": 3.2,
+    "insert_len": 4.0,
+    "insert_depth": 4.3
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "s_belly_1",
+   "designation": "M2x6",
+   "at": [
+    -21.8,
+    -23.6,
+    -10.6
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "belly"
+   ],
+   "threads_into": "ins_belly_1",
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 4.6,
+    "csk_depth": 1.1,
+    "sink": 0.0,
+    "grip": 2.0,
+    "insert_d": 3.2,
+    "insert_len": 4.0,
+    "insert_depth": 4.3
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "s_belly_2",
+   "designation": "M2x6",
+   "at": [
+    33.6,
+    38.1,
+    -10.6
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "belly"
+   ],
+   "threads_into": "ins_belly_2",
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 4.6,
+    "csk_depth": 1.1,
+    "sink": 0.0,
+    "grip": 2.0,
+    "insert_d": 3.2,
+    "insert_len": 4.0,
+    "insert_depth": 4.3
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "s_belly_3",
+   "designation": "M2x6",
+   "at": [
+    -33.6,
+    38.1,
+    -10.6
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "belly"
+   ],
+   "threads_into": "ins_belly_3",
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 4.6,
+    "csk_depth": 1.1,
+    "sink": 0.0,
+    "grip": 2.0,
+    "insert_d": 3.2,
+    "insert_len": 4.0,
+    "insert_depth": 4.3
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "s_belly_4",
+   "designation": "M2x6",
+   "at": [
+    23.0,
+    0.0,
+    -10.6
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "belly"
+   ],
+   "threads_into": "ins_belly_4",
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 4.6,
+    "csk_depth": 1.1,
+    "sink": 0.0,
+    "grip": 2.0,
+    "insert_d": 3.2,
+    "insert_len": 4.0,
+    "insert_depth": 4.3
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "s_plate_0",
+   "designation": "M2x5",
+   "at": [
+    21.0,
+    29.8,
+    5.6984
+   ],
+   "dir": [
+    0.0,
+    -0.471908,
+    -0.881648
+   ],
+   "through": [
+    "plate"
+   ],
+   "threads_into": "ins_plate_0",
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 4.6,
+    "csk_depth": 1.1,
+    "sink": 0.0,
+    "grip": 1.5,
+    "insert_d": 3.2,
+    "insert_len": 4.0,
+    "insert_depth": 4.3
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "s_plate_1",
+   "designation": "M2x5",
+   "at": [
+    -21.0,
+    29.8,
+    5.6984
+   ],
+   "dir": [
+    0.0,
+    -0.471908,
+    -0.881648
+   ],
+   "through": [
+    "plate"
+   ],
+   "threads_into": "ins_plate_1",
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 4.6,
+    "csk_depth": 1.1,
+    "sink": 0.0,
+    "grip": 1.5,
+    "insert_d": 3.2,
+    "insert_len": 4.0,
+    "insert_depth": 4.3
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "s_plate_2",
+   "designation": "M2x5",
+   "at": [
+    16.8,
+    42.0,
+    -0.8317
+   ],
+   "dir": [
+    0.0,
+    -0.471908,
+    -0.881648
+   ],
+   "through": [
+    "plate"
+   ],
+   "threads_into": "ins_plate_2",
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 4.6,
+    "csk_depth": 1.1,
+    "sink": 0.0,
+    "grip": 1.5,
+    "insert_d": 3.2,
+    "insert_len": 4.0,
+    "insert_depth": 4.3
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "s_plate_3",
+   "designation": "M2x5",
+   "at": [
+    -16.8,
+    42.0,
+    -0.8317
+   ],
+   "dir": [
+    0.0,
+    -0.471908,
+    -0.881648
+   ],
+   "through": [
+    "plate"
+   ],
+   "threads_into": "ins_plate_3",
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 4.6,
+    "csk_depth": 1.1,
+    "sink": 0.0,
+    "grip": 1.5,
+    "insert_d": 3.2,
+    "insert_len": 4.0,
+    "insert_depth": 4.3
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "s_sw_0",
+   "designation": "M2x4",
+   "at": [
+    -20.2,
+    -7.5,
+    1.5
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "switch"
+   ],
+   "threads_into": "ins_sw_0",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 4.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 0.5,
+    "insert_d": 3.2,
+    "insert_len": 4.0,
+    "insert_depth": 4.3
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "access_before": [
+    "belly"
+   ]
+  },
+  {
+   "id": "s_sw_1",
+   "designation": "M2x4",
+   "at": [
+    -20.2,
+    7.5,
+    1.5
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "switch"
+   ],
+   "threads_into": "ins_sw_1",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 4.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 0.5,
+    "insert_d": 3.2,
+    "insert_len": 4.0,
+    "insert_depth": 4.3
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "access_before": [
+    "belly"
+   ]
+  }
+ ],
+ "connections": [
+  {
+   "a": "hinge_pin",
+   "b": "body",
+   "method": "press_fit",
+   "reason": "pin pressed in the blind left knuckle carries the lip loads in double shear",
+   "interference_mm": 0.05
+  },
+  {
+   "a": "lip",
+   "b": "hinge_pin",
+   "method": "shaft",
+   "reason": "two lip knuckles turn on the pin between the three knuckles of the body, so the edge follows the floor",
+   "clearance_mm": 0.3
+  },
+  {
+   "a": "battery",
+   "b": "body",
+   "method": "interlock",
+   "reason": "pack sits between the motor cells and side ribs, hold-down ribs above and the screwed belly below"
+  },
+  {
+   "a": "esc",
+   "b": "body",
+   "method": "interlock",
+   "reason": "radio lies between fence ribs under the ramp, the screwed belly closes the pocket from below"
+  },
+  {
+   "a": "switch",
+   "b": "ins_sw_0",
+   "method": "screw",
+   "reason": "flange clamped to the block under the deck by two M2 screws from inside, against the thumb load"
+  },
+  {
+   "a": "switch",
+   "b": "ins_sw_1",
+   "method": "screw",
+   "reason": "flange clamped to the block under the deck by two M2 screws from inside, against the thumb load"
+  },
+  {
+   "a": "belly",
+   "b": "ins_belly_0",
+   "method": "screw",
+   "reason": "sits on the rim of the body, located by four tongues in the axle slots, clamped by five M2 screws"
+  },
+  {
+   "a": "belly",
+   "b": "ins_belly_1",
+   "method": "screw",
+   "reason": "sits on the rim of the body, located by four tongues in the axle slots, clamped by five M2 screws"
+  },
+  {
+   "a": "belly",
+   "b": "ins_belly_2",
+   "method": "screw",
+   "reason": "sits on the rim of the body, located by four tongues in the axle slots, clamped by five M2 screws"
+  },
+  {
+   "a": "belly",
+   "b": "ins_belly_3",
+   "method": "screw",
+   "reason": "sits on the rim of the body, located by four tongues in the axle slots, clamped by five M2 screws"
+  },
+  {
+   "a": "belly",
+   "b": "ins_belly_4",
+   "method": "screw",
+   "reason": "sits on the rim of the body, located by four tongues in the axle slots, clamped by five M2 screws"
+  },
+  {
+   "a": "plate",
+   "b": "ins_plate_0",
+   "method": "screw",
+   "reason": "lies flat on the ramp against the step of the deck, clamped by four countersunk M2 screws"
+  },
+  {
+   "a": "plate",
+   "b": "ins_plate_1",
+   "method": "screw",
+   "reason": "lies flat on the ramp against the step of the deck, clamped by four countersunk M2 screws"
+  },
+  {
+   "a": "plate",
+   "b": "ins_plate_2",
+   "method": "screw",
+   "reason": "lies flat on the ramp against the step of the deck, clamped by four countersunk M2 screws"
+  },
+  {
+   "a": "plate",
+   "b": "ins_plate_3",
+   "method": "screw",
+   "reason": "lies flat on the ramp against the step of the deck, clamped by four countersunk M2 screws"
+  },
+  {
+   "a": "ins_belly_0",
+   "b": "body",
+   "method": "press_fit",
+   "reason": "knurled brass insert melted into the printed boss takes the pull of its screw",
+   "interference_mm": 0.05
+  },
+  {
+   "a": "ins_belly_1",
+   "b": "body",
+   "method": "press_fit",
+   "reason": "knurled brass insert melted into the printed boss takes the pull of its screw",
+   "interference_mm": 0.05
+  },
+  {
+   "a": "ins_belly_2",
+   "b": "body",
+   "method": "press_fit",
+   "reason": "knurled brass insert melted into the printed boss takes the pull of its screw",
+   "interference_mm": 0.05
+  },
+  {
+   "a": "ins_belly_3",
+   "b": "body",
+   "method": "press_fit",
+   "reason": "knurled brass insert melted into the printed boss takes the pull of its screw",
+   "interference_mm": 0.05
+  },
+  {
+   "a": "ins_belly_4",
+   "b": "body",
+   "method": "press_fit",
+   "reason": "knurled brass insert melted into the printed boss takes the pull of its screw",
+   "interference_mm": 0.05
+  },
+  {
+   "a": "ins_plate_0",
+   "b": "body",
+   "method": "press_fit",
+   "reason": "knurled brass insert melted into the printed boss takes the pull of its screw",
+   "interference_mm": 0.05
+  },
+  {
+   "a": "ins_plate_1",
+   "b": "body",
+   "method": "press_fit",
+   "reason": "knurled brass insert melted into the printed boss takes the pull of its screw",
+   "interference_mm": 0.05
+  },
+  {
+   "a": "ins_plate_2",
+   "b": "body",
+   "method": "press_fit",
+   "reason": "knurled brass insert melted into the printed boss takes the pull of its screw",
+   "interference_mm": 0.05
+  },
+  {
+   "a": "ins_plate_3",
+   "b": "body",
+   "method": "press_fit",
+   "reason": "knurled brass insert melted into the printed boss takes the pull of its screw",
+   "interference_mm": 0.05
+  },
+  {
+   "a": "ins_sw_0",
+   "b": "body",
+   "method": "press_fit",
+   "reason": "knurled brass insert melted into the printed boss takes the pull of its screw",
+   "interference_mm": 0.05
+  },
+  {
+   "a": "ins_sw_1",
+   "b": "body",
+   "method": "press_fit",
+   "reason": "knurled brass insert melted into the printed boss takes the pull of its screw",
+   "interference_mm": 0.05
+  },
+  {
+   "a": "motor_fr",
+   "b": "body",
+   "method": "interlock",
+   "reason": "gearbox and can sit between two ribs, the side wall and a stop; pads of the screwed belly close the cell"
+  },
+  {
+   "a": "hub_fr",
+   "b": "motor_fr",
+   "method": "press_fit",
+   "reason": "D bore pressed on the 3 mm output shaft carries drive torque and side load",
+   "interference_mm": 0.008
+  },
+  {
+   "a": "tyre_fr",
+   "b": "hub_fr",
+   "method": "glue",
+   "reason": "silicone tyre cast and bonded on the hub rim, carries traction only"
+  },
+  {
+   "a": "motor_rr",
+   "b": "body",
+   "method": "interlock",
+   "reason": "gearbox and can sit between two ribs, the side wall and a stop; pads of the screwed belly close the cell"
+  },
+  {
+   "a": "hub_rr",
+   "b": "motor_rr",
+   "method": "press_fit",
+   "reason": "D bore pressed on the 3 mm output shaft carries drive torque and side load",
+   "interference_mm": 0.008
+  },
+  {
+   "a": "tyre_rr",
+   "b": "hub_rr",
+   "method": "glue",
+   "reason": "silicone tyre cast and bonded on the hub rim, carries traction only"
+  },
+  {
+   "a": "motor_fl",
+   "b": "body",
+   "method": "interlock",
+   "reason": "gearbox and can sit between two ribs, the side wall and a stop; pads of the screwed belly close the cell"
+  },
+  {
+   "a": "hub_fl",
+   "b": "motor_fl",
+   "method": "press_fit",
+   "reason": "D bore pressed on the 3 mm output shaft carries drive torque and side load",
+   "interference_mm": 0.008
+  },
+  {
+   "a": "tyre_fl",
+   "b": "hub_fl",
+   "method": "glue",
+   "reason": "silicone tyre cast and bonded on the hub rim, carries traction only"
+  },
+  {
+   "a": "motor_rl",
+   "b": "body",
+   "method": "interlock",
+   "reason": "gearbox and can sit between two ribs, the side wall and a stop; pads of the screwed belly close the cell"
+  },
+  {
+   "a": "hub_rl",
+   "b": "motor_rl",
+   "method": "press_fit",
+   "reason": "D bore pressed on the 3 mm output shaft carries drive torque and side load",
+   "interference_mm": 0.008
+  },
+  {
+   "a": "tyre_rl",
+   "b": "hub_rl",
+   "method": "glue",
+   "reason": "silicone tyre cast and bonded on the hub rim, carries traction only"
+  }
+ ],
+ "teardown": [
+  {
+   "parts": [
+    "motor_fr",
+    "hub_fr",
+    "tyre_fr"
+   ],
+   "dir": [
+    0,
+    0,
+    -1
+   ]
+  },
+  {
+   "parts": [
+    "motor_rr",
+    "hub_rr",
+    "tyre_rr"
+   ],
+   "dir": [
+    0,
+    0,
+    -1
+   ]
+  },
+  {
+   "parts": [
+    "motor_fl",
+    "hub_fl",
+    "tyre_fl"
+   ],
+   "dir": [
+    0,
+    0,
+    -1
+   ]
+  },
+  {
+   "parts": [
+    "motor_rl",
+    "hub_rl",
+    "tyre_rl"
+   ],
+   "dir": [
+    0,
+    0,
+    -1
+   ]
+  }
+ ],
+ "wires": [
+  {
+   "id": "w_bat_sw",
+   "from": "battery.jst_rcy",
+   "to": "switch.in",
+   "awg": 22,
+   "kind": "power",
+   "slack_mm": 10
+  },
+  {
+   "id": "w_sw_esc",
+   "from": "switch.out",
+   "to": "esc.bat",
+   "awg": 22,
+   "kind": "power",
+   "slack_mm": 10
+  },
+  {
+   "id": "w_fr",
+   "from": "esc.m2",
+   "to": "motor_fr.terminals",
+   "awg": 26,
+   "kind": "motor",
+   "slack_mm": 10
+  },
+  {
+   "id": "w_rr",
+   "from": "esc.m2",
+   "to": "motor_rr.terminals",
+   "awg": 26,
+   "kind": "motor",
+   "slack_mm": 10
+  },
+  {
+   "id": "w_fl",
+   "from": "esc.m1",
+   "to": "motor_fl.terminals",
+   "awg": 26,
+   "kind": "motor",
+   "slack_mm": 10
+  },
+  {
+   "id": "w_rl",
+   "from": "esc.m1",
+   "to": "motor_rl.terminals",
+   "awg": 26,
+   "kind": "motor",
+   "slack_mm": 10
+  }
+ ],
+ "electronics": {
+  "failsafe": true,
+  "weapon_remote_disable": false,
+  "radio": "Malenki Nano, 2.4 GHz AFHDS 2A",
+  "cells": 2
+ },
+ "reference": [
+  {
+   "image": "reference/bzwroink.aws68.webp",
+   "mask": "reference/bzwroink.aws68_mask.png",
+   "view": "iso",
+   "approximate": true
+  },
+  {
+   "image": "reference/bzwroink..._and_li_llest_stoink_.aws65.webp",
+   "mask": "reference/bzwroink..._and_li_llest_stoink_.aws65_mask.png",
+   "view": "iso",
+   "approximate": true
+  }
+ ],
+ "renders": {
+  "dir": "renders",
+  "views": [
+   "iso.png",
+   "top.png"
+  ]
+ },
+ "claims": [
+  {
+   "id": "c_mass",
+   "text": "150 g or less",
+   "metric": "mass_total_g",
+   "op": "<=",
+   "value": 150
+  }
+ ]
+}
