@@ -1,9 +1,12 @@
-"""Bolt parts, one function per made part, all drawn in robot coordinates at rest (see params.py for the frame)."""
+"""Bolt parts, one function per made part, all drawn in robot coordinates at rest (see params.py for the frame).
+The tub comes from robot.cad.chassis; pods, prongs, arm wells and the two panels are this robot's own."""
 import math
 
 import build123d as bd
 
+from robot.cad.chassis import Chassis, Lid, MotorSeat, Plan, Post, Rails, ServoSeat, Shell, Stop
 from robot.cad.parts_lib import mirrored as left, plan_profile as plan, span
+from robot.shapes import pair
 
 from .params import *  # noqa: F401,F403
 from . import params as P
@@ -64,19 +67,27 @@ def _side():
     return wall - drop
 
 
-def _motor_bed():
-    """Side cheeks, outboard lip and can ribs that hold one gearmotor from below; the panel rib closes the top."""
-    x0, x1 = MOTOR_X - MOTOR_L / 2 + CAN_L / 2, LIP_X1
-    y0, y1 = AXLE_Y - MOTOR_W / 2 - FIT, AXLE_Y + MOTOR_W / 2 + FIT
-    bed = span(x0, x1, y0 - WALL, y1 + WALL, FLOOR_Z, AXLE_Z + MOTOR_H / 2 - RUN)
-    seat = span(x0 - EPS, x1 - LIP_T, y0, y1, AXLE_Z - MOTOR_H / 2 - FIT / 2, DECK_Z)
-    shaft = span(x1 - LIP_T - EPS, x1 + EPS, AXLE_Y - SHAFT_CLEAR_D / 2, AXLE_Y + SHAFT_CLEAR_D / 2,
-                 AXLE_Z - SHAFT_CLEAR_D / 2, DECK_Z)
-    bed = bed - seat - shaft
-    end = MOTOR_X - MOTOR_L / 2 - FIT / 2
-    for y in (y0 - WALL, AXLE_Y + STOP_IN_Y):
-        bed += span(end - STOP_T, end, y, y + y1 + WALL - AXLE_Y - STOP_IN_Y, FLOOR_Z, AXLE_Z + RUN)
-    return bed
+def _motor():
+    """Bed with side cheeks under the gearbox, an outboard lip and a stop behind the can; the panel rib closes the top."""
+    m = P.MOTOR
+    return MotorSeat("motor", m, MOTOR_X, AXLE_Y, AXLE_Z, ((MOTOR_BED_X, LIP_X1 - LIP_T),), WALL, FIT, FIT / 2, Stop.behind(m, STOP_T, RUN, FIT / 2),
+                     slot_gap=SHAFT_CLEAR_D / 2 - m.collar_r, grip=m.height - RUN, under=FIT / 2)
+
+
+# outline of the electronics bay: it steps in for the arm wells at the rear and for the wheel wells
+PLAN = Plan(((SLOT_X0, 0, 0), (SLOT_X0, LUG_WALL_Y, 0), (LIP_X1, LUG_WALL_Y, 0), (LIP_X1, WELL_Y1, 0),
+             (PANEL_OUT_X0, WELL_Y1, 0), (panel_out_x(FRONT_Y), FRONT_Y, 0)))
+FRONT_BOSS = (PANEL_SCREWS[1][0] - BOSS_D / 2, side_x(WELL_Y1), WELL_Y1, PANEL_SCREWS[1][1] + BOSS_D / 2 + WALL / 2)   # takes the front guard inserts and the outer panel insert
+CHASSIS = Chassis(
+    Shell(PLAN, WALL, BASE_Z, FLOOR_Z, LEDGE_Z, corner_r=0.0, notch_r=0.0,
+          posts=tuple(Post(k * x, y, BOSS_D / 2, min_gap=POST_GAP) for k in (-1, 1) for x, y in PANEL_SCREWS),
+          keep=(FRONT_BOSS, (-FRONT_BOSS[1], -FRONT_BOSS[0], *FRONT_BOSS[2:]))),
+    Lid(PLAN, LEDGE_Z, DECK_Z),
+    motors=(_motor(),),
+    bays=(Rails("battery", P.BATTERY.at(BAT_X, BAT_Y, FLOOR_Z + FIT / 2), WALL, BAT_H / 4, FIT, lap=BAT_L / 2 + FIT),
+          ServoSeat("servo", P.SERVO, (SERVO_X, SERVO_Y, SERVO_Z), (2 * WALL - FIT, 2 * WALL - FIT), SERVO_H, FIT, FIT, WALL - FIT)),
+    loose=(("receiver", P.ESC.at(ESC_X, ESC_Y, FLOOR_Z + FIT / 2)),),
+)
 
 
 def _outline_right():
@@ -85,18 +96,22 @@ def _outline_right():
             (PANEL_OUT_X0, WELL_Y1), (panel_out_x(FRONT_Y), FRONT_Y), (panel_out_x(FRONT_Y), TOE_Y), (0, TOE_Y)]
 
 
-def _walls():
-    """Rear, wheel-well and front walls of the right half."""
-    top = LEDGE_Z
-    x_in = SLOT_X0
-    parts = span(0, x_in, 0, WALL, FLOOR_Z, top)                                        # rear wall
-    parts += span(x_in - WALL, x_in, 0, LUG_WALL_Y + WALL, FLOOR_Z, top)                    # inner pivot ear
-    parts += span(x_in - WALL, LIP_X1, LUG_WALL_Y, LUG_WALL_Y + WALL, FLOOR_Z, top)     # lug well front
-    parts += span(LIP_X1 - LIP_T, LIP_X1, POD_Y1 - WALL, WELL_Y1, FLOOR_Z, AXLE_Z - SHAFT_CLEAR_D / 2)   # ties pod to body
-    parts += span(SLOT_X1, LIP_X1, POD_Y1 - WALL, LUG_WALL_Y + WALL, FLOOR_Z, DECK_Z)       # outer pivot ear, solid to the pod
-    parts += span(LIP_X1 - LIP_T, PANEL_OUT_X0, WELL_Y1, WELL_Y1 + WALL, FLOOR_Z, top)     # wheel well front
-    parts += span(0, panel_out_x(FRONT_Y), FRONT_Y - WALL, FRONT_Y, FLOOR_Z, top)          # front bulkhead
-    return parts
+def _pivot_ear():
+    """Outer pivot ear, solid to the pod."""
+    return span(SLOT_X1, LIP_X1, POD_Y1 - WALL, LUG_WALL_Y + WALL, FLOOR_Z, DECK_Z)
+
+
+def _outside():
+    """Everything the electronics bay is cut from."""
+    half = plan(_outline_right(), BASE_Z, FLOOR_Z) + _pivot_ear() + _pod() + _side()
+    return CHASSIS.shell.block() + both(half) - pair(_panel_rebate())
+
+
+def _over_sill():
+    """The wheel well is open above its sill, and above the motor's bed."""
+    x0, x1, y0, y1 = LIP_X1 - WALL, LIP_X1 + EPS, LUG_WALL_Y + WALL, WELL_Y1
+    bed = AXLE_Y + P.MOTOR.width / 2 + FIT + WALL
+    return span(x0, x1, y0, y1, AXLE_Z + P.MOTOR.height / 2 - RUN, DECK_Z) + span(x0, x1, bed, y1, SILL_Z, DECK_Z)
 
 
 def _arm_shelf():
@@ -119,64 +134,34 @@ def _panel_rebate():
                 LEDGE_Z, DECK_Z + EPS)
 
 
-def _front_boss():
-    """One block in the corner behind the wheel well: takes the front guard inserts and the outer panel insert."""
-    x, y = PANEL_SCREWS[1]
-    return span(x - BOSS_D / 2, side_x(WELL_Y1) - EPS, WELL_Y1, y + BOSS_D / 2 + WALL / 2, FLOOR_Z, LEDGE_Z)
-
-
 def _root_edges(body):
-    """Loaded inside corners of the right half, each named by a point on the edge."""
+    """Loaded inside corners, each named by a point on the edge."""
     x, y = PANEL_SCREWS[1]
     y1 = y + BOSS_D / 2 + WALL / 2
     mid = LEDGE_Z / 2
     spots = [(SLOT_X1, 0, BASE_Z + FLOOR_T / 2), (SLOT_X1, LUG_WALL_Y / 2, FLOOR_Z), (SLOT_X1, LUG_WALL_Y, PIVOT_Z / 2),
-             (LIP_X1, WELL_Y1, FLOOR_Z), (LIP_X1, POD_Y1, FLOOR_Z), 
+             (LIP_X1, WELL_Y1, FLOOR_Z), (LIP_X1, POD_Y1, FLOOR_Z),
              (x - BOSS_D / 2, WELL_Y1 + WALL, mid),
              (panel_out_x(y1) - WALL, y1, mid)]
     lines = body.edges().filter_by(bd.GeomType.LINE)
-    return [min(lines, key=lambda e: e.distance_to(bd.Vector(*p))) for p in spots]
+    return [min(lines, key=lambda e: e.distance_to(bd.Vector(k * x, y, z))) for x, y, z in spots for k in (1, -1)]
 
 
-def _right_half():
-    body = plan(_outline_right(), BASE_Z, FLOOR_Z) + _walls() + _pod() + _side() + _motor_bed() + _front_boss()
-    shelf, above = _arm_shelf()
-    body = (body - above) + shelf
-    body -= _panel_rebate()
+def _rounded(body):
+    """Fillets at the panel's outer seam and in the loaded corners."""
     y = (WELL_Y1 + PANEL_FRONT_OUT_Y) / 2
-    body = bd.fillet(body.edges().sort_by_distance((panel_out_x(y) + PANEL_GAP, y, LEDGE_Z))[0], ROOT_R)
-    body = bd.fillet(_root_edges(body), ROOT_R)
-    for x, y in PANEL_SCREWS:
-        body += z_cyl(BOSS_D, FLOOR_Z, LEDGE_Z, x, y)
-        body -= bd.Pos(x, y, LEDGE_Z) * insert_bore()
-    for y in GUARD_SCREW_Y:
-        for z in GUARD_SCREW_Z:
-            body -= bd.Pos(HALF_W, y, z) * bd.Rot(0, 90, 0) * insert_bore()
-    body -= x_cyl(PIVOT_D, SLOT_X0 - WALL - EPS, HALF_W + EPS, PIVOT_Y, PIVOT_Z)    # runs out through the pod: the pin's way out
+    for k in (1, -1):
+        body = bd.fillet(body.edges().sort_by_distance((k * (panel_out_x(y) + PANEL_GAP), y, LEDGE_Z))[0], ROOT_R)
+    return bd.fillet(_root_edges(body), ROOT_R)
+
+
+def _bores():
+    """Insert and pin bores of the right half."""
+    out = [bd.Pos(x, y, LEDGE_Z) * insert_bore() for x, y in PANEL_SCREWS]
+    out += [bd.Pos(HALF_W, y, z) * bd.Rot(0, 90, 0) * insert_bore() for y in GUARD_SCREW_Y for z in GUARD_SCREW_Z]
     deburr = bd.Cone((PIVOT_D + INSERT_LEAD) / 2, PIVOT_D / 2, INSERT_LEAD)
-    body -= bd.Pos(SLOT_X1 + INSERT_LEAD / 2, PIVOT_Y, PIVOT_Z) * bd.Rot(0, 90, 0) * deburr      # ear mouth facing the lug
-    return body
-
-
-def _battery_tray():
-    """Low fence round the pack; the right panel's rib presses it down."""
-    x0, x1, y0, y1 = BAT_X0 - FIT, BAT_X0 + BAT_W + FIT, BAT_Y0 - FIT, BAT_Y0 + BAT_L + FIT
-    z1 = FLOOR_Z + BAT_H / 4
-    return span(x0 - WALL, x1 + WALL, y0 - WALL, y1 + WALL, FLOOR_Z, z1) - span(x0, x1, y0, y1, FLOOR_Z, z1 + EPS)
-
-
-def _servo_mount():
-    """Two posts slotted for the servo ears: they take the horn thrust along X and the push along Y."""
-    ear_x = SERVO_X + SERVO_EAR_Z
-    y0, y1 = SERVO_Y - SERVO_L / 2 - FIT, SERVO_Y + SERVO_L / 2 + FIT
-    z1 = SERVO_Z + SERVO_H / 2
-    out = None
-    for a, b in ((y1, y1 + (SERVO_EAR_L - SERVO_L) / 2 + WALL), (SERVO_Y - SERVO_EAR_L / 2 - WALL, y0)):
-        post = span(ear_x - SERVO_EAR_T / 2 - 2 * WALL, ear_x + SERVO_EAR_T / 2 + 2 * WALL, a, b, FLOOR_Z, z1)
-        out = post if out is None else out + post
-    ear = span(ear_x - SERVO_EAR_T / 2 - FIT, ear_x + SERVO_EAR_T / 2 + FIT, SERVO_Y - SERVO_EAR_L / 2 - FIT,
-               SERVO_Y + SERVO_EAR_L / 2 + FIT, FLOOR_Z, DECK_Z)
-    return out - ear
+    return out + [x_cyl(PIVOT_D, SLOT_X0 - WALL - EPS, HALF_W + EPS, PIVOT_Y, PIVOT_Z),    # runs out through the pod: the pin's way out
+                  bd.Pos(SLOT_X1 + INSERT_LEAD / 2, PIVOT_Y, PIVOT_Z) * bd.Rot(0, 90, 0) * deburr]      # ear mouth facing the lug
 
 
 def _switch_tray():
@@ -195,8 +180,9 @@ def _switch_tray():
 
 
 def tub():
-    body = both(_right_half())
-    return body + _battery_tray() + _servo_mount() + _switch_tray()
+    shelf, above = _arm_shelf()
+    cuts = [half for c in (above, _over_sill(), *_bores()) for half in pair(c)]
+    return CHASSIS.tub([*pair(shelf), _switch_tray()], cuts, _outside(), finish=_rounded)
 
 
 # ----------------------------------------------------------------------------------------- panels
@@ -211,8 +197,8 @@ def _panel_outline():
 
 def _panel():
     plate = plan(_panel_outline(), LEDGE_Z, DECK_Z)
-    rib_x = MOTOR_X - MOTOR_L / 2 + CAN_L / 2
-    plate += span(rib_x - WALL, rib_x, AXLE_Y - MOTOR_W / 2, AXLE_Y + MOTOR_W / 2, AXLE_Z + MOTOR_H / 2 + FIT / 2, LEDGE_Z)
+    m = P.MOTOR
+    plate += span(MOTOR_BED_X - WALL, MOTOR_BED_X, AXLE_Y - m.width / 2, AXLE_Y + m.width / 2, AXLE_Z + m.height / 2 + FIT / 2, LEDGE_Z)
     for x, y in PANEL_SCREWS:
         plate -= z_cyl(M2_CLEAR, LEDGE_Z - EPS, DECK_Z + EPS, x, y)
     return plate
