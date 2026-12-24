@@ -54,7 +54,7 @@
    },
    "at": [
     0.0,
-    -17.6,
+    -18.3,
     21.25
    ],
    "rot": [
@@ -184,7 +184,7 @@
    "at": [
     0.0,
     10.7563,
-    0.0
+    1.2
    ],
    "rot": [
     0.0,
@@ -1799,6 +1799,50 @@
    "reason": "BBB ant switch housing seats snugly in the printed PLA switch tray under the CF deck with its lever protruding through the slot."
   }
  ],
+ "linkages": [
+  {
+   "a": "horn",
+   "b": "wedge",
+   "angles": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     3.041,
+     3.0
+    ],
+    [
+     5.959,
+     6.0
+    ],
+    [
+     8.786,
+     9.0
+    ],
+    [
+     11.549,
+     12.0
+    ],
+    [
+     14.273,
+     15.0
+    ],
+    [
+     16.98,
+     18.0
+    ],
+    [
+     19.694,
+     21.0
+    ],
+    [
+     22.437,
+     24.0
+    ]
+   ]
+  }
+ ],
  "allow_overlap": [
   {
    "a": "motor_l",
@@ -1835,12 +1879,6 @@
    "b": "tub",
    "max_depth_mm": 0.15,
    "reason": "hinge pin press-fit into the bulkhead lugs"
-  },
-  {
-   "a": "horn",
-   "b": "wedge",
-   "max_depth_mm": 1.3,
-   "reason": "the horn tip pushes the wedge's tail, so the two always move together; the sweep turns one with the other held still. tests/test_expandabot_classic.py turns both through the whole lift and measures the real gap"
   },
   {
    "a": "horn",

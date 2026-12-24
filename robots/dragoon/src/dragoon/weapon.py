@@ -31,7 +31,8 @@ def _web(cy, cz):
     windows = c * bd.Circle(P.RING_IN) - web
     holes = [bd.fillet(windows.vertices(), P.SPOKE_ROUND)]
     if P.TOOTH_RIB:
-        inner = bd.offset(bd.Polygon(*pts, align=None), -P.TOOTH_RIB) - bd.Circle(P.RING_R + P.RUN)
+        # the window follows the tooth without its barb (AWS76)
+        inner = bd.offset(bd.Polygon(*pts[:2], *pts[3:], align=None), -P.TOOTH_RIB) - bd.Circle(P.RING_R + P.RUN)
         holes += [c * bd.fillet(f.vertices(), P.RUN) for f in inner.faces() if f.area > P.HUB_R]
     for h in holes:
         disc -= h
@@ -98,6 +99,9 @@ def build_pod_motor():
 
 def build_cheek():
     c = _post(P.CHEEK_X0, P.CHEEK_X1, P.CHEEK_R)
+    # above the bevel the arm is as wide as its round head (AWS76)
+    y0, y1 = P.AXLE_Y - P.CHEEK_R, min(P.AXLE_Y + P.CHEEK_R, P.FRONT_Y)
+    c = one(c.fuse(slab(((y0, P.bevel_z(y0) + P.CHEEK_SIT), (y1, P.bevel_z(y1) + P.CHEEK_SIT), (y1, P.AXLE_Z), (y0, P.AXLE_Z)), P.CHEEK_X0, P.CHEEK_X1)))
     ax = (P.CHEEK_X0 - P.EPS, P.AXLE_Y, P.AXLE_Z)
     c = c.cut(rod(ax, (1, 0, 0), P.BEARING_OD / 2 + P.FIT / 4, P.BEARING_W))
     return one(c.cut(rod(ax, (1, 0, 0), P.SHAFT_R + P.RUN, 2 * P.CHEEK_X1)))
