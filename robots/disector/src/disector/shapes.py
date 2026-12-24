@@ -3,26 +3,21 @@
 from __future__ import annotations
 
 import math
+from functools import partial
 
 import build123d as bd
 
+from robot.shapes import for_side as mirrored, one, solid_box as span, solid_rod as rod  # noqa: F401
+
 from . import params as P
 
+solid = partial(one, clean="last")
 SIDES = (-1, 1)
 SLOPE_PLANE = bd.Plane(origin=(0, P.Y_TOP, P.Z_TOP), x_dir=(1, 0, 0), z_dir=(0, P.SL_Z, P.SL_Y))       # (x, s, n)
 
 
-def span(x, y, z):
-    """Box from (lo, hi) pairs."""
-    (x0, x1), (y0, y1), (z0, z1) = (sorted(v) for v in (x, y, z))
-    return bd.Solid.make_box(x1 - x0, y1 - y0, z1 - z0).moved(bd.Location((x0, y0, z0)))
-
-
-def rod(r, at, axis, length):
-    return bd.Solid.make_cylinder(r, length, bd.Plane(origin=at, z_dir=axis))
-
-
 def rod_x(r, x0, x1, y, z):
+    """Not solid_rod_x: its seam sits elsewhere, and the tub's fillets come out 0.03 % different."""
     x0, x1 = sorted((x0, x1))
     return rod(r, (x0, y, z), (1, 0, 0), x1 - x0)
 
@@ -69,14 +64,6 @@ def on_slope(x, s, n=0.0):
     return tuple(SLOPE_PLANE.from_local_coords(bd.Vector(x, s, n)))
 
 
-def solid(s):
-    """The one solid of a boolean result (loud when a part fell apart)."""
-    out = s.solids()
-    if len(out) != 1:
-        raise ValueError(f"expected one solid, got {len(out)} (volumes {[round(o.volume, 2) for o in out]})")
-    return out[0].clean()
-
-
 def cove(corner, u, v, move, r):
     """Round filler of an inside corner at `corner` between the face directions u and v, swept along `move`."""
     c, u, v = bd.Vector(corner), bd.Vector(u).normalized(), bd.Vector(v).normalized()
@@ -85,11 +72,6 @@ def cove(corner, u, v, move, r):
     mid = c + (u + v).normalized() * (r / math.sin(half) - r)
     wire = bd.Wire([bd.Edge.make_line(c, a), bd.Edge.make_three_point_arc(a, mid, b), bd.Edge.make_line(b, c)])
     return bd.Solid.extrude(bd.Face(wire), bd.Vector(move))
-
-
-def mirrored(s, side):
-    """Parts are drawn on the right; side -1 gives the left one."""
-    return s if side > 0 else s.mirror(bd.Plane.YZ)
 
 
 def ring(r, n, phase):
