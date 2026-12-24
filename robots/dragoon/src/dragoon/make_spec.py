@@ -98,15 +98,15 @@ def _parts():
                       "supported_both_ends": True, "teeth": 1}),
         _made("wbearing", "bearing", "steel", "cots", P.STEEL, "MR85ZZ in the cheek", (P.CHEEK_X0 + P.BEARING_W / 2, P.AXLE_Y, P.AXLE_Z),
               stock="MR85ZZ 5 x 8 x 2.5"),
-        _bought("battery", "battery", "lipo_2s_450", (P.BAT_X, P.BAT_Y, P.BAT_Z), (0, 0, 180), retained="pocket"),
-        _bought("rx", "esc", "malenki_nano", (P.RX_X, P.BOARD_Y, P.RX_Z), (90, 0, 90), retained="pocket"),
-        _bought("wesc", "esc", "bbb_ant_esc", (P.ESC_X, P.BOARD_Y, P.ESC_Z), (90, 0, -90), retained="pocket"),
+        _bought("battery", "battery", P.BATTERY, (P.BAT_X, P.BAT_Y, P.BAT_Z), P.PACK.spec_rot, retained="pocket"),
+        _bought("rx", "esc", P.RECEIVER, (P.RX_X, P.BOARD_Y, P.RX_Z), (90, 0, 90), retained="pocket"),
+        _bought("wesc", "esc", P.WEAPON_ESC, (P.ESC_X, P.BOARD_Y, P.ESC_Z), (90, 0, -90), retained="pocket"),
         _bought("switch", "switch", "switch_bbb_ant_rvrn2", (0, P.REAR_Y + P.SWITCH_SEAT, P.SWITCH_Z), (90, 0, 0),
                 tool_free=True, marked=True, label="power slide switch in the rear wall"),
     ]
     for n, s, turn in (("l", -1, 180), ("r", 1, 0)):
         parts += [
-            _bought(f"motor_{n}", "motor", "n10_2200rpm_6v", (s * P.MOTOR_X, P.WHEEL_Y, P.WHEEL_R), (0, 0, turn)),
+            _bought(f"motor_{n}", "motor", P.MOTOR, (s * P.MOTOR_X, P.WHEEL_Y, P.WHEEL_R), P.MOT.spec_rot(s)),
             *_wheel(n, (s * P.WHEEL_X, P.WHEEL_Y, P.WHEEL_R), [0, 0, turn]),
             _made(f"front_pod_{n}", "wedge", "nylon" if P.FRONT == "ledge" else "pa_cf", "fdm", P.BLACK, POD_LABEL[P.FRONT], print_orientation="-y",
                   sharp_corners_ok="ribs and webs are rounded in the CAD; what stays square are the hex nut pockets, the fork slot and a few short corners where the thin floor wall meets the plate"),
@@ -174,7 +174,7 @@ def _wires():
     outside = P.POD_X0 - P.HOLD_W
     loop = [(lx, ly, P.DECK_Z + P.HOLD_W), (outside, behind, P.AXLE_Z), (P.STATOR_X, P.AXLE_Y - P.LEAD_R, P.AXLE_Z)]
     inside = (
-        ("w_bat", "battery.xt30", "switch.in", P.AWG_POWER, "power"),
+        ("w_bat", f"battery.{P.PACK.port}", "switch.in", P.AWG_POWER, "power"),
         ("w_sw_rx", "switch.out", "rx.bat", P.AWG_RX, "power"),
         ("w_sw_wesc", "switch.out", "wesc.bat", P.AWG_POWER, "power"),
         ("w_ml", "rx.m2", "motor_l.terminals", P.AWG_DRIVE, "motor"),
