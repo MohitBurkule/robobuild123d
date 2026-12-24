@@ -177,7 +177,7 @@ def _tub_corner():
 
 
 def _fork_body():
-    """Corner module: front plate, side wrap, screw block, buttress and the fork itself, one print."""
+    """Corner module: front plate, side wrap, screw block and the flare at the fork's root, one print. The fork bolts on."""
     f = P.FORK_FACE - P.FLANGE_T
     solid = box(P.FORK_IN, P.FORK_SIDE, P.TUB_FRONT, f, P.FORK_Z0, P.FORK_Z1)
     solid += box(P.TUB_HALF_W, P.FORK_SIDE, P.FORK_SIDE_Y0, f, P.FORK_Z0, P.FORK_Z1)
