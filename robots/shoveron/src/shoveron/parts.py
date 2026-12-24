@@ -312,7 +312,7 @@ def cover():
         p -= both(rod_z(P.M2_CLEAR / 2, 0, BIG, x, y) + bd.Pos(0, 0, cover_seat(x, y)) * counterbore(HEAD_POCKET_R, BIG, x, y))
     p = one(p - rod_x(P.PIN_ACCESS_R, -BIG, BIG, P.PIVOT_Y, P.PIVOT_Z))
     # head pockets open on a slope: break the thin downhill side of their mouths
-    for x, y in P.COVER_SCREWS:
+    for x, y in P.COVER_SCREWS[:1]:                       # the rear pair opens on the flatter part
         for s in (1, -1):
             mouth = [e for e in p.edges() if e.geom_type not in (bd.GeomType.CIRCLE, bd.GeomType.LINE)
                      and math.dist((e.center().X, e.center().Y), (s * x, y)) < 2 * HEAD_POCKET_R and e.center().Z > cover_seat(x, y) + EPS]
@@ -337,12 +337,12 @@ def _corbel(x0, y0, y1, top, lip=P.INSERT_L + 2.4):
     return block & under_rim()
 
 
-def _tray(size, y, h):
-    """Low rib frame round a flat part on the floor, open at its corners."""
+def _tray(size, y, h, past=-3.0):
+    """Low rib frame round a flat part on the floor, open at its corners; the side ribs end `past` the part's ends."""
     lx, ly = size[0] / 2 + 0.3, size[1] / 2 + 0.3
     t, z0, z1 = P.TRAY_T, P.FLOOR_Z - P.FLOOR_T / 2, P.FLOOR_Z + h
     gap = 3.0
-    a = box(lx, lx + t, y - ly + gap, y + ly - gap, z0, z1)
+    a = box(lx, lx + t, y - ly - past, y + ly + past, z0, z1)
     b = box(-lx + 2 * gap, lx - 2 * gap, ly, ly + t, z0, z1)
     return both(a) + bd.Pos(0, y, 0) * (b + bd.mirror(b, bd.Plane.XZ))
 
@@ -399,7 +399,7 @@ def chassis():
     sw_y, sw_z = P.SWITCH_YZ
     sl, sh = (v / 2 + P.SLEEVE_T for v in P.SWITCH_SIZE[:2])
     p += _corbel(P.IN_X - P.WALL, sw_y - sl, sw_y + sl, sw_z + sh, 2 * sh)
-    p += _tray(P.BATTERY_SIZE, P.BATTERY_Y, P.TRAY_H) + _tray(P.ESC_SIZE, P.ESC_Y, P.TRAY_H)
+    p += _tray(P.BATTERY_SIZE, P.BATTERY_Y, P.TRAY_H, EPS) + _tray(P.ESC_SIZE, P.ESC_Y, P.TRAY_H)
     shaft_r = P.SHAFT_D / 2 + P.SHAFT_ROOM
     slot = box(P.IN_X - P.MOTOR_GAP, P.HALF_W + EPS, P.REAR_AXLE_Y - shaft_r, P.REAR_AXLE_Y + shaft_r, P.REAR_AXLE_Z - shaft_r, P.REAR_H + EPS)
     slot = slot.fillet(shaft_r - P.PRESS, slot.edges().filter_by(bd.Axis.X).group_by(bd.Axis.Z)[0])
@@ -449,6 +449,7 @@ def pod():
     p &= yz([(0, z0), *P.POD_TOP_LINE, (P.POD_TOP_LINE[-1][0], z0)], 0, BIG)
     p &= below((0, 0, z0), (0, 1, P.BLOCK_LEAN))
     p = one(p)
+    p = soften(p, P.R_UP, P.R_FLOOR, lambda e: abs(e.center().Y - P.BLOCK_REAR_Y) > EPS)       # block's rear corner first, while its ends are plain
     mids = [(e, e.position_at(0.5)) for e in p.edges()]
     rim = [e for e, m in mids if m.X > P.AXLE_HEAD_X and m.Y > P.POD_TOP_LINE[1][0] and abs(m.Z - P.BLOCK_TOP) < EPS]
     p = fillet(p, rim, P.POD_RIM_R) or p
@@ -457,17 +458,18 @@ def pod():
     face, far = wx + P.POST_R, P.PAD_HALF + (P.POST_R * 2) / P.PAD_TAPER
     plan = bd.Polygon((face, wy - P.PAD_HALF), (face, wy + P.PAD_HALF), (face - P.POST_R * 2, wy + far), (face - P.POST_R * 2, wy - far), align=None)
     boss = bd.extrude(plan, amount=BIG, dir=(0, 0, 1)) & below((face, wy, top), (P.PAD_STEEP, 0, 1))
-    boss = (boss & box(-BIG, BIG, -BIG, BIG, P.TONGUE_TOP, BIG) & yz([(0, z0), *P.POD_TOP_LINE, (P.POD_TOP_LINE[-1][0], z0)], 0, BIG)) - inner
+    boss = (boss & box(-BIG, BIG, -BIG, BIG, z0, BIG) & yz([(0, z0), *P.POD_TOP_LINE, (P.POD_TOP_LINE[-1][0], z0)], 0, BIG)) - inner
     r = P.POST_R + P.WAIST_ROOM
-    p = p - box(0, BIG, wy - r, wy + r, 0, P.TONGUE_TOP) + boss
+    notch = box(0, BIG, wy - r, wy + r, 0, P.TONGUE_TOP)
+    p = p + boss - notch.fillet(P.R_UP, notch.edges().filter_by(bd.Axis.X).group_by(bd.Axis.Z)[-1])
     fx0, fx1 = P.BLOCK_FOOT_X
     p = soft(p)
     front = P.BLOCK_FOOT_Y1 + P.FIT
-    foot = box(P.FORK_X, P.SHELL_X, P.CHASSIS_FRONT_Y - P.WALL, front, 0, P.TONGUE_TOP)
-    corner = [e for e in foot.edges() if e.center().X > P.SHELL_X - EPS and e.center().Z > EPS and e.center().Y > P.CHASSIS_FRONT_Y - P.WALL + EPS]
+    foot = box(P.FORK_X, P.SHELL_X, P.BLOCK_REAR_Y - P.R_UP, front, 0, P.TONGUE_TOP)
+    corner = [e for e in foot.edges() if e.center().X > P.SHELL_X - EPS and e.center().Z > EPS and e.center().Y > P.BLOCK_REAR_Y + EPS]
     corner += foot.edges().filter_by(bd.Axis.X).group_by(bd.Axis.Y)[-1].group_by(bd.Axis.Z)[-1]
     p -= foot.fillet(P.R_UP, corner)
-    root = box(0, P.SHELL_X, P.CHASSIS_FRONT_Y - P.WALL, P.FOOT_ROOT_Y + P.CORNER_GAP, 0, P.TONGUE_TOP)
+    root = box(0, P.BLOCK_FOOT_X[0], P.CHASSIS_FRONT_Y - P.WALL, P.FOOT_ROOT_Y + P.CORNER_GAP, 0, P.TONGUE_TOP)
     p -= root.fillet(P.R_UP, root.edges().filter_by(bd.Axis.X).group_by(bd.Axis.Y)[-1].group_by(bd.Axis.Z)[-1])
     a = math.radians(P.HOLE2_DEG)
     out = (math.cos(a), math.sin(a), 0)

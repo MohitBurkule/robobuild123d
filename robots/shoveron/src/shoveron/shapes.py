@@ -4,6 +4,7 @@ import math
 import build123d as bd
 
 EPS = 0.5
+SPLIT_TOL = 0.003       # volume integrals of spline faces are only this exact
 BIG = 150.0
 C, LO = bd.Align.CENTER, bd.Align.MIN
 PROBE = 0.05
@@ -139,7 +140,7 @@ def sound(p):
     above, under = p & half, p - half
     if above is None or not under.is_valid:
         return False
-    return abs(sum(s.volume for s in above.solids()) + under.volume - p.volume) < 1
+    return abs(sum(s.volume for s in above.solids()) + under.volume - p.volume) < SPLIT_TOL * p.volume
 
 
 def fillet(p, edges, r):

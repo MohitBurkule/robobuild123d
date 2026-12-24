@@ -152,7 +152,7 @@ HORN_X0, HORN_T = SERVO_FACE + 0.2, 2.4
 HORN_R, HORN_L = 3.2, 6.0                       # aluminium servo arm with a tapped M1.6 hole
 HORN_SCREW, HORN_TAP, HORN_CLEAR = 1.6, 1.25, 1.8  # STD
 LEG_X0 = HORN_X0 + HORN_T                       # right leg, screwed flat on the servo arm
-LEG_X1 = LEG_X0 + 2.0
+LEG_X1 = LEG_X0 + 1.6
 LEFT_LEG = (-15.7, -13.5)                       # left leg, on the pivot pin
 LEG_R = 5.0
 LEG_REAR_Y, LEG_FRONT_Y = -72.0, -59.0          # where the legs meet the arm skin
@@ -198,7 +198,7 @@ FORK_REAR_Y = CHASSIS_FRONT_Y + 0.3             # fork ends butt on the front wa
 CHASSIS_NOSE_H, CHASSIS_FRONT_H = 6.0, 13.0     # under the arm, beside it
 
 # --- feet that carry the pods, and their screws from below
-BLOCK_FOOT_X = (FORK_X + FORK_T / 2 + 0.6, 40.7)
+BLOCK_FOOT_X = (FORK_X + FORK_T / 2 + 0.6, 40.4)
 FOOT_ROOT_Y = -9.6                              # behind the fork's step the foot is as wide as the block
 FOOT_ROOT_X = 32.5                              # inboard of the front tyre
 FOOT_TYRE_Y = FRONT_AXLE_Y + math.sqrt((FRONT_D / 2) ** 2 - (FRONT_AXLE_Z - TONGUE_TOP) ** 2) + RUN
@@ -228,7 +228,7 @@ M2_TAP = 1.6
 SHALLOW = 38.0                                  # RULE: corners turning less than 45 degrees need no fillet
 R_UP, R_FLOOR = 1.25, 1.1                       # RULE: loaded printed inside corners r >= 1
 EAR_BOSS_L = 5.6                                # thread length for the servo's ear screws
-WAIST_ROOM = 0.8                                # room in the guard round the waist foot
+WAIST_ROOM = 1.0                                # room in the guard round the waist foot
 CSK_D = 4.4                                     # flush countersunk heads in the 2 mm feet
 PIN_ACCESS_R = PIN_HEAD_D / 2 + 0.3             # holes in line with the pivot: pin and horn screw go in through them
 COWL_Y, COWL_TOP = -86.9, PIVOT_Z + SERVO_W / 2  # rear wall behind the servo

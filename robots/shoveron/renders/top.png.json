@@ -1,6 +1,6 @@
 {
  "spec": "/home/user/robobuild123d/robots/shoveron/spec.json",
- "rendered_at": 1798069124.943947,
+ "rendered_at": 1798074190.6103337,
  "bodies": [
   "chassis",
   "cover",
@@ -21,7 +21,7 @@
   "wheel_f_r",
   "belt_r",
   "motor_r",
-  "nut_axle_r",
+  "ins_axle_r",
   "ins_block_r",
   "ins_waist_r",
   "pod_l",
@@ -33,7 +33,7 @@
   "wheel_f_l",
   "belt_l",
   "motor_l",
-  "nut_axle_l",
+  "ins_axle_l",
   "ins_block_l",
   "ins_waist_l",
   "servo",
@@ -68,7 +68,8 @@
   "scr_bracket_3",
   "scr_servo_0",
   "scr_servo_1",
-  "scr_horn"
+  "scr_horn",
+  "scr_horn_tip"
  ],
  "wires": {
   "w_bat_sw": {
@@ -80,14 +81,14 @@
    "to": [
     25.9,
     -59.5,
-    24.5
+    22.5
    ]
   },
   "w_sw_esc": {
    "from": [
     25.9,
     -51.5,
-    24.5
+    22.5
    ],
    "to": [
     -11.5,
@@ -102,7 +103,7 @@
     6.0
    ],
    "to": [
-    4.85,
+    4.1,
     -88.0,
     17.8
    ]
@@ -114,7 +115,7 @@
     6.0
    ],
    "to": [
-    -4.85,
+    -4.1,
     -88.0,
     17.8
    ]

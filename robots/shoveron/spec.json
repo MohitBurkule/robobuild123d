@@ -1989,7 +1989,7 @@
    "designation": "M2x8",
    "material": "steel",
    "at": [
-    16.95,
+    16.55,
     -75.0,
     29.6
    ],
@@ -2017,7 +2017,7 @@
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
-    "grip": 4.6,
+    "grip": 4.2,
     "pilot_d": 1.6
    },
    "rotates_with": "shovel",
@@ -2031,7 +2031,7 @@
    "designation": "M1.6x4",
    "material": "steel",
    "at": [
-    16.95,
+    16.55,
     -70.824,
     33.9082
    ],
@@ -2058,7 +2058,7 @@
     "head_std": "ISO 7380-1",
     "head_dk": 3.0,
     "head_k": 1.6,
-    "grip": 2.0,
+    "grip": 1.6,
     "pilot_d": 1.25
    },
    "rotates_with": "shovel",
