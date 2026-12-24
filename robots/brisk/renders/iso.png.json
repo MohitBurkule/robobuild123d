@@ -1,85 +1,103 @@
 {
- "spec": "/tmp/wt-brisk/robots/brisk/spec.json",
- "rendered_at": 1797515502.9583485,
+ "spec": "/home/user/robobuild123d/robots/brisk/spec.json",
+ "rendered_at": 1798071694.978997,
  "bodies": [
-  "chassis",
-  "wheel_l0",
-  "wheel_r0",
+  "tub",
   "lid",
+  "tray",
   "flipper",
-  "wedge_plate",
-  "dt_hub_wheel_l0",
-  "dt_hub_wheel_r0",
-  "dm_wheel_l0",
-  "dm_wheel_r0",
-  "el_battery",
-  "el_esc",
-  "el_switch",
-  "wa_act",
-  "fs_look_lid_0",
-  "fs_look_lid_1",
-  "fs_look_lid_2",
-  "fs_look_lid_3"
+  "bracket",
+  "arm",
+  "link",
+  "servo",
+  "motor_r",
+  "hub_rear_r",
+  "wheel_rear_r",
+  "hub_front_r",
+  "wheel_front_r",
+  "axle_r",
+  "belt_r",
+  "motor_l",
+  "hub_rear_l",
+  "wheel_rear_l",
+  "hub_front_l",
+  "wheel_front_l",
+  "axle_l",
+  "belt_l",
+  "battery",
+  "rx_esc",
+  "switch",
+  "pivot_lid",
+  "pivot_link",
+  "pivot_arm",
+  "plate_r0",
+  "plate_l0",
+  "plate_r1",
+  "plate_l1",
+  "lid_r",
+  "lid_l",
+  "lid_side_r",
+  "horn_screw"
  ],
  "wires": {
   "w_bat_sw": {
    "from": [
-    6.5,
-    -0.49999999999999933,
-    -2.5
+    -5.5,
+    -13.5,
+    19.65
    ],
    "to": [
-    -3.5,
-    -15.5,
-    -3.0
+    -18.0,
+    -24.7,
+    8.0
    ]
   },
   "w_sw_esc": {
    "from": [
-    4.5,
-    -15.5,
-    -3.0
+    -10.0,
+    -24.7,
+    8.0
    ],
    "to": [
-    -15.5,
-    -5.5,
-    11.5
+    -12.0,
+    14.600000000000001,
+    5.65
    ]
   },
-  "w_m1": {
+  "w_m_l": {
    "from": [
-    16.5,
-    6.5,
-    11.5
+    -12.0,
+    22.6,
+    5.65
    ],
    "to": [
-    12.5,
-    -30.0,
-    0.0
+    -7.6,
+    -15.000000000000002,
+    8.4
    ]
   },
-  "w_m2": {
+  "w_m_r": {
    "from": [
-    -15.5,
-    6.5,
-    11.5
+    11.0,
+    22.6,
+    5.65
    ],
    "to": [
-    -12.5,
-    -30.0,
-    0.0
+    7.6,
+    -15.0,
+    8.4
    ]
   },
-  "w_sig_wpn": {
+  "w_servo": {
    "from": [
-    16.5,
-    -5.5,
-    11.5
+    11.0,
+    14.600000000000001,
+    5.65
    ],
    "to": [
-    12.35,
-    -39.5,
-    13.5
+    14.2,
+    0.1999999999999993,
+    19.6
    ]
   }
  }

@@ -1,5 +1,7 @@
 # Brisk: full rebuild description from reference photos
 
+> Written from the photos before the rebuild. The hinge, wheel count and inside parts below are partly wrong: see STRUGGLES.md and src/brisk/params.py.
+
 Source photos:
 - `robots/brisk/reference/brisk.aws76.webp` (**primary**, cut out onto white, sharp): AWS 76. **Front-right three-quarter**, camera about 30–35° above the floor and about 40° to the right of the nose. The big orange flipper plate fills the right two-thirds of the image; the robot's **right** side (with a wheel inside an open side pocket) is on the image left; the grey top lid and the lime-green actuator link are at the top.
 - `robots/brisk/reference/brisk.aws78.webp`: AWS 78. A **tiny** image (247 × 205 px), dark, **front-left** (`REFERENCE.json`), cut out onto black. It shows the same orange plate, slot, lime link and grey lid, and a small notch at the front edge. It adds almost no detail; it confirms that the design was unchanged.
