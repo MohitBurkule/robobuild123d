@@ -10,6 +10,8 @@ One photo exists (`reference/blue-terror.aws72.webp`). `src/blue_terror/params.p
 
 **Clear and green.** Lid and scoop are clear polycarbonate. The green in the photo is the floor seen through them and mirrored in the black wheel faces; the wheels are black.
 
+**Scoop brackets.** Two plain blue triangles in front of the tub, the same width from top to foot, two screws each. The photo shows them through the clear scoop with nothing beside their feet. `renders/front_right.png` is the model from the photo's side with lid and scoop drawn see-through.
+
 **Not visible, chosen here:** motors (four N10 gearmotors, middle and rear axles), the front wheels running free on screws (the battery takes their motors' place), receiver / speed controller, belly switch, wiring, rear face and belly, the bridge that holds the middle motors down, hollows in the lugs and posts for weight. The scoop sheet is 2 mm so that its lip holds the 300 N hit of the verifier.
 
 `DESCRIPTION.md` is an older text made before this solve. Where the two differ, this file is right.

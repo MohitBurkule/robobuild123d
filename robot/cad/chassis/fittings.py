@@ -3,14 +3,14 @@ and gives plain boxes (`Box3`), so that one can be tested against, and give way 
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import build123d as bd
 
 from robot.cad.bay import Box3, Face
 from robot.shapes import box, rod_x
 
-from .bought import Gearmotor, Servo
+from .bought import FAR, Gearmotor, Servo
 from .plan import SAME
 from .shell import OPEN, Lid
 
@@ -88,6 +88,10 @@ class Bay:
         """Cutters for the way out."""
         return [swept_up(b, top) for b in self.boxes().values()]
 
+    def cuts(self, bottom: float, floor: float) -> list:
+        """What goes through the tub's outside."""
+        return []
+
 
 @dataclass(frozen=True)
 class Cradle(Bay):
@@ -152,8 +156,9 @@ class Rails(Bay):
 
 @dataclass(frozen=True)
 class Strap(Bay):
-    """A part that lies on the floor under a cable tie along X, which goes through two slots in the floor. `half` is half
-    the tie's width, `t` its thickness with play, `out` how far beside the part it goes down; `at` moves it along Y."""
+    """A part that lies on the floor under a cable tie along X (or along Y with `axis` 1), which goes through two slots in the
+    floor. `half` is half the tie's width, `t` its thickness with play, `out` how far beside the part it goes down; `at` moves
+    it along the part."""
 
     name: str
     body: Box3
@@ -163,14 +168,58 @@ class Strap(Bay):
     gap: float = 0.0
     stops: tuple = ()
     at: float = 0.0
+    axis: int = 0
 
     def blocks(self, floor: float) -> list[Box3]:
         return [s.block(self.body, floor) for s in self.stops]
 
     def cuts(self, bottom: float, floor: float) -> list:
-        y, (x0, _, _), (x1, _, _) = self.body.center[1] + self.at, self.body.lo, self.body.hi
-        return [box(x, x + s * self.t, y - self.half, y + self.half, bottom - OPEN, floor + OPEN)
-                for s, x in ((-1, x0 - self.out), (1, x1 + self.out))]
+        a, z = self.axis, (bottom - OPEN, floor + OPEN)
+        mid = self.body.center[1 - a] + self.at
+        across, out = (mid - self.half, mid + self.half), []
+        for s, edge in ((-1, self.body.lo[a] - self.out), (1, self.body.hi[a] + self.out)):
+            along = (edge, edge + s * self.t)
+            out.append(span(*(across + along if a else along + across), *z).solid())
+        return out
+
+
+@dataclass(frozen=True)
+class Window(Bay):
+    """A part held by the fitting `of` that slides out through a window in the side wall at `face` ("+x", "-x") instead of lifting
+    out, so what stands over it may stay. The window is `side` wider at each end and `over` higher above and below."""
+
+    of: Bay
+    face: str
+    side: float
+    over: float
+
+    @property
+    def name(self) -> str:
+        return self.of.name
+
+    @property
+    def gap(self) -> float:
+        return self.of.gap
+
+    def boxes(self) -> dict[str, Box3]:
+        return self.of.boxes()
+
+    def blocks(self, floor: float) -> list[Box3]:
+        return self.of.blocks(floor)
+
+    def ways(self, top: float) -> list:
+        return []
+
+    @property
+    def way(self) -> Box3:
+        """From the middle of the part out through the wall."""
+        face, body = Face.parse(self.face), self.of.body
+        (_, y0, z0), (_, y1, z1) = body.lo, body.hi
+        out = body.with_coord(face.opposite, body.center[face.axis]).extended(face, FAR)
+        return Box3((out.lo[0], y0 - self.side, z0 - self.over), (out.hi[0], y1 + self.side, z1 + self.over))
+
+    def cuts(self, bottom: float, floor: float) -> list:
+        return [self.way.solid(), *self.of.cuts(bottom, floor)]
 
 
 @dataclass(frozen=True)
@@ -219,13 +268,15 @@ class ServoSeat(Bay):
 
 @dataclass(frozen=True)
 class Placed:
-    """Right-hand gearmotor across the robot, its shaft towards the side wall."""
+    """Right-hand gearmotor across the robot, its shaft towards the side wall. `sides`: the right (1) and the left (-1) one;
+    name one side only where the two motors do not sit opposite each other."""
 
     name: str
     motor: Gearmotor
     x: float                # the motor's own origin
     y: float
     z: float                # shaft axis
+    sides: tuple = field(default=(1, -1), kw_only=True)
 
     @staticmethod
     def x_at_wall(motor: Gearmotor, outside: float, skin: float, slip: float) -> float:
@@ -327,20 +378,21 @@ class Clamp:
     """What the lid adds over a motor: a rib on its back if there is room, a finger behind the can between the solder tabs,
     and a tab that closes the shaft slot."""
 
-    t: float                # finger
+    t: float                # finger; 0 leaves it out, for a motor that a `Stop` on the floor holds
     half: float             # half width of finger and rib
     reach: float = 0.0      # how far below the shaft axis the finger goes, as a share of the motor's height
     min_rib: float = 0.5    # mm: with less room than this over the motor, the lid itself holds it
+    over: float | None = None       # room between the tab and the shaft's collar; default the seat's `gap`
 
     def blocks(self, seat: MotorSeat, lid: Lid, outside: float) -> list[Box3]:
         m, body, slip = seat.motor, seat.body, max(seat.slip, ROOT / 2)
-        half = min(self.half, m.tab_gap / 2 - seat.gap)
+        half = min(self.half, m.tab_gap / 2 - seat.gap) if self.t else self.half
         y0, y1, back = seat.y - half, seat.y + half, body.lo[0] - slip
-        out = [span(back - self.t, back, y0, y1, seat.z - self.reach * m.height, lid.root)]
+        out = [span(back - self.t, back, y0, y1, seat.z - self.reach * m.height, lid.root)] if self.t else []
         if lid.bottom - body.hi[2] >= self.min_rib:
             out.append(span(back - self.t, max(b for _, b in seat.ribs), y0, y1, body.hi[2] + slip, lid.root))
         w = seat.slot_half - slip
-        tab = span(body.hi[0] + 2 * slip, outside - slip, seat.y - w, seat.y + w, seat.z + m.collar_r + seat.gap, lid.root)
+        tab = span(body.hi[0] + 2 * slip, outside - slip, seat.y - w, seat.y + w, seat.z + m.collar_r + (seat.gap if self.over is None else self.over), lid.root)
         return [*out, tab]
 
 
