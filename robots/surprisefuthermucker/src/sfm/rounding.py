@@ -45,7 +45,69 @@ def _corner_edges(solid, inside):
 
 
 GROW = 2 ** 0.5 - 1                     # a square corner clears a round of radius r once it stands GROW * r off the edge
+STEP = 0.1                              # sampling along an edge
 REFUSED = []                            # inside corners the kernel would not round, for inspection
+
+
+def _cove(a, b, n1, n2, r):
+    """Quarter-round filler from a to b along the corner of two square faces."""
+    plane = bd.Plane(origin=a, x_dir=n1, z_dir=(b - a))
+    turn = 1 if plane.y_dir.dot(n2) > 0 else -1      # the box stops where the round runs out into each face
+    square = bd.Solid.make_box(r, r, (b - a).length).moved(bd.Location((0, 0 if turn > 0 else -r, 0)))
+    round_ = bd.Solid.make_cylinder(r, (b - a).length).moved(bd.Location((r, turn * r, 0)))
+    return square.cut(round_).moved(plane.location).solids()
+
+
+def _held(edge, n1, n2, r, inside):
+    """(a, b) of the longest stretch of the edge where both faces are wide enough to carry a round of radius r, or None."""
+    best, run = [], []
+    n = int(edge.length / STEP) + 4
+    for i in range(n + 1):
+        p = edge.position_at(i / n)
+        run = run + [p] if inside(p + n1 * r - n2 * EPS) and inside(p + n2 * r - n1 * EPS) else []
+        best = max(best, run, key=len)
+    return (best[0], best[-1]) if len(best) > 2 else None
+
+
+def _filled(solid, k, r, clear):
+    """Second way for a corner the kernel would not fillet: fuse a quarter-round filler in (as robots/auger_the_top does)."""
+    inside = _probe(solid)
+    for edge, n1, n2 in _corner_edges(solid, inside):
+        if edge.distance_to(bd.Vector(*k)) > EPS / 4 or edge.geom_type != bd.GeomType.LINE or abs(n1.dot(n2)) > EPS:
+            continue
+        ends = _held(edge, n1, n2, r, inside)
+        if ends:
+            out = solid.fuse(*_cove(*ends, n1, n2, r)).clean()
+            if out.is_valid and len(out.solids()) == 1:
+                return out.solids()[0]
+    REFUSED.append(k)
+    return solid
+
+
+def _blocked(edge, n1, n2, r, clear):
+    """True when the round would grow into one of the bodies in `clear`."""
+    if edge.geom_type == bd.GeomType.LINE and abs(n1.dot(n2)) < EPS:
+        return any(q.distance_to(c) < EPS for q in _cove(edge @ 0, edge @ 1, n1, n2, r) for c in clear)
+    return any(edge.distance_to(c) < GROW * r for c in clear)
+
+
+def _smooth(a, b):
+    """True when two edges run into each other without a kink: a fillet on one then runs on along the other."""
+    for s in (0, 1):
+        for t in (0, 1):
+            if (a @ s - b @ t).length < EPS / 4 and abs((a % s).dot(b % t)) > 1 - EPS / 10:
+                return True
+    return False
+
+
+def _chained(edges, seeds):
+    """The edges a fillet on any of `seeds` would run along."""
+    reached, rest = list(seeds), [e for e in edges if e not in seeds]
+    for a in reached:                                    # grows while it is walked
+        hit = [b for b in rest if _smooth(a, b)]
+        reached += hit
+        rest = [b for b in rest if b not in hit]
+    return reached
 
 
 def _survives(body, r, edges):
@@ -70,20 +132,24 @@ def round_inside(solid, r, clear=()):
     def key(edge):
         return tuple(edge @ 0.5)
 
-    def run(body, keys):
+    def run(body, keys, refused):
         now = [e for e in body.edges() if any(e.distance_to(bd.Vector(*k)) < EPS / 4 for k in keys)]
         if not now:
             return body
         if _survives(body, r, now):
             return body.fillet(r, now).solids()[0]
         if len(keys) == 1:
-            REFUSED.append(keys[0])
+            refused.append(keys[0])
             return body
         half = len(keys) // 2
-        return run(run(body, keys[:half]), keys[half:])
+        return run(run(body, keys[:half], refused), keys[half:], refused)
 
     for upright in (True, False):       # wall corners first, then along the floors: the kernel copes better that way round
-        free = [key(e) for e, _, _ in _corner_edges(solid, _probe(solid))
-                if (abs((e % 0.5).Z) > 1 - EPS) == upright and not any(e.distance_to(c) < GROW * r for c in clear)]
-        solid = run(solid, free)
+        corners = [c for c in _corner_edges(solid, _probe(solid)) if (abs((c[0] % 0.5).Z) > 1 - EPS) == upright]
+        taken = [e for e, n1, n2 in corners if _blocked(e, n1, n2, r, clear)]
+        chain = _chained([e for e, *_ in corners], taken)
+        refused = [key(e) for e in chain if e not in taken]            # these get a filler, which stops where it should
+        solid = run(solid, [key(e) for e, *_ in corners if e not in chain], refused)
+        for k in refused:
+            solid = _filled(solid, k, r, clear)
     return solid

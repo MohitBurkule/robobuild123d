@@ -42,7 +42,7 @@ made("arm_r", "structure", "weapon motor arm, printed flat so hits load its laye
 made("arm_l", "structure", "rod support arm, printed flat so hits load its layers in plane", **{**PETG, "solid_fraction": SOLID["arm"]}, print_orientation="+x", color=ORANGE)
 TWO_LIDS = "the real robot has two separate pod lids, kept apart by the weapon arms and the spine (reference photo)"
 for n, name in (("r", "right"), ("l", "left")):
-    made(f"lid_{n}", "armor", f"{name} pod lid, natural PETG", **PETG, print_orientation="+z", color=CLEAR, split_cover_deviation=TWO_LIDS)
+    made(f"lid_{n}", "armor", f"{name} pod lid, natural PETG", **PETG, print_orientation="-z", color=CLEAR, split_cover_deviation=TWO_LIDS)
 
 # ---- weapon: four laser-cut laminations bolted to the bell of a direct-drive outrunner
 axle = (0, P.AXIS_Y, P.AXIS_Z)
@@ -84,7 +84,7 @@ for s, n in ((1, "r"), (-1, "l")):
         m, h, w = f"motor_{n}{e}", f"hub_{n}{e}", f"wheel_{n}{e}"
         cots(m, "motor", "n10_2200rpm_6v", (s * P.MOTOR_X, y, 0), (90, 0, 0 if s > 0 else 180), retained="clamp", exposed=True,
              exposed_reason="only the 3 mm steel output shaft leaves the pod, straight into its wheel hub, as on the real robot",
-             retained_reason="lies in its pocket between the pod wall, the bay rib and the heel; the screwed lid sits 0.15 mm above it")
+             retained_reason="lies in its pocket between the pod wall, the bay rib and the heel; the screwed lid sits 0.15 mm above it and a rib under it stops the front motors")
         at = (s * P.WHEEL_X0, y, 0)
         made(h, "pulley", "printed hub with three holes, D bore", f"hub_{n}", at, **{**PETG, "solid_fraction": SOLID["hub"]}, print_orientation="+x", color=ORANGE, joint=spin(at))
         made(w, "wheel", "ribbed TPU tyre", f"tyre_{n}", material="tpu", process="fdm", print_orientation="+x", color=BLACK, tyre_of=h, parent=h)
@@ -109,10 +109,13 @@ connect("rx", "chassis", "glue", "receiver and drive ESC bonded flat to the PETG
 cots("wesc", "esc", "bbb_ant_esc", (*P.WESC_AT, rx_low + P.RX_SIZE[2] + P.FIT + P.WESC_SIZE[2] / 2), (0, 0, 90), retained="adhesive",
      retained_reason="stuck on top of the receiver with thin foam tape, under the wires and the lid")
 connect("wesc", "rx", "tape", "weapon ESC stuck flat on the receiver, which is bonded to the pod floor; it carries only its own 3 g")
-cots("switch", "switch", "switch_bbb_ant_rvrn2", (*P.SWITCH_AT, P.SWITCH_SEAT_Z + P.SWITCH_EAR_T - 2.25), retained="screws", color=RED, marked=True,
-     tool_free=True, off_dir=[-1, 0, 0], label="ON / OFF slide switch in the window of the right lid")
+cots("switch", "switch", "switch_bbb_ant_rvrn2", (*P.SWITCH_AT, P.SWITCH_SEAT_Z + P.SWITCH_EAR_T - 2.25), retained="clamp",
+     retained_reason="its two ears lie in slots on two posts and the screwed right lid holds them down", color=RED, marked=True,
+     tool_free=True, off_dir=[1, 0, 0], label="ON / OFF slide switch in the window of the right lid")
 
 overlaps.append({"a": "rod", "b": "bearing", "max_depth_mm": 0.1, "reason": "the rod runs in the bearing's 1.5 mm inner ring (nominal size on size)"})
+connect("switch", "chassis", "interlock", "body between two posts, ears in slots on top of them")
+connect("switch", "lid_r", "interlock", "the screwed lid lies on the ears; only the lever passes its window")
 fasteners = []
 for fid, f in table().items():
     rec = tool(f)[1]
@@ -135,7 +138,7 @@ for n, ch in (("r", "m1"), ("l", "m2")):
         wire(f"w_m_{n}{e}", f"rx.{ch}", f"motor_{n}{e}.terminals", 28, "motor")
 wire("w_phase", "wesc.motor", "wmotor_stator.phases", 26, "motor", count=3)
 
-WEAPON_UNIT = ["arm_r", "arm_l", "wmotor_stator", "wmotor_can", "rod", "collar", "bearing", *[f"plate_{i}" for i in range(P.PLATES)]]
+WEAPON_UNIT = [*[f"ins_arm_{n}{k}" for n in "rl" for k in range(len(P.ARM_SCREW_Y))], "arm_r", "arm_l", "wmotor_stator", "wmotor_can", "collar", "bearing", *[f"plate_{i}" for i in range(P.PLATES)]]
 PHOTO = "reference/surprisefuthermucker.aws63"
 spec = {
     "name": "SurpriseFutherMucker", "profile": "aws2025", "robot_type": "vertical_spinner", "locomotion": "roller", "generator": "make_spec.py",

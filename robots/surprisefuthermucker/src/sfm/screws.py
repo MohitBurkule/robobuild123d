@@ -31,10 +31,6 @@ def table():
     for s, n in ((1, "r"), (-1, "l")):
         for k, (x, y) in enumerate(P.LID_SCREWS):
             add(f"s_lid_{n}{k}", (s * x, y, P.Z_TOP), (0, 0, -1), "M2x6", "button", "insert", P.LID_T, [f"lid_{n}"], f"ins_lid_{n}{k}")
-    for k, s in enumerate((1, -1)):
-        add(f"s_sw_{k}", (P.SWITCH_AT[0] + s * P.SWITCH_HOLE, P.SWITCH_AT[1], P.SWITCH_SEAT_Z + P.SWITCH_EAR_T), (0, 0, -1), "M2x4",
-            "button", "insert", P.SWITCH_EAR_T, ["switch"], f"ins_sw_{k}", access_before=["lid_r"],
-            axis_reason="the switch hangs between two posts by its two ears; the screws clamp the ears on the post tops, the body sides carry nothing")
     return t
 
 

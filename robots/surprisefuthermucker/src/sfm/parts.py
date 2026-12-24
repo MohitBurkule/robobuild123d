@@ -50,6 +50,7 @@ def bought():
     turned = lambda s: (s[1], s[0], s[2])
     out = [box((s * P.MOTOR_X, y), motor, -P.MOTOR_HALF_H) for s in (1, -1) for y in (P.WHEEL_YF, P.WHEEL_YR)]
     low = P.Z_FLOOR + P.FIT / 2
+    out.append(box(P.SWITCH_AT, (*P.SWITCH_EARS, P.SWITCH_EAR_T), P.SWITCH_SEAT_Z))
     return [b.solid() for b in [*out, box(P.BAT_AT, turned(P.BAT_SIZE), low), box(P.RX_AT, (P.RX_SIZE[1] - 2 * P.FILLET, P.RX_SIZE[0], P.RX_SIZE[2]), low)]]
 
 
@@ -82,6 +83,11 @@ def body():
     pod = bd.chamfer(pod.edges().filter_by(lambda e: e.center().Y > P.FRONT_Y_IN + EPS and e.center().Z > P.Z_TOP - EPS
                                            and e.center().X < P.POD_X1 - EPS), P.FRONT_EDGE)
     foot = span(P.ARM_X0, P.POD_X0 + EPS, P.SPINE_FRONT_Y - EPS, P.FRONT_Y_IN, P.Z_BOT, P.ARM_FOOT_Z)
+    (x0, y0), (x1, y1) = P.FOOT_FLARE
+    back = P.SPINE_FRONT_Y - EPS
+    foot += prism([(x0, back), (P.ARM_X0 + 1, back), (P.ARM_X0 + 1, y1), (x1, y1), (x0, y0)], P.Z_BOT, P.ARM_FOOT_Z)
+    y, z = P.SPINE_FRONT_Y, P.ARM_FOOT_Z                       # round between the strip and the spine
+    foot += span(x0, P.POD_X0, y - EPS, y + P.COVE, z - EPS, z + P.COVE) - rod_x(P.COVE, 0, P.FAR, y + P.COVE, z + P.COVE)
     return both(pod + bulge + foot)
 
 
@@ -120,8 +126,10 @@ def motor_room():
     front, back = at(r, -half), at(r, half)
     low = P.LANE_Z[0] + P.FILLET
     groove = [at(0, half), at(0, -half), front, (front[0], low), (back[0], low), back]
+    skin = span(P.ARM_X0 - 2, P.LEAD_X - P.LEAD_R, -P.FAR, P.FAR, -P.FAR, front[1])       # the way down stays covered
+    down = span(P.LEAD_X - P.LEAD_R, P.LEAD_X + P.LEAD_R, back[0], front[0], low, front[1])
     room = side_profile(groove, P.ARM_X0 - 1, P.MOTOR_BASE_X) + rod_x(P.BELL_R + P.BELL_GAP, P.ARM_X0 - 1, P.MOTOR_BASE_X, P.AXIS_Y, P.AXIS_Z)
-    return bd.fillet(room.faces().sort_by(bd.Axis.X)[-1].edges(), P.COVE), back[0]
+    return bd.fillet(room.faces().sort_by(bd.Axis.X)[-1].edges(), P.COVE) - skin + down, back[0]
 
 
 def arm_r():
@@ -151,26 +159,33 @@ def arm_l():
 
 
 # ------------------------------------------------------------------------------------------------ chassis
-MOTOR_BACK = P.MOTOR_FACE_X - 2 * P.MOTOR_HALF_L - P.MOTOR_SIDE
+MOTOR_BACK = P.MOTOR_FACE_X - 2 * P.MOTOR_HALF_L - P.MOTOR_END
 FRONT_BAY = P.WHEEL_YF - P.MOTOR_HALF_W - P.MOTOR_SIDE        # bay limits between the motors
 REAR_BAY = P.WHEEL_YR + P.MOTOR_HALF_W + P.MOTOR_SIDE
 
 
+def all_round(box):
+    return bd.fillet(box.edges(), P.COVE)
+
+
 def pod_cavity():
     """Room inside the right pod: motors front and rear, the bay between them, the leads' way behind each motor."""
-    x1, z1, half = P.MOTOR_FACE_X + P.MOTOR_SIDE, P.Z_TOP + 1, P.MOTOR_HALF_W + P.MOTOR_SIDE
+    x1, z1, half = P.MOTOR_FACE_X + P.MOTOR_END, P.Z_TOP + 1, P.MOTOR_HALF_W + P.MOTOR_SIDE
     zm = P.Z_FLOOR
-    cav = sum_of([span(MOTOR_BACK, x1, y - half, y + half, zm, z1) for y in (P.WHEEL_YF, P.WHEEL_YR)])
+    cav = span(MOTOR_BACK, x1, P.WHEEL_YF - half, P.WHEEL_YF + half, zm, z1)
+    cav += span(MOTOR_BACK, x1, P.WHEEL_YR - P.MOTOR_HALF_W - P.MOTOR_REAR, P.WHEEL_YR + half, zm, z1)
     cav += span(P.FOOT_X1, MOTOR_BACK + 1, P.WHEEL_YF - half, P.WHEEL_YF + half, zm, z1)
-    cav += span(P.FOOT_X1, x1, REAR_BAY - EPS, FRONT_BAY + EPS, P.Z_FLOOR, z1)
-    cav += span(P.POD_X1 - 2, P.BULGE_X - 2 * P.WALL, -P.BLOCK_Y, P.BLOCK_Y, P.Z_FLOOR, P.LID_BOT)
-    cav += span(P.LEAD_BAY_X, MOTOR_BACK + 1, P.WHEEL_YR - P.LEAD_BAY_Y, REAR_BAY + EPS, P.Z_FLOOR, P.LID_BOT)
+    cav += span(P.FOOT_X1, x1, REAR_BAY, FRONT_BAY, P.Z_FLOOR, z1)
+    (xt, yt), zt = P.LEAD_TUNNEL
+    xr, yr, zr = P.LEAD_RISE
+    end = MOTOR_BACK + 2 * P.COVE
+    cav += all_round(span(xt, end, yr, REAR_BAY + 2 * P.COVE, P.Z_FLOOR, zt)) + all_round(span(xr, end, yr, yt, P.Z_FLOOR, zr))
     return cav
 
 
 def lid_plan(gap=0.0):
     """Lid outline: the pod top, with an ear over the spine for the inner rear screw."""
-    x0, x1 = P.POD_X0 + gap, P.POD_X1
+    x0, x1 = P.POD_X0 + min(gap, P.FIT / 2), P.POD_X1
     e = P.FRONT_EDGE + P.FRONT_RIM + gap
     (_, yo), (xi, yi), (xs, ys) = P.REAR_EDGE
     ye = ys + (xs - P.EAR_X) * (P.SPINE_REAR_Y - ys) / (xs - P.SPINE_REAR_X)      # the ear ends flush with the spine's rear edge
@@ -182,8 +197,8 @@ def lid_block(gap, z0, z1):
     """Lid (or its seat): the plan above with the inside corner of its ear rounded."""
     block = prism(lid_plan(gap), z0, z1)
     ear = [e for e in upright(block) if math.hypot(e.center().X - P.EAR_X - gap, e.center().Y - P.EAR_Y1 + gap) < EPS]
-    root = [e for e in upright(block) if math.hypot(e.center().X - P.POD_X0 - gap, e.center().Y - P.EAR_TOP_Y + gap) < EPS]
-    return bd.fillet(ear + root, P.COVE)
+    root = [e for e in upright(block) if math.hypot(e.center().X - P.POD_X0 - min(gap, P.FIT / 2), e.center().Y - P.EAR_TOP_Y + gap) < EPS]
+    return bd.fillet(ear + root, P.EAR_ROUND)
 
 
 def ramped(pocket):
@@ -198,15 +213,10 @@ def inserts(prefix):
 
 
 def pod_fittings():
-    """Right pod: square blocks for the two outer lid screws, which also stop the gearboxes, and the inner screw's boss."""
-    inner, *outer = P.LID_SCREWS
-    x1 = P.POD_X1 - 1
-    out = []
-    for _, y in outer:
-        far = FRONT_BAY if y > 0 else REAR_BAY
-        out.append(span(P.BLOCK_X, x1, math.copysign(P.BLOCK_Y, y), far, P.Z_FLOOR - EPS, P.LID_BOT))
-    boss = span(*P.BOSS_X, inner[1] - P.BOSS_L / 2, REAR_BAY, P.LID_BOSS_Z, P.LID_BOT)
-    return sum_of([boss, *out])
+    """Right pod: square blocks for the two outer lid screws, which also stop the gearboxes from sliding into the bay."""
+    x1 = P.POD_X1 - P.RUN
+    return sum_of([span(P.BLOCK_X, x1, math.copysign(P.BLOCK_Y, y), FRONT_BAY if y > 0 else REAR_BAY, P.Z_FLOOR - EPS, P.LID_BOT)
+                   for _, y in P.LID_SCREWS[1:]])
 
 
 def chassis():
@@ -218,16 +228,16 @@ def chassis():
     _, ear = lid_plan()[4:6]
     b -= both(prism([ear, (ear[0], ear[1] + P.EAR_TRIM), (ear[0] - P.EAR_TRIM, ear[1] + P.EAR_TRIM)], P.LID_BOT, P.Z_TOP + 1))
     b += both(pod_fittings())
-    for y in (P.WHEEL_YF - P.MOTOR_HALF_W - P.SLIP - P.RIB_T, P.WHEEL_YR + P.MOTOR_HALF_W + P.SLIP):      # battery stops, left pod
+    for y in (P.WHEEL_YF - P.MOTOR_HALF_W - P.FIT - P.RIB_T, P.WHEEL_YR + P.MOTOR_HALF_W + P.FIT):      # battery stops, left pod
         b += span(-P.MOTOR_X - 5, -P.MOTOR_X + 6, y, y + P.RIB_T, P.Z_FLOOR - EPS, P.Z_FLOOR + P.RIB_H_LOW)
     x = P.BAT_AT[0] - P.BAT_SIZE[1] / 2 - P.FIT
     b += sum_of([span(x - P.WALL, x, P.BAT_AT[1] + s * P.BAT_STOP - P.BAT_STOP_L / 2, P.BAT_AT[1] + s * P.BAT_STOP + P.BAT_STOP_L / 2,
                       P.Z_FLOOR - EPS, P.Z_FLOOR + P.RIB_H_LOW) for s in (1, -1)])
-    for s in (1, -1):
-        x, y = P.SWITCH_AT
-        far = P.POD_X1 - 1 if s > 0 else x - P.SWITCH_HOLE - P.POST_X
-        b += span(x + s * (P.SWITCH_HOLE - P.POST_X), far, REAR_BAY, P.POST_FRONT, P.Z_BOT, P.SWITCH_SEAT_Z)
-    (x, y), (w, d) = P.SWITCH_AT, P.SWITCH_BODY
+    (x, y), (w, d), g = P.SWITCH_AT, P.SWITCH_EARS, P.SWITCH_SLIP
+    b += span(x + P.SWITCH_HOLE - P.POST_X, P.POD_X1 - P.RUN, REAR_BAY, P.POST_FRONT, P.Z_BOT, P.LID_BOT)        # outer switch post
+    slot = bd.Pos(x, y, 0) * bd.Rectangle(w + 2 * g, d + 2 * g)
+    b -= bd.loft([bd.Pos(0, 0, P.SWITCH_SEAT_Z) * slot, bd.Pos(0, 0, P.LID_BOT + EPS) * bd.offset(slot, P.SWITCH_RAMP, kind=bd.Kind.INTERSECTION)])
+    w, d = P.SWITCH_BODY
     w, d = w / 2 + P.SWITCH_SLIP, d / 2 + P.SWITCH_SLIP
     b -= span(x - w, x + w, y - d, y + d, P.Z_FLOOR, P.SWITCH_SEAT_Z + 1)
     r = P.SHAFT_R + P.RUN
@@ -239,7 +249,7 @@ def chassis():
         b -= rod_z(P.HOLE_R, P.Z_TOP - P.HOLE_DEPTH, P.Z_TOP + 1, x, P.HOLE_Y)
     edge = [e for e in b.edges().filter_by(bd.Axis.X) if at_yz(e, P.SPINE_FRONT_Y, P.Z_TOP)]
     b = bd.chamfer(edge, P.LID_BEVEL)              # clears the round under the arm roots
-    return drill(rounded_inside(b, bought()), "chassis", hosts=inserts("ins_lid") + inserts("ins_sw"))
+    return drill(rounded_inside(b, bought()), "chassis", hosts=inserts("ins_lid"))
 
 
 def sum_of(items):
@@ -256,11 +266,11 @@ def lid(side):
     s = bd.chamfer([e for e in low if e.center().Y > P.LID_POCKET_Y[1] or e.center().X < P.POD_X0], P.LID_BEVEL)
     pocket = rounded(span(*P.LID_POCKET_X, *P.LID_POCKET_Y, P.LID_BOT, P.LID_BOT + P.LID_POCKET), bd.Axis.Z, P.LID_POCKET_RAMP + P.FILLET)
     s -= ramped(pocket)
+    rib = span(P.POD_X0 + P.FIT, MOTOR_BACK, *P.HEEL_Y, P.HEEL_Z, P.LID_BOT + EPS)
     if side > 0:
         s -= rounded(span(*P.SWITCH_WINDOW, P.LID_BOT - 1, P.Z_TOP + 1), bd.Axis.Z)
-    else:
-        s = bd.mirror(s, bd.Plane.YZ)
-    return drill(rounded_inside(s), "lid_r" if side > 0 else "lid_l")
+    s = rounded_inside(s) + rib
+    return drill(s if side > 0 else bd.mirror(s, bd.Plane.YZ), "lid_r" if side > 0 else "lid_l")
 
 
 # ------------------------------------------------------------------------------------------------ weapon (disc frame)
