@@ -34,7 +34,7 @@ parts = [
     made("tub", "structure", "nylon", "fdm", "printed body and nose lobe, open below; printed top face down",
          color=BLACK, print_orientation="-z"),
     made("base_plate", "structure", "nylon", "fdm", "belly plate; clamps the gearmotors, closes the battery and ESC bays", color=BLACK),
-    made("hatch", "structure", "nylon", "fdm", "raised hatch over the receiver, three screws", color=BLACK, print_orientation="-z"),
+    made("hatch", "structure", "nylon", "fdm", "raised box over the receiver, three screws", color=BLACK, print_orientation="-z"),
     made("ring", "weapon", "steel", "laser", "1.5 mm hardened steel ring: three spokes, one tooth, flat-sided counterweight window",
          color=STEEL, rotates_with="weapon", joint=spin([0, 0, 1], PIVOT),
          weapon={"kind": "ring", "spin_axis": [0, 0, 1], "teeth": 1, "cells": 2, "reduction": 1.0, "motor": "wm"}),
