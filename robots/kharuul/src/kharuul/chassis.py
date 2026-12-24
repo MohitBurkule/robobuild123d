@@ -69,7 +69,7 @@ def _tip():
 
 def _nose_boss(s):
     """Upright post under a plate screw, tied to the nearest side wall."""
-    x, y, _ = s.insert_centre()
+    x, y, _ = s.insert_centre(P.INSERT_L)
     (h, fore, aft), side = P.NOSE_BOSS, 1 if x > 0 else -1
     return bx(x - side * h, side * (P.NOSE_HX - P.WALL / 2), y - aft, y + fore, P.FLOOR_Z, P.NOSE_TOP)
 

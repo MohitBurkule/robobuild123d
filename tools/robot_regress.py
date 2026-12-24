@@ -67,6 +67,11 @@ def generator(home: Path) -> Path | None:
     return None
 
 
+def _sibling_specs(home: Path) -> list[Path]:
+    """Specs of the other robots: a generator may write those too (a variant kept in a folder of its own)."""
+    return [p for p in home.parent.glob("*/spec*.json") if p.parent != home]
+
+
 def _snapshot(home: Path) -> dict[Path, bytes]:
     """The robot's own generated files; a variant with its own spec.json below it is another job's business."""
     variants = [p.parent for p in home.rglob("spec.json") if p.parent != home]
@@ -137,16 +142,32 @@ def _measure_robot(home: Path) -> dict:
     return out
 
 
-def fingerprint(home: Path, timeout: float, geometry: bool = True) -> dict:
-    out = {"committed": spec_hashes(home), "generated": generated_specs(home, timeout)}
-    if geometry:    # one process per robot: their packages reuse module names
-        cmd = [sys.executable, __file__, "_measure", str(home)]
+def measured_parts(home: Path, timeout: float) -> dict:
+    """Every own shape of the robot, measured in a process of its own: the robots' packages reuse module names."""
+    cmd = [sys.executable, __file__, "_measure", str(home)]
+    try:
+        run = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return {"*": {"error": "timeout"}}
+    return json.loads(run.stdout.splitlines()[-1]) if run.returncode == 0 else {"*": {"error": run.stderr[-ERROR_CHARS:]}}
+
+
+def fingerprints(homes: dict[str, Path], jobs: int, timeout: float, geometry: bool = True):
+    """Yield (robot id, fingerprint). All generators run before any solid is built, because one may write another robot's
+    spec: nothing may read a spec while they do."""
+    committed = {name: spec_hashes(home) for name, home in homes.items()}
+    siblings = {p: p.read_bytes() for home in homes.values() for p in _sibling_specs(home)}
+    with ThreadPoolExecutor(jobs) as pool:
         try:
-            run = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=timeout)
-            out["parts"] = json.loads(run.stdout.splitlines()[-1]) if run.returncode == 0 else {"*": {"error": run.stderr[-ERROR_CHARS:]}}
-        except subprocess.TimeoutExpired:
-            out["parts"] = {"*": {"error": "timeout"}}
-    return out
+            generated = dict(zip(homes, pool.map(lambda h: generated_specs(h, timeout), homes.values())))
+        finally:
+            for p, data in siblings.items():
+                if p.read_bytes() != data:
+                    p.write_bytes(data)
+        parts = pool.map(lambda h: measured_parts(h, timeout), homes.values()) if geometry else ({} for _ in homes)
+        for name, solids in zip(homes, parts):
+            out = {"committed": committed[name], "generated": generated[name]}
+            yield name, {**out, "parts": solids} if geometry else out
 
 
 def _close(key, a, b, rel: float, tol: float) -> bool:
@@ -198,19 +219,15 @@ def main(argv=None) -> int:
     homes, bad = robot_homes(a.robots), 0
     a.store.mkdir(parents=True, exist_ok=True)
 
-    def work(item):
-        return item[0], fingerprint(item[1], a.timeout, not a.spec_only)
-
-    with ThreadPoolExecutor(a.jobs) as pool:
-        for name, new in pool.map(work, homes.items()):
-            f = _store_path(a.store, name)
-            if a.command == "record":
-                f.write_text(json.dumps(new, indent=1) + "\n")
-                print(f"recorded {name}: {len(new.get('parts', {}))} shapes, generator: {new['generated'].get('error', 'ok')}", flush=True)
-                continue
-            diff = differences(json.loads(f.read_text()), new, a.rel_tol, a.abs_tol) if f.is_file() else ["no baseline recorded"]
-            bad += bool(diff)
-            print(f"{'DIFF' if diff else 'same'} {name}", *(f"  {d}" for d in diff), sep="\n", flush=True)
+    for name, new in fingerprints(homes, a.jobs, a.timeout, not a.spec_only):
+        f = _store_path(a.store, name)
+        if a.command == "record":
+            f.write_text(json.dumps(new, indent=1) + "\n")
+            print(f"recorded {name}: {len(new.get('parts', {}))} shapes, generator: {new['generated'].get('error', 'ok')}", flush=True)
+            continue
+        diff = differences(json.loads(f.read_text()), new, a.rel_tol, a.abs_tol) if f.is_file() else ["no baseline recorded"]
+        bad += bool(diff)
+        print(f"{'DIFF' if diff else 'same'} {name}", *(f"  {d}" for d in diff), sep="\n", flush=True)
     return 1 if bad else 0
 
 

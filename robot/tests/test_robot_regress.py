@@ -51,3 +51,14 @@ def test_generator_error_is_the_fingerprint(tmp_path):
 def test_unknown_robot_is_an_error():
     with pytest.raises(SystemExit):
         R.robot_homes(["not_a_robot"])
+
+
+def test_a_generator_that_writes_another_robots_spec_leaves_it_alone(tmp_path):
+    a, b = tmp_path / "a", tmp_path / "b"
+    for d in (a, b):
+        d.mkdir()
+        (d / "spec.json").write_text("{}")
+    (a / "make_spec.py").write_text("from pathlib import Path\n(Path(__file__).parents[1] / 'b' / 'spec.json').write_text('{\"x\": 1}')\n")
+    out = dict(R.fingerprints({"a": a, "b": b}, 2, 60, geometry=False))
+    assert out["b"] == {"committed": {"spec.json": R.canonical_hash({})}, "generated": {"error": "no generator"}}
+    assert (b / "spec.json").read_text() == "{}"
