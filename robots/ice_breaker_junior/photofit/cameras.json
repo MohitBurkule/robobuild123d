@@ -1,0 +1,68 @@
+{
+ "frame": "model body frame, mm: X right, Y forward, Z up from the floor under the wheels, lids level; pixel = centre + f * (R X + t)[:2] / (R X + t)[2]",
+ "cameras": {
+  "aws74": {
+   "rotvec": [
+    0.698659,
+    2.444255,
+    -1.228495
+   ],
+   "t_mm": [
+    -6.258,
+    -1.814,
+    332.804
+   ],
+   "f_px": 3346.9,
+   "centre_px": [
+    706.0,
+    523.0
+   ],
+   "azimuth": 52.0,
+   "elevation": 35.5,
+   "distance_mm": 310.0,
+   "rms_px": 10.2
+  },
+  "aws76": {
+   "rotvec": [
+    0.842308,
+    -2.185837,
+    1.369411
+   ],
+   "t_mm": [
+    5.472,
+    9.553,
+    393.333
+   ],
+   "f_px": 4418.3,
+   "centre_px": [
+    777.0,
+    496.0
+   ],
+   "azimuth": 136.4,
+   "elevation": 26.0,
+   "distance_mm": 373.0,
+   "rms_px": 6.0
+  },
+  "aws77": {
+   "rotvec": [
+    1.122779,
+    2.196164,
+    -0.944958
+   ],
+   "t_mm": [
+    -9.548,
+    1.965,
+    376.038
+   ],
+   "f_px": 3868.6,
+   "centre_px": [
+    721.0,
+    545.0
+   ],
+   "azimuth": 24.9,
+   "elevation": 39.7,
+   "distance_mm": 360.0,
+   "rms_px": 8.2
+  }
+ }
+}
