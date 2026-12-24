@@ -158,7 +158,7 @@ def wires():
 
 def teardown():
     """Order of taking it apart after the screws: lid, battery, the whole lift, tray, motors inwards and up."""
-    out_x = P.motor_x() + P.MOT.tip - (P.LID_SCREW[0] - P.BOSS_IN) + P.ROOM       # shaft end clear of the lid screw boss
+    out_x = P.motor_out()
     moves = [{"parts": ["servo", "arm", "flipper", "link"], "dir": [0, 0, 1]}]
     moves += [{"parts": [f"motor_{n}"], "path": [[-s * out_x, 0, 0], [0, 0, 1]]} for n, s in SIDES]
     return moves

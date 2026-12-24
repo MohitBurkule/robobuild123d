@@ -133,6 +133,11 @@ def motor_x():
     return BAY_X - MOTOR_FRONT - MOT.face
 
 
+def motor_out():
+    """How far a motor slides inwards before it lifts out: its shaft end is then clear of the lid screw boss."""
+    return motor_x() + MOT.tip - (LID_SCREW[0] - BOSS_IN) + ROOM
+
+
 def fin_x():
     return motor_x() + MOT.back - FIT
 

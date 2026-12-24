@@ -8,7 +8,7 @@
 
 | | |
 |---|---|
-| Mass | 131.6 g (149.3 g with every estimate at its high end) |
+| Mass | 131.7 g (149.3 g with every estimate at its high end) |
 | Verifier | 0 blockers |
 | Photo outline match | 0.92 (0.87 needed) |
 

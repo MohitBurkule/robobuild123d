@@ -24,7 +24,7 @@ def _chassis():
     """The centre bay between the trays: motors, servo and receiver; the battery lies above the left motor in its own tray."""
     grip = P.MOT.height / 2
     motor = MotorSeat("motor", P.MOT, P.motor_x(), P.REAR_Y, P.AXLE_Z, ((P.CRADLE_X, P.BAY_X + SINK),), P.WALL, P.MOTOR_SIDE, P.MOTOR_FRONT,
-                      slot_gap=SHAFT_GAP, grip=grip + P.CRADLE_UP, under=P.AXLE_Z - grip - P.FLOOR, way=0.0, slot=False)
+                      slot_gap=SHAFT_GAP, grip=grip + P.CRADLE_UP, under=P.AXLE_Z - grip - P.FLOOR, way=0.0, out=P.motor_out(), rise=TOP - P.AXLE_Z)
     half = P.SERVO_WID / 2
     servo = ServoSeat("servo", P.LIFT_SERVO, (P.SERVO_X, P.SERVO_Y, P.C[1]), (P.WALL, P.WALL), TOP - POST_DROP - P.C[1] + half, P.FIT, P.FIT, P.WALL)
     board = P.BOARD.at(*P.ESC_AT[:2], P.FLOOR + P.ESC_PAD)
@@ -135,7 +135,8 @@ def snug(p):
 
 def tub():
     block = both(outside() - tray_top() - pocket())
-    body = CHASSIS.tub([*pair(lid_boss()), servo_foot()], [lift_room(), link_gap(), holes()], block)
+    body = CHASSIS.tub([servo_foot()], [lift_room(), link_gap(), holes()], block)
+    body = body + pair(lid_boss())           # over the motors, which slide inwards from under them
     body = soften(body, snug) - scoop()
     x, _, z = P.SWITCH_AT
     w, h = (v / 2 for v in P.SWITCH_SIZE)
