@@ -3,16 +3,20 @@
 PHOTO numbers come from one camera fit (bundle adjustment) over 25 deck points and the wheels of aws64 and aws67. The
 scale is the KST DS215MG servo, a stock 23 mm long case. The front of the robot faces the camera in aws67, so the
 servo, on the image's left, is on the robot's RIGHT.
-CAT numbers are read from robot/catalog.py. Everything else is a clearance, a wall or a relation.
+CAT numbers are read from robot/catalog.py or measured from its parts (robot/cad/chassis): swap an id and the tub, the
+deck and the spec follow. Everything else is a clearance, a wall or a relation.
 """
 import math
 
-from robot.catalog import find
+from robot.cad.chassis import Gearmotor, MotorSeat, Pack, Servo
 from robot.cad.parts_lib import catalog_size as size
 
 # ------------------------------------------------------------------------------------------------ catalogue picks
 MOTOR_ID, SERVO_ID, BATTERY_ID = "bbb_n10_1000rpm", "servo_kst_ds215mg", "lipo_2s_180"
 ESC_ID, SWITCH_ID = "malenki_nano", "switch_bbb_ant_rvrn2"
+MOT = Gearmotor.of(MOTOR_ID)
+BATTERY, ESC = Pack.of(BATTERY_ID, 90), Pack.of(ESC_ID, 180)
+SERVO = Servo.of(SERVO_ID, (90, 0, -90))
 
 
 # ------------------------------------------------------------------------------------------------ photo masters
@@ -57,24 +61,20 @@ CORNER_R = 2.0
 
 # ------------------------------------------------------------------------------------------------ heights
 AXLE_Z = WHEEL_D / 2
-MOTOR_LEN, MOTOR_W, MOTOR_H = size(MOTOR_ID)
 BELLY_Z = 2.2
 DECK_Z = BELLY_Z + FLOOR_T                         # inside floor
-MOTOR_TOP = AXLE_Z + MOTOR_H / 2
+MOTOR_TOP = AXLE_Z + MOT.height / 2
 LID_Z0 = MOTOR_TOP + FIT                           # the lids hold the motors down
 TOP_Z = LID_Z0 + LID_T
 INNER_HW, INNER_HL = BODY_HW - WALL, BODY_HL - WALL
 
 # ------------------------------------------------------------------------------------------------ drive
-SHAFT = find(MOTOR_ID).shaft
 PAD_T, PAD_HW, PAD_RUN = 0.6, 2.6, 2.2             # shallow swell on the side wall that bears on the gearbox face
-MOTOR_X = INNER_HW - PAD_T - SNUG - SHAFT["at"][0]       # gearbox face against the side wall
-MOTOR_BACK = MOTOR_X + find(MOTOR_ID).ports["terminals"][0]
-MOTOR_CAN_END = MOTOR_X - SHAFT["at"][0]              # the can is as long behind the origin as the gearbox in front
-RIB_RUN = 14.0                                     # cradle ribs reach this far in from the side wall
-BEARER_X, BEARER_HW = (3.6, 11.0), 3.0              # bearers under the gearbox: from the side wall, half length
-STOP_Y = 1.0, 1.9                                  # stop on the can's end, clear of the solder tabs
-SHAFT_SLOT = 4.6
+MOTOR_X = MotorSeat.x_at_wall(MOT, BODY_HW, WALL + PAD_T, SNUG)       # gearbox face against the side wall
+RIB_RUN = 12.0                                     # cradle ribs reach this far in from the side wall
+BEARER_X = (3.0, 11.0)                             # bearers under the motor: their middles, from the side wall
+MOTOR_STOP_HW = MOT.tab_gap / 2 - POCKET           # stop on the can's end, between the solder tabs
+SHAFT_GAP = 0.3                                    # slot in the wall round the shaft's collar
 WHEEL_IN = BODY_HW + 1.1
 WHEEL_W = WHEEL_OUT - WHEEL_IN
 WHEEL_X = (WHEEL_OUT + WHEEL_IN) / 2
@@ -82,8 +82,6 @@ TYRE_T, RIB_N, RIB_H = 1.9, 26, 0.7
 HUB_R = WHEEL_D / 2 - TYRE_T
 RIM_T, WEB_T, WEB_IN = 1.3, 1.4, 1.2                  # web sits WEB_IN behind the outer face
 BOSS_R = 3.2
-SHAFT_R = SHAFT["dia"] / 2
-FLAT_Z = 1.0                                       # CAT: D flat height over the shaft axis
 BORE_FIT = -0.02
 
 # ------------------------------------------------------------------------------------------------ servo, arm, channel
@@ -101,7 +99,7 @@ SERVO_Y = SERVO_REAR_Y + SERVO_CASE / 2
 SERVO_OUT_Y = SERVO_Y - SERVO_OUT
 SERVO_Z = LID_Z0 - FIT - SERVO_W / 2
 EAR_X = SERVO_X - SERVO_EAR_Z
-CASE_GAP, EAR_END, EAR_POST_X = 0.6, 0.1, 1.6
+EAR_POST_X = 1.6
 
 PIVOT_Y, PIVOT_Z, PIN_R = -46.0, 19.2, 1.0          # over the deck, so the pin slides out sideways
 EYE_R = 2.8
@@ -141,15 +139,15 @@ WEDGE_SCREWS = ((32.4, 56.0), (35.8, 64.2))
 WEDGE_BOSS_R, WEDGE_POST_Z = 2.7, 14.5            # posts for them; the rear one stops here, clear of the skin
 
 # ------------------------------------------------------------------------------------------------ packing
-BAT_L, BAT_W, BAT_H = size(BATTERY_ID)
 LIFT = 0.5
 BAT_X, BAT_Y = -21.6, 0.0                         # long side along Y
-BAT_Z = DECK_Z + LIFT + BAT_H / 2
-BAT_TOP = BAT_Z + BAT_H / 2
-ESC_L, ESC_W, ESC_H = size(ESC_ID)
+BAT_BOX = BATTERY.at(BAT_X, BAT_Y, DECK_Z + LIFT)
+BAT_Z, BAT_TOP = BAT_BOX.center[2], BAT_BOX.hi[2]
+ESC_L, ESC_W, ESC_H = ESC.size
 ESC_X, ESC_Y = 22.4, 23.6
 ESC_TOP = LID_Z0 - FIT                             # right under the lid, wires pass below
-ESC_Z = ESC_TOP - ESC_H / 2
+ESC_BOX = ESC.at(ESC_X, ESC_Y, ESC_TOP - ESC_H)
+ESC_Z = ESC_BOX.center[2]
 ESC_POST_X, ESC_POST_W, ESC_LEDGE = 7.5, 3.0, 1.2  # posts: distance from the middle, width, ledge under the board
 ESC_STOP_Y = 6.4                                  # inner end stop, clear of the wire duct
 ESC_HOLD = 1.0                                    # posts rise this far past the board's mid plane
@@ -165,6 +163,7 @@ DUCT_Y, DUCT_HW, DUCT_TOP = 24.0, 3.0, 7.0         # covered wire duct under the
 # ------------------------------------------------------------------------------------------------ fasteners
 M2_CLEAR, M2_TAP = 2.4, 1.6
 COL_R = 2.2                                        # lid screw columns
+SIDE_COL_R = 2.0                                   # half width of those that run square into a side wall, clear of the receiver
 LID_SCREW_L, COVER_SCREW_L, SCOOP_SCREW_L, WEDGE_SCREW_L, SWITCH_SCREW_L = 8.0, 12.0, 8.0, 8.0, 6.0
 CHIP_ROOM = 0.8
 SW_TOP = SW_SEAT + SWITCH_SCREW_L + CHIP_ROOM          # switch house and the board posts that grow out of it
