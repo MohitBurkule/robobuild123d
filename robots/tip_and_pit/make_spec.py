@@ -1,5 +1,4 @@
 """Regenerates spec.json from src/tip_and_pit/params.py. Run from the repo root: python3 robots/tip_and_pit/make_spec.py"""
-import json
 import os
 import sys
 
@@ -7,34 +6,23 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, "src"), os.path.abspath(os.path.join(HERE, "..", ".."))]
 from tip_and_pit import params as P  # noqa: E402
 from tip_and_pit import parts as Q  # noqa: E402
+from robot.specgen import buyer, connector, maker, revolute, rounded, wirer, write_spec  # noqa: E402
 
 PRINT = {"material": "petg", "process": "fdm", "solid_fraction": 1.0}   # thin walls, printed solid
-O = [0.0, 0.0, 0.0]
 
 
-def r3(v):
-    return [round(float(x), 4) for x in v]
-
-
-def made(pid, kind, **kw):
-    return {"id": pid, "kind": kind, "at": O, "rot": O, **kw,
-            "shape": {"type": "model", "file": "src/build_tip_and_pit.py", "params": {"part": pid}}}
-
-
-def cots(pid, kind, cid, at, rot=O, **kw):
-    return {"id": pid, "kind": kind, "catalog": cid, "at": r3(at), "rot": [float(a) for a in rot], **kw}
+made = maker("src/build_tip_and_pit.py")
+cots = buyer("at", "rot")
 
 
 def turning(pid, x=0.0, y=0.0, z=0.0, lo=0.0, hi=360.0):
-    return {"rotates_with": pid, "joint": {"kind": "revolute", "axis": [1.0, 0.0, 0.0], "pivot": r3([x, y, z]),
-                                           "min": lo, "max": hi, "default": 0.0}}
+    return {"rotates_with": pid, "joint": revolute([x, y, z], [1.0, 0.0, 0.0], low=lo, high=hi, default=0.0)}
 
 
 fasteners, connections, wires, overlaps = [], [], [], []
 
 
-def join(a, b, method, reason, **kw):
-    connections.append({"a": a, "b": b, "method": method, "reason": reason, **kw})
+join = connector(into=connections)
 
 
 # ------------------------------------------------------------------------------------------------ body and flap
@@ -63,7 +51,7 @@ for s, sx in (("r", 1), ("l", -1)):
              interference_mm=0.15)
         overlaps.append({"a": iid, "b": "tub", "max_depth_mm": 0.2, "reason": "3.2 mm insert melted into its 2.9 mm bore"})
         fasteners.append({"id": f"scr_{s}{e}", "designation": f"M2x{P.M2_LEN:g}", "material": "steel",
-                          "at": r3([sx * P.SCREW_X, y, P.HALF_H]), "dir": [0.0, 0.0, -1.0], "through": ["lid"],
+                          "at": rounded([sx * P.SCREW_X, y, P.HALF_H]), "dir": [0.0, 0.0, -1.0], "through": ["lid"],
                           "threads_into": iid, "tool": "hex1.3", "removable": True, "head": "countersunk",
                           "hole": {"d": 2.0, "clearance_d": P.M2_CLEAR, "into": "through", "side": "head", "length": P.M2_LEN,
                                    "head": "csk", "head_std": "ISO 10642", "head_dk": P.CSK_DK, "head_k": P.CSK_K, "grip": P.LID_T}})
@@ -99,8 +87,7 @@ join("switch", "tub", "interlock", "slide switch boxed on four sides on the tub 
 join("switch", "lid", "interlock", "post under the lid sits 0.15 mm above the switch case", mechanical_key=True)
 
 
-def wire(wid, a, b, kind, awg, via=None):
-    wires.append({"id": wid, "from": a, "to": b, "kind": kind, "awg": awg, "slack_mm": 8.0, **({"via": [r3(v) for v in via]} if via else {})})
+wire = wirer(into=wires, via=None)
 
 
 wire("w_bat_sw", "battery.xt30", "switch.in", "power", 24)
@@ -112,7 +99,7 @@ wire("w_m_l", "rx_esc.m2", "motor_l.terminals", "motor", 26)
 teardown = [{"parts": [f"motor_{s}"], "path": [[-sx * (P.MOTOR_GAP - P.FIT), 0, 0], [0, 0, 1]]} for s, sx in (("r", 1), ("l", -1))]
 
 # The lid and its black pattern are one two-colour print: the ink fills the pocket, so the printed lid has no corner there.
-sharp_ok = [{"part": "lid", "near": r3(p), "r_mm": P.INK_NOTE / 2 + P.FIT,
+sharp_ok = [{"part": "lid", "near": rounded(p), "r_mm": P.INK_NOTE / 2 + P.FIT,
              "reason": f"corner {k} of the colour pocket: filled by ink_field in the same print, so the finished lid is solid here"}
             for k, p in enumerate(Q.ink_corner_points())]
 
@@ -131,8 +118,7 @@ spec = {
 
 
 def write(name, data):
-    with open(os.path.join(HERE, name), "w") as f:
-        json.dump(data, f, indent=1)
+    write_spec(HERE, data, name)
 
 
 write("spec.json", spec)

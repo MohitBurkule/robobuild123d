@@ -2,7 +2,6 @@
 
 Made parts are built in world coordinates at rest, so they sit at the origin; moving ones carry a joint.
 """
-import json
 import math
 import os
 import sys
@@ -14,6 +13,7 @@ for _p in (os.path.abspath(os.path.join(HERE, "..", "..")), os.path.join(HERE, "
 
 from infernal import params as P  # noqa: E402
 from infernal import parts as G  # noqa: E402
+from robot.specgen import MODEL_FIRST, buyer, connector, maker, overlapper, revolute, rounded, wirer, write_spec  # noqa: E402
 
 BLACK, WHITE, ALU, CLEAR, RED, SILVER = "#1b1c20", "#eceae4", "#b9bec4", "#cfe0da", "#d8332a", "#c9cdd3"
 PLASTIC = "petg"
@@ -22,29 +22,11 @@ DOWN, UP = G.DOWN, G.UP
 parts, fasteners, connections, overlaps, wires = [], [], [], [], []
 
 
-def r4(p):
-    return [round(float(v), 4) for v in p]
-
-
-def made(pid, kind, label, orient, color, material=PLASTIC, process="fdm", part=None, at=(0, 0, 0), rot=None, **kw):
-    p = {"id": pid, "kind": kind, "material": material, "process": process,
-         "shape": {"type": "model", "file": "src/build_infernal.py", "params": {"part": part or pid}},
-         "at": r4(at), "rot": r4(rot or [G.TILT.get(part or pid, 0.0), 0.0, 0.0]), "color": color, "label": label, **kw}
-    if process == "fdm":
-        p["print_orientation"] = orient
-    parts.append(p)
-
-
-def bought(pid, kind, cid, at, rot=(0, 0, 0), **kw):
-    parts.append({"id": pid, "kind": kind, "catalog": cid, "at": r4(at), "rot": r4(rot), **kw})
-
-
-def connect(a, b, method, reason, **kw):
-    connections.append({"a": a, "b": b, "method": method, "reason": reason, **kw})
-
-
-def overlap(a, b, depth, reason):
-    overlaps.append({"a": a, "b": b, "max_depth_mm": depth, "reason": reason})
+made = maker("src/build_infernal.py", "label", "orient", "color", "material", "process", "part", "at", "rot", order=MODEL_FIRST,
+             into=parts, material=PLASTIC, process="fdm", rot=lambda f: [G.TILT.get(f.get("part") or f["id"], 0.0), 0.0, 0.0])
+bought = buyer("at", "rot", into=parts)
+connect = connector(into=connections)
+overlap = overlapper(into=overlaps)
 
 
 def screw(fid, at, direction, through, into, length, grip, pilot=None, nut=False, **kw):
@@ -56,7 +38,7 @@ def screw(fid, at, direction, through, into, length, grip, pilot=None, nut=False
         kw.setdefault("reason", pilot)
     if nut:
         hole.update(nut_af=P.NUT_AF, nut_m=P.NUT_T, nut_z=round(grip, 3), nut_fit="surface")
-    fasteners.append({"id": fid, "designation": f"M2x{length}", "material": "steel", "at": r4(at), "dir": r4(direction), "through": through,
+    fasteners.append({"id": fid, "designation": f"M2x{length}", "material": "steel", "at": rounded(at), "dir": rounded(direction), "through": through,
                       "threads_into": into, "tool": "hex1.3", "removable": True, "head": "button", "hole": hole, **kw})
 
 
@@ -91,7 +73,7 @@ for s, t in SIDES:
     made(f"guard_{t}", "armor", "1.5 mm clear polycarbonate wheel guard", None, CLEAR, **SHEET)
 made("fin_r", "weapon", "2 mm clear polycarbonate lifter fin, turns on the idler screw", None, CLEAR, **SHEET, actuated_by="servo",
      weapon={"kind": "lifter", "motor": "servo"}, rotates_with="fin_r",
-     joint={"kind": "revolute", "axis": [1.0, 0.0, 0.0], "pivot": r4([0.0, *P.PIVOT]), "min": 0.0, "max": P.LIFT_MAX, "default": 0.0})
+     joint=revolute([0.0, *P.PIVOT], [1.0, 0.0, 0.0], low=0.0, high=P.LIFT_MAX, default=0.0))
 made("fin_l", "other", "2 mm clear polycarbonate lifter fin, bolted to the servo horn", None, CLEAR, **SHEET, **SWING)
 made("beam", "other", "printed cross beam between the fins", "+z", BLACK, **SWING)
 made("horn", "other", "white servo horn", "+x", WHITE, "nylon", **SWING)
@@ -106,7 +88,7 @@ for s, t in SIDES:
            exposed_reason="copy of the real robot: both photos show the open servo window beside the motors and the gearbox end beside the wheel")
     made(c, "other", "white block that clamps the gearmotor under the top plate's tab", "+z", WHITE)
     made(w, "wheel", "printed TPU wheel with fine ribbed tread", "-x" if s > 0 else "+x", BLACK, "tpu",
-         joint={"kind": "revolute", "axis": [1.0, 0.0, 0.0], "pivot": r4([s * P.WHEEL_X, P.WHEEL_Y, P.AXLE_Z]), "min": 0.0, "max": 360.0, "default": 0.0})
+         joint=revolute([s * P.WHEEL_X, P.WHEEL_Y, P.AXLE_Z], [1.0, 0.0, 0.0], low=0.0, high=360.0, default=0.0))
     connect(m, w, "press_fit", "D-bore in the TPU hub grips the flat of the 3 mm motor shaft and carries the drive torque", interference_mm=0.1, mechanical_key=True)
     overlap(m, w, 2.0, "D-shaft pressed into the TPU D-bore; in the sweep the bore's flat passes the round side of the shaft [expires 2028-12-31]")
     connect(m, "tub", "interlock", "gearmotor sits between two ribs, the gearbox wall and a rear stop, so the tub takes the drive torque", mechanical_key=True)
@@ -173,8 +155,7 @@ connect("pad", "deck", "interlock", "squeezed under the screwed top plate")
 connect("esc", "tub", "glue", "receiver / ESC board bonded to the floor with silicone inside its printed fence, so shocks go into the soft bond")
 
 
-def wire(wid, a, b, kind, awg, via=(), slack=8.0, **kw):
-    wires.append({"id": wid, "from": a, "to": b, "kind": kind, "awg": awg, "slack_mm": slack, **({"via": [r4(v) for v in via]} if via else {}), **kw})
+wire = wirer("kind", "awg", "via", "slack", into=wires)
 
 
 wire("w_bat_sw", "battery.xt30", "switch.in", "power", 22)
@@ -195,11 +176,9 @@ spec = {
     "reference": [{"image": f"reference/{p}.webp", "mask": f"reference/{p}_mask.png", "view": v, "approximate": True} for p, v in VIEWS.items()],
     "parts": parts, "fasteners": fasteners, "wires": wires, "connections": connections, "allow_overlap": overlaps,
     "service_pose": [{"parts": ["fin_r", "fin_l", "beam", "horn", "insert_beam_r", "insert_beam_l", "nut_horn_0", "nut_horn_1", "bolt_beam_r", "bolt_beam_l", "bolt_horn_0", "bolt_horn_1"],
-                      "axis_at": r4([0.0, *P.PIVOT]), "axis_dir": [1, 0, 0], "deg": P.SERVICE_LIFT, "reason": "the servo swings the lifter upright, inside its joint range, so that the top plate lifts off past it"}],
+                      "axis_at": rounded([0.0, *P.PIVOT]), "axis_dir": [1, 0, 0], "deg": P.SERVICE_LIFT, "reason": "the servo swings the lifter upright, inside its joint range, so that the top plate lifts off past it"}],
     "teardown": [{"parts": [f"motor_{t}", f"wheel_{t}"], "dir": [0, 0, 1], "reason": "wheel is pressed on the shaft on the bench, then the pair drops into the open cradle"} for t in "rl"]
     + [{"parts": ["servo", "fin_r", "fin_l", "beam", "horn", "idler"], "dir": [0, 0, 1], "reason": "lifter, horn and idler bracket go on the servo on the bench, then the whole unit drops in"}],
     "notes": "Generated by robots/infernal/make_spec.py from src/infernal/params.py.",
 }
-with open(os.path.join(HERE, "spec.json"), "w") as f:
-    json.dump(spec, f, indent=1)
-print(f"{len(parts)} parts, {len(fasteners)} fasteners, {len(connections)} connections")
+write_spec(HERE, spec)

@@ -21,7 +21,7 @@ from dataclasses import dataclass, field
 import numpy as np
 
 BREAKABLE_KINDS = ("armor", "wedge", "fork", "plate")
-SPINNER_TYPES = ("vertical_spinner", "horizontal_spinner", "drum", "spinner", "undercutter", "eggbeater", "drisk", "bar")
+SPINNER_TYPES = ("vertical_spinner", "horizontal_spinner", "drum", "spinner", "undercutter", "eggbeater", "drisk", "bar", "hspin_bar")
 LIFTER_TYPES = ("flipper", "lifter")
 
 # Per-fastener pull-out / shear limit (N) when the part is held by screws. Hand values, to be replaced by the OpenRadioss
@@ -65,6 +65,53 @@ def _fastener_limits(spec):
     return out
 
 
+SERVO_S_PER_60 = {"servo_cs07": 0.12, "servo_cs07_no_ears": 0.12, "servo_kst_ds215mg": 0.05, "servo_sb2272mg": 0.032}  # s/60 deg
+SERVO_DERATE = 0.8  # rated stall torque is at the nominal voltage on a full pack; hold the lifter at 80%
+
+
+def _servo_and_range(spec, lf):
+    """Lifter torque and slew from the real servos (catalogue stall torque, s/60 deg) and its stroke from the hinge joint's
+    min/max. Declared `sim.lifter` fields win."""
+    from .. import catalog
+
+    g = lf.get("group")
+    servos = [p for p in spec.parts if p.kind == "servo"]
+    mine = [p for p in servos if g and (g in p.id)] or servos
+    ts, sp = [], []
+    for p in mine:
+        e = catalog.find(getattr(p, "catalog", None) or "")
+        t = (e.props or {}).get("stall_torque_kgcm") if e else None
+        if t:
+            ts.append(float(t) * 0.0980665 * SERVO_DERATE)
+            sp.append(math.radians(60.0) / SERVO_S_PER_60.get(e.id, 0.1))
+    if ts:
+        lf.setdefault("torque_Nm", round(sum(ts) / len(ts), 4))
+        lf.setdefault("speed_rad_s", round(sum(sp) / len(sp), 2))
+    hp = next((p for p in spec.parts if p.joint is not None and (p.id == g or p.rotates_with == g)), None)
+    if hp is not None:
+        j = hp.joint
+        lo, hi, df = (math.radians(float(getattr(j, k, d) or 0.0)) for k, d in (("min", 0.0), ("max", 0.0), ("default", 0.0)))
+        if hi != lo:
+            up = hi if abs(hi - df) >= abs(lo - df) else lo
+            lf.setdefault("down_rad", df)
+            lf.setdefault("up_rad", up)
+
+def _weapon_by_joint(spec, model):
+    """For a robot_type that is neither spinner nor lifter ('other', 'wedge', ...) that still has a weapon-kind moving part:
+    a joint that turns a full revolution is a spinner, a limited stroke is a lifter/flipper arm."""
+    if model is None:
+        return None
+    ws = [g for g in model.groups if g.kind == "weapon" and g.pivot is not None]
+    if not ws:
+        return None
+    g = max(ws, key=lambda x: x.mass)
+    hp = next((p for p in spec.parts if p.joint is not None and (p.id == g.name or p.rotates_with == g.name)), None)
+    if hp is None or getattr(hp.joint, "kind", "revolute") != "revolute":
+        return None
+    span = float(getattr(hp.joint, "max", 0) or 0) - float(getattr(hp.joint, "min", 0) or 0)
+    return "spinner" if span >= 359.0 else "lifter"
+
+
 def build(spec, model=None) -> Profile:
     sim = dict(spec.raw.get("sim") or {})
     dflt = []
@@ -76,21 +123,26 @@ def build(spec, model=None) -> Profile:
         return v
 
     rt = spec.robot_type
+    by_joint = _weapon_by_joint(spec, model) if rt not in SPINNER_TYPES and rt not in LIFTER_TYPES else None
     fwd = np.asarray(get("forward", [0.0, 1.0]), float)
     fwd = fwd / (np.linalg.norm(fwd) or 1.0)
-    strategy = get("strategy", "spinner" if rt in SPINNER_TYPES else "lifter" if rt in LIFTER_TYPES else "pusher")
+    strategy = get("strategy", "spinner" if rt in SPINNER_TYPES or by_joint == "spinner" else "lifter" if rt in LIFTER_TYPES or by_joint == "lifter" else "pusher")
     drive = get("drive", {})
     p = Profile(spec.name or "robot", rt, fwd, strategy, float(drive.get("max_rad_s", 230.0)),
                 float(drive.get("torque_Nm", 0.05)), can_run_inverted=bool(spec.can_run_inverted))
-    if rt in SPINNER_TYPES:
+    if rt in SPINNER_TYPES or by_joint == "spinner":
         w = get("weapon", {})
         p.weapon_omega = float(w.get("rpm", 15000.0)) * 2 * math.pi / 60 * float(w.get("spin", 1))
         p.weapon_torque = float(w.get("torque_Nm", 0.12))
-    if rt in LIFTER_TYPES:
+    if rt in LIFTER_TYPES or by_joint == "lifter":
         lf = dict(get("lifter", {}))
-        movers = [g.name for g in (model.groups if model is not None else []) if g.pivot is not None and g.kind != "wheel"]
-        if movers and lf.get("group") not in movers:  # declared/default name names no moving group: take the mover
-            lf["group"] = max((g for g in model.groups if g.name in movers), key=lambda g: g.mass).name
+        mv = [g for g in (model.groups if model is not None else []) if g.pivot is not None and g.kind != "wheel"]
+        cand = [g for g in mv if g.kind == "weapon"] or mv  # the lifting surface is the part marked weapon, else any mover
+        if cand and lf.get("group") not in [g.name for g in mv]:  # declared/default name names no moving group: take the mover
+            lf["group"] = max(cand, key=lambda g: g.mass).name
+        if cand:  # siblings (two hoops, twin arms) swing together with the lifting group
+            lf.setdefault("others", [g.name for g in cand if g.name != lf.get("group")])
+        _servo_and_range(spec, lf)
         lf.setdefault("group", "flipper")
         lf.setdefault("up_rad", 1.2)
         lf.setdefault("down_rad", 0.0)

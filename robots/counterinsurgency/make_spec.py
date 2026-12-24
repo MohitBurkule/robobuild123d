@@ -1,5 +1,4 @@
 """Regenerates spec.json from src/counterinsurgency/params.py. Run from the repo root: python3 robots/counterinsurgency/make_spec.py"""
-import json
 import os
 import sys
 
@@ -8,6 +7,7 @@ sys.path[:0] = [os.path.join(HERE, "src"), os.path.abspath(os.path.join(HERE, ".
 from counterinsurgency import params as P  # noqa: E402
 from counterinsurgency import parts as G  # noqa: E402
 from robot.cad.holes import hole_plan  # noqa: E402
+from robot.specgen import buyer, maker, revolute, wirer, write_spec  # noqa: E402
 
 PETG = {"material": "petg", "process": "fdm", "solid_fraction": 1.0}
 O = [0.0, 0.0, 0.0]
@@ -15,17 +15,8 @@ A = P.TILT
 RIGHT, LEFT = [-A, 0, 0], [A, 0, 180]       # parallel to the lid, facing right / left
 
 
-def r3(v):
-    return [round(float(x), 4) for x in v]
-
-
-def made(pid, kind, model=None, at=O, **kw):
-    return {"id": pid, "kind": kind, "at": r3(at), "rot": [0.0, 0.0, 0.0], **kw,
-            "shape": {"type": "model", "file": "src/build_counterinsurgency.py", "params": {"part": model or pid}}}
-
-
-def cots(pid, kind, cid, at, rot, **kw):
-    return {"id": pid, "kind": kind, "catalog": cid, "at": r3(at), "rot": r3(rot), **kw}
+made = maker("src/build_counterinsurgency.py", "model", "at")
+cots = buyer("at", "rot")
 
 
 parts = [
@@ -45,7 +36,7 @@ for s, sx, rot in (("r", 1, RIGHT), ("l", -1, LEFT)):
     # the wheel is pressed on the motor on the bench; the three drop into the tub together from above
     at = [P.WHEEL_X - P.MOTOR_X, 0, 0]
     parts.append(made(h, "pulley", "hub", at, **PETG, print_orientation="+x", color=P.HUB, rotates_with=h, parent=m,
-                      joint={"kind": "revolute", "axis": [1.0, 0.0, 0.0], "pivot": r3(at), "min": 0, "max": 360, "default": 0},
+                      joint=revolute(at, [1.0, 0.0, 0.0]),
                       label="printed 4-spoke hub, D bore"))
     parts.append(made(w, "wheel", "tyre", O, material="rubber", process="molded", color=P.TYRE, tyre_of=h, rotates_with=h, parent=h,
                       label="cast rubber tyre"))
@@ -81,8 +72,7 @@ connections += [
 ]
 
 
-def wire(wid, a, b, kind, awg, via=()):
-    wires.append({"id": wid, "from": a, "to": b, "kind": kind, "awg": awg, "slack_mm": 8.0, **({"via": [r3(v) for v in via]} if via else {})})
+wire = wirer(into=wires)
 
 
 # out past the end of the board, back under it, then behind its rear ledge
@@ -105,6 +95,4 @@ spec = {
                {"id": "c_fit", "text": "fits the 150 mm square", "metric": "footprint_mm", "op": "<=", "value": 150.0}],
     "parts": parts, "fasteners": fasteners, "wires": wires, "connections": connections, "allow_overlap": overlaps,
 }
-with open(os.path.join(HERE, "spec.json"), "w") as f:
-    json.dump(spec, f, indent=1)
-print(f"{len(parts)} parts, {len(fasteners)} fasteners, {len(connections)} connections, {len(wires)} wires")
+write_spec(HERE, spec)

@@ -1,6 +1,5 @@
 """Regenerates spec.json (blades folded down, as in aws62) from src/jiggy_sawdust/params.py.
 Run from the repo root: python3 robots/jiggy_sawdust/make_spec.py"""
-import json
 import math
 import os
 import sys
@@ -8,29 +7,19 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, "src"), os.path.abspath(os.path.join(HERE, "..", ".."))]
 from jiggy_sawdust import params as P, parts as G  # noqa: E402
+from robot.specgen import buyer, floats, maker, revolute, rounded, wirer, write_spec  # noqa: E402
 
 CLEAR = {"material": "petg", "process": "fdm", "solid_fraction": 1.0, "color": "#cfd8de"}
 STEEL, ALU = {"material": "steel"}, {"material": "aluminium"}
-O = [0.0, 0.0, 0.0]
 UP, DOWN, FWD = [0, 0, 1], [0, 0, -1], [0, 1, 0]
 
 
-def r3(v):
-    return [round(float(x), 4) for x in v]
-
-
-def made(pid, kind, model=None, at=O, **kw):
-    return {"id": pid, "kind": kind, "at": r3(at), "rot": [0.0, 0.0, 0.0], **kw,
-            "shape": {"type": "model", "file": "src/build_jiggy_sawdust.py", "params": {"part": model or pid}}}
-
-
-def cots(pid, kind, cid, at, rot, **kw):
-    return {"id": pid, "kind": kind, "catalog": cid, "at": r3(at), "rot": [float(a) for a in rot], **kw}
+made = maker("src/build_jiggy_sawdust.py", "model", "at")
+cots = buyer("at", "rot", rot_as=floats)
 
 
 SWING = {"parent": "yoke", "rotates_with": "yoke"}
-swing_joint = {"kind": "revolute", "axis": [1.0, 0.0, 0.0], "pivot": r3([0, P.PIVOT_Y, P.PIVOT_Z]), "min": 0.0,
-               "max": P.BLADE_UP - P.BLADE_PARK, "default": 0.0}
+swing_joint = revolute([0, P.PIVOT_Y, P.PIVOT_Z], [1.0, 0.0, 0.0], low=0.0, high=P.BLADE_UP - P.BLADE_PARK, default=0.0)
 parts = [
     made("tub", "structure", **CLEAR, print_orientation="+z", label="clear box: side walls, floor, cross wall, plough ribs, one print"),
     made("lid", "structure", material="pc", process="waterjet", color="#dfe7ec", label="clear 1.5 mm polycarbonate top plate"),
@@ -49,7 +38,7 @@ CLEARANCE = {"M1.6": P.M16_CLEAR, "M2": P.M2_CLEAR, "M2.5": P.M25_CLEAR, "M3": P
 
 def screw(sid, size, length, at, direction, through, into, grip, tool, pilot=None, **kw):
     d, head = float(size[1:]), HEADS[size]
-    fasteners.append({"id": sid, "designation": f"{size}x{length:g}", "material": "steel", "at": r3(at), "dir": r3(direction),
+    fasteners.append({"id": sid, "designation": f"{size}x{length:g}", "material": "steel", "at": rounded(at), "dir": rounded(direction),
                       "through": through, "threads_into": into, "tool": tool, "removable": True, "head": "button",
                       "hole": {"d": d, "clearance_d": CLEARANCE[size], "into": "through", "side": "head", "length": float(length),
                                "head": "button", "head_std": "ISO 7380-1", "head_dk": head[0], "head_k": head[1],
@@ -88,7 +77,7 @@ for tag, sx in (("r", 1), ("l", -1)):
     at = [sx * P.WHEEL_X, P.AXLE_Y, P.AXLE_Z]
     parts += [
         made(h, "pulley", h, at, **{**CLEAR, "color": "#1c1d20"}, print_orientation="+x", rotates_with=h, label="printed 5-spoke hub, D bore",
-             joint={"kind": "revolute", "axis": [1.0, 0.0, 0.0], "pivot": r3(at), "min": 0, "max": 360, "default": 0}),
+             joint=revolute(at, [1.0, 0.0, 0.0])),
         made(w, "wheel", "tyre", material="rubber", process="molded", color="#17181a", tyre_of=h, parent=h, rotates_with=h,
              label="block-tread rubber tyre"),
         cots(m, "motor", P.MOTOR_ID, [sx * P.MOTOR_X, P.AXLE_Y, P.AXLE_Z], [0, 0, 0] if sx > 0 else [0, 0, 180], rotates_with="fixed",
@@ -145,8 +134,7 @@ connections += [
 ]
 
 
-def wire(wid, a, b, kind, awg, via=()):
-    wires.append({"id": wid, "from": a, "to": b, "kind": kind, "awg": awg, "slack_mm": 8.0, **({"via": [r3(v) for v in via]} if via else {})})
+wire = wirer(into=wires)
 
 
 wire("w_bat_sw", "battery.jst_rcy", "switch.in", "power", 22)
@@ -165,6 +153,4 @@ spec = {
                {"id": "c_fit", "text": "fits the 150 mm square", "metric": "footprint_mm", "op": "<=", "value": 150.0}],
     "parts": parts, "fasteners": fasteners, "wires": wires, "connections": connections, "allow_overlap": overlaps,
 }
-with open(os.path.join(HERE, "spec.json"), "w") as f:
-    json.dump(spec, f, indent=1)
-print(f"{len(parts)} parts, {len(fasteners)} fasteners, {len(connections)} connections, {len(wires)} wires")
+write_spec(HERE, spec)

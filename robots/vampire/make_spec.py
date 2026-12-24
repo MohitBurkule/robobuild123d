@@ -1,7 +1,6 @@
 """Regenerates spec.json (bar as in aws71) and spec_aws74.json / spec_aws76.json (same robot, bar turned as in those
 photos) from src/vampire/params.py. Run from the repo root: python3 robots/vampire/make_spec.py"""
 import copy
-import json
 import math
 import os
 import sys
@@ -9,6 +8,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, "src"), os.path.abspath(os.path.join(HERE, "..", ".."))]
 from vampire import params as P  # noqa: E402
+from robot.specgen import buyer, connector, maker, revolute, rounded, wirer, write_spec  # noqa: E402
 
 O = [0.0, 0.0, 0.0]
 UP, DOWN = [0, 0, 1], [0, 0, -1]
@@ -16,21 +16,9 @@ BLACK, ALU, STEEL, CARBON, CLEAR = "#17181a", "#aebfb8", "#98a39f", "#23272a", "
 parts, fasteners, connections, wires, overlaps = [], [], [], [], []
 
 
-def r3(v):
-    return [round(float(x), 4) for x in v]
-
-
-def made(pid, kind, material, process, model=None, at=O, **kw):
-    parts.append({"id": pid, "kind": kind, "at": r3(at), "rot": [0.0, 0.0, 0.0], "material": material, "process": process, **kw,
-                  "shape": {"type": "model", "file": "src/build_vampire.py", "params": {"part": model or pid}}})
-
-
-def cots(pid, kind, cid, at, rot=O, **kw):
-    parts.append({"id": pid, "kind": kind, "catalog": cid, "at": r3(at), "rot": [float(a) for a in rot], **kw})
-
-
-def join(a, b, method, reason, **kw):
-    connections.append({"a": a, "b": b, "method": method, "reason": reason, **kw})
+made = maker("src/build_vampire.py", "material", "process", "model", "at", into=parts)
+cots = buyer("at", "rot", into=parts)
+join = connector(into=connections)
 
 
 HEADS = {"button": ("ISO 7380-1", 1.9, 0.55), "cap": ("ISO 4762", 1.9, 1.0)}
@@ -41,7 +29,7 @@ def screw(sid, size, length, at, direction, through, into, grip, head="button", 
     d = float(size[1:])
     std, dk, k = HEADS[head]
     tool = {("button", 2): "hex1.3", ("button", 3): "hex2", ("cap", 2): "hex1.5", ("cap", 1.6): "hex1.5"}[(head, d)]
-    fasteners.append({"id": sid, "designation": f"{size}x{length:g}", "material": "steel", "at": r3(at), "dir": r3(direction),
+    fasteners.append({"id": sid, "designation": f"{size}x{length:g}", "material": "steel", "at": rounded(at), "dir": rounded(direction),
                       "through": through, "threads_into": into, "tool": tool, "removable": True,
                       "head": "button" if head == "button" else "socket",
                       "hole": {"d": d, "clearance_d": {1.6: P.FACE_CLEAR, 2: P.M2_CLEAR, 3: P.M3_CLEAR}[d], "into": "through", "side": "head",
@@ -60,7 +48,7 @@ def nut(pid, x, y, z0, on):
 def on_bar(u, v, deg):
     """World position of the point (u, v) on top of the bar turned to `deg`."""
     c, n = math.cos(math.radians(deg)), math.sin(math.radians(deg))
-    return r3([u * c - v * n, P.MOTOR_Y + u * n + v * c, P.BAR_Z + P.BAR_T])
+    return rounded([u * c - v * n, P.MOTOR_Y + u * n + v * c, P.BAR_Z + P.BAR_T])
 
 
 SIDES = (("r", 1), ("l", -1))
@@ -99,7 +87,7 @@ for s, sx in SIDES:
         screw(f"scr_br_{s}{e}", "M2", 8, [x, y, P.BASE_Z0], UP, ["base", br], f"nut_br_{s}{e}", P.BASE_T + P.EAR_T, nut_fit="surface", later=[m])
     at = [sx * P.WHEEL_X, P.AXLE_Y, P.AXLE_Z]
     made(h, "pulley", "petg", "fdm", at=at, solid_fraction=1.0, print_orientation="-x" if sx > 0 else "+x", color=BLACK, rotates_with=h,
-         joint={"kind": "revolute", "axis": [1.0, 0.0, 0.0], "pivot": r3(at), "min": 0, "max": 360, "default": 0}, label="printed hub, D bore")
+         joint=revolute(at, [1.0, 0.0, 0.0]), label="printed hub, D bore")
     made(w, "wheel", "rubber", "molded", "tyre", color="#2b2a29", tyre_of=h, parent=h, rotates_with=h, label="fine-ribbed rubber tyre")
     join(h, m, "press_fit", "hub's D bore pressed on the 3 mm D shaft; the flat carries the drive torque", interference_mm=0.1, mechanical_key=True)
     join(w, h, "press_fit", "tyre stretched over the hub rim and bonded with contact glue", interference_mm=0.2, mechanical_key=True)
@@ -113,7 +101,7 @@ cots("weapon_motor_stator", "weapon_motor", P.WMOTOR_ID + "__fixed", [0, P.MOTOR
 for i, (a, b) in enumerate(((1, 1), (1, -1), (-1, 1), (-1, -1))):
     screw(f"scr_wm_{i}", "M3", 4, [a * P.WMOTOR_HOLE, P.MOTOR_Y + b * P.WMOTOR_HOLE, P.BASE_Z0], UP, ["base"], "weapon_motor_stator", P.BASE_T)
 made("bar", "weapon", "titanium", "laser", at=[0, P.MOTOR_Y, P.BAR_Z], color=STEEL, rotates_with="bar",
-     joint={"kind": "revolute", "axis": [0.0, 0.0, 1.0], "pivot": r3([0, P.MOTOR_Y, P.BAR_Z]), "min": 0, "max": 360, "default": P.ANGLES["aws71"]},
+     joint=revolute([0, P.MOTOR_Y, P.BAR_Z], [0.0, 0.0, 1.0], default=P.ANGLES["aws71"]),
      weapon={"kind": "bar", "motor": "weapon_motor_stator", "cells": 2, "reduction": 1.0, "spin_axis": [0, 0, 1], "spin_dir": "ccw",
              "supported_both_ends": False, "teeth": 1},
      label="2 mm grade 5 titanium bar: one long striking arm, short paddle as counterweight")
@@ -148,8 +136,7 @@ for i, sy in enumerate((1, -1)):
           later=["standoff_r", "wall", "cradle", "battery", "weapon_esc"])
 
 
-def wire(wid, a, b, kind, awg, via=()):
-    wires.append({"id": wid, "from": a, "to": b, "kind": kind, "awg": awg, "slack_mm": 8.0, **({"via": [r3(v) for v in via]} if via else {})})
+wire = wirer(into=wires)
 
 
 wire("w_bat_sw", "battery.jst_rcy", "switch.in", "power", 22)
@@ -181,6 +168,5 @@ for name, deg in P.ANGLES.items():
         if f["id"].startswith("scr_bar_"):
             i = int(f["id"][-1])
             f["at"] = on_bar((1, -1)[i // 2] * P.BAR_SCREW, (1, -1)[i % 2] * P.BAR_SCREW, deg)
-    with open(os.path.join(HERE, "spec.json" if name == "aws71" else f"spec_{name}.json"), "w") as f:
-        json.dump(s, f, indent=1)
+    write_spec(HERE, s, "spec.json" if name == "aws71" else f"spec_{name}.json")
 print(f"{len(parts)} parts, {len(fasteners)} fasteners, {len(connections)} connections, {len(wires)} wires; bar {math.dist((0, 0), (P.ARM_L, 0)) + P.PAD_L:.0f} mm")

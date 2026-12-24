@@ -1,6 +1,5 @@
 """Writes spec.json from src/sh_params.py and src/build_stronghold.py (run from the repo root)."""
 import copy
-import json
 import math
 import sys
 from pathlib import Path
@@ -8,32 +7,18 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE / "src"))
 import sh_params as P  # noqa: E402
+sys.path.append(str(HERE.parents[1]))
+from robot.specgen import buyer, connector, maker, overlapper, revolute, rounded, tidy, write_spec  # noqa: E402
 
 BLACK, SILVER, BLUE, GREY = "#1b1c1e", "#b9bcc0", "#1f6fb5", "#3a3c40"
 parts, fasteners, connections, wires, overlaps = [], [], [], [], []
 
 
-def r3(v):
-    return [round(float(c), 4) for c in v]
-
-
-def made(pid, kind, part, material, process, label, side=None, **kw):
-    prm = {"part": part} | ({"side": side} if side else {})
-    d = {"id": pid, "kind": kind, "material": material, "process": process, "label": label, "at": [0, 0, 0], "rot": [0, 0, 0],
-         "shape": {"type": "model", "file": "src/build_stronghold.py", "params": prm}}
-    parts.append(d | kw)
-
-
-def bought(pid, kind, cat, at, rot, label, **kw):
-    parts.append({"id": pid, "kind": kind, "catalog": cat, "at": r3(at), "rot": r3(rot), "label": label} | kw)
-
-
-def join(a, c, method, reason, **kw):
-    connections.append({"a": a, "b": c, "method": method, "reason": reason} | kw)
-
-
-def overlap(a, c, depth, reason):
-    overlaps.append({"a": a, "b": c, "max_depth_mm": depth, "reason": reason})
+made = maker("src/build_stronghold.py", "part", "material", "process", "label",
+             order="id kind material process label at rot shape *", into=parts, param_fields=("side",), at_as=tidy, rot_as=tidy)
+bought = buyer("at", "rot", "label", into=parts)
+join = connector(into=connections)
+overlap = overlapper(into=overlaps)
 
 
 # ---- made parts ----
@@ -47,13 +32,13 @@ made("arms", "weapon", "arms", "nylon", "fdm", "two hook arms and their crossbar
 made("arm_shaft", "shaft", "shaft", "steel", "cots", "3 mm ground steel rod", stock="3 mm rod", rotates_with="arms", color="#d8dade")
 made("arm_gear", "other", "gear", "aluminium", "wire_edm", "28 tooth 0.5 module gear on the arm shaft", rotates_with="arms", color="#d8dade")
 made("pinion", "other", "pinion", "steel", "wire_edm", "20 tooth 0.5 module pinion on the arm motor", rotates_with="pinion", color="#d8dade",
-     joint={"kind": "revolute", "axis": [1, 0, 0], "pivot": r3([0, P.ARM_MOTOR_Y, P.ARM_MOTOR_Z]), "min": -P.ARM_OPEN * P.GEAR_N / P.PINION_N, "max": 0, "default": 0})
+     joint=revolute([0, P.ARM_MOTOR_Y, P.ARM_MOTOR_Z], low=-P.ARM_OPEN * P.GEAR_N / P.PINION_N, high=0))
 for s, tag in ((1, "r"), (-1, "l")):
     made(f"fork_{tag}", "fork", "fork", "titanium", "laser", "3 mm titanium barbed fork through the plate slot", side=s, color="#c9ccd0", secondary_ops=["drilled"])
     made(f"foot_{tag}", "wedge", "foot", "pc", "fdm", "corner foot on the plate's lower corner", side=s, print_orientation="+x", color=BLACK)
     spin = dict(rotates_with=f"wheel_{tag}")
     made(f"wheel_{tag}", "wheel", "tyre", "tpu", "fdm", "TPU tyre", side=s, print_orientation="+x", color=GREY, tyre_of=f"hub_{tag}", **spin,
-         joint={"kind": "revolute", "axis": [1, 0, 0], "pivot": r3([0, P.WHEEL_Y, P.AXLE_Z]), "min": 0, "max": 360, "default": 0})
+         joint=revolute([0, P.WHEEL_Y, P.AXLE_Z]))
     made(f"hub_{tag}", "other", "hub", "nylon", "fdm", "blue printed hub", side=s, print_orientation="+x", color=BLUE, **spin)
 
 # ---- bought parts ----
@@ -84,7 +69,7 @@ HEADS = {"button": ("ISO 7380-1", 3.5, 1.3), "countersunk": ("ISO 14581", 3.8, 1
 
 def screw(fid, length, at, d, through, insert, grip, head="button", sink=0.0):
     std, dk, k = HEADS[head]
-    fasteners.append({"id": fid, "designation": f"M2x{length}", "material": "steel", "at": r3(at), "dir": r3(d), "through": through,
+    fasteners.append({"id": fid, "designation": f"M2x{length}", "material": "steel", "at": rounded(at), "dir": rounded(d), "through": through,
                       "threads_into": insert, "tool": "hex1.3", "removable": True, "head": head,
                       "hole": {"d": 2.0, "clearance_d": P.M2_CLEAR, "into": "through", "side": "head", "length": float(length),
                                "head": "csk" if head == "countersunk" else head, "head_std": std, "head_dk": dk, "head_k": k, **(CSK | {"sink": round(sink, 3)} if head == "countersunk" else {}), "grip": round(grip + sink, 3)}})
@@ -151,7 +136,7 @@ spec = {"name": "stronghold", "profile": "aws2025", "robot_type": "wedge", "loco
         "claims": [{"id": "c_mass", "text": "150 g or less", "metric": "mass_total_g", "op": "<=", "value": 150}],
         "reference": photos, "teardown": [{"parts": [f"drive_{t}", f"hub_{t}", f"wheel_{t}"], "dir": [0, 0, -1], "reason": "motor with its wheel drops out of the open belly"}
                      for t in "rl"] + [{"parts": ["arm_motor", "pinion"], "dir": [0, 0, -1], "reason": "arm motor with its pinion drops out of the open belly"}], "parts": parts, "fasteners": fasteners, "wires": wires, "connections": connections, "allow_overlap": overlaps}
-(HERE / "spec.json").write_text(json.dumps(spec, indent=1))
+write_spec(HERE, spec)
 
 
 # ---- the build in photo aws72: nose bar under the plate, arms lifted ----
@@ -170,5 +155,5 @@ def aws72(base):
     return v
 
 
-(HERE / "spec_aws72.json").write_text(json.dumps(aws72(spec), indent=1))
+write_spec(HERE, aws72(spec), "spec_aws72.json")
 print(len(parts), "parts", len(fasteners), "screws")

@@ -1055,10 +1055,10 @@
    },
    "tool": "hex1.3",
    "removable": true,
-   "rotates_with": "weapon",
    "access_before": [
     "tub"
    ],
+   "rotates_with": "weapon",
    "lock": "threadlock"
   },
   {
@@ -1098,10 +1098,10 @@
    },
    "tool": "hex1.3",
    "removable": true,
-   "rotates_with": "weapon",
    "access_before": [
     "tub"
    ],
+   "rotates_with": "weapon",
    "lock": "threadlock"
   }
  ],

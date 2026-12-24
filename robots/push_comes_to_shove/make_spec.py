@@ -1,5 +1,4 @@
 """Regenerates spec.json from src/pcts/params.py. Run from the repo root: python3 robots/push_comes_to_shove/make_spec.py"""
-import json
 import os
 import sys
 
@@ -7,6 +6,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, "src"), os.path.abspath(os.path.join(HERE, "..", ".."))]
 from pcts import params as P  # noqa: E402
 from pcts.parts import side_holes  # noqa: E402
+from robot.specgen import buyer, connector, maker, revolute, rounded, wirer, write_spec  # noqa: E402
 
 O = [0.0, 0.0, 0.0]
 UP = [0, 0, 1]
@@ -14,21 +14,9 @@ CLEAR, ALU, WHITE, BLACK, BLUE = "#c9d6dc", "#b4b7ba", "#eef0f0", "#17181a", "#2
 parts, fasteners, connections, wires, overlaps = [], [], [], [], []
 
 
-def r3(v):
-    return [round(float(x), 4) for x in v]
-
-
-def made(pid, kind, material, process, model=None, at=O, **kw):
-    parts.append({"id": pid, "kind": kind, "at": r3(at), "rot": [0.0, 0.0, 0.0], "material": material, "process": process, **kw,
-                  "shape": {"type": "model", "file": "src/build_pcts.py", "params": {"part": model or pid}}})
-
-
-def cots(pid, kind, cid, at, rot=O, **kw):
-    parts.append({"id": pid, "kind": kind, "catalog": cid, "at": r3(at), "rot": [float(a) for a in rot], **kw})
-
-
-def join(a, b, method, reason, **kw):
-    connections.append({"a": a, "b": b, "method": method, "reason": reason, **kw})
+made = maker("src/build_pcts.py", "material", "process", "model", "at", into=parts)
+cots = buyer("at", "rot", into=parts)
+join = connector(into=connections)
 
 
 def bolt(sid, length, at, d, through, grip, later=()):
@@ -38,7 +26,7 @@ def bolt(sid, length, at, d, through, grip, later=()):
     nut = sid.replace("scr", "nut")
     cots(nut, "nut", "nut_m2", centre, [0, 90, 0] if abs(d[0]) > 0.5 else O)
     join(nut, on, "screw", "standard M2 nut tightened down on this face by its own screw, thread locker on the thread")
-    fasteners.append({"id": sid, "designation": f"M2x{length}", "material": "steel", "at": r3(at), "dir": d, "through": through,
+    fasteners.append({"id": sid, "designation": f"M2x{length}", "material": "steel", "at": rounded(at), "dir": d, "through": through,
                       "threads_into": nut, "tool": "hex1.3", "removable": True, "head": "button",
                       "hole": {"d": 2.0, "clearance_d": P.M2_CLEAR, "into": "through", "side": "head", "length": float(length), "head": "button",
                                "head_std": "ISO 7380-1", "head_dk": 3.8, "head_k": 1.1, "grip": round(grip, 3), "nut_fit": "surface"}})
@@ -69,7 +57,7 @@ for e, y in P.WHEEL_Y.items():
         join(m, b, "screw", "two M1.6 screws through the block's cheek into the taps of the gearbox face, the usual face mount of a micro metal gearmotor")
         for i, v in enumerate((1, -1)):
             fasteners.append({"id": f"scr_face_{k}{i}", "designation": "M1.6x4", "material": "steel",
-                              "at": r3([sx * P.BLOCK_X1, y + v * P.FACE_SCREW, P.AXLE_Z]), "dir": [-float(sx), 0.0, 0.0], "through": [b], "threads_into": m,
+                              "at": rounded([sx * P.BLOCK_X1, y + v * P.FACE_SCREW, P.AXLE_Z]), "dir": [-float(sx), 0.0, 0.0], "through": [b], "threads_into": m,
                               "tool": "hex0.9", "removable": True, "head": "countersunk", "access_before": [h, w, f"side_{s}"],
                               "hole": {"d": 1.6, "length": 4.0, "head": "csk", "head_std": "ISO 14581", "head_dk": 3.0, "head_k": 0.96,
                                        "clearance_d": P.FACE_CLEAR, "into": "tapped", "side": "both", "csk_angle": 90.0, "csk_d": P.FACE_CSK_D,
@@ -79,7 +67,7 @@ for e, y in P.WHEEL_Y.items():
             bolt(f"scr_block_{k}{i}", 6, [sx * P.EAR_X, y + v * P.EAR_OFF, P.Z0], UP, ["floor", b], P.FLOOR_T + P.EAR_T)
         at = [sx * P.WHEEL_X, y, P.AXLE_Z]
         made(h, "pulley", "petg", "fdm", f"hub_{s}", at=at, solid_fraction=1.0, print_orientation="-x" if sx > 0 else "+x", color=BLACK, rotates_with=h,
-             joint={"kind": "revolute", "axis": [1.0, 0.0, 0.0], "pivot": r3(at), "min": 0, "max": 360, "default": 0}, label="printed six-spoke hub, D bore")
+             joint=revolute(at, [1.0, 0.0, 0.0]), label="printed six-spoke hub, D bore")
         made(w, "wheel", "rubber", "molded", "tyre", color="#232323", tyre_of=h, parent=h, rotates_with=h, label="ribbed rubber tyre")
         join(h, m, "press_fit", "hub's D bore pressed on the 3 mm D shaft; the flat carries the drive torque", interference_mm=0.1, mechanical_key=True)
         join(w, h, "press_fit", "tyre stretched over the hub rim and bonded with contact glue", interference_mm=0.2, mechanical_key=True)
@@ -102,8 +90,7 @@ for i, v in enumerate((1, -1)):
     bolt(f"scr_sw_{i}", 5, [P.SW_X, P.SW_Y + v * P.SW_HOLE, P.Z0], UP, ["floor", "cradle", "switch"], P.FLOOR_T + P.SW_PAD + P.SW_FLANGE_T)
 
 
-def wire(wid, a, b, kind, awg, via=()):
-    wires.append({"id": wid, "from": a, "to": b, "kind": kind, "awg": awg, "slack_mm": 8.0, **({"via": [r3(v) for v in via]} if via else {})})
+wire = wirer(into=wires)
 
 
 wire("w_bat_sw", "battery.xt30", "switch.in", "power", 22)
@@ -123,6 +110,4 @@ spec = {
                {"id": "c_fit", "text": "fits the 150 mm square", "metric": "footprint_mm", "op": "<=", "value": 150.0}],
     "parts": parts, "fasteners": fasteners, "wires": wires, "connections": connections, "allow_overlap": overlaps,
 }
-with open(os.path.join(HERE, "spec.json"), "w") as f:
-    json.dump(spec, f, indent=1)
-print(f"{len(parts)} parts, {len(fasteners)} fasteners, {len(connections)} connections, {len(wires)} wires")
+write_spec(HERE, spec)

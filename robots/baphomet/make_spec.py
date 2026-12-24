@@ -1,5 +1,4 @@
 """Emit robots/baphomet/spec.json from src/baphomet/params.py. Run from the repo root: python robots/baphomet/make_spec.py"""
-import json
 import math
 import os
 import sys
@@ -12,6 +11,7 @@ for _p in (os.path.abspath(os.path.join(HERE, "..", "..")), os.path.join(HERE, "
 
 from baphomet import params as P  # noqa: E402
 from baphomet.screws import INSERT_HOST, SIDES, table  # noqa: E402
+from robot.specgen import buyer, connector, maker, revolute, rounded, tidy, write_spec  # noqa: E402
 
 BLACK, SOOT, STEEL, SILVER, WEAVE, GREY = "#1c1d20", "#26272b", "#b9bec2", "#d3d6d8", "#8c1d2c", "#6d7173"
 SEEN = "replica: the real Baphomet's weapon motor sits open between the arms (reference/baphomet.aws77.webp)"
@@ -19,26 +19,15 @@ RIGHT, LEFT = SIDES[0][1], SIDES[1][1]
 parts, conns, overlaps = [], [], []
 
 
-def r4(v):
-    return [round(float(x), 4) for x in v]
-
-
-def made(id, kind, material, process, color, label, **kw):
-    parts.append({"id": id, "kind": kind, "material": material, "process": process, "color": color, "label": label,
-                  "shape": {"type": "model", "file": "src/build_baphomet.py", "params": {"part": id}},
-                  "at": [0, 0, 0], "rot": [0, 0, 0], "rotates_with": "fixed", **kw})
-
-
-def cots(id, kind, catalog, at, rot=(0, 0, 0), **kw):
-    parts.append({"id": id, "kind": kind, "catalog": catalog, "at": r4(at), "rot": r4(rot), "rotates_with": "fixed", **kw})
-
-
-def connect(a, b, method, reason, **kw):
-    conns.append({"a": a, "b": b, "method": method, "reason": reason, **kw})
+made = maker("src/build_baphomet.py", "material", "process", "color", "label",
+             order="id kind material process color label shape at rot rotates_with *", into=parts, at_as=tidy, rot_as=tidy,
+             rotates_with="fixed")
+cots = buyer("at", "rot", into=parts, rotates_with="fixed")
+connect = connector(into=conns)
 
 
 def spin(id, at):
-    return {"kind": "revolute", "axis": [1, 0, 0], "pivot": r4(at), "min": 0, "max": 360, "default": 0}
+    return revolute(at)
 
 
 AXLE = (0, P.AXIS_Y, P.AXIS_Z)
@@ -64,7 +53,7 @@ for s, n in SIDES:
 # ---- weapon
 WEAPON = {"kind": "drum", "spin_axis": [1, 0, 0], "teeth": 2, "cells": 2, "reduction": 1.0, "motor": "wmotor_stator", "supported_both_ends": True, "spin_dir": "ccw"}
 made("ring_r", "weapon", "titanium", "waterjet", SILVER, "one-tooth ring cut from 2 mm grade 5 titanium, a hump opposite the tooth balances it", hardened=True,
-     at=r4(AXLE), rotates_with="ring_r", joint=spin("ring_r", AXLE),
+     at=rounded(AXLE), rotates_with="ring_r", joint=spin("ring_r", AXLE),
      weapon=WEAPON)
 made("ring_l", "weapon", "titanium", "waterjet", SILVER, "second one-tooth ring, same cut part", hardened=True, weapon=WEAPON, **ROTOR)
 made("drum", "other", "asa", "fdm", BLACK, "black drum body between the rings: shell, four ribbed tubes round the tie screws", print_orientation="-x", solid_fraction=1.0, **ROTOR)
@@ -138,7 +127,7 @@ wires = [
     ("w_sig", "rx.wpn", "wesc.rx", 30, "signal", {}),
     ("w_m_r", "rx.m1", f"drive_{RIGHT}.terminals", 28, "motor", {}),
     ("w_m_l", "rx.m2", f"drive_{LEFT}.terminals", 28, "motor", {}),
-    ("w_phase", "wesc.motor", "wmotor_stator.phases", 24, "motor", {"count": 3, "rotor_ok": HOT, "external": True, "via": [r4((wx, P.RAIL_Y0, wz)), r4((wx + 2, P.TUB_FRONT + 2, wz))]}),
+    ("w_phase", "wesc.motor", "wmotor_stator.phases", 24, "motor", {"count": 3, "rotor_ok": HOT, "external": True, "via": [rounded((wx, P.RAIL_Y0, wz)), rounded((wx + 2, P.TUB_FRONT + 2, wz))]}),
 ]
 wires = [{"id": i, "from": a, "to": b, "awg": g, "kind": k, "slack_mm": SKIP, **kw} for i, a, b, g, k, kw in wires]
 
@@ -160,7 +149,5 @@ spec = {
                {"id": "c_fit", "text": "fits the 150 mm square", "metric": "footprint_mm", "op": "<=", "value": 150}],
     "teardown": teardown, "parts": parts, "fasteners": fasteners, "wires": wires, "connections": conns, "allow_overlap": overlaps,
 }
-with open(os.path.join(HERE, "spec.json"), "w") as f:
-    json.dump(spec, f, indent=1)
-    f.write("\n")
+write_spec(HERE, spec, end="\n")
 print(len(parts), "parts", len(fasteners), "screws")

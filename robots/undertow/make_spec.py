@@ -20,10 +20,9 @@ from robot.cad.holes import hole_tool
 from robot.cad import fastener_catalog as fc
 
 from undertow import params as P, drive, front_forks
+from robot.specgen import modeller  # noqa: E402
 
-
-def model(part):
-    return {"type": "model", "file": "src/build_undertow.py", "params": {"part": part}}
+model = modeller("src/build_undertow.py")
 
 
 def port_world(cid, at, rot, port, ports=None):

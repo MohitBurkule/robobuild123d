@@ -15,31 +15,27 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE / "src"))
 sys.path.insert(0, str(HERE.parents[1]))
 from tritongue import params as P  # noqa: E402
+from robot.specgen import buyer, revolute, rounded  # noqa: E402
 
 RED, DARK, CREAM, GREY, STEEL, GREEN = "#d8322a", "#b3241f", "#efe6d2", "#3a4446", "#c9ced2", "#2f8f4a"
 SPIN = {"rotates_with": "rotor"}
 WIKI = "https://aws.fandom.com/wiki/Tritongue"
 
 
-def r3(v):
-    return [round(float(x), 4) for x in v]
-
-
 def part(pid, kind, model, material, process, color, at=(0, 0, 0), **kw):
-    return {"id": pid, "kind": kind, "material": material, "process": process, "color": color, "at": r3(at), "rot": [0, 0, 0],
+    return {"id": pid, "kind": kind, "material": material, "process": process, "color": color, "at": rounded(at), "rot": [0, 0, 0],
             "shape": {"type": "model", "file": "src/build_tritongue.py", "params": {"part": model}}, **kw}
 
 
-def bought(pid, kind, catalog, at, rot=(0, 0, 0), **kw):
-    return {"id": pid, "kind": kind, "catalog": catalog, "at": r3(at), "rot": r3(rot), **kw}
+bought = buyer("at", "rot")
 
 
 def turn(pivot, **kw):
-    return {"joint": {"kind": "revolute", "axis": [1, 0, 0], "pivot": r3(pivot), "min": 0, "max": 360, "default": 0}, **kw}
+    return {"joint": revolute(pivot), **kw}
 
 
 def screw(fid, size, at, d, through, into, **kw):
-    return {"id": fid, "designation": size, "at": r3(at), "dir": list(d), "through": through, "threads_into": into,
+    return {"id": fid, "designation": size, "at": rounded(at), "dir": list(d), "through": through, "threads_into": into,
             "tool": kw.pop("tool", "hex1.3"), "head": kw.pop("head", "button"), "removable": True, **kw}
 
 
@@ -184,7 +180,7 @@ def build():
             "weapon_orientation": "vspin", "can_run_inverted": False, "ground_z": 0.0,
             "reference_copy": {"robot": "Tritongue", "source": f"AWS wiki photos aws71 and aws73, {WIKI}"},
             "proven_design": {"robot": "Tritongue (AWS 71 and 73)", "source": WIKI},
-            "weapon_lock": {"type": "removable_pin", "mode": "tooth_stop", "holes": ["plate_r", "plate_l"], "at": r3((0, *P.LOCK_HOLES[0])),
+            "weapon_lock": {"type": "removable_pin", "mode": "tooth_stop", "holes": ["plate_r", "plate_l"], "at": rounded((0, *P.LOCK_HOLES[0])),
                             "note": "2 mm steel pin through the upper hole beside the axle in both plates: the tongues stop on it"},
             "electronics": {"failsafe": True, "weapon_remote_disable": True, "radio": "2.4 GHz", "cells": 2, "indicator": "rx_esc"},
             "claims": [{"id": "c_mass", "text": "weighs 150 g or less", "metric": "mass_total_g", "op": "<=", "value": 150},

@@ -16,6 +16,7 @@ for _p in (os.path.abspath(os.path.join(HERE, "..", "..")), os.path.join(HERE, "
 
 from shark_attack import params as P  # noqa: E402
 from shark_attack import parts as G  # noqa: E402
+from robot.specgen import MODEL_FIRST, buyer, connector, maker, overlapper, revolute, rounded  # noqa: E402
 
 BARB = "barb" in sys.argv[1:]
 OUT = os.path.join(HERE, "spec_barb.json" if BARB else "spec.json")
@@ -25,35 +26,17 @@ EXPIRES = "[expires 2028-12-31]"
 parts, fasteners, connections, overlaps = [], [], [], []
 
 
-def r4(p):
-    return [round(float(v), 4) for v in p]
-
-
-def made(pid, kind, label, orient, color, material=PLASTIC, process="fdm", part=None, **kw):
-    p = {"id": pid, "kind": kind, "material": material, "process": process,
-         "shape": {"type": "model", "file": "src/build_shark_attack.py", "params": {"part": part or pid}},
-         "at": [0.0, 0.0, 0.0], "rot": [0.0, 0.0, 0.0], "color": color, "label": label, **kw}
-    if process == "fdm":
-        p["print_orientation"] = orient
-    parts.append(p)
-
-
-def bought(pid, kind, cid, at, rot, label, **kw):
-    parts.append({"id": pid, "kind": kind, "catalog": cid, "at": r4(at), "rot": r4(rot), "label": label, **kw})
-
-
-def connect(a, b, method, reason, **kw):
-    connections.append({"a": a, "b": b, "method": method, "reason": reason, **kw})
-
-
-def overlap(a, b, depth, reason):
-    overlaps.append({"a": a, "b": b, "max_depth_mm": depth, "reason": f"{reason} {EXPIRES}"})
+made = maker("src/build_shark_attack.py", "label", "orient", "color", "material", "process", "part", order=MODEL_FIRST,
+             into=parts, material=PLASTIC, process="fdm")
+bought = buyer("at", "rot", "label", into=parts)
+connect = connector(into=connections)
+overlap = overlapper(into=overlaps, note=" " + EXPIRES)
 
 
 def screw(fid, at, direction, through, into, length, grip, **kw):
     hole = {"d": P.M2, "clearance_d": P.CLEAR_D, "into": "through", "side": "head", "length": length, "head": "button",
             "head_std": "ISO 7380-1", "head_dk": P.BTN_D, "head_k": P.BTN_H, "grip": round(grip, 3)}
-    fasteners.append({"id": fid, "designation": f"M2x{length}", "material": "steel", "at": r4(at), "dir": r4(direction),
+    fasteners.append({"id": fid, "designation": f"M2x{length}", "material": "steel", "at": rounded(at), "dir": rounded(direction),
                       "through": through, "threads_into": into, "tool": "hex1.3", "removable": True, "head": "button",
                       "hole": hole, **kw})
 
@@ -86,7 +69,7 @@ if BARB:
 else:
     made("plate", "armor", "blue printed front plate, notched for the arm", "+y", BLUE)
     made("comb", "fork", "four clear polycarbonate forks folded out of one sheet, clamped behind the plate", None, CLEAR, "pc", "sheet_bent")
-turn = {"kind": "revolute", "axis": [-1.0, 0.0, 0.0], "pivot": r4([0.0, *P.HINGE]), "min": 0.0, "max": P.STRIKE_DEG, "default": 0.0}
+turn = revolute([0.0, *P.HINGE], [-1.0, 0.0, 0.0], low=0.0, high=P.STRIKE_DEG, default=0.0)
 made("arm", "weapon", "blue axe arm: two knuckles astride the post, the left one is the 11 tooth gear", "+x", BLUE,
      weapon={"kind": "axe", "motor": "servo", "reduction": round(P.RATIO, 3)}, actuated_by="servo", joint=turn)
 if BARB:
@@ -95,16 +78,14 @@ else:
     made("blade", "other", "clear polycarbonate shark fin, the axe head", None, CLEAR, "pc", "laser", parent="arm")
 made("pin", "pin", "3 mm steel dowel, arm pivot", None, SILVER, "steel", "cots", stock="3 mm dowel pin", retained="press_fit")
 made("servo_gear", "other", "20 tooth sector on the servo spline", "+x", BLACK, "nylon", rotates_with="servo_gear", actuated_by="servo",
-     joint={"kind": "revolute", "axis": [1.0, 0.0, 0.0], "pivot": r4([0.0, P.AXIS_Y, P.AXIS_Z]), "min": 0.0,
-            "max": round(P.STRIKE_DEG * P.RATIO, 1), "default": 0.0})
+     joint=revolute([0.0, P.AXIS_Y, P.AXIS_Z], [1.0, 0.0, 0.0], low=0.0, high=round(P.STRIKE_DEG * P.RATIO, 1), default=0.0))
 
 # ---------------------------------------------------------------------------------------------- bought parts
 for side, tag in ((1, "r"), (-1, "l")):
     bought(f"motor_{tag}", "motor", P.MOTOR_ID, [side * P.MOTOR_X, P.WHEEL_Y, P.AXLE_Z], [0, 0, 90 * (1 - side)],
            "N10 1000 rpm gearmotor, clamped between cradle and inner deck")
     made(f"wheel_{tag}", "wheel", "printed TPU wheel, hidden behind the side panel", "+x", BLACK, "tpu",
-         joint={"kind": "revolute", "axis": [1.0, 0.0, 0.0], "pivot": r4([side * P.WHEEL_X, P.WHEEL_Y, P.AXLE_Z]),
-                "min": 0.0, "max": 360.0, "default": 0.0})
+         joint=revolute([side * P.WHEEL_X, P.WHEEL_Y, P.AXLE_Z], [1.0, 0.0, 0.0], low=0.0, high=360.0, default=0.0))
     connect(f"motor_{tag}", f"wheel_{tag}", "press_fit", "D-bore in the TPU hub grips the flat of the 3 mm motor shaft and "
             "carries the drive torque; the side wall outboard stops it walking off", interference_mm=0.1, mechanical_key=True)
     overlap(f"motor_{tag}", f"wheel_{tag}", 1.5, "D-shaft pressed into the TPU D-bore: the shaft turns with the wheel, the model's shaft stands still")
@@ -162,7 +143,7 @@ wires = [
 ]
 for w in wires:
     if w["id"] in P.LEADS:
-        w["via"] = [r4(p) for p in P.LEADS[w["id"]]]
+        w["via"] = [rounded(p) for p in P.LEADS[w["id"]]]
 photos = ["shark_attack.aws72", "shark_attack.aws74", "shark_attack.aws76"]
 spec = {
     "name": "shark_attack_barb" if BARB else "shark_attack", "profile": "aws2025", "robot_type": "other", "locomotion": "roller",
@@ -185,7 +166,7 @@ spec = {
     "service_pose": [
         {"parts": ["arm", "blade", "bolt_blade0", "bolt_blade1", "insert_blade0", "insert_blade1"], "axis_at": [0, *P.HINGE],
          "axis_dir": [-1, 0, 0], "deg": P.STRIKE_DEG, "reason": "axe swung forward by hand so that the lid lifts off"},
-        {"parts": ["servo_gear", "bolt_gear"], "axis_at": r4([0, P.AXIS_Y, P.AXIS_Z]), "axis_dir": [1, 0, 0],
+        {"parts": ["servo_gear", "bolt_gear"], "axis_at": rounded([0, P.AXIS_Y, P.AXIS_Z]), "axis_dir": [1, 0, 0],
          "deg": P.STRIKE_DEG * P.RATIO, "reason": "turns with the arm through the gear pair"}],
     "notes": "Generated by robots/shark_attack/make_spec.py from src/shark_attack/params.py. "
              + ("Barbed forks and printed fin of AWS76." if BARB else "Clear forks and clear fin of AWS72 / AWS74."),
