@@ -106,11 +106,13 @@ def _vocabulary(sp, out) -> bool:
 
 
 def _joints(sp, out) -> bool:
+    """Every fault here blocks. Only one that would crash the other checks (a word or value they cannot read) ends the run;
+    a joint without an axis, pivot or range is still judged by every group."""
     good = True
 
-    def bad(p, title, msg, fix):
+    def bad(p, title, msg, fix, stop=False):
         nonlocal good
-        good = False
+        good = good and not stop
         out.append(fail("validity.joint", G, BLOCKER, title, f"`{p.id}`: {msg}").on(p.id).fix(fix))
 
     for p in sp.parts:
@@ -118,13 +120,15 @@ def _joints(sp, out) -> bool:
         if j is None:
             continue
         if not hasattr(j, "kind") or j.kind not in JOINT_KINDS:
-            bad(p, "Unknown joint kind", f"`joint.kind` is `{getattr(j, 'kind', j)}`.", f"Use one of: {', '.join(sorted(JOINT_KINDS))}.")
-        elif not (isinstance(j.axis, (list, tuple)) and len(j.axis) == 3 and finite(j.axis) and any(float(x) for x in j.axis)):
+            bad(p, "Unknown joint kind", f"`joint.kind` is `{getattr(j, 'kind', j)}`.", f"Use one of: {', '.join(sorted(JOINT_KINDS))}.", stop=True)
+        elif not (isinstance(j.axis, (list, tuple)) and len(j.axis) == 3 and finite(j.axis)):
+            bad(p, "Joint has no axis", f"`joint.axis` is {j.axis!r}.", "Give the axis as three numbers, e.g. [1, 0, 0] for x.", stop=True)
+        elif not any(float(x) for x in j.axis):
             bad(p, "Joint has no axis", f"`joint.axis` is {j.axis!r}.", "Give the axis as three numbers, e.g. [1, 0, 0] for x.")
         elif not (isinstance(j.pivot, (list, tuple)) and len(j.pivot) == 3 and finite(j.pivot)):
-            bad(p, "Joint has no pivot", f"`joint.pivot` is {j.pivot!r}.", "Give the pivot as three numbers in the parent's frame.")
+            bad(p, "Joint has no pivot", f"`joint.pivot` is {j.pivot!r}.", "Give the pivot as three numbers in the parent's frame.", stop=True)
         elif not finite([j.min, j.max, j.default]):
-            bad(p, "Joint range is not a number", f"min {j.min!r}, max {j.max!r}, default {j.default!r}.", "Give `min`, `max` and `default` as numbers.")
+            bad(p, "Joint range is not a number", f"min {j.min!r}, max {j.max!r}, default {j.default!r}.", "Give `min`, `max` and `default` as numbers.", stop=True)
         elif j.kind != "fixed" and float(j.min) == float(j.max):
             bad(p, "Joint has no range", "`joint.min` and `joint.max` are missing or equal, so no check would move it.",
                 "Give the real travel in degrees (mm for `prismatic`); a wheel or spinner is 0 to 360.")
