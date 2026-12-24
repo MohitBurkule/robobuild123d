@@ -129,7 +129,7 @@ MOUNT_X = 29.2
 MOUNT_PAD = [(-8.8, 20.5), (-5.5, 17.2), (2.2, 17.2), (7.0, 21.7), (8.6, 26.7), (7.9, 32.6), (-7.6, 32.6), (-10.0, 30.5)]     # x inboard of MOUNT_X
 MOUNT_T = 3.5
 MOUNT_SCREWS = [(0.0, 20.9), (-6.3, 26.6), (6.3, 26.6)]
-MOUNT_NECK_HALF = 3.7
+MOUNT_NECK_HALF = 3.5
 HINGE_Y, HINGE_Z = 32.5, 5.6
 CLEVIS_HALF, CLEVIS_Y0 = 5.2, 28.0
 CLEVIS_SIDE = [(HINGE_Y - 6.4, 1.5), (HINGE_Y - 6.4, 8.6), (HINGE_Y - 1.5, 9.6), (HINGE_Y + 3.0, 9.2), (45.0, 3.0), (45.0, 1.5)]
@@ -183,7 +183,7 @@ BACK_DISH_R, BACK_BOSS_R = 2.3, 4.4        # flat under the head, and the boss b
 BACK_BLOCK_Y, BACK_BLOCK_Z = (-30.7, -23.9), (20.8, Z_DECK - SLIP)
 BACK_LOW_Y = -39.6                        # seat of the low screws, on the flat of the back
 BACK_LOW = [(4.6, 8.6), (-4.6, 8.6)]      # (x, z) screws into the pillar between the gearmotors
-PILLAR_HALF, PILLAR_Y = 8.6, (-36.6, -28.4)
+PILLAR_HALF, PILLAR_Y = 7.4, (-36.6, -28.4)
 
 # --- Side plates and wheel guards --------------------------------------------------------------------------------------
 PLATE_SCREWS = [(-1.6, 21.4), (-1.6, 9.6)]
@@ -192,19 +192,20 @@ GUARD = [(-29.6, 23.2), (-29.6, 28.2), (-26.6, 29.4), (-14.0, 29.4), (-13.4, 23.
 GUARD_T = 1.6
 GUARD_FIN_Y = (-22.4, -20.8)
 GUARD_FIN = [(0.0, 4.4), (3.0, 4.4), (10.6, 22.0), (10.6, 29.4), (0.0, 29.4)]             # out of the plate, height
-GUARD_SCREWS = [(-26.6, 25.4), (-17.4, 24.6), (-17.7, 8.0)]
+GUARD_SCREWS = [(-26.6, 25.4), (-17.4, 24.3), (-17.7, 8.0)]
 SIDE_BOSS = 6.0
 CLEAR_OF_SCREW = 4.1                      # square edges this far from a screw's axis are out of its load path
 
 # --- Screw bosses ----------------------------------------------------------------------------------------------------
 BOSS_R = 2.7
 BOSS_L = 6.2
-# solid blocks behind the slope, each with round feet: (x0, x1), depth behind the slope, first s
-LOW_BLOCK = (17.8, 48.8), 6.2, 16.8       # tine mounts and flared arms
-MID_BLOCK = (-11.4, 11.4), 5.5, 22.0      # lower sheet screws
-TOP_BLOCK_Z = (22.4, 18.5)                # its underside rises to the rear
-TOP_BLOCKS = [((29.6, 48.8), -4.4), ((-48.8, -10.8), -5.8)]                    # x and rear face, for strip, switch and upper sheet screws
-SIDE_BLOCK_X, SIDE_BLOCK_Y = 42.6, -4.4                       # side plate screws
+# solid blocks behind the slope, all with round feet
+LOW_BLOCK_X, LOW_BLOCK = 17.8, (6.2, 16.8)                  # tine mounts and flared arms: from this x to the side wall; depth, first s
+MID_BLOCK_X, MID_BLOCK = (-11.4, 11.4), (5.5, 22.0)         # lower sheet screws
+TOP_BLOCK_Z = (22.4, 18.5)                # under the deck, for strip, switch and upper sheet screws; its underside rises to the rear
+TOP_BLOCK_R, TOP_BLOCK_L = (29.6, -4.4), (10.8, -5.8)       # first x and rear face, right and left
+FOOT_R = 1.3
+SIDE_BLOCK_X = 42.6                       # from here to the side wall all solid, for the side plate screws
 
 # --- Electronics -----------------------------------------------------------------------------------------------------
 BATTERY_HALF = (14.0, 9.0, 5.0)           # catalog lipo_2s_180, standing on its long edge

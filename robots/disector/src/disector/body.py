@@ -71,37 +71,47 @@ def _channel():
     return out + span((c1, P.SERVO_X0 + P.EMBED), (y1, front + t), (z, P.Z_DECK - P.SLIP))
 
 
-def _behind_slope(x, hollow):
-    """Block between the skin and the hollow whose (y, z) outline is given; the outline's corners become round feet."""
-    x0, x1 = x
-    return (span(x, (P.SIDE_BLOCK_Y - 2 * P.ROOT_R, P.FAR), (P.Z_FLOOR - P.EMBED, P.Z_DECK)) - slab_x(hollow, x0 - P.OVER, x1 + P.OVER, P.ROOT_R)) & _wide(x0, x1)
+def _slope_line(s, n):
+    """(y, z) of a point on the front slope's section."""
+    return on_slope(0, s, n)[1:]
 
 
-def _slope_block(x, depth, s0):
-    """Foot block along the slope from distance s0 down to the floor."""
-    skin = -P.SHEET_T - P.SKIN
-    (_, y0, z0), (_, y1, z1), (_, y2, z2) = on_slope(0, s0, skin), on_slope(0, s0, -depth), on_slope(0, 0, skin)
-    foot = P.slope_y(P.Z_FLOOR, -depth)
-    top = (y2 - (P.FAR - z2) * P.SL_Y / P.SL_Z, P.FAR)
-    return _behind_slope(x, [(-P.FAR, P.FAR), (-P.FAR, P.Z_FLOOR), (foot, P.Z_FLOOR), (y1, z1), (y0, z0), top])
+def _block(x, hollow, end=None):
+    """Solid behind the slope over x, less the hollow whose (y, z) outline is given. The outline's corners are the block's
+    round feet; with `end` the hollow stops at that x in a rounded end wall and the block fills the rest."""
+    (x0, x1), far = x, P.FAR
+    y = min(p[0] for p in hollow if p[0] > -far and p[1] < far)
+    stop = x1 + P.OVER if end is None else end
+    h = slab_x(hollow, x0 - P.OVER, stop, P.FOOT_R)
+    if end is not None:
+        h = h.fillet(P.ROOT_R, h.faces().sort_by(bd.Axis.X)[-1].edges().filter_by(lambda e: abs((e @ 0.5).Y) < far / 2 and abs((e @ 0.5).Z) < far / 2))
+    return (span(x, (y, far), (P.Z_FLOOR - P.EMBED, P.Z_DECK)) - h) & _wide(x0, x1)
 
 
-def _top_block(x, y):
-    z0, z1 = P.TOP_BLOCK_Z
-    skin = -P.SHEET_T - P.SKIN
-    return _behind_slope(x, [(y, P.FAR), (-P.FAR, P.FAR), (-P.FAR, P.Z_FLOOR), (P.slope_y(P.Z_FLOOR, skin), P.Z_FLOOR), (P.slope_y(z1, skin), z1), (y, z0)])
+def _outline(low=None, top=None):
+    """Outline of the hollow behind the slope: `low` = (depth, first s) of the foot block, `top` = rear face of the deck block."""
+    skin, far, floor = -P.SHEET_T - P.SKIN, P.FAR, P.Z_FLOOR
+    if low is None:
+        pts = [(P.slope_y(floor, skin), floor)]
+    else:
+        depth, s0 = low
+        pts = [(P.slope_y(floor, -depth), floor), _slope_line(s0, -depth), _slope_line(s0, skin)]
+    if top is None:
+        pts += [(P.slope_y(far, skin), far)]
+    else:
+        z0, z1 = P.TOP_BLOCK_Z
+        pts += [(P.slope_y(z1, skin), z1), (top, z0), (top, far)]
+    return [(-far, far), (-far, floor), *pts]
 
 
 def _front_blocks():
     """Material for the screws in the slope, the deck and the front of the side plates."""
-    low = _slope_block(*P.LOW_BLOCK)
-    y = P.SIDE_BLOCK_Y
-    side = span((P.SIDE_BLOCK_X, P.BODY_X - P.EMBED), (y, P.FAR), (P.Z_FLOOR - P.EMBED, P.Z_DECK)) & _wide(P.SIDE_BLOCK_X, P.BODY_X)
-    side = side + cove((P.IN_X, y, P.Z_FLOOR - P.EMBED), (-1, 0, 0), (0, -1, 0), (0, 0, P.Z_DECK - P.Z_FLOOR + P.EMBED), P.ROOT_R)
-    out = low + side
-    out = out + out.mirror(bd.Plane.YZ) + _slope_block(*P.MID_BLOCK)
-    for x in P.TOP_BLOCKS:
-        out = out + _top_block(*x)
+    foot, mid, end, wall = P.LOW_BLOCK, P.MID_BLOCK, P.SIDE_BLOCK_X, P.BODY_X
+    (r0, right), (l0, left), f0 = P.TOP_BLOCK_R, P.TOP_BLOCK_L, P.LOW_BLOCK_X
+    out = _block(P.MID_BLOCK_X, _outline(mid)) + _block((f0, r0), _outline(foot)) + _block((r0, wall), _outline(foot, right), end)
+    out = out + (_block((l0, f0), _outline(None, left)) + _block((f0, wall), _outline(foot, left), end)).mirror(bd.Plane.YZ)
+    for s, y in ((1, right), (-1, left)):         # round corner between the block and the side wall
+        out = out + cove((s * P.IN_X, y, P.Z_FLOOR - P.EMBED), (-s, 0, 0), (0, -1, 0), (0, 0, P.Z_DECK - P.Z_FLOOR + P.EMBED), P.ROOT_R)
     return out
 
 
@@ -208,7 +218,7 @@ def build_tub():
                                                      + span((-P.FAR, P.FAR), (P.BACK_Y + P.SLIP, P.FAR), (0, P.Z_DECK - P.SLIP))))
     inside = ((inside - arm_room + _servo_cradle() + _fences()) & clear) + (_bosses() & _wide(-P.BODY_X, P.BODY_X)) + _front_blocks()
     switch = _switch_window() & span((-P.FAR, P.FAR), (-P.FAR, P.FAR), (P.CHANNEL_Z, P.FAR))
-    duct = span(P.DUCT_X, (P.PIVOT_Y - P.HUB_R - P.SERVO_HALF_T, 0), (P.Z_FLOOR, P.DUCT_Z))
+    duct = span(P.DUCT_X, (P.PILLAR_Y[1], 0), (P.Z_FLOOR, P.DUCT_Z))
     inside = inside - servo - arm_room - switch - duct
     side = _side_bosses() & (clear + section(-P.BODY_X, -P.IN_X, P.EMBED, -P.SHEET_T) + section(P.IN_X, P.BODY_X, P.EMBED, -P.SHEET_T))
     tub = solid(skin + inside + side - _wheel_slots() - _shaft_slots() - _fin_slots())
