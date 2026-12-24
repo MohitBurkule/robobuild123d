@@ -5,6 +5,7 @@ from functools import partial
 import build123d as bd
 
 from robot.cad import rounding
+from robot.cad.chassis import Chassis, Lid, MotorSeat, Plan, Post, Rails, Shell
 from robot.cad.gears import spur
 from robot.cad.parts_lib import both, side_profile as prism, span as box
 
@@ -75,33 +76,52 @@ def flap_screws():
 
 
 # --------------------------------------------------------------------------------------------------------- tub
+# The shell's side walls are as thick as the plan's inset wants everywhere but beside the tank and at the pods.
+KEEP = ((P.WALL_IN, P.WALL_X, P.TUB_Y0, P.POD_Y0 + P.WALL), (P.POD_X - P.POD_WALL, P.POD_X, P.POD_Y0, P.NOSE_Y))
+PLAN = Plan.tee(P.WALL_X, P.POD_X, P.TUB_Y0, P.POD_Y0, P.NOSE_Y, 0, 0, 0)
+
+
+def _fence(name, pack, x, y, skip):
+    """Low ribs on the floor beside a flat part that is bonded down."""
+    return Rails(name, pack.at(x, y, P.FLOOR + P.BED), P.FENCE_T, P.FENCE_H, P.FENCE_GAP, P.FENCE_SHARE, skip=skip)
+
+
+CHASSIS = Chassis(
+    Shell(PLAN, P.WALL, P.BELLY, P.FLOOR, P.FOOT_Z - 2 * P.FUSE, corner_r=0.0, notch_r=0.0,
+          posts=tuple(Post(s * P.POST_X, P.POST_Y, P.POST_HALF, square=True) for s in (1, -1)),
+          keep=tuple(k for x0, x1, *ys in KEEP for k in ((x0, x1, *ys), (-x1, -x0, *ys)))),
+    Lid(PLAN, P.FOOT_Z, P.FOOT_Z + P.FOOT_T),             # the deck's two feet stand at this height
+    motors=(MotorSeat("motor", P.MOTOR, P.MOTOR_X, P.FRONT_Y, P.AXLE_Z, ((P.CRADLE_X0, P.CRADLE_X1),), P.CRADLE_T, P.MOTOR_GAP, P.SEAT_GAP,
+                      slot_gap=P.SHAFT_GAP, way=0.0, out=P.MOTOR_IN, rise=P.MOTOR_UP, seat=P.SEAT_W),),
+    bays=(_fence("receiver", P.ESC, P.ESC_X, P.ESC_Y, ("-x", "-y")), _fence("switch", P.SWITCH, P.SWITCH_X, P.SWITCH_Y, ("-y", "+y")),
+          _fence("valve", P.VALVE, P.VALVE_X, P.VALVE_Y, ("-x", "+x", "-y"))),
+)
+
+
 def ring_wall():
-    """Inner side wall: hugs the tank end, carries the fill valve in a lobe, axles and motor face below."""
+    """What stands on the inner side wall: it hugs the tank end and carries the fill valve in a lobe."""
     x0, x1 = P.WALL_IN, P.WALL_X
-    top, lobe = P.TANK_Z + P.RING_R, P.FILL_Y + P.FILL_LOBE
-    w = box(x0, x1, P.TUB_Y0, P.POD_Y0 + P.WALL, P.BELLY, P.FOOT_Z)
+    top, lobe, low = P.TANK_Z + P.RING_R, P.FILL_Y + P.FILL_LOBE, P.FOOT_Z - 1
+    w = box(x0, x1, P.TUB_Y0, P.POD_Y0 + P.WALL, low, P.FOOT_Z)
     w += x_rod(x0, x1, P.TANK_Y, P.TANK_Z, P.RING_R) + x_rod(x0, x1, P.FILL_Y, P.FILL_Z, P.FILL_LOBE)
-    low = P.FOOT_Z - 1
-    w += prism([(P.TANK_Y, low), (P.TANK_Y, top - 1), (P.FILL_Y, P.FILL_Z + P.FILL_LOBE - 1), (lobe, P.FILL_Z), (lobe, low)], x0, x1)
-    return w - x_rod(x0 - 1, x1 + 1, P.TANK_Y, P.TANK_Z, P.TANK_HOLE)
+    return w + prism([(P.TANK_Y, low), (P.TANK_Y, top - 1), (P.FILL_Y, P.FILL_Z + P.FILL_LOBE - 1), (lobe, P.FILL_Z), (lobe, low)], x0, x1)
 
 
-def pod():
-    """Hollow block in front of the wheels that the rail and the nose hang on."""
-    y1 = P.POD_Y0 + P.WALL
-    walls = box(P.POD_X - P.POD_WALL, P.POD_X, P.POD_Y0, P.POD_Y1, P.BELLY, P.TOP_Z) + box(P.WALL_IN, P.POD_X, P.POD_Y0, y1, P.BELLY, P.TOP_Z)
+def pod_top():
+    """The walls of the pod above the shell, up to the slope of the flipper."""
+    y1, low = P.POD_Y0 + P.WALL, P.FOOT_Z - 1
+    walls = box(P.POD_X - P.POD_WALL, P.POD_X, P.POD_Y0, P.POD_Y1, low, P.TOP_Z) + box(P.WALL_IN, P.POD_X, P.POD_Y0, y1, low, P.TOP_Z)
     top = P.TOP_Z + P.UNDER / P.C - (P.POD_Y0 + P.BLUNT - P.TOP_Y) * P.S / P.C
-    walls -= under(P.UNDER) + box(0, BIG, 0, BIG, top, BIG)
-    return walls + box(P.CREST_X, P.POD_X, P.POD_Y0, y1, P.BELLY, P.CREST_Z)
+    return walls - box(0, BIG, 0, BIG, top, BIG)
 
 
-def cradle():
-    """Seat and two cheeks for one motor, and the post its clamp screws to."""
-    y0, y1 = (P.FRONT_Y + s * (P.MOTOR_W / 2 + P.MOTOR_GAP) for s in (-1, 1))
-    x0, x1, f0, z1 = P.CRADLE_X0, P.CRADLE_X1, P.FLOOR - P.FUSE, P.AXLE_Z
-    c = box(x0, x1, P.FRONT_Y - P.SEAT_W / 2, P.FRONT_Y + P.SEAT_W / 2, f0, P.AXLE_Z - P.MOTOR_H / 2 - P.SEAT_GAP)
-    c += box(x0, x1, y0 - P.CRADLE_T, y0, f0, z1) + box(x0, x1, y1, y1 + P.CRADLE_T, f0, z1)
-    return c + box(P.POST_X0, P.POST_X1, y1, P.POST_Y1, f0, P.FOOT_Z - 2 * P.FUSE)
+def outside():
+    """The block that the rooms are cut from: low at the back, open in front, where the flipper slopes down over it."""
+    x = P.POD_X + 1
+    b = CHASSIS.shell.block() - box(-x, x, P.TUB_Y0 - 1, P.TUB_Y0 + P.WALL, P.BACK_Z, BIG) - box(-x, x, P.POD_Y1, BIG, P.FLOOR, BIG)
+    b += both(pod_top())
+    b -= under(P.UNDER) & box(-x, x, 0, P.POD_Y1 + 1, P.FLOOR, BIG)
+    return b + both(ring_wall() + box(P.CREST_X, P.POD_X, P.POD_Y0, P.POD_Y0 + P.WALL, P.BELLY, P.CREST_Z))
 
 
 def saddle():
@@ -111,32 +131,10 @@ def saddle():
     return rib - x_rod(x0 - 1, x1 + 1, P.TANK_Y, P.TANK_Z, P.TANK_R + P.TANK_GAP)
 
 
-def fence(x, y, size, sides):
-    """Low ribs on the floor beside a flat component, on the named sides."""
-    a, b, k = size[0] / 2 + P.FENCE_GAP, size[1] / 2 + P.FENCE_GAP, P.FENCE_T
-    z = (P.FLOOR - P.FUSE, P.FLOOR + P.FENCE_H)
-    p, q = a * P.FENCE_SHARE, b * P.FENCE_SHARE
-    rib = {"e": (x + a, x + a + k, y - q, y + q), "w": (x - a - k, x - a, y - q, y + q), "n": (x - p, x + p, y + b, y + b + k), "s": (x - p, x + p, y - b - k, y - b)}
-    return bd.Part() + [box(*rib[s], *z) for s in sides]
-
-
-def floor_plate():
-    f0, f1 = P.BELLY, P.FLOOR
-    t = box(-P.WALL_X, P.WALL_X, P.TUB_Y0, P.POD_Y0 + 1, f0, f1) + box(-P.POD_X, P.POD_X, P.POD_Y0, P.NOSE_Y, f0, f1)
-    return t - both(box(*P.WINDOW, 0, f1 + 1))
-
-
-def shaft_groove():
-    """Groove in the inside of the wall in which the motor shaft's tip rises on its way out."""
-    x0, x1, y, r = P.WALL_IN - 1, P.GROOVE, P.FRONT_Y, P.MOTOR_BOSS_R
-    ends = [x_rod(x0, x1, y, z, r) for z in (P.AXLE_Z, P.AXLE_Z + P.MOTOR_UP)]
-    return box(x0, x1, y - r, y + r, P.AXLE_Z, P.AXLE_Z + P.MOTOR_UP) + ends
-
-
 def tub_bores():
     """Insert bores, screw holes and shaft holes of the right half."""
     out = P.WALL_X + 1
-    b = x_rod(P.WALL_IN - 1, out, P.FRONT_Y, P.AXLE_Z, P.MOTOR_BOSS_R) + x_rod(P.WALL_IN - 1, out, P.FILL_Y, P.FILL_Z, P.FILL_R + P.FILL_GAP)
+    b = box(*P.WINDOW, 0, P.FLOOR + 1) + x_rod(P.WALL_IN - 1, out, P.FILL_Y, P.FILL_Z, P.FILL_R + P.FILL_GAP)
     for y in (P.IDLER_Y, P.REAR_Y):
         b += x_rod(P.WALL_IN - 1, out, y, P.AXLE_Z, P.INSERT_BORE / 2)
     for y, z in P.RAIL_POD_SCREWS:
@@ -146,12 +144,10 @@ def tub_bores():
 
 
 def tub():
-    t = floor_plate() + box(-P.WALL_X, P.WALL_X, P.TUB_Y0, P.TUB_Y0 + P.WALL, P.BELLY, P.BACK_Z)
-    t += both(ring_wall() - shaft_groove() + pod() + cradle() + saddle())
-    t += fence(P.ESC_X, P.ESC_Y, P.ESC, "ne") + fence(P.SWITCH_X, P.SWITCH_Y, (P.SWITCH[1], P.SWITCH[0]), "ew") + fence(P.VALVE_X, P.VALVE_Y, P.VALVE, "n")
-    t = soften(t, P.FIL)
     slot = P.SW_SLOT
-    return t - both(tub_bores()) - bd.Pos(P.SWITCH_X, P.SWITCH_Y, P.FLOOR) * bd.Box(slot[0], slot[1], 2 * P.FLOOR)
+    switch = bd.Pos(P.SWITCH_X, P.SWITCH_Y, P.FLOOR) * bd.Box(slot[0], slot[1], 2 * P.FLOOR)
+    ends = both(x_rod(P.WALL_IN - 1, P.WALL_X + 1, P.TANK_Y, P.TANK_Z, P.TANK_HOLE))
+    return CHASSIS.tub(adds=[both(saddle())], cuts=[ends, both(tub_bores()), switch], block=outside(), finish=lambda body: soften(body, P.FIL))
 
 
 # --------------------------------------------------------------------------------------------------------- deck
@@ -162,8 +158,8 @@ def battery_bay():
     b += box(-c1, c1, P.FRONT_WALL_Y0, P.FRONT_WALL_Y1, P.SLAB_Z0, P.DECK_Z)
     b -= box(-P.WIRE_GATE[0], P.WIRE_GATE[0], P.FRONT_WALL_Y0 - 1, P.FRONT_WALL_Y1 + 1, P.WIRE_GATE[1], BIG)
     x, _, t = P.LEDGE
-    stop = P.BAT[0] / 2 + P.BAT_GAP
-    shelf = box(x, P.CHEEK_X0 + 1, wall - 1, P.SHELF_Y1, P.BAT_Z - t, P.BAT_Z) + box(stop, P.CHEEK_X0 + 1, wall - 1, P.CORNER_Y1, P.BAT_Z - t, P.BAT_Z + P.BAT[2] / 2)
+    stop = P.BATTERY.size[0] / 2 + P.BAT_GAP
+    shelf = box(x, P.CHEEK_X0 + 1, wall - 1, P.SHELF_Y1, P.BAT_Z - t, P.BAT_Z) + box(stop, P.CHEEK_X0 + 1, wall - 1, P.CORNER_Y1, P.BAT_Z - t, P.BAT_Z + P.BATTERY.size[2] / 2)
     return b + both(shelf)
 
 
@@ -301,9 +297,7 @@ def dish(y, end):
 
 
 def hub_front():
-    y, z = P.FRONT_Y, P.AXLE_Z
-    r = 2 * P.SHAFT_R
-    return dish(y, P.TYRE_X1) - (x_rod(0, BIG, y, z, P.SHAFT_R) - box(0, BIG, y - r, y + r, z + P.SHAFT_FLAT, z + r))
+    return dish(P.FRONT_Y, P.TYRE_X1) - P.MOTOR.d_bore(0, BIG, P.FRONT_Y, P.AXLE_Z)
 
 
 def hub_rear():
