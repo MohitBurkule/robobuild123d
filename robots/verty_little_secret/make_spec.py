@@ -80,7 +80,7 @@ def parts(tub, drive=None):
     ]
     for side, s in (("r", 1), ("l", -1)):
         out += [
-            {"id": f"drive_{side}", "kind": "motor", "catalog": "bbb_n10_1000rpm", "at": at(s * V.MOTOR_X, V.AXLE_Y, V.AXLE_Z),
+            {"id": f"drive_{side}", "kind": "motor", "catalog": V.MOTOR, "at": at(s * V.MOTOR_X, V.AXLE_Y, V.AXLE_Z),
              "rot": [0, 0, 0 if s > 0 else 180], **(drive or {})},
             made(f"wheel_{side}", "wheel", "wheel", "tpu", "fdm", GREY, pos=(s * V.WHEEL_X, V.AXLE_Y, V.AXLE_Z),
                  rot=(0, 0, 0 if s > 0 else 180), print_orientation="+x", retained="press_fit",
@@ -89,9 +89,9 @@ def parts(tub, drive=None):
                    label="wide washer under the lid screw, as in every photo") for i, (x, y) in enumerate(V.LID_SCREWS)),
         ]
     out += [
-        {"id": "battery", "kind": "battery", "catalog": "lipo_2s_180_turnabot", "at": at(*V.BATTERY_AT), "retained": "pocket"},
-        {"id": "rx", "kind": "esc", "catalog": "bbb_malenki_nano", "at": at(*RX), "rot": [0, 0, 90], "retained": "tape"},
-        {"id": "wesc", "kind": "esc", "catalog": "bbb_ant_esc", "at": at(*WESC), "rot": [0, 0, 90], "retained": "tape"},
+        {"id": "battery", "kind": "battery", "catalog": V.PACK, "at": at(*V.BATTERY_AT), "retained": "pocket"},
+        {"id": "rx", "kind": "esc", "catalog": V.RX_ID, "at": at(*V.RX.center), "rot": [0, 0, V.BOARD_YAW], "retained": "tape"},
+        {"id": "wesc", "kind": "esc", "catalog": V.WESC_ID, "at": at(*V.WESC.center), "rot": [0, 0, V.BOARD_YAW], "retained": "tape"},
         {"id": "switch", "kind": "switch", "catalog": "switch_bbb_ant_rvrn2", "at": at(-V.SWITCH_AT[0], V.SWITCH_AT[1], V.ZT + V.LID_T - 1.75),
          "rot": [0, 0, 90], "tool_free": True, "marked": True, "label": "ON/OFF slide switch", "off_dir": [0, -1, 0]},
     ]
@@ -103,8 +103,6 @@ def washer_id(side, i):
 
 
 MSH = (V.AXLE_FL_X - 1.9, V.SLOT_X - 1.0)
-RX = (-32.6, 36.6, V.FLOOR_T + 1.45)
-WESC = (30.0, 36.0, V.FLOOR_T + 2.1)
 
 
 TOOL = {("button", "M2"): "hex1.3", ("csk", "M2"): "hex1.3", ("cap", "M2"): "hex1.5", ("button", "M3"): "hex2"}
