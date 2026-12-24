@@ -10,6 +10,7 @@ each other, so a panel can lose a corner instead of coming off whole.
 from __future__ import annotations
 
 import math
+import re
 from dataclasses import dataclass
 
 import mujoco
@@ -19,6 +20,20 @@ from ..sim.engine import ARMATURE, ARMATURE_WEAPON, Sim, _quat, _rgba, _rz
 from ..sim.model import CHASSIS, Group, RobotModel
 from ..sim.scene import Placement, Scene
 from .profile import Profile
+
+
+def geom_part(name: str, robot: str, ids) -> tuple | None:
+    """(part id, tag "g" or "c") of a robot's geom: `<robot>/<part>[_s<sector>]_<tag><n>`. The id is matched whole, so `disc`
+    never answers for `disc_guard`."""
+    if not name.startswith(robot + "/"):
+        return None
+    m = re.fullmatch(r"(.+)_([gc])\d+", name[len(robot) + 1:])
+    if m is None:
+        return None
+    pid, tag = m.groups()
+    if pid not in ids:
+        pid = re.sub(r"_s\d+$", "", pid)
+    return (pid, tag) if pid in ids else None
 
 
 @dataclass
@@ -56,6 +71,7 @@ class FightSim(Sim):
         self._weld_spec = []  # (robot, part, eq name, break)
         self.events: list = []
         self.lifter_joint: dict[str, str] = {}
+        self._spin: dict[str, list] = {}  # robot -> its spinner groups
         w = self.spec.worldbody
         h = self.scene.arena_half
         if h and self.arena is None:
@@ -101,6 +117,7 @@ class FightSim(Sim):
         chassis = self.spec.worldbody.add_body(name=pre + CHASSIS, pos=list(t), quat=q)
         chassis.add_freejoint(name=pre + "free")
         names = []
+        self.spinners(name)
         for g in model.groups:
             loose = g.kind == "loose"
             if g.name == CHASSIS:
@@ -108,7 +125,7 @@ class FightSim(Sim):
             elif loose:
                 b = self.spec.worldbody.add_body(name=pre + g.name, pos=list(t), quat=q)
                 b.add_freejoint(name=pre + g.name + "_free")
-            elif g.kind == "weapon" and not self.fixed_motors:
+            elif self._sprung(g, prof):
                 wp = wobble_params(prof)
                 car = chassis.add_body(name=pre + g.name + "_carrier", pos=list(g.pivot))
                 car.explicitinertial = True
@@ -128,7 +145,7 @@ class FightSim(Sim):
             b.explicitinertial = True
             b.mass = max(g.mass, 1e-5)
             b.ipos = list(g.com)
-            if g.kind == "weapon" and not self.fixed_motors:  # real discs are never balanced
+            if self._sprung(g, prof):  # real discs are never balanced
                 b.ipos = list(g.com + _basis(g.axis)[1] * wobble_params(prof)["imbalance_mm"] * 1e-3)
             I = g.inertia + np.eye(3) * 1e-10
             if loose:  # thin chips (a 0.7 g fork) spin up to huge rates in one step: floor the inertia at a 2 mm-thick plate
@@ -159,9 +176,21 @@ class FightSim(Sim):
                     self.spec.add_exclude(bodyname1=names[i], bodyname2=names[j])
         return name
 
+    def _sprung(self, g, prof):
+        """A spinner sits on a carrier with mount springs; a servo arm is hinged straight to the chassis."""
+        return g.kind == "weapon" and not self.fixed_motors and not prof.lifts(g.name)
+
+    def spinners(self, robot):
+        """The weapon groups of a robot that spin, the one with the most inertia about its axis first."""
+        if robot not in self._spin:  # settled once: a cut servo lead (profile.lifter = None) must not turn an arm into a spinner
+            prof = self.profiles[robot]
+            gs = [g for g in self.robots[robot].weapons if (g.name in prof.spinners if prof.spinners else not prof.lifts(g.name))]
+            self._spin[robot] = sorted(gs, key=lambda g: -float(g.axis @ g.inertia @ g.axis))
+        return self._spin[robot]
+
     def _hinge(self, pre, g, b, prof):
         jn = pre + g.name + "_hinge"
-        lifter = prof.lifter and g.name == prof.lifter["group"]
+        lifter = prof.lifts(g.name)
         kw = {}
         if lifter:
             kw = dict(limited=True, range=[min(prof.lifter["down_rad"], prof.lifter["up_rad"]) - 0.05,
@@ -176,7 +205,8 @@ class FightSim(Sim):
             a.gainprm[0] = kp
             a.biasprm[1], a.biasprm[2] = -kp, -kd
             tq = prof.lifter["torque_Nm"]
-            self.lifter_joint[pre[:-1]] = jn
+            if g.name == prof.lifter["group"]:
+                self.lifter_joint[pre[:-1]] = jn
         elif self.fixed_motors:
             kv = 0.004 if g.kind == "weapon" else 0.01
             a.gainprm[0] = kv
@@ -200,31 +230,29 @@ class FightSim(Sim):
         tc = max(self.CONTACT_TC, 2.5 * self.timestep)
         blade = {}
         for r, prof in self.profiles.items():
-            wg = self.robots[r].weapon
-            if wg is not None:  # blade flex: a thin disc/bar gives a little on impact -> longer, softer contact
-                blade[f"{r}/"] = (wg, max(tc, float((prof.raw.get("weapon") or {}).get("blade_tc", 4e-4))))
+            wg = {p.id for g in self.spinners(r) for p in g.parts}
+            if wg:  # blade flex: a thin disc/bar gives a little on impact -> longer, softer contact
+                blade[r] = (wg, max(tc, float((prof.raw.get("weapon") or {}).get("blade_tc", 4e-4))))
         from . import materials as mat
 
-        part_of = {}
-        for r, prof in self.profiles.items():
-            for pid, (mname, kind) in prof.materials.items():
-                part_of[f"{r}/{pid}_"] = (mname, kind)
         for g in self.spec.geoms:
             # friction and restitution from each part's material (materials.py); walls are polycarbonate
             if g.name.startswith("floor") or g.name.startswith("seam") or g.name.startswith("pitfloor"):
                 g.friction = [mat.FLOOR_MU, 0.005, 1e-4]
                 g.solref = [tc, mat.damp_ratio(0.6)]
                 continue
-            hit = next((v for k, v in part_of.items() if g.name.startswith(k)), None)
+            r = g.name.split("/")[0]
+            own = geom_part(g.name, r, self.profiles[r].materials) if r in self.profiles else None
+            hit = self.profiles[r].materials[own[0]] if own is not None else None
             if hit is None:
                 g.solref = [tc, mat.damp_ratio(0.5)]
                 continue
             mu, e = mat.props(*hit)
             g.friction = [mu, 0.005, 1e-4]
             g.solref = [tc, mat.damp_ratio(e)]
-            for pre, (wg, btc) in blade.items():
-                if any(g.name.startswith(pre + p.id + "_") for p in wg.parts):
-                    g.solref = [btc, g.solref[1]]
+            wg, btc = blade.get(r, ((), 0.0))
+            if own[0] in wg:
+                g.solref = [btc, g.solref[1]]
         super().compile()
         self.welds = [self._mk_weld(r, p, n, bn) for r, p, n, bn in self._weld_spec]
         ghost_ids = {g for w in self.welds for g in w.ghosts}
@@ -242,8 +270,10 @@ class FightSim(Sim):
 
     def _mk_weld(self, r, part, eq, bn):
         grp = next(g for g in self.robots[r].groups if g.name == part)
-        ids = {self.m.geom(i).name: i for i in range(self.m.ngeom)}
-        pick = lambda tag: tuple(i for n, i in ids.items() for p in grp.parts if n.startswith(f"{r}/{p.id}_{tag}"))
+        every = {p.id for g in self.robots[r].groups for p in g.parts}
+        mine = {p.id for p in grp.parts}
+        of = [(i, geom_part(self.m.geom(i).name, r, every)) for i in range(self.m.ngeom)]
+        pick = lambda tag: tuple(i for i, own in of if own is not None and own[0] in mine and own[1] == tag)
         return Weld(r, part, self.m.equality(eq).id, bn, copies=pick("c"), ghosts=pick("g"))
 
     def detach(self, w):
@@ -270,14 +300,15 @@ class FightSim(Sim):
 
     def spin_weapon(self, robot, omega):
         pl = self.plant.get(robot)
-        g = self.robots[robot].weapon
-        if pl and g is not None:
+        for g in self.spinners(robot):
+            if not pl:
+                self.d.ctrl[self._act(robot, g.name)] = omega
+                continue
             # throttle set so the no-load speed on a full pack is the declared rpm (drivers rarely run 100 %); the speed
             # then really sags with the battery and drops on every hit
             mot = pl["motors"][g.name]
             pl["duty"][g.name] = max(-1.0, min(1.0, omega * mot.ke / pl["battery"].ocv())) if omega else 0.0
-            return self
-        return super().spin_weapon(robot, omega)
+        return self
 
     def step_plant(self, dt):
         """Motor curves + battery sag + heating: set every driven hinge's torque from throttle, battery and speed."""
@@ -294,22 +325,38 @@ class FightSim(Sim):
             bat.update(i_tot, dt)
 
     def lift(self, robot, angle):
-        model = self.robots[robot]
-        lf = self.profiles[robot].lifter
-        g = lf["group"] if lf else None
-        if g and model.group(g) is not None:
-            self.d.ctrl[self._act(robot, g)] = angle
+        prof = self.profiles[robot]
+        for g in self.robots[robot].groups:
+            if prof.lifts(g.name) and g.pivot is not None:
+                self.d.ctrl[self._act(robot, g.name)] = angle
 
     def lifter_angle(self, robot):
         jn = self.lifter_joint.get(robot)
         return float(self.d.qpos[self.m.joint(jn).qposadr[0]]) if jn else 0.0
 
+    def weapon_omegas(self, robot) -> dict:
+        """{group name: speed (rad/s)} of every spinner of a robot."""
+        return {g.name: float(self.d.qvel[self.m.joint(f"{robot}/{g.name}_hinge").dofadr[0]]) for g in self.spinners(robot)}
+
     def weapon_omega(self, robot):
-        g = self.robots[robot].weapon
-        if g is None:
-            return 0.0
-        j = self.m.joint(f"{robot}/{g.name}_hinge")
-        return float(self.d.qvel[j.dofadr[0]])
+        """Speed of its main spinner, 0 without one."""
+        return next(iter(self.weapon_omegas(robot).values()), 0.0)
+
+    def weapon_touches(self, robot) -> bool:
+        """A spinner of `robot` touches another robot right now."""
+        n = self.d.ncon
+        if not n:
+            return False
+        if not hasattr(self, "_side"):  # per geom: robot number (-1 = arena), and whether it is on a spinner
+            order = {r: k for k, r in enumerate(self.robots)}
+            spin = {f"{r}/{g.name}" for r in self.robots for g in self.spinners(r)}
+            names = [self.m.geom(i).name.split("/")[0] for i in range(self.m.ngeom)]
+            bodies = [self.m.body(int(b)).name for b in self.m.geom_bodyid]
+            self._side = np.array([order.get(x, -1) for x in names]), np.array([b in spin for b in bodies]), order
+        rob, spin, order = self._side
+        a, b, me = self.d.contact.geom1[:n], self.d.contact.geom2[:n], order[robot]
+        hit = (rob[a] == me) & spin[a] & (rob[b] >= 0) & (rob[b] != me) | (rob[b] == me) & spin[b] & (rob[a] >= 0) & (rob[a] != me)
+        return bool(hit.any())
 
     # ---- stepping with damage -----------------------------------------
     def step_damage(self):
@@ -416,11 +463,11 @@ def _prep(model: RobotModel, prof: Profile) -> RobotModel:
         if g.name == CHASSIS:
             chassis = Group(CHASSIS, "chassis", list(g.parts))
             groups.append(chassis)
-    lock = set(prof.lifter.get("lock", [])) - {prof.lifter["group"], *prof.lifter.get("others", [])} if prof.lifter else set()  # the lifting group is never its own lock
+    lock = {n for n in prof.lifter.get("lock", []) if not prof.lifts(n)} if prof.lifter else set()  # the lifting group is never its own lock
     for g in model.groups:
         if g.name == CHASSIS:
             continue
-        if g.name in lock or (g.kind == "other" and not (prof.lifter and g.name in (prof.lifter["group"], *prof.lifter.get("others", [])))):
+        if g.name in lock or (g.kind == "other" and not prof.lifts(g.name)):
             chassis.parts.extend(g.parts)  # passive linkage parts ride on the chassis
             continue
         groups.append(g)

@@ -922,7 +922,7 @@
    "catalog": "bbb_ant_esc",
    "at": [
     12.0,
-    34.9,
+    35.3,
     9.4
    ],
    "rot": [
@@ -2156,6 +2156,11 @@
    "slack_mm": 8.0,
    "rotor_ok": "the motor's own three leads leave its fixed base 1 mm behind the bell, a gap the motor maker sets; they go straight away from it",
    "via": [
+    [
+     2.5,
+     34.0,
+     13.0
+    ],
     [
      4.0,
      31.0,
