@@ -11,6 +11,19 @@ from __future__ import annotations
 
 import math
 
+from robot.cad.bay import part_envelope
+from robot.cad.chassis import Gearmotor, Pack
+from robot.catalog import find
+
+# --- Bought parts, by catalogue id: the tub follows them ---------------------------------------------------------------
+MOTOR_ID = "n10_2200rpm_6v"
+BATTERY_ID = "lipo_2s_180"
+RECEIVER_ID = "malenki_nano"
+WEAPON_ESC_ID = "bbb_ant_esc"
+SERVO_ID = "servo_cs07_no_ears"
+MOTOR = Gearmotor.of(MOTOR_ID, lying=False)
+BATTERY, RECEIVER, WEAPON_ESC = Pack.of(BATTERY_ID), Pack.of(RECEIVER_ID), Pack.of(WEAPON_ESC_ID)
+
 LIMIT = 150.0                             # antweight rules: grams, and mm square
 FIT = 0.3                                 # room round bought parts, per side
 SEAT = 0.15                               # and under them
@@ -50,7 +63,7 @@ FLOOR_END = -34.9                         # the floor stops here, the curved bac
 
 # --- Drive: one N10 per side, wheels inside the body -----------------------------------------------------------------
 WHEEL_R = 10.0         # catalog wheel_20x8
-MOTOR_HALF_Y, MOTOR_HALF_Z, MOTOR_L = 5.0, 6.0, 10.55       # catalog n10_2200rpm_6v
+MOTOR_HALF_Y, MOTOR_HALF_Z, MOTOR_L = MOTOR.width / 2, MOTOR.height / 2, -MOTOR.tail
 AXLE_Y = -27.2
 MOTOR_X = 21.3
 WHEEL_X = 38.1
@@ -64,7 +77,8 @@ MOTOR_RIB_X = ((12.6, 14.4), (27.0, 29.0))                  # ribs of the back t
 
 # --- Servo and arm pivot ----------------------------------------------------------------------------------------------
 PIVOT_Y, PIVOT_Z = -16.0, 25.4
-SERVO_LONG, SERVO_HALF_T, SERVO_H = 23.0, 6.0, 22.7          # catalog servo_cs07_no_ears, standing on its end
+SERVO_LONG, SERVO_W, SERVO_H = (round(v, 4) for v in part_envelope(find(SERVO_ID)).body.size)       # standing on its end
+SERVO_HALF_T = SERVO_W / 2
 SERVO_SHAFT_OFF = 5.5                     # output shaft, off its body centre
 SERVO_X0 = -13.8                          # output face
 SERVO_AT = [SERVO_X0 + SERVO_H / 2, PIVOT_Y, PIVOT_Z - SERVO_SHAFT_OFF]
@@ -208,14 +222,15 @@ FOOT_R = 1.3
 SIDE_BLOCK_X = 39.0                       # from here to the side wall all solid, for the side plate and flared arm screws
 
 # --- Electronics -----------------------------------------------------------------------------------------------------
-BATTERY_HALF = (14.0, 9.0, 5.0)           # catalog lipo_2s_180, standing on its long edge
+BATTERY_HALF = tuple(v / 2 for v in BATTERY.size)           # standing on its long edge
 BATTERY_AT = [32.6, -14.6 + BATTERY_HALF[2], Z_FLOOR + SEAT + BATTERY_HALF[1]]
-RX_HALF = (11.5, 8.0, 2.5)                # catalog malenki_nano, standing on its long edge, wires run under it
+RX_HALF = tuple(v / 2 for v in RECEIVER.size)               # standing on its long edge, wires run under it
 RX_LIFT, ESC_LIFT = 3.6, 2.3
 RX_AT = [1.1, -5.75, Z_FLOOR + RX_LIFT + RX_HALF[1]]
-ESC_HALF = (11.0, 5.5, 2.0)               # catalog bbb_ant_esc, standing on end
+ESC_HALF = tuple(v / 2 for v in WEAPON_ESC.size)            # standing on end
 ESC_AT = [-35.8, -14.6 + ESC_HALF[2], Z_FLOOR + ESC_LIFT + ESC_HALF[0]]
 FENCE_T, FENCE_H, FOOT = 1.0, 2.6, 1.2
+WALL_GAP = BATTERY_AT[1] - BATTERY_HALF[2] - WHEEL_WALL_Y[1]          # battery and speed controller lean on the wheel room's wall
 DUCT_X, DUCT_Z = (-6.0, 6.0), 7.2       # wire duct under the servo
 
 GREEN, BLUE, BLACK, ORANGE = "#1c7a45", "#2b3a9e", "#17211d", "#f2561d"
