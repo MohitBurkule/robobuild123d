@@ -252,8 +252,6 @@ def candidate_dirs(ctx, i):
 
 
 def _sweep(ctx, present, root, teardown, steps):
-<<<<<<< HEAD
-=======
     """`_take_apart` with a record of the slides already tried; it holds for this teardown and its pose only."""
     ctx.asm_memo = {}
     try:
@@ -263,7 +261,6 @@ def _sweep(ctx, present, root, teardown, steps):
 
 
 def _take_apart(ctx, present, root, teardown, steps):
->>>>>>> origin/dev
     """Repeatedly take off whatever can leave; `teardown` entries ({parts, dir} or {parts, path}) are declared moves."""
     r, w = ctx.r, ctx.world
     n = len(w.bodies)

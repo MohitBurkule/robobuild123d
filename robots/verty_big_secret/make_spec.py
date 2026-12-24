@@ -55,8 +55,9 @@ def wires():
             if len(in_gap) == 2:                       # crosses the whole bay: hold it down in the middle too
                 w["via"].insert(w["via"].index(in_gap[1]), [0.0, *in_gap[0][1:]])
     phases = next(w for w in out if w["id"] == "w_wesc_wm")
-    x, y, z = phases["via"][-1]
-    phases["via"].append([x, y, round(z + rise, 4)])
+    if rise:
+        x, y, z = phases["via"][-1]
+        phases["via"].append([x, y, round(z + rise, 4)])
     return out
 
 

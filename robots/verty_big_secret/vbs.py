@@ -3,7 +3,8 @@
 The cameras of the AWS 72, 74 and 76 photos, solved together with those of Verty Little Secret, put every shared chassis point (lid
 screws, nose corners, fork tips, horns, guards) in the same place on both robots, so tub, forks, wheels and drive come from that
 robot's `vls.py`. Drawn here is what differs: uprights that carry the motor 10 mm higher (AWS 74 and 76), a battery bay moved clear
-of the bigger sweep, the three weapons, each traced from its photo, and the AWS 72 forks. Same frame as vls.py.
+of the bigger sweep, the two weapons, each traced from its photo. Same frame as vls.py. The AWS 72 build (low uprights, spiral weapon, other forks)
+is in ../verty_big_secret_aws72.
 """
 
 from __future__ import annotations
@@ -13,7 +14,7 @@ import math
 import sys
 from pathlib import Path
 
-from build123d import Circle, Cylinder, GeomType, Line, Plane, PolarLocations, Polygon, Pos, Spline, ThreePointArc, Vector, extrude, fillet, make_face
+from build123d import Circle, Cylinder, Line, Plane, PolarLocations, Polygon, Pos, Spline, ThreePointArc, Vector, extrude, fillet, make_face
 
 VLS = Path(__file__).resolve().parents[1] / "verty_little_secret" / "vls.py"
 
@@ -27,7 +28,7 @@ def chassis(name):
     return sys.modules[name]
 
 
-V = chassis("vbs_chassis")
+V = chassis(f"{__name__}_chassis")
 bx, cx, cz, pxy, pyz, rounded = V.bx, V.cx, V.cz, V.pxy, V.pyz, V.rounded
 
 # ---------------------------------------------------------------- masters
@@ -35,6 +36,7 @@ V.WALL = 1.2                            # three 0.4 mm lines; the bigger weapon 
 V.Y_IN = V.Y_NOSE - V.FORK_TAB_T - V.WALL
 V.SCREWS["fork"]["grip"] = V.WALL + V.FORK_TAB_T
 V.FLOOR_T = 1.0
+V.LID_T = V.SCREWS["lid"]["grip"] = 1.4
 V.WPN_Z = 39.3                          # weapon axle, solved from the motor screws in the AWS 74 and 76 photos
 TIP_R = 36.9                            # biggest radius of a weapon on the tall uprights
 SWEEP_R = TIP_R + 1.3                   # bay and cover stay outside this circle about the axle
@@ -48,6 +50,7 @@ LEAD_GAP = 3.4                          # the leads between the pods run in fron
 LEAD_Z = dict(w_rx_wesc=2.7, w_bat_sw=4.6, w_sw_wesc=6.7, w_rx_r=9.1)      # stacked under the cover's lip
 V.BAY_Y1 = PACK_Y1 + LEAD_GAP + V.WALL
 V.PACK_STOP_Z = 1.7
+V.SKIRT_FRONT = ((54.1, 16.0), (53.4, 6.8), (49.8, V.SKIRT_Z0))           # leaves a full wall round the front skirt screw
 V.SKIRT_REAR = ((26.4, V.SKIRT_Z0), (V.BAY_Y1 + V.CLEAR, 8.0))
 V.LID_PLAN = ((V.SLOT_X, BAY_REAR), (BAY_X, BAY_REAR), (BAY_X, V.Y_REAR), *V.LID_PLAN[1:])
 
@@ -60,19 +63,14 @@ COVER_FRONT = ((17.9, COVER_LIP_Z), (17.9, 12.0), (13.9, V.ZT + V.LID_T))      #
 BAY_FRONT_Z = 10.4                      # the bay's front wall stays this low between the uprights
 COVER_RIBS = (-4.0, 4.0)   # x of the ribs that hold the pack down
 
-# AWS 74 corner blocks: a shell with 1.2 mm walls and a 1.6 mm guard
-GUARD_T, CORNER_H = 1.6, 9.0
+# AWS 74 corner blocks: a shell with 1.2 mm walls and a 1.3 mm guard
+GUARD_T, CORNER_H = 1.3, 9.6
 CORNER_HOLLOW = ((V.WELL_X + 0.6, V.WELL_Y + 1.2), (70.0, V.WELL_Y + 1.2), (70.0, 31.6), (53.9, 53.4), (V.WELL_X + 0.6, 53.4))
 
 # upright (y, z) in the slot face plane: saddle behind the motor circle, then up its back
 SADDLE_BACK = ((23.5, 27.6), (29.2, 33.4))
 UPRIGHT_ARC = (176.0, 85.0, -12.0)
 SADDLE_DIR, SADDLE_END_DIR = (0.86, 0.5), (0.05, 1.0)
-
-# AWS 72 fork, side view (y, z): a cove off the nose, a thin arm, a chisel tip
-PRONG72_COVE = ((V.Y_NOSE, 14.6), (59.2, 9.6), (63.0, 5.6), (69.0, 4.0))
-PRONG72_TIP = ((85.5, 6.4), (86.2, 8.4), (V.TIP_Y - 0.5, V.FORK_LIP_Z + 1.2), (V.TIP_Y, V.FORK_LIP_Z), (91.0, V.FORK_LIP_Z), (V.Y_NOSE, 0.0))
-PRONG72_ROOT = 3.0
 
 # ---------------------------------------------------------------- weapons: outlines (y, z) about the axle, traced from the photos.
 # A run is a list of points: two points make a line, more a smooth curve. Runs meet at corners.
@@ -117,29 +115,11 @@ SAW = dict(
         ((-5.4, 7.4), (-7.0, 5.9), (-15.0, 10.9), (-8.7, 15.4)),
         ((8.1, 4.3), (6.3, 6.7), (3.7, 8.4), (0.9, 9.2), (-2.2, 8.9), (-5.4, 16.8), (2.4, 20.2), (8.8, 14.6), (15.8, 12.8), (15.8, 6.8)),
     ))
-_HALF = ((1.5, 28.6), (7.0, 27.8), (13.0, 24.5), (18.0, 19.5), (22.0, 13.0), (24.0, 6.0), (24.4, 0.0), (23.4, -7.0), (19.5, -13.6),
-         (13.5, -19.6), (7.0, -23.0), (0.0, -24.4))
-_HALF_WINDOW = ((4.0, 18.8), (9.0, 17.3), (13.5, 14.0), (17.5, 8.6), (19.3, 2.0), (19.2, -4.4), (17.3, -10.2), (13.4, -14.8), (8.6, -17.6),
-                (4.0, -18.8), (3.4, -12.6), (7.8, -9.6), (11.0, -5.6), (12.2, -1.0), (11.6, 4.0), (9.0, 8.0), (4.4, 11.4))
-
-
-def turned(pts):
-    return tuple((-y, -z) for y, z in pts)
-
-
-SPIRAL = dict(outline=(_HALF, (_HALF[-1], turned(_HALF)[0]), turned(_HALF), (turned(_HALF)[-1], _HALF[0])),
-              roots=(_HALF[-1], (0.0, 24.4)),
-              windows=(_HALF_WINDOW, turned(_HALF_WINDOW)))
 
 
 def saw():
     """AWS 74: four hooked teeth on the front half of a spoked ring, a step tooth and a wide rim behind them for balance."""
     return weapon(SAW)
-
-
-def spiral():
-    """AWS 72: two spiral arms, each ending in a step that is the tooth."""
-    return weapon(SPIRAL)
 
 
 def in_corner(a, c, b, d):
@@ -221,6 +201,7 @@ def upright_face():
                       ThreePointArc(*arc)] + [Line(a, b) for a, b in zip(line, line[1:])])
 
 
+low_upright_face = V.upright_face       # the sibling's outline, for the AWS 72 build
 V.pod, V.corner_block, V.pack_stops, V.upright_face = pod, corner_block, pack_stops, upright_face
 
 
@@ -246,22 +227,7 @@ def cover():
 HOLLOW_Y1 = 13.0
 
 
-# ---------------------------------------------------------------- AWS 72 fork
-def fork72():
-    """Same bolt tab, thinner prong that sweeps down off the nose and ends in a raised chisel tip."""
-    tab = bx(V.FORK_TAB_X[0] - V.FORK_X, V.FORK_TAB_X[1] - V.FORK_X, V.Y_NOSE - V.FORK_TAB_T, V.Y_NOSE, 0, V.ZT)
-    pts = [PRONG72_COVE[-1], *PRONG72_TIP, PRONG72_COVE[0]]
-    side = make_face([Spline(*PRONG72_COVE)] + [Line(a, b) for a, b in zip(pts, pts[1:])])
-    s = tab + pyz(side, -V.FORK_T / 2, V.FORK_T / 2)
-    root = [e for e in s.edges().filter_by(GeomType.LINE) if e.length > V.ZT / 2 and abs(e.center().Y - V.Y_NOSE) < V.SNUG
-            and abs(abs(e.center().X) - V.FORK_T / 2) < V.SNUG]
-    s = fillet(root, V.FORK_ROOT_R)
-    for x in V.FORK_BOLTS:
-        s -= V.cy(V.M3_CLR, x - V.FORK_X, V.Y_IN, V.Y_NOSE + 2, V.FORK_BOLT_Z)
-    return s
-
-
-V.PARTS.update({f.__name__: f for f in (cover, fork72, fin, saw, spiral)})
+V.PARTS.update({f.__name__: f for f in (cover, fin, saw)})
 build = V.build
 
 if __name__ == "__main__":
