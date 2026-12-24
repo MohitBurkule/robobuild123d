@@ -435,7 +435,9 @@
     0,
     0,
     0
-   ]
+   ],
+   "exposed": true,
+   "exposed_reason": "as in the AWS 72 photo, where the robot has no wheel guards: the gearmotor stays inside the pod, only its output shaft leaves the side wall, inside the wheel"
   },
   {
    "id": "wheel_r",
@@ -477,7 +479,9 @@
     0,
     0,
     180
-   ]
+   ],
+   "exposed": true,
+   "exposed_reason": "as in the AWS 72 photo, where the robot has no wheel guards: the gearmotor stays inside the pod, only its output shaft leaves the side wall, inside the wheel"
   },
   {
    "id": "wheel_l",

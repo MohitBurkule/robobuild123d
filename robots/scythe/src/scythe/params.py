@@ -168,7 +168,9 @@ WIRE_SLOT_TUBE_TOP_MARGIN = 0.7              # mm the tube channel tops out abov
 WIRE_SLOT_W = 5.5                            # mm the phase-lead slot through the boss ring at SLOT_ANGLE_DEG (between
                                              # the flange tap circle; wide enough for the 1.9 mm 22 AWG phase wire to
                                              # survive the router's 0.6 mm voxel grid with clearance)
-SLOT_ANGLE_DEG = 45.0                        # deg: between the flange's 4 M2 taps (0/90/180/270)
+SLOT_ANGLE_DEG = -45.0                       # deg: between the flange's 4 M2 taps (0/90/180/270), on the pod side
+PHASE_EXIT_R, PHASE_EXIT_UP = 10.0, 1.0       # mm the phase leads leave the flange edge at this radius, above its face
+LOCK_TURN_DEG = -12.5                        # deg the bar is turned for the lock pin: inside the pod, behind its front wall
 SCREW_ANGLES = (0.0, 90.0, 180.0, 270.0)      # deg: the bl_1806 base-flange tap phases (catalogue local y/z +-8)
 BL_SCREW_CLR_R = 1.1                         # mm: the M2 stator screw clearance bores through panel and boss
 
@@ -202,8 +204,8 @@ N10_HALF_Z = 5.0                            # mm gearmotor body half height (axl
 CRADLE_RIB_T = 1.2                           # mm printed rib thickness flanking each N10
 CRADLE_RIB_H = 16.0                          # mm rib top: locates the gearbox's lower half, motor still drops out
 CRADLE_CLR = 0.4                             # mm gap motor-to-rib (assembly clearance)
-RELIEF_HALF_DEG = 55.0                       # deg half-angle of each N10 motor-relief sector: its edges land inside the
-                                             # diagonal wire-slot cuts, so no bare wall strip is left between the two
+RELIEF_DEG = (-55.0, -28.0)                  # deg plan sector of each N10 motor relief (right side; left mirrored): the rear
+                                             # edge lands inside the diagonal wire slot, the front edge just clears the motor
 RELIEF_OUT_MARGIN = 0.02                     # mm the relief's outer arc sits past the tube wall / boss OD
 RELIEF_BOSS_IN_R = 11.0                      # mm the relief's inner radius through the boss ring (past the motor corner,
                                              # clear of the M2 taps at r8)
@@ -214,7 +216,10 @@ POST_R = 3.0                                  # mm: printed post the panel screw
 POST_Z0 = 24.0                                # mm: post base (merged with the sloped disc wall)
 DISC_POST_IN = 2.5                            # mm: disc rim posts sit this far inboard of the wall centre
 PANEL_OVERHANG = 0.9                          # mm: the panel grows past the tub top so screw heads stay on skin
-POD_POST_Y = (-12.0, -20.0)                   # mm, relative to the axle line: pod-wall post positions (clear of
+PANEL_PILOT_R = 0.8                           # mm: M2 tap drill in the printed posts
+POST_SIDE_DEG = 20.0                          # deg: the side rim posts, in the whole part of the boss ring
+POD_POST_Y = (-12.0, -20.0, -49.0)            # mm, relative to the axle line: pod-wall post positions, the last pair in the
+                                              # rear corners beside the pack (clear of
                                               # the cradle ribs and the wire corridor under the posts)
 SKID_PAD_R = 4.0                             # mm rear skid pad radius (printed with the tub, behind the sweep)
 SKID_PAD_X = 22.0                            # mm rear skid pads off the centreline (two, for the stance polygon)
@@ -435,6 +440,18 @@ def bar_sweep_r():
 def motor_x():
     """Weapon-side X of a drive gearmotor's origin: the body's outboard face lands on the pod wall's inner face."""
     return POD_W / 2 - TUB_WALL - N10_BODY_OUT
+
+
+def lock_xy():
+    """World (x, y) of the lock pin: on the bar's lock-hole circle, turned back to clear the pod's front wall."""
+    a = math.radians(LOCK_TURN_DEG)
+    return BAR_LOCK_X * math.cos(a), WPN_AXIS_Y + BAR_LOCK_X * math.sin(a)
+
+
+def phase_exit():
+    """(dx, dy, z) from the weapon axis where the phase leads leave the stator: over the flange edge, in the wire slot."""
+    a = math.radians(SLOT_ANGLE_DEG)
+    return PHASE_EXIT_R * math.cos(a), PHASE_EXIT_R * math.sin(a), flange_top_z() + PHASE_EXIT_UP
 
 
 def wheel_x():

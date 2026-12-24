@@ -41,7 +41,7 @@ at 33° and hinged on the tub's top front edge; axles at X = +3.4 and −35.4; 1
 | part | qty | process | notes |
 |---|---|---|---|
 | tub | 1 | FDM PLA | open top. 4 through-wall motor pockets, servo pocket, battery and ESC bays (`bay.derive_bay`), switch slot, 2 outer hinge knuckles, side standoff columns and lid bosses with M2 heat-sets |
-| lid_r / lid_l | 2 | 1.5 mm PC, 2D cut | mirrored pair. The slot between them shows the flipper tail and battery (PHOTO) |
+| lid | 1 | 1.5 mm PC, 2D cut | one piece over the whole tub; the slot at the front shows the flipper tail (PHOTO) |
 | side_r / side_l | 2 | 2 mm PC, 2D cut | hexagonal plate outboard of the wheels; mirror pair |
 | flipper | 1 | 2 mm PC, 2D cut | chamfered front corners |
 | hinge_block | 1 | FDM PLA | centre knuckle, flipper seat (2 × M2) and the tail lever with the pin slot |

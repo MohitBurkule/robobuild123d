@@ -1,6 +1,6 @@
 {
- "spec": "/workspace/github__MohitBurkule__robobuild123d/robots/scythe/spec.json",
- "rendered_at": 1794859227.171252,
+ "spec": "/home/user/robobuild123d/robots/scythe/spec.json",
+ "rendered_at": 1798099057.8257728,
  "bodies": [
   "tub",
   "top_panel",
@@ -32,7 +32,9 @@
   "bolt_p4",
   "bolt_p5",
   "bolt_p6",
-  "bolt_p7"
+  "bolt_p7",
+  "bolt_p8",
+  "bolt_p9"
  ],
  "wires": {
   "w_bat_sw": {
@@ -54,9 +56,9 @@
     13.6
    ],
    "to": [
-    -4.286263797015736e-16,
-    45.0,
-    26.0
+    7.071067811865475,
+    37.928932188134524,
+    27.0
    ]
   },
   "w_sw_rx": {
@@ -91,7 +93,7 @@
    ],
    "to": [
     -9.0,
-    31.25227291513248,
+    28.25227291513248,
     17.0
    ]
   },
@@ -103,7 +105,7 @@
    ],
    "to": [
     9.0,
-    31.25227291513248,
+    34.25227291513248,
     17.0
    ]
   },

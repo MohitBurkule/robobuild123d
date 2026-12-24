@@ -274,7 +274,9 @@ pockets = [[BAT["x0"] - G, BAT["x1"] + G, BAT["y0"] - G, BAT["y1"] + G], [RX["x0
 lead = motor_c + rot_m(euler(motor_frame(1))) @ np.array([-7.5, -12.5, 0])
 LEAD_R = 1.5
 lead_y = min(lead[1], PAD_Y - 2.2 * CORNER_R - CORNER_R / 2 - LEAD_R)  # clear of the corner pillar
-lead_hole = cyl(LEAD_R, 8, (HALF_BOTTOM - 1.5, lead_y, DECK + LEAD_R + 0.3), ALONG_X)
+lead_hole = cyl(LEAD_R, 14, (HALF_BOTTOM - 1.5, lead_y, DECK + LEAD_R + 0.3), ALONG_X)
+LEAD_PAD = 2.1 * CORNER_R                                          # the wall is this much thicker round the lead holes: no straight view in, whatever way the bar points
+islands += [{"rect": sorted([a * (ROOM_X - LEAD_PAD), a * far]) + [lead_y - LEAD_R - CORNER_R, corners[1][1] - BOSS_R + 0.5]} for a in (1, -1)]
 heel = prism([(Y_REAR - 1, PLATE_TOP - 1), (Y_REAR + 2, PLATE_TOP - 1), (Y_REAR - 1, PLATE_TOP + 2)], 2 * HALF_BOTTOM + 2, (0, 0, 0), YZ)
 
 
@@ -458,21 +460,10 @@ for f in spec["fasteners"]:
 SPEC.write_text(json.dumps(spec, indent=1) + "\n")
 print("floor", round(FLOOR_Z, 2), "motor", motor_c.round(2), "lead", lead.round(2), "lock", np.round(lock_uv, 1))
 
-# ------------------------------------------------------------------ the bars spin freely: same robot, bars at each photo's angles
+# ------------------------------------------------------------------ the bars spin freely: REFERENCE.json turns them to each photo's angles
 shots = json.loads((SPEC.parent / "pose" / "landmarks.json").read_text())["photos"]
-for shot in ("rbmk.aws74", "rbmk.aws76"):
-    posed, turned = json.loads(json.dumps(spec)), {}
-    posed["parts"] = [p for p in posed["parts"] if p["kind"] != "locking_bar"]         # the pins are out in the photos
-    posed["connections"] = [c for c in posed["connections"] if "lock_pin" not in c["a"] + c["b"]]
-    for name, parked in (("r", BAR_YAW), ("l", 180 - BAR_YAW)):
-        bar = next(p for p in posed["parts"] if p["id"] == f"weapon_{name}")
-        bar["weapon"].pop("locking_bar")
-        turned[bar["id"]] = round((shots[shot]["bar_yaw_deg"][name.upper()] - parked) % 360, 1)
-        x, y, z = bar["joint"]["axis"]
-        k, t = np.array([[0, -z, y], [z, 0, -x], [-y, x, 0]]), math.radians(turned[bar["id"]])
-        turn, pivot = np.eye(3) + math.sin(t) * k + (1 - math.cos(t)) * k @ k, np.array(bar["joint"]["pivot"])
-        for f in posed["fasteners"]:
-            if f["id"].startswith(f"bar_{name}"):
-                f["at"] = [round(float(v), 4) for v in pivot + turn @ (np.array(f["at"]) - pivot)]
-    posed["start_pose"] = turned
-    (SPEC.parent / f"spec_{shot.split('.')[1]}.json").write_text(json.dumps(posed, indent=1) + "\n")
+REF = SPEC.parent / "REFERENCE.json"
+ref = json.loads(REF.read_text())
+ref["pose"] = {f"{shot}.webp": {f"weapon_{n}": round((shots[shot]["bar_yaw_deg"][n.upper()] - parked) % 360, 1)
+                                for n, parked in (("r", BAR_YAW), ("l", 180 - BAR_YAW))} for shot in ("rbmk.aws74", "rbmk.aws76")}
+REF.write_text(json.dumps(ref, indent=1) + "\n")

@@ -36,12 +36,9 @@ parts = [
     {"id": "tub", "kind": "structure", "material": "pla", "process": "fdm", "print_orientation": "+z",
      "shape": model("tub"), "at": [0.0, 0.0, 0.0], "rot": [0.0, 0.0, 0.0], "rotates_with": "fixed",
      "label": "printed PLA tub: open top, servo tray with horn slot, snug closed-top motor pockets, standoff columns, lid pads with M2 heat-sets, hinge knuckles"},
-    {"id": "lid_r", "kind": "armor", "material": "pc", "process": "laser",
-     "shape": model("lid_r"), "at": rounded(PP.lid_at(-1)), "rot": [0.0, 0.0, 0.0], "rotates_with": "fixed",
-     "label": "1.5 mm PC right lid with the rounded switch slot"},
-    {"id": "lid_l", "kind": "armor", "material": "pc", "process": "laser",
-     "shape": model("lid_l"), "at": rounded(PP.lid_at(1)), "rot": [0.0, 0.0, 0.0], "rotates_with": "fixed",
-     "label": "1.5 mm PC left lid (mirror of the right without the switch slot)"},
+    {"id": "lid", "kind": "armor", "material": "pc", "process": "laser",
+     "shape": model("lid"), "at": rounded(PP.lid_at()), "rot": [0.0, 0.0, 0.0], "rotates_with": "fixed",
+     "label": "1.5 mm PC lid in one piece: switch slot on the right, lever slot at the front"},
     {"id": "side_r", "kind": "armor", "material": "pc", "process": "laser",
      "shape": model("side_r"), "at": rounded(PP.side_at(-1)), "rot": [0.0, 0.0, 0.0], "rotates_with": "fixed",
      "label": "2 mm PC right side plate (hexagon) on the standoff columns"},
@@ -144,7 +141,7 @@ for s, xs, tag in ((1, P.LID_SCREWS_X_L, "l"), (-1, P.LID_SCREWS_X_R, "r")):
     for i, x in enumerate(xs):
         fasteners.append({"id": f"bolt_lid_{tag}{i}", "designation": "M2x6", "material": "steel",
                           "at": rounded([x, s * P.LID_PAD_Y, P.LID_Z1]), "dir": [0.0, 0.0, -1.0],
-                          "through": [f"lid_{tag}"], "threads_into": f"insert_lid_{tag}{i}", "tool": "hex1.5",
+                          "through": ["lid"], "threads_into": f"insert_lid_{tag}{i}", "tool": "hex1.5",
                           "removable": True, "head": "button",
                           "hole": {**HOLE_M2, "length": 6.0, "head": "button", "head_std": "ISO 7380-1",
                                    "head_dk": 3.5, "head_k": 1.3, "grip": P.LID_T}})
@@ -265,18 +262,18 @@ for s in (-1, 1):
 # artifacts of poses the mechanism cannot reach, not reachable collisions.
 SWEEP_WAIVER = ("full-revolution sweep artifact: the flipper/horn joints are servo-limited to their "
                 "declared ranges (hard stops at both ends); no pose within those ranges reaches this pair")
-for other in ("tub", "lid_r", "lid_l", "wheel_fl", "motor_fl", "wheel_fr", "motor_fr",
+for other in ("tub", "lid", "wheel_fl", "motor_fl", "wheel_fr", "motor_fr",
               "servo", "esc", "switch", "battery", "horn", "drive_pin",
               "insert_lid_l1", "insert_lid_r1", "bolt_lid_l1", "bolt_lid_r1", "hinge_pin"):
     allow_overlap.append({"a": "flipper", "b": other, "max_depth_mm": 40.0, "reason": SWEEP_WAIVER})
-for other in ("tub", "horn", "drive_pin", "servo", "lid_r", "lid_l"):
+for other in ("tub", "horn", "drive_pin", "servo", "lid"):
     allow_overlap.append({"a": "hinge_block", "b": other, "max_depth_mm": 40.0, "reason": SWEEP_WAIVER})
 allow_overlap.append({"a": "hinge_block", "b": "hinge_pin", "max_depth_mm": 1.0,
                       "reason": "the block's centre knuckle bore (r1.3) turns on the hinge pin (r1.0) with 0.3 mm "
                                 "radial running clearance; the full-revolution bbox proxy of the block swallows the "
                                 "stationary pin, but the largest ball fitting both parts is the pin's own r1.0, so "
                                 "no real pose interferes deeper than that"})
-for other in ("tub", "servo", "drive_pin", "lid_r", "lid_l"):
+for other in ("tub", "servo", "drive_pin", "lid"):
     for i in range(2):
         allow_overlap.append({"a": f"insert_hb{i}", "b": other, "max_depth_mm": 8.0,
                               "reason": "full-revolution sweep artifact: the flipper joint is servo-limited to its "
@@ -286,9 +283,9 @@ for other in ("tub", "servo", "drive_pin", "lid_r", "lid_l"):
 for other in ("tub", "servo"):
     for i in range(2):
         allow_overlap.append({"a": f"bolt_hb{i}", "b": other, "max_depth_mm": 40.0, "reason": SWEEP_WAIVER})
-for other in ("tub", "lid_l", "hinge_pin", "servo", "bolt_hb1"):
+for other in ("tub", "lid", "hinge_pin", "servo", "bolt_hb1"):
     allow_overlap.append({"a": "horn", "b": other, "max_depth_mm": 40.0, "reason": SWEEP_WAIVER})
-for other in ("tub", "lid_l", "lid_r", "hinge_block", "servo", "bolt_hb1"):
+for other in ("tub", "lid", "hinge_block", "servo", "bolt_hb1"):
     allow_overlap.append({"a": "drive_pin", "b": other, "max_depth_mm": 40.0, "reason": SWEEP_WAIVER})
 
 # ---- wires (via points keep every run out of the horn's swept column and inside open bays) -------
