@@ -1,0 +1,119 @@
+{
+ "spec": "/home/user/w_for_box_sake/robots/for_box_sake/spec.json",
+ "rendered_at": 1798098367.7942548,
+ "bodies": [
+  "base",
+  "shell",
+  "ins_dome_lf",
+  "washer_lf",
+  "ins_dome_lb",
+  "washer_lb",
+  "ins_front_l",
+  "hub_lf",
+  "wheel_lf",
+  "motor_lf",
+  "hub_lb",
+  "wheel_lb",
+  "motor_lb",
+  "ins_dome_rf",
+  "washer_rf",
+  "ins_dome_rb",
+  "washer_rb",
+  "ins_front_r",
+  "hub_rf",
+  "wheel_rf",
+  "motor_rf",
+  "hub_rb",
+  "wheel_rb",
+  "motor_rb",
+  "battery",
+  "rx_esc",
+  "switch",
+  "ins_switch_0",
+  "ins_switch_1",
+  "bat_pad",
+  "esc_pad",
+  "scr_dome_lf",
+  "scr_dome_lb",
+  "scr_front_l",
+  "scr_dome_rf",
+  "scr_dome_rb",
+  "scr_front_r",
+  "scr_switch_0",
+  "scr_switch_1"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    -13.05,
+    -10.95,
+    8.35
+   ],
+   "to": [
+    -8.572527594031472e-16,
+    -4.4,
+    12.65
+   ]
+  },
+  "w_sw_esc": {
+   "from": [
+    -6.735557395310443e-16,
+    -1.4,
+    12.65
+   ],
+   "to": [
+    4.050000000000001,
+    -25.95,
+    5.85
+   ]
+  },
+  "w_m_lf": {
+   "from": [
+    27.05,
+    -17.95,
+    5.85
+   ],
+   "to": [
+    12.249999999999998,
+    -5.0,
+    9.5
+   ]
+  },
+  "w_m_lb": {
+   "from": [
+    27.05,
+    -17.95,
+    5.85
+   ],
+   "to": [
+    12.249999999999998,
+    -38.9,
+    9.5
+   ]
+  },
+  "w_m_rf": {
+   "from": [
+    4.050000000000001,
+    -17.95,
+    5.85
+   ],
+   "to": [
+    -12.249999999999998,
+    -5.000000000000001,
+    9.5
+   ]
+  },
+  "w_m_rb": {
+   "from": [
+    4.050000000000001,
+    -17.95,
+    5.85
+   ],
+   "to": [
+    -12.249999999999998,
+    -38.9,
+    9.5
+   ]
+  }
+ }
+}

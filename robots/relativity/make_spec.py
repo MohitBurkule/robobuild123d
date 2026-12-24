@@ -1,7 +1,9 @@
 """Write spec.json for Relativity from src/relativity/params.py: `python3 robots/relativity/make_spec.py`."""
+import json
 import math
 import os
 import sys
+from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "src"))
@@ -253,28 +255,14 @@ def build():
     }
 
 
-def stopped_at(spec, photo, yaw):
-    """The same robot with its blade stopped where `photo` shows it; only the rotor turns."""
-    turn = yaw - P.BLADE_YAW
-    c, k = math.cos(math.radians(turn)), math.sin(math.radians(turn))
-    for p in spec["parts"]:
-        if p["id"] == ROTOR:
-            p["rot"] = [0, 0, yaw]
-    for f in spec["fasteners"]:
-        if ROTOR in (f.get("through") or []):
-            for key in ("at", "dir"):
-                x, y, z = f[key]
-                f[key] = rounded((c * x - k * y, k * x + c * y, z))
-    spec["reference"] = [r for r in spec["reference"] if photo in r["image"]]
-    return spec
-
-
-def write(name, spec):
-    write_spec(HERE, spec, name, end="\n")
-    print(name, "written")
+def write_poses():
+    """The blade stopped elsewhere in the other two photos: REFERENCE.json `pose` turns its joint for that photo only."""
+    path = Path(HERE) / "REFERENCE.json"
+    ref = json.loads(path.read_text())
+    ref["pose"] = {f"relativity.{photo}.webp": {ROTOR: round((yaw - P.BLADE_YAW) % 360, 1)} for photo, yaw in P.PHOTO_YAW.items()}
+    path.write_text(json.dumps(ref, indent=1) + "\n")
 
 
 if __name__ == "__main__":
-    write("spec.json", build())
-    for photo, yaw in P.PHOTO_YAW.items():
-        write(f"spec_{photo}.json", stopped_at(build(), photo, yaw))
+    write_spec(HERE, build(), "spec.json", end="\n")
+    write_poses()

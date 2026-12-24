@@ -1093,7 +1093,7 @@
     "head_dk": 3.8,
     "head_k": 2.0,
     "clearance_d": 2.2,
-    "into": "through",
+    "into": "tapped",
     "side": "head",
     "grip": 5.0
    }
@@ -1127,7 +1127,7 @@
     "head_dk": 3.8,
     "head_k": 2.0,
     "clearance_d": 2.2,
-    "into": "through",
+    "into": "tapped",
     "side": "head",
     "grip": 5.0
    }
@@ -1161,7 +1161,7 @@
     "head_dk": 3.8,
     "head_k": 2.0,
     "clearance_d": 2.2,
-    "into": "through",
+    "into": "tapped",
     "side": "head",
     "grip": 5.0
    }
@@ -1195,7 +1195,7 @@
     "head_dk": 3.8,
     "head_k": 2.0,
     "clearance_d": 2.2,
-    "into": "through",
+    "into": "tapped",
     "side": "head",
     "grip": 5.0
    }
@@ -1229,7 +1229,7 @@
     "head_dk": 3.8,
     "head_k": 2.0,
     "clearance_d": 2.2,
-    "into": "through",
+    "into": "tapped",
     "side": "head",
     "grip": 5.0
    }
@@ -1263,7 +1263,7 @@
     "head_dk": 3.8,
     "head_k": 2.0,
     "clearance_d": 2.2,
-    "into": "through",
+    "into": "tapped",
     "side": "head",
     "grip": 5.0
    }

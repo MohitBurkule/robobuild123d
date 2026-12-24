@@ -11,8 +11,7 @@ from . import parts as P
 
 PARTS = {
     "tub": P.tub,
-    "lid_r": P.lid_right,
-    "lid_l": P.lid_left,
+    "lid": P.lid,
     "side_r": P.side_plate_right,
     "side_l": P.side_plate_left,
     "flipper": P.flipper,

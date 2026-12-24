@@ -2,17 +2,42 @@
 
 `photo` = solved from the AWS 71 photo: one perspective camera and the robot's own sizes fitted together to 21 landmarks and
 the wheel outlines, scaled by the 34 mm wheel (tools/photo_cal.py). Everything else is an engineering choice or derived.
+Swap a part by its catalogue id, move the body by BODY_*: the tub, the lid and the spec follow (robot/cad/chassis).
 """
+from robot.cad.chassis import Gearmotor, MotorSeat, Pack
+
+# ---- bought parts, by catalogue id
+MOTOR = "bbb_n10_1000rpm"
+BATTERY = "lipo_2s_180_turnabot"
+ESC_ID = "bbb_malenki_nano"
+LINK_ID = "jst_rcy_pair"
 
 GAP = 0.25  # printed pocket clearance per side
 SLIP = 0.1  # sliding fit per side
 LAP = 0.01
 EPS = 1.0  # cutter overshoot
 
+# ---- tub and lid (photo): lid lies flush between a front and a rear rim
+BODY_HX = 43.7
+BODY_Y0 = -48.0
+BODY_Y1 = 41.0
+BODY_Z0 = 4.5
+TOP = 23.7
+LID_T = 1.5
+LID_Y0, LID_Y1 = BODY_Y0 + 2.7, BODY_Y1 - 3.6
+SEAT_Z = TOP - LID_T  # lid underside
+WALL = 1.6
+FLOOR_T = 1.2
+FLOOR_Z = BODY_Z0 + FLOOR_T
+IN_X = BODY_HX - WALL
+CORNER_R = 1.0
+SOFT_R = 1.0
+RIM_LEDGE = 1.0  # the lid ends rest on this much rim
+
 # ---- wheels (photo): four equal ribbed wheels, taller than the body
 WHEEL_R = 17.0
 WHEEL_W = 6.5
-WHEEL_OUT = 55.0  # outer face |x|
+WHEEL_OUT = BODY_HX + 11.3  # outer face |x|
 WHEEL_IN = WHEEL_OUT - WHEEL_W
 FRONT_Y, REAR_Y = 22.4, -35.4
 AXLES = {"f": FRONT_Y, "r": REAR_Y}
@@ -30,55 +55,36 @@ WIN_R = RIM_R - RIM_T - 0.7
 WIN_DEPTH = 5.2  # radial opening of a lens
 HUB_R = 3.8
 HUB_BOSS = 2.0  # hub reaches this far inboard of the tyre
-SHAFT_D, SHAFT_FLAT = 3.0, 1.0  # N10 D-shaft: dia, flat distance from the axis
 BORE_ALLOW = 0.05  # radial: an FDM bore closes up, so this prints as a press fit
 PRESS = 0.1
 
-# ---- tub and lid (photo): lid lies flush between a front and a rear rim
-BODY_HX = 43.7
-BODY_Y0, BODY_Y1 = -48.0, 41.0
-BODY_Z0 = 4.5
-TOP = 23.7
-LID_T = 1.5
-LID_Y0, LID_Y1 = -45.3, 37.4
-SEAT_Z = TOP - LID_T  # lid underside
-WALL = 1.6
-FLOOR_T = 1.2
-FLOOR_Z = BODY_Z0 + FLOOR_T
-IN_X = BODY_HX - WALL
-CORNER_R = 1.0
-SOFT_R = 1.0
-RIM_LEDGE = 1.0  # the lid ends rest on this much rim
-
 # ---- lid screws (photo): M3 domed heads, four near the corners and one behind the tape
 SCREW = "M3x10"
-LID_SX = 38.9
-LID_SCREWS = [(s * LID_SX, y) for y in (32.6, -23.1) for s in (-1, 1)] + [(0.0, -37.6)]
-COL = 6.0  # screw column across
+LID_SX = BODY_HX - 4.8
+LID_SCREWS = [(s * LID_SX, y) for y in (32.6, -23.1) for s in (-1, 1)] + [(0.0, BODY_Y0 + 10.4)]
+COL_R = 3.0  # half a screw column
 SPARE_HOLES = [(s * LID_SX, 9.2) for s in (-1, 1)]  # small empty holes at mid length
 SPARE_D = 2.0
 
-# ---- N10 gearmotor (catalogue bbb_n10_1000rpm, shaft along +x, origin on the shaft axis)
-MOTOR = "bbb_n10_1000rpm"
-MOT_FACE, MOT_TAIL, MOT_SHAFT = 11.25, -11.25, 20.25
-MOT_TERM = 1.5  # solder tabs behind the tail
-MOT_W, MOT_H = 12.0, 10.0
-MOT_COLLAR_R = 2.0
+# ---- gearmotors, one per wheel, let into the side wall
+MOT = Gearmotor.of(MOTOR)
 LIP_T = 1.0  # wall left in front of the gearbox
-MOT_X = BODY_HX - LIP_T - SLIP - MOT_FACE
-TAIL_X = MOT_X + MOT_TAIL
+MOT_X = MotorSeat.x_at_wall(MOT, BODY_HX, LIP_T, SLIP)
 CRADLE_T = 1.6
-CRADLE_X = (TAIL_X + 2.0, IN_X - 6.0)
-CRADLE_HY = MOT_W / 2 + GAP + 1.4
-SLOT_HW = MOT_COLLAR_R + GAP
+CRADLE_X = (MOT_X + MOT.tail + 2.0, IN_X - 6.0)
+CRADLE_RIBS = tuple((x, x + CRADLE_T) for x in CRADLE_X)
+CRADLE_CHEEK = 1.4
 STOP_T, STOP_HY = 1.6, 1.2  # lid finger behind the tail, between the solder tabs
+STOP_REACH = 0.25  # it reaches this share of the motor's height below the shaft
 
 # ---- battery, receiver/ESC and the red plug pair
-BATTERY, BAT = "lipo_2s_180_turnabot", (18.0, 36.0, 11.0)  # lies lengthwise
+LENGTHWISE = 90  # yaw of both
+BAT = Pack.of(BATTERY, LENGTHWISE).size
 BAT_X, BAT_Y = -20.0, -6.0
-ESC_ID, ESC = "bbb_malenki_nano", (19.0, 32.0, 2.5)  # lies lengthwise
+ESC = Pack.of(ESC_ID, LENGTHWISE).size
 ESC_X, ESC_Y = 25.0, -4.5
-LINK_ID, LINK = "jst_rcy_pair", (4.0, 23.3, 6.6)  # stands on edge
+LIE = SLIP / 2  # play under a pack on the floor
+LINK = (4.0, 23.3, 6.6)  # stands on edge
 LINK_X, LINK_Y = 6.6, -4.4
 LINK_TOP = TOP - 1.6  # sunk below the lid face
 WIN_X, WIN_Y = (0.9, 14.0), (-20.0, 10.0)  # photo: opening in the lid
