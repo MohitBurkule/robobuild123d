@@ -91,3 +91,48 @@ def test_inner_tier_renders_still_draw_the_wires(tmp_path):
     old.write_text("{}")
     export.write_all("w", s, tmp_path, checks.Options(fast=True, tier="inner"), step=False, width=200)
     assert set(json.loads(old.read_text())["wires"]) == {x.id for x in s.wires}
+
+
+def _look(tmp_path, change=None, spec_name="spec.json"):
+    """wire.render_look on a two-part robot whose picture was recorded before `change(spec dict)`."""
+    from types import SimpleNamespace as NS
+
+    from robot.checks import wire_review
+    from robot.world import World, resolve
+
+    d = {"name": "t", "parts": [
+        {"id": "tub", "kind": "structure", "material": "pla", "color": "#20c040", "shape": {"type": "box", "size": [40, 40, 4]}},
+        {"id": "lid", "kind": "structure", "material": "tpu", "at": [0, 0, 10], "color": "#101010", "shape": {"type": "box", "size": [40, 40, 2]}}]}
+    assert render.default_palette(d) == "spec"
+    world = World.start(resolve(spec_mod.Spec(json.loads(json.dumps(d)), tmp_path), fast=True))
+    (tmp_path / "renders").mkdir()
+    (tmp_path / "renders/iso.png").write_bytes(b"\x89PNG")
+    render.write_record(tmp_path / "renders/iso.png", tmp_path / "spec.json", world, [])
+    if change:
+        change(d)
+    s = spec_mod.Spec(d, tmp_path)
+    s.path = tmp_path / spec_name
+    return wire_review.render_look(NS(r=NS(spec=s), world=World.start(resolve(s, fast=True)), not_checked=[]))
+
+
+def test_a_current_render_passes(tmp_path):
+    assert [f.passed for f in _look(tmp_path)] == [True]
+
+
+@pytest.mark.parametrize("change, word", [
+    (lambda d: d["parts"][1].update(color="#ff8a2a"), "colour"),
+    (lambda d: d["parts"][1].update(at=[0, 0, 12]), "moved"),
+    (lambda d: d["parts"][0]["shape"].update(size=[40, 44, 4]), "reshaped"),
+    (lambda d: d["parts"].pop(1), "gone"),
+])
+def test_a_render_of_an_older_design_is_flagged(tmp_path, change, word):
+    f, = _look(tmp_path, change)
+    assert not f.passed and word in f.message
+
+
+def test_a_render_of_another_build_is_left_alone(tmp_path):
+    assert _look(tmp_path, lambda d: d["parts"][1].update(at=[0, 0, 12]), "spec_lifted.json") == []
+
+
+def test_a_spec_without_colours_is_drawn_by_material():
+    assert render.default_palette({"parts": [{"id": "a"}]}) == "material"

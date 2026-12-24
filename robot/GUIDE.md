@@ -607,6 +607,8 @@ From the Revron 2.0 CAD review: findings a reviewer had to spot by eye are now c
 - **wire.rotating_clearance**: every fastener and nut that turns with the weapon sweeps a ring; each wire bundle
   (`count` x (OD + 0.3)) along port -> via -> port, and the motor phase exit, keeps >= `review.wire.rotating_clearance_mm`
   (3). WHY: the phase leads ran next to the disc nuts.
+- **wire.render_look** (warning): a stored picture shows every part where it is now, as large and in its spec colour. `robot render`
+  draws the spec's colours whenever parts have a `color`; `--palette material` pictures do not count as the robot's look.
 - **wire.render_present**: every wire end resolves to a current port, and with `renders: {dir, views}` at least one
   render draws the wires (the `<png>.json` record `robot render` writes), newer than the spec, with each drawn end
   within 3 mm of the port now. WHY: the final renders had no wires and the only wiring view predated the switch move.
