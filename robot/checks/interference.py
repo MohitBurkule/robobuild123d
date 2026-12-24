@@ -7,7 +7,7 @@ import math
 import numpy as np
 from scipy import ndimage
 
-from .. import catalog, geom, measure
+from .. import catalog, geom, measure, xform
 from .. import world as world_mod
 from ..finding import BLOCKER, WARNING, fail, note, ok
 from . import gears
@@ -432,11 +432,61 @@ def joint_sweeps(ctx):
                        .on(a, b).here(at)
                        .expect(f"no contact anywhere in {lo:.0f}..{hi:.0f} {unit}", f"contact at {v:.1f} {unit}")
                        .fix("Limit the joint range (`min`/`max`), move the pivot, or cut clearance into the part it hits."))
-        if not worst:
+        spun = _riding_rotors(ctx, rp.part.id, moved | riders, lo, hi, n)
+        out.extend(spun)
+        if not worst and not spun:
             out.append(ok("interference.sweep", G, "Joint sweep is clear",
                           f"`{rp.part.id}` swept {lo:.0f}..{hi:.0f} {unit} in {n} steps without hitting anything."))
     if not anyj:
         out.append(note("interference.sweep", G, "No joints to sweep", "No part has a joint."))
+    return out
+
+
+SPUN_MM3 = 2.0  # of a fixed part inside the turning weapon, on a 0.5 mm grid: less is grid noise
+
+
+def _riding_rotors(ctx, joint_id, moved, lo, hi, n):
+    """A spinning weapon on a moving arm, as the full disc it sweeps, against the parts that stay behind, at every arm step."""
+    r, w0 = ctx.r, ctx.world
+    out = []
+    for i, b in enumerate(w0.bodies):
+        wd = r.parts[b.part_idx].part.weapon if b.part_idx is not None else None
+        if wd is None or wd.kind not in SPIN_WEAPONS or b.id not in moved or b.id == joint_id:
+            continue
+        sa = spin_axis(w0, r, i)
+        if sa is None:
+            continue
+        rotor = rotor_ids(r, r.parts[b.part_idx].part)
+        rotor |= riding_fasteners(r, rotor)
+        revs = [(m, Revolved.build(m, *sa, 0.5)) for m in w0.bodies if (m.id == b.id or m.id in rotor) and not m.is_wire]
+        if any(rv is None for _, rv in revs):
+            ctx.not_checked.append(f"`{b.id}` spinning while joint `{joint_id}` moves: too large to rasterise")
+            continue
+        fixed = {}
+        for o in w0.bodies:
+            if o.is_wire or o.id in moved or o.id in rotor:
+                continue
+            occ, glo, h = geom.voxelize(o.mesh, 0.5, o.aabb[0], o.aabb[1])
+            P = glo + (np.argwhere(occ) + 0.5) * h
+            use = [rv for m, rv in revs if allowed_depth(r, m, o, moving=True) <= r.profile.contact_tol_mm]
+            if len(P) and use:
+                fixed[o.id] = (P, use, float(np.prod(h)) if np.ndim(h) else float(h) ** 3)
+        worst = {}
+        for k in range(n + 1):
+            v = lo + (hi - lo) * k / n
+            back = w0.bodies[i].M @ np.linalg.inv(world_mod.World.build(r, {joint_id: v}).bodies[i].M)
+            for oid, (P, use, mm3) in fixed.items():
+                Q = xform.apply(back, P)
+                hit = np.zeros(len(Q), bool)
+                for rv in use:
+                    hit |= rv.near(Q, 0)
+                vol = float(hit.sum()) * mm3
+                if vol > max(SPUN_MM3, worst.get(oid, (0,))[0]):
+                    worst[oid] = (vol, v, P[int(np.argmax(hit))])
+        for oid, (vol, v, at) in sorted(worst.items()):
+            out.append(fail("interference.sweep_spin", G, BLOCKER, "Weapon on a moving arm cuts the robot",
+                            f"`{b.id}` spinning, with joint `{joint_id}` at {v:.0f}, sweeps through `{oid}` (about {vol:.0f} mm3).")
+                       .on(b.id, oid).here(at).fix(f"Limit the range of `{joint_id}`, move the pivot, or clear the part out of the swept disc."))
     return out
 
 

@@ -9,8 +9,10 @@ from ..finding import BLOCKER, WARNING, fail, ok
 from ..spec import ELECTRONIC
 
 G = "mfg"
-MAX_SAMPLES = 8000
-GRAZE_COS = 0.5  # exit face within 60 degrees of facing the ray
+MAX_SAMPLES = 150_000  # a fin of 4 x 4 mm on a 140 mm tub still gets dozens of rays
+WALL_COS = 0.94       # exit face within 20 degrees of facing the ray: two faces of one wall, tapered or a knife edge
+EDGE_COS = 0.82       # 20 to 35 degrees: a sharp edge, which prints rounded; steeper is an ordinary corner
+CLUSTER_MM2 = 2.0     # thin area that is a wall and not a grid sliver
 
 
 def min_wall_for(prof, process, mat_id) -> float:
@@ -37,11 +39,12 @@ def wall_samples(body, min_wall):
 def _wall_samples(body, min_wall):
     """Local wall thickness at sampled surface points: inward ray from each point to where it leaves the solid.
 
-    Returns (thickness, points) for samples whose ray left the solid within the search depth.
-    """
+    Returns (thickness, points, cos of the exit angle, mm2 per sample) for samples whose ray left the solid within the
+    search depth."""
     pts, nrm = body.surface(max(min_wall / 3.0, 0.25))
     stride = max(len(pts) // MAX_SAMPLES, 1)
     pts, nrm = pts[::stride], nrm[::stride]
+    mm2 = float(body.mesh.area) / max(len(pts), 1)
     ln = np.linalg.norm(nrm, axis=1)
     keep = ln > 0.5
     pts, nrm = pts[keep], nrm[keep] / ln[keep, None]
@@ -58,10 +61,16 @@ def _wall_samples(body, min_wall):
     # parallel to (grazing), the distance is not a wall thickness: that is how the rim of a curved (spline / polygon)
     # extrusion end reads, because the tessellated cap and side strips do not share vertices and their chords cross by
     # tens of microns. Real thin walls, including tapered ones and knife edges, exit through a facing surface.
-    d[cos < GRAZE_COS] = np.inf
+    d[cos < EDGE_COS] = np.inf
     t = d + eps
     m = np.isfinite(d)
-    return t[m], pts[m]
+    return t[m], pts[m], cos[m], mm2
+
+
+def _cluster(hits, mm2) -> bool:
+    """Enough samples to be a feature: 8 on a small part, else about CLUSTER_MM2 of surface."""
+    n = int(hits.sum())
+    return n >= 3 and n * mm2 >= CLUSTER_MM2 or n >= 8 and mm2 <= 0.2
 
 
 def run(ctx):
@@ -95,14 +104,20 @@ def run(ctx):
                 ctx.not_checked.append(f"Minimum wall of `{p.id}`: material `{p.material}` unknown")
             continue
         checked += 1
-        t, P = wall_samples(body, min_wall)
-        thin = t < min_wall - 0.05
+        t, P, cos, mm2 = wall_samples(body, min_wall)
+        thin = (t < min_wall - 0.05) & (cos >= WALL_COS)
+        edge = (t < 0.5 * min_wall) & (cos < WALL_COS)
+        if printed and _cluster(edge, mm2) and not _cluster(thin, mm2):
+            at = P[int(np.argmin(np.where(edge, t, np.inf)))]
+            out.append(fail("mfg.sharp_edge", G, WARNING, "Edge too sharp to print",
+                            f"`{p.id}` ends in an edge of 20 to 35 degrees near ({at[0]:.1f}, {at[1]:.1f}, {at[2]:.1f}); it prints blunt and shorter than drawn.")
+                       .on(p.id).here(at).fix(f"End it in a flat nose of {min_wall:.1f} mm, or accept the rounding."))
         if not thin.any():
             continue
         k = int(np.argmin(np.where(thin, t, np.inf)))
         tw, at = float(t[k]), P[k]
         overall = min(overall, tw)
-        if int(thin.sum()) >= 8:  # grid slivers are not walls: need a cluster of samples
+        if _cluster(thin, mm2):
             sev = BLOCKER if tw < min_wall * 0.7 else WARNING
             why = str(p._extra.get("thin_wall_deviation") or "").strip()   # reasoned: the reference part is this thin too
             if why:

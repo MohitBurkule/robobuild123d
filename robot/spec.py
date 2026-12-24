@@ -112,6 +112,18 @@ AllowOverlap = _obj({"a": "", "b": "", "max_depth_mm": None, "reason": ""})
 Claim = _obj({"id": "", "text": "", "metric": "", "op": "<=", "value": 0.0})
 
 
+def _name_tyres(parts):
+    """A rim of kind `wheel` with a part of kind `tyre` on it: the tyre is what touches the floor, so it is the wheel every
+    check looks for and the rim is its hub. Both spellings of one robot are then judged alike."""
+    kind = {p.id: p for p in parts}
+    for p in parts:
+        rim = kind.get(p.tyre_of)
+        if str(p.kind).lower() in ("tyre", "tire") and rim is not None:
+            p.kind = "wheel"
+            if rim.kind == "wheel":
+                rim.kind = "wheel_hub"
+
+
 class Spec:
     def __init__(self, d: dict, base_dir: str | Path | None = None):
         d = dict(d or {})
@@ -132,6 +144,7 @@ class Spec:
         self.robot_type = TYPE_ALIASES.get(d.get("robot_type"), d.get("robot_type") or "wedge")
         self.locomotion = d.get("locomotion") or "roller"
         self.parts = [Part(p) for p in (d.get("parts") or [])]
+        _name_tyres(self.parts)
         self.fasteners = [Fastener(f) for f in (d.get("fasteners") or [])]
         self.wires = [Wire(w) for w in (d.get("wires") or [])]
         self.electronics = Electronics(d.get("electronics") or {})
