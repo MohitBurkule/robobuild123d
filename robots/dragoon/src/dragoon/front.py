@@ -38,9 +38,10 @@ def build_tip(x):
 def _tine(x):
     pl, down, up = _tip_frame()
     seat = pl.origin - up * P.TIP_T
-    toe = seat + down * (P.TIP_L - P.TIP_T / math.tan(math.radians(P.TIP_DEG)) - P.TIP_T)
+    low = P.TIP_Z + P.TIP_LAND
+    toe = seat + down * ((seat.Z - low - P.TINE_TOE) / -down.Z)     # ends where the plastic under the tip gets too thin to print
     lip = pl.origin + bd.Vector(0, 0, P.TIP_LAND)
-    yz = ((P.PLATE_Y1 - P.PLATE_T / 2, P.PLATE_Z0), (P.PLATE_Y1, P.PLATE_Z0), (toe.Y, P.TIP_Z + P.TIP_LAND), (toe.Y, toe.Z),
+    yz = ((P.PLATE_Y1 - P.PLATE_T / 2, P.PLATE_Z0), (P.PLATE_Y1, P.PLATE_Z0), (toe.Y, low), (toe.Y, toe.Z),
           (seat.Y, seat.Z), (lip.Y, lip.Z), (lip.Y - P.TINE_LIP, lip.Z + P.TIP_LAND), (P.PLATE_Y1, P.TINE_ROOT_Z),
           (P.PLATE_Y1 - P.PLATE_T / 2, P.TINE_ROOT_Z))
     return slab(yz, x - P.TINE_W / 2, x + P.TINE_W / 2)
