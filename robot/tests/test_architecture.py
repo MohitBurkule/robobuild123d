@@ -730,15 +730,18 @@ def test_a_printed_nose_is_a_warning_only_with_the_photo_that_shows_it(tmp_path)
         assert photo(bad) is None
 
 
-@pytest.mark.parametrize("thick,want", [(3.0, ["blocker"]), (28.0, [])])
-def test_a_nose_split_into_two_fused_parts_is_judged_as_one(thick, want):
-    """DanTomThor's scoop and its lip each counted as the other's support, and neither got a stress."""
+def _split_nose(thick, joint):
+    """Stress findings of a nose in two halves, the front one held by the rear one alone."""
     d = wedge()
     p = _part(d, "blade_l")
     z = -6 + thick / 2
     p.update(id="scoop", kind="wedge", shape=box(17, 40, thick, (15, 50, z)), material="petg")
     p["process"] = "fdm"
-    lip = {**p, "id": "scoop_lip", "shape": box(17, 40, thick, (15, 90, z)), "fused_with": "scoop"}
+    lip = {**p, "id": "scoop_lip", "shape": box(17, 40, thick, (15, 90, z))}
+    if joint == "fused":
+        lip["fused_with"] = "scoop"
+    else:
+        d["connections"].append({"a": "scoop_lip", "b": "scoop", "method": joint, "mechanical_key": True})
     d["parts"].append(lip)
     for f in d["fasteners"]:
         if f["id"].startswith("bolt_bl"):
@@ -747,9 +750,23 @@ def test_a_nose_split_into_two_fused_parts_is_judged_as_one(thick, want):
     for c in d["connections"]:
         c["a"] = "scoop" if c["a"] == "blade_l" else c["a"]
     f = run(d)[0].get("arch.blade_root_stress", [])
-    got = [x for x in f if "scoop" in x.message]
-    assert got and "MPa" in got[0].message
-    assert sorted({x.severity for x in got if not x.passed}) == want
+    return {x.message.split("`")[1]: x for x in f if "scoop" in x.message}
+
+
+@pytest.mark.parametrize("thick,want", [(3.0, False), (28.0, True)])
+def test_a_nose_split_into_two_fused_parts_is_judged_as_one(thick, want):
+    """DanTomThor's scoop and its lip each counted as the other's support, and neither got a stress."""
+    got = _split_nose(thick, "fused")
+    assert {i: x.passed for i, x in got.items()} == {"scoop": want, "scoop_lip": want}
+    assert all("MPa" in x.message and (x.passed or x.severity == "blocker") for x in got.values())
+
+
+@pytest.mark.parametrize("thick,want", [(3.0, False), (28.0, True)])
+def test_a_tip_that_hangs_on_a_nose_does_not_support_it(thick, want):
+    """Dragoon's steel tips are bolted to the front pod alone, yet their bolts counted as the pod's root."""
+    got = _split_nose(thick, "glue")["scoop"]
+    assert got.passed is want and "MPa" in got.message
+    assert want or got.severity == "blocker"
 
 
 @pytest.mark.parametrize("height,want", [(7.0, "warning"), (4.0, "blocker")])

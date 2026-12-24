@@ -122,6 +122,7 @@ class A:
         self.solids = [b for b in self.bodies if not b.fastener]
         self._contact = {}
         self._area = {}
+        self.links = None
         self.F = ph.impact_n(ctx)
         self.chassis = self._chassis()
         self.fast = [f for f in self.spec.fasteners if catalog.parse_designation(f.designation)]
@@ -1535,6 +1536,43 @@ def _fused_mates(a, b):
     return [s for s in a.solids if s is not b and s.id in ids and s.kind in STRUCT]
 
 
+def _links(a):
+    """Which parts hold on to which: seats between structural parts, fasteners and declared connections."""
+    if a.links is None:
+        a.links = links = {}
+        structs = [s for s in a.solids if s.kind in STRUCT]
+        pairs = [(x.id, y.id) for i, x in enumerate(structs) for y in structs[i + 1:] if a.contact(x, y)]
+        pairs += [(c.a, c.b) for c in a.spec.connections]
+        pairs += [(q.id, q.fused_with) for q in a.spec.parts if q.fused_with]
+        pairs += [(x, y) for f in a.fast for x in a.coupled(f) for y in a.coupled(f) if x < y]
+        for x, y in pairs:
+            links.setdefault(x, set()).add(y)
+            links.setdefault(y, set()).add(x)
+    return a.links
+
+
+def _carried(a, ids):
+    """Parts that hang on `ids` alone: without them no link leads to the chassis, so they hold nothing up."""
+    def reach(blocked):
+        seen, todo = {a.chassis.id}, [a.chassis.id]
+        while todo:
+            for y in _links(a).get(todo.pop(), ()):
+                if y not in seen and y not in blocked:
+                    seen.add(y)
+                    todo.append(y)
+        return seen
+
+    return reach(()) - reach(ids) - set(ids)
+
+
+def _held(a, ids, bolts, support):
+    """The bolts and supports of `ids` that lead to the chassis; all of them where the spec shows no such way."""
+    hang = _carried(a, ids)
+    fs = [f for f in bolts if not hang.union(ids).issuperset(a.coupled(f))]
+    sup = [s for s in support if s.id not in hang]
+    return (fs, sup) if fs or sup else (bolts, support)
+
+
 def _joined(b, mates):
     """`b` and the parts fused to it as one body."""
     from .. import geom
@@ -1673,12 +1711,14 @@ def blades(a):
         else:
             out.append(ok("arch.blade_root_support", G, "Blade root seated", f"`{b.id}` bears on {area:.0f} mm² of structure."))
         # Judged as it stands, and as one piece with what it is fused to: two halves of a nose do not hold each other up.
-        views = [_root_bending(a, b, b, p, lip, fork, fs, support, area)]
+        own_fs, own_sup = _held(a, {b.id}, fs, support)
+        views = [_root_bending(a, b, b, p, lip, fork, own_fs, own_sup, sum(a.area(b, s) for s in own_sup))]
         mates = _fused_mates(a, b)
         if mates:
             ids = {b.id, *(m.id for m in mates)}
             held = [s for s in structs if s.id not in ids and any(a.contact(m, s) for m in (b, *mates))]
             bolts = list({id(f): f for i in ids for f in a.fasteners_of(i) if not ids.issuperset(a.coupled(f))}.values())
+            bolts, held = _held(a, ids, bolts, held)
             views.append(_root_bending(a, b, _joined(b, mates), p, lip, fork, bolts, held, sum(a.area(m, s) for m in (b, *mates) for s in held)))
         found = [v for v in views if not isinstance(v, str)]
         if found:
