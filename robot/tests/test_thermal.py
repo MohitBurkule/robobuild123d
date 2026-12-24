@@ -79,3 +79,20 @@ def test_hv_pack_starts_higher():
     ctx = _ctx(metrics={"peak_current_a": 10.0}, battery_props=dict(GOOD, nominal_v=7.6))
     thermal.run(ctx)
     assert ctx.metrics["pack_v_loaded"] == 7.35
+
+
+RX = {"min_supply_v": 3.6, "burst_current_a": 1.8}
+
+
+def test_receiver_with_a_documented_low_supply_sets_the_limit():
+    """Revron: 7.4 V, 100 mOhm, 21.2 A gives 5.3 V. A Malenki Nano runs from 3.6 V, so that is sag and no reset; 34 A is one."""
+    ctx = _ctx(metrics={"peak_current_a": 21.2}, battery_props=SMALL, esc_props=RX)
+    assert [f.id for f in thermal.run(ctx)] == ["thermal.sag"]
+    ctx = _ctx(metrics={"peak_current_a": 34.0}, battery_props=SMALL, esc_props=RX)
+    assert [f.id for f in thermal.run(ctx)] == ["thermal.brownout"]
+
+
+def test_receiver_without_data_keeps_the_cell_floor():
+    ctx = _ctx(metrics={"peak_current_a": 21.2}, battery_props=SMALL, esc_props=RX)
+    ctx.r.parts.append(SimpleNamespace(part=SimpleNamespace(id="rx", kind="receiver", _extra={}), cat=None))
+    assert [f.id for f in thermal.run(ctx)] == ["thermal.brownout"]

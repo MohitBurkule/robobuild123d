@@ -28,7 +28,7 @@ from shapely.geometry import MultiPoint, Point, Polygon
 
 from .. import catalog, measure, xform
 from ..finding import BLOCKER, WARNING, fail, ok
-from . import _physics as ph
+from . import _physics as ph, one_print, strength
 
 G = "architecture"
 CONTACT_GAP = 0.35
@@ -1161,8 +1161,10 @@ def motors(a):
                     continue
                 if f.threads_into != b.id:
                     continue
+                # just inside the thread's major radius, as in strength.bolt_pullout: a modelled tapped hole is air on its axis
                 P = np.asarray(f.at, float) + np.outer(np.arange(0.05, ln, 0.1), ax)
-                eng = float(b.inside(P).sum()) * 0.1
+                u, v = _perp(ax)
+                eng = float(np.mean([b.inside(P + strength.THREAD_AT * d / 2 * w).sum() for w in (u, v, -u, -v)])) * 0.1
                 lim = float(rp.cat.props.get("thread_depth_mm", MOTOR_THREAD_DEPTH[b.kind]))
                 m = f"`{f.id}` engages {eng:.1f} mm of `{b.id}` (usable {lim:.1f} mm, need ≥ {0.8 * d:.1f})."
                 if eng > lim + 0.3:
@@ -1604,19 +1606,6 @@ def _stiffening(a, sy, stiffeners, poly, root, cut, ld, u):
     return extra
 
 
-def _joined(b, mates):
-    """`b` and the parts fused to it as one body."""
-    from .. import geom
-    from ..world import Body
-
-    one = Body(b.id, b.kind, b.geom, np.eye(4), b.color)
-    man = b.manifold
-    for m in mates:
-        man = man + m.manifold
-    one._man, one._mesh = man, geom.from_manifold(man)
-    return one
-
-
 def _badness(f):
     """Orders findings: passed, warning, blocker."""
     return 0 if f.passed else 1 + (f.severity == BLOCKER)
@@ -1745,7 +1734,7 @@ def blades(a):
         if mates:
             seats = [s for s in structs if s.id not in ids and any(a.contact(m, s) for m in (b, *mates))]
             bolts = list({id(f): f for i in ids for f in a.fasteners_of(i) if not ids.issuperset(a.coupled(f))}.values())
-            views.append(_root_bending(a, b, _joined(b, mates), p, lip, fork, *_held(a, ids, bolts, seats)))
+            views.append(_root_bending(a, b, one_print.joined(b, mates), p, lip, fork, *_held(a, ids, bolts, seats)))
         found = [v for v in views if not isinstance(v, str)]
         if found:
             out.append(max(reversed(found), key=_badness))   # equal: the one-piece view, it has the full overhang

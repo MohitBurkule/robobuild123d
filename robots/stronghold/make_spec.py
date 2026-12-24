@@ -1,13 +1,12 @@
-"""Writes spec.json from src/sh_params.py and src/build_stronghold.py (run from the repo root)."""
+"""Writes spec.json from src/stronghold/params.py (run from the repo root)."""
 import copy
 import math
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE / "src"))
-import sh_params as P  # noqa: E402
-sys.path.append(str(HERE.parents[1]))
+sys.path[:0] = [str(HERE / "src"), str(HERE.parents[1])]
+from stronghold import params as P  # noqa: E402
 from robot.specgen import buyer, connector, maker, overlapper, revolute, rounded, tidy, write_spec  # noqa: E402
 
 BLACK, SILVER, BLUE, GREY = "#1b1c1e", "#b9bcc0", "#1f6fb5", "#3a3c40"
@@ -43,12 +42,12 @@ for s, tag in ((1, "r"), (-1, "l")):
 
 # ---- bought parts ----
 for s, tag in ((1, "r"), (-1, "l")):
-    bought(f"drive_{tag}", "motor", "bbb_n10_1000rpm", (s * P.MOTOR_X, P.WHEEL_Y, P.AXLE_Z), (0, 0, 0 if s > 0 else 180), "drive gearmotor")
-bought("arm_motor", "motor", "bbb_n10_600rpm", (P.ARM_MOTOR_X, P.ARM_MOTOR_Y, P.ARM_MOTOR_Z), (0, 0, 0), "arm gearmotor")
-bought("battery", "battery", "lipo_2s_180", P.BAT_AT, (0, 0, 90), "2S 180 mAh pack", retained="pocket",
+    bought(f"drive_{tag}", "motor", P.DRIVE_MOTOR, (s * P.MOTOR_X, P.WHEEL_Y, P.AXLE_Z), (0, 0, 0 if s > 0 else 180), "drive gearmotor")
+bought("arm_motor", "motor", P.ARM_MOTOR, (P.ARM_MOTOR_X, P.ARM_MOTOR_Y, P.ARM_MOTOR_Z), (0, 0, 0), "arm gearmotor")
+bought("battery", "battery", P.BATTERY, P.BAT_AT, P.BAT_PACK.spec_rot, "2S 180 mAh pack", retained="pocket",
        retained_reason="base plate posts on four sides, belly plate below and the ESC board directly on top")
-bought("esc", "esc", "bbb_malenki_nano", P.ESC_AT, (0, 0, 0), "Malenki Nano: receiver and three brushed ESC channels")
-bought("switch", "switch", "switch_slide_12x4", P.SWITCH_AT, (0, 0, 0), "POWER ON/OFF", tool_free=True, marked=True, off_dir=[1, 0, 0])
+bought("esc", "esc", P.ESC_BOARD, P.ESC_AT, (0, 0, 0), "Malenki Nano: receiver and three brushed ESC channels")
+bought("switch", "switch", P.POWER_SWITCH, P.SWITCH_AT, (0, 0, 0), "POWER ON/OFF", tool_free=True, marked=True, off_dir=[1, 0, 0])
 
 
 # ---- screws ----
@@ -121,7 +120,7 @@ join("esc", "baseplate", "interlock", "board rests on four base plate posts and 
 join("switch", "lid", "interlock", "switch body sits in a printed lid pocket, the chassis deck closes it from below", mechanical_key=True)
 
 # ---- wires ----
-for wid, a, c, awg, kind in (("w_bat_sw", "battery.xt30", "switch.in", 22, "power"), ("w_sw_esc", "switch.out", "esc.bat", 22, "power"),
+for wid, a, c, awg, kind in (("w_bat_sw", f"battery.{P.BAT_PACK.port}", "switch.in", 22, "power"), ("w_sw_esc", "switch.out", "esc.bat", 22, "power"),
                              ("w_drive_r", "esc.m1", "drive_r.terminals", 26, "motor"), ("w_drive_l", "esc.m2", "drive_l.terminals", 26, "motor"),
                              ("w_arm", "esc.wpn", "arm_motor.terminals", 26, "motor")):
     wires.append({"id": wid, "from": a, "to": c, "awg": awg, "kind": kind, "slack_mm": 10})
@@ -136,7 +135,6 @@ spec = {"name": "stronghold", "profile": "aws2025", "robot_type": "wedge", "loco
         "claims": [{"id": "c_mass", "text": "150 g or less", "metric": "mass_total_g", "op": "<=", "value": 150}],
         "reference": photos, "teardown": [{"parts": [f"drive_{t}", f"hub_{t}", f"wheel_{t}"], "dir": [0, 0, -1], "reason": "motor with its wheel drops out of the open belly"}
                      for t in "rl"] + [{"parts": ["arm_motor", "pinion"], "dir": [0, 0, -1], "reason": "arm motor with its pinion drops out of the open belly"}], "parts": parts, "fasteners": fasteners, "wires": wires, "connections": connections, "allow_overlap": overlaps}
-write_spec(HERE, spec)
 
 
 # ---- the build in photo aws72: nose bar under the plate, arms lifted ----
@@ -157,5 +155,7 @@ def aws72(base):
     return v
 
 
-write_spec(HERE, aws72(spec), "spec_aws72.json")
-print(len(parts), "parts", len(fasteners), "screws")
+if __name__ == "__main__":
+    write_spec(HERE, spec)
+    write_spec(HERE, aws72(spec), "spec_aws72.json")
+    print(len(parts), "parts", len(fasteners), "screws")

@@ -19,10 +19,6 @@ def _m2():
 
 
 # ---------------------------------------------------------------------------------------------------------------- 2D
-def _arc(c, r, a0, a1, n=24):
-    return [(c[0] + r * math.cos(math.radians(a0 + (a1 - a0) * k / n)), c[1] + r * math.sin(math.radians(a0 + (a1 - a0) * k / n))) for k in range(n + 1)]
-
-
 def _poly(pts):
     from shapely.geometry import Polygon
     return Polygon(pts).buffer(0)
@@ -229,6 +225,46 @@ def _face(poly, plane, arcs=False):
         f = b.Face(wire(p.exterior), [wire(i) for i in p.interiors])
         faces.append(f)
     return faces
+
+
+def _meet(n1, c1, n2, c2):
+    """Intersection of the lines n1.p = c1 and n2.p = c2."""
+    d = n1[0] * n2[1] - n1[1] * n2[0]
+    return ((c1 * n2[1] - c2 * n1[1]) / d, (n1[0] * c2 - n2[0] * c1) / d)
+
+
+def _arc_face(*run):
+    """build123d face (sketch plane) of a closed outline given in order: points (u, v) and true arcs (centre, r, a0, a1 in deg). What does
+    not already meet is joined by a straight line, so lines need no entry of their own and no arc is broken into facets."""
+    b = _b()
+    on = lambda c, r, a: b.Vector(c[0] + r * math.cos(math.radians(a)), c[1] + r * math.sin(math.radians(a)))   # noqa: E731
+    pieces = []                                                             # (start, end, arc edge or None) of each entry
+    for e in run:
+        if len(e) == 2:
+            pieces.append((b.Vector(*e), b.Vector(*e), None))
+            continue
+        c, r, a0, a1 = e
+        if r * abs(math.radians(a1 - a0)) < ZERO_LEN:                        # an arc that closes to nothing (a swept master can do it) is its own point
+            pieces.append((on(c, r, a0), on(c, r, a0), None))
+        else:
+            arc = b.Edge.make_three_point_arc(on(c, r, a0), on(c, r, (a0 + a1) / 2), on(c, r, a1))
+            pieces.append((on(c, r, a0), on(c, r, a1), arc))
+    edges = []
+    for (_, end, arc), (nxt, _, _) in zip(pieces, pieces[1:] + pieces[:1]):
+        if arc is not None:
+            edges.append(arc)
+        if (nxt - end).length > ZERO_LEN:
+            edges.append(b.Edge.make_line(end, nxt))
+    f = b.Face(b.Wire(edges))
+    return f if f.normal_at().Z > 0 else -f
+
+
+def _ext_yz(sketch, x0, x1):
+    """Prism over X x0..x1 of a sketch drawn in the side view (sketch u, v = Y, Z)."""
+    b = _b()
+    faces = [f for f in sketch.faces() if f.area > ZERO_LEN]
+    plane = b.Plane(origin=(x0, 0, 0), x_dir=(0, 1, 0), z_dir=(1, 0, 0))
+    return _U(*[b.Solid.extrude(plane * f, b.Vector(x1 - x0, 0, 0)) for f in faces]) if faces else None
 
 
 def _ext(poly, plane, a0, a1, arcs=False):

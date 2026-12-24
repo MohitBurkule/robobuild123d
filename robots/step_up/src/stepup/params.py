@@ -6,21 +6,30 @@ from robot/catalog.py. Everything else is a wall, a clearance or a relation.
 import math
 
 from robot.catalog import find
-from robot.cad.parts_lib import catalog_size as size
+from robot.cad.bay import part_envelope
+from robot.cad.chassis import Gearmotor, MotorSeat, Pack, Servo
 
-WHEEL_ID, MOTOR_ID, SERVO_ID = "bbb_wheel_34x6_5", "bbb_n10_1000rpm", "servo_cs07"
-BATTERY_ID, ESC_ID, SWITCH_ID = "lipo_2s_180", "malenki_nano", "switch_bbb_ant_rvrn2"
-
+# ------------------------------------------------------------------------------------------------ bought parts
+# by catalogue id: swap one here and the tub, the skin and the spec follow (robot/cad/chassis)
+MOTOR = "bbb_n10_1000rpm"
+WHEEL = "bbb_wheel_34x6_5"
+SERVO = "servo_cs07"
+BATTERY = "lipo_2s_180"
+RECEIVER = "malenki_nano"
+SWITCH = "switch_bbb_ant_rvrn2"
 
 # ------------------------------------------------------------------------------------------------ photo masters
-TRACK, AXLE = 47.7, 27.4                # wheel centre planes and axles, from the middle
-PLATE_HW, PLATE_Y = 42.3, -45.7         # white rear plate: half width, outer face at its foot
+BODY_HW = 41.5                          # tape skin beside the motors; the waist, wheels, plate and scoop go with it
+WAIST_HW = BODY_HW - 3.3                # and between the wheels
+WAIST_Y = (-12.0, 15.0)
+TRACK, AXLE = BODY_HW + 6.2, 27.4       # wheel centre planes and axles, from the middle
+PLATE_HW, PLATE_Y = BODY_HW + 0.8, -45.7        # white rear plate: half width, outer face at its foot
 PLATE_Z = (7.6, 32.6)                   # its lower and upper edge
 PLATE_LEAN, PLATE_T = 2.0, 2.2          # top edge leans forward
-SCOOP_HW, SCOOP_TOP = 48.4, 21.5        # white half-pipe scoop across the front
+SCOOP_HW, SCOOP_TOP = BODY_HW + 6.9, 21.5        # white half-pipe scoop across the front
 SCOOP_SAG = 1.4
 SCOOP_END_R = 1.5                       # rounded ends of the lip
-SCOOP_HEEL = (5.0, 41.0)                # its heel hooks this far under the belly; half width
+SCOOP_HEEL = (5.0, BODY_HW - 0.5)                # its heel hooks this far under the belly; half width
 SCOOP_LOW = 3.6                         # its lower edge
 SCOOP_Y = (2.2, 5.0)                    # front face at the top and at the lip, ahead of the tub
 PIVOT = (43.3, 17.5)                    # servo axis (y, z)
@@ -30,8 +39,6 @@ PAD_V = 5.3                             # its back face stands this far ahead of
 SCREW_U = (11.0, 15.5)                  # the two screws through the arm
 PHOTO_ANGLE = 44.7                      # arm angle above the floor in the AWS 72 photo
 LID_REAR, LID_FRONT = 31.0, 24.0        # top of the tape skin at the plate and over the front motors
-BODY_HW, WAIST_HW = 41.5, 38.2          # tape skin beside the motors and between the wheels
-WAIST_Y = (-12.0, 15.0)
 
 # ------------------------------------------------------------------------------------------------ walls and fits
 WALL, FLOOR_T, LID_T, RIB = 1.5, 1.2, 1.2, 1.2
@@ -46,31 +53,29 @@ REAR_Y = PLATE_Y + PLATE_T              # the rear plate closes the tub
 LID_LEN = (REAR_Y + PLATE_LEAN, 30.0)   # y where LID_REAR and LID_FRONT are measured
 
 # ------------------------------------------------------------------------------------------------ drive
-WHEEL_R = find(WHEEL_ID).props["diameter_mm"] / 2
+WHEEL_R = find(WHEEL).props["diameter_mm"] / 2
 AXLE_Z = WHEEL_R
-MOTOR_LEN, MOTOR_W, MOTOR_H = size(MOTOR_ID)
-SHAFT = find(MOTOR_ID).shaft
-GEAR_X = BODY_HW - WALL                 # gearbox face on the inside of the side wall
-MOTOR_X = GEAR_X - SHAFT["at"][0]
-MOTOR_BACK = MOTOR_X + find(MOTOR_ID).ports["terminals"][0]
-MOTOR_TOP = AXLE_Z + MOTOR_H / 2
-SHAFT_SLOT = 2.0 + FIT                                # the gearbox has a 4 mm boss round the shaft
-BED_X = (GEAR_X - 5.6, GEAR_X - 3.2)    # ribs beside the gearbox
+MOT = Gearmotor.of(MOTOR)
+MOTOR_X = MotorSeat.x_at_wall(MOT, BODY_HW, WALL, 0.0)          # gearbox face on the inside of the side wall
+MOTOR_TOP = AXLE_Z + MOT.height / 2
+GEAR_X = MOTOR_X + MOT.face
+MOTOR_RIBS = ((MOTOR_X + MOT.tail, MOTOR_X + MOT.tail + RIB), (GEAR_X - 5.6, GEAR_X - 4.0))     # saddles under tail and gearbox
 STOP_W = 3.0
 
 # ------------------------------------------------------------------------------------------------ servo: output to the robot's left, long side forward
-SERVO_L, SERVO_W, SERVO_H = size(SERVO_ID)                    # L includes the ears
-SERVO_CASE, SERVO_EAR, SERVO_EAR_T = 23.0, 6.9, 2.5          # CAT: case length, ear plane, ear thickness
+SERVO_ROT = (-90, 0, 90)
+SERVO_BODY = Servo.of(SERVO, SERVO_ROT)
+SERVO_H, SERVO_CASE, SERVO_W = SERVO_BODY.body.size
 SERVO_FACE = -13.9                                            # output face
 SERVO_X = SERVO_FACE + SERVO_H / 2
 SERVO_Y = PIVOT[0] - (SERVO_CASE - SERVO_W) / 2
 SERVO_Z = PIVOT[1]
 SERVO_TOP = SERVO_Z + SERVO_W / 2
-EAR_X = SERVO_X - SERVO_EAR
+EAR_X, SERVO_EAR_T = SERVO_X + SERVO_BODY.ears[0].center[0], SERVO_BODY.ears[0].size[0]
+EAR_BACK = SERVO_Y + SERVO_BODY.ears[0].lo[1]                 # end of the rear ear
 HOOD_X = (SERVO_FACE - FIT, SERVO_X + SERVO_H / 2 + WALL + GAP)    # raised box of the tape skin over the servo
 HOOD_TOP = SERVO_TOP + 0.3 + LID_T
 HOOD_Y1 = FRONT_Y
-EAR_END = SERVO_Y + SERVO_L / 2
 
 # ------------------------------------------------------------------------------------------------ arm and paddle
 FLANGE_T, PAD_T = 1.8, 2.0
@@ -88,20 +93,24 @@ M2_TAP = 1.6
 
 # ------------------------------------------------------------------------------------------------ slot for the arm in skin and scoop
 WELL_X = (PAD_X[0] - 2.6, HOOD_X[0] - RUN)
-WELL_Y0 = AXLE + MOTOR_W / 2 + FIT + WALL
+WELL_Y0 = AXLE + MOT.width / 2 + FIT + WALL
 SCOOP_NOTCH = (WELL_X[0], EAR_X + SERVO_EAR_T / 2 + FIT)
 NOTCH_Z = PIVOT[1] - ARM_HW - 4.0
 
 # ------------------------------------------------------------------------------------------------ packing
-BAT_L, BAT_W, BAT_H = size(BATTERY_ID)
-ESC_L, ESC_W, ESC_H = size(ESC_ID)
-BAT_X, BAT_Y, BAT_Z = 11.0, -2.5, DECK_Z + FIT + BAT_H / 2
-ESC_X, ESC_Y, ESC_Z = -18.0, 0.5, DECK_Z + 0.1 + ESC_H / 2
+BATTERY_YAW = 180
+BATTERY_PACK, RECEIVER_PACK = Pack.of(BATTERY, BATTERY_YAW), Pack.of(RECEIVER)
+BATTERY_LEFT, BATTERY_Y = -3.0, -2.5    # a longer pack grows towards the right wall
+RECEIVER_RIGHT, RECEIVER_Y = -6.5, 0.5  # and a longer board towards the left one
+BATTERY_BOX = BATTERY_PACK.at(BATTERY_LEFT + BATTERY_PACK.size[0] / 2, BATTERY_Y, DECK_Z + FIT)
+RECEIVER_BOX = RECEIVER_PACK.at(RECEIVER_RIGHT - RECEIVER_PACK.size[0] / 2, RECEIVER_Y, DECK_Z + 0.1)
+FENCE_LEG, FENCE_UP = 2.4, 4.0          # corner posts round both
 SW_X, SW_Y = 21.5, 13.0
 SW_FLANGE_Z, SW_FLANGE_T, SW_LEVER, SW_HOLE = 1.75, 0.5, 5.45, 7.5      # CAT, switch frame
 SW_Z = BELLY_Z + 0.4 + SW_LEVER                                         # lever points down, recessed in the belly
 SW_SEAT = SW_Z - SW_FLANGE_Z - SW_FLANGE_T
 SW_SLOT = (4.0, 1.7)
+SW_BODY = part_envelope(find(SWITCH)).full                              # it stands on its head
 
 # ------------------------------------------------------------------------------------------------ fasteners
 M2_CLEAR = 2.4
@@ -111,16 +120,16 @@ CHIP = 0.5
 M2_LID, M2_SWITCH, M2_ARM = 8.0, 4.0, 8.0
 POST_Z = 13.0                                                 # the skin's bosses stand on floor posts of this height
 POST_WEB = POST_Z - BELLY_Z - HEAD_H - FIT                    # plastic between a screw head and the boss
-LID_SCREWS = [(29.2, 40.6), (-35.0, 41.0), (31.6, -14.6), (-31.6, -14.6), (0.0, -34.0)]
+LID_SCREWS = [(BODY_HW - 12.3, 40.6), (6.5 - BODY_HW, 41.0), (WAIST_HW - 6.6, -14.6), (6.6 - WAIST_HW, -14.6), (0.0, -34.0)]
 
 M2_SCOOP = 6.0
-SCOOP_SCREWS, SCOOP_SCREW_Z = (-35.0, 17.0, 37.6), 10.0        # from the front into inserts in the tub's front wall
+SCOOP_SCREWS, SCOOP_SCREW_Z = (6.5 - BODY_HW, 17.0, BODY_HW - 3.9), 10.0        # from the front into inserts in the tub's front wall
 CSK_D, CSK_H = 3.8, 1.2                                       # flat head, flush in the scoop
 SCOOP_BOSS = (2.9, 5.2)                                       # half width, depth of the blocks behind the wall
 SCOOP_TIP = 4.2                                               # bore depth, past the screw tips
 CORNER_R = 1.5                                                # inside corner of the paddle's angle section
 FLANGE_TAPER, FLANGE_LIP, FLANGE_STEP = 0.62, 1.5, 3.4        # flange narrows from here on, to this much; slope at its foot
-EAR = ((41.5, 41.7), (47.2, 47.7), 10.0)                       # corner blocks that back the scoop's ends: x, y of the slope, top
+EAR = ((BODY_HW, 41.7), (BODY_HW + 5.7, 47.7), 10.0)                       # corner blocks that back the scoop's ends: x, y of the slope, top
 HOOD_FLARE = 3.6                                              # its sides slope out this far, too flat to be a notch
 HOOD_BACK = 6.0                                               # the servo box starts this far inside the sloping sheet
 LOAD_R = 10.0                                                 # inside corners this close to a screw or a seat get rounded

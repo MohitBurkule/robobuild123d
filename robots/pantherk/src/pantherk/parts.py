@@ -227,7 +227,9 @@ def picture(root=True, white=False):
             r = HEAD_R + W_PIC_CLEAR
             p -= rod("z", r, (x, y, LID_Z0), LID_T + 1)
             p -= span(*sorted((x, x + math.copysign(r, x))) if x else (x - r, x + r), y - r, y + r, LID_Z0, TUB_Z1 + 1)
-        return p - _slot(W_PIC_CLEAR)
+        p -= _slot(W_PIC_CLEAR)
+        seams = {round(x, 3) for x, _ in LID_SCREWS if x}      # a notch's arc runs smoothly into its straight side there
+        return p.fillet(ROUND - END_STEP, [e for e in p.edges().filter_by(bd.Axis.Z) if round(e.center().X, 3) not in seams])
     return span(-PIC_HX, PIC_HX, PIC_Y0, PIC_Y1, TUB_Z1 - PIC_T - (LAYER if root else 0), TUB_Z1)
 
 
