@@ -41,7 +41,7 @@
   },
   {
    "id": "lid",
-   "kind": "structure",
+   "kind": "armor",
    "material": "petg",
    "process": "fdm",
    "color": "#e39a1f",
@@ -555,7 +555,7 @@
    "catalog": "bbb_ant_esc",
    "at": [
     -9.0,
-    45.0,
+    42.2,
     -9.35
    ],
    "rot": [
@@ -572,7 +572,7 @@
    "at": [
     0,
     -5.25,
-    -8.0
+    -8.3
    ],
    "rot": [
     90,
@@ -1747,7 +1747,7 @@
   },
   {
    "id": "fs_axle_r",
-   "designation": "M3x8",
+   "designation": "M3x6",
    "at": [
     33.6,
     90.0,
@@ -1767,7 +1767,7 @@
    "removable": true,
    "hole": {
     "d": 3.0,
-    "length": 8.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 5.7,
@@ -1779,7 +1779,7 @@
     "cbore_depth": 0.0,
     "grip": 2.0,
     "tap_d": 2.5,
-    "thread_depth": 6.5
+    "thread_depth": 4.5
    },
    "reason": "clamps the horn on the end of the fixed axle, seen in the photo as a socket head in a ring"
   },
@@ -2114,7 +2114,7 @@
   },
   {
    "id": "fs_axle_l",
-   "designation": "M3x8",
+   "designation": "M3x6",
    "at": [
     -33.6,
     90.0,
@@ -2134,7 +2134,7 @@
    "removable": true,
    "hole": {
     "d": 3.0,
-    "length": 8.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 5.7,
@@ -2146,7 +2146,7 @@
     "cbore_depth": 0.0,
     "grip": 2.0,
     "tap_d": 2.5,
-    "thread_depth": 6.5
+    "thread_depth": 4.5
    },
    "reason": "clamps the horn on the end of the fixed axle, seen in the photo as a socket head in a ring"
   },
@@ -2499,8 +2499,8 @@
    "designation": "M2x8",
    "at": [
     19.9,
-    98.8,
-    14.2
+    91.5281,
+    22.8663
    ],
    "dir": [
     -1,
@@ -2537,10 +2537,7 @@
     "skin_r",
     "horn_r",
     "ins_horn_r0",
-    "ins_horn_r1",
-    "fs_horn_r0",
-    "fs_horn_r1",
-    "fs_axle_r"
+    "ins_horn_r1"
    ]
   },
   {
@@ -2548,8 +2545,8 @@
    "designation": "M2x8",
    "at": [
     19.9,
-    85.6,
-    21.821
+    81.7307,
+    11.1902
    ],
    "dir": [
     -1,
@@ -2586,10 +2583,7 @@
     "skin_r",
     "horn_r",
     "ins_horn_r0",
-    "ins_horn_r1",
-    "fs_horn_r0",
-    "fs_horn_r1",
-    "fs_axle_r"
+    "ins_horn_r1"
    ]
   },
   {
@@ -2597,8 +2591,8 @@
    "designation": "M2x8",
    "at": [
     19.9,
-    85.6,
-    6.579
+    96.7412,
+    8.5435
    ],
    "dir": [
     -1,
@@ -2635,10 +2629,7 @@
     "skin_r",
     "horn_r",
     "ins_horn_r0",
-    "ins_horn_r1",
-    "fs_horn_r0",
-    "fs_horn_r1",
-    "fs_axle_r"
+    "ins_horn_r1"
    ]
   },
   {
@@ -2905,7 +2896,7 @@
    "at": [
     -7.5,
     -7.5,
-    -8.0
+    -8.3
    ],
    "dir": [
     0,
@@ -2943,7 +2934,7 @@
    "at": [
     7.5,
     -7.5,
-    -8.0
+    -8.3
    ],
    "dir": [
     0,
@@ -3072,6 +3063,12 @@
    "b": "motor_pulley",
    "method": "screw",
    "reason": "four M2 screws into the bell's taps"
+  },
+  {
+   "a": "weapon_motor_can",
+   "b": "weapon_motor_stator",
+   "method": "shaft",
+   "reason": "the motor's own shaft and bearings carry the bell"
   },
   {
    "a": "drum_pulley",

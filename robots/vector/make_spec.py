@@ -44,7 +44,7 @@ def parts():
     out = [
         made("tub", "structure", "tub", "abs", "fdm", WHITE, print_orientation="+z",
              label="White tub: drive and electronics bay, open weapon motor bay"),
-        made("lid", "structure", "lid", "petg", "fdm", AMBER, print_orientation="-z", label="Amber lid on four M2 screws"),
+        made("lid", "armor", "lid", "petg", "fdm", AMBER, print_orientation="-z", label="Amber lid on four M2 screws"),
         child("lid", "lid_panel", "other", "panel", "petg", "fdm", BLACK, print_orientation="-z", fused_with="lid", label="Black panel, two-colour print"),
         *[child("lid", f"name_{i}", "other", f"letter_{i}", "petg", "fdm", BLACK, print_orientation="-z", fused_with="lid",
                 label=f"Letter {c} of the name, two-colour print") for i, c in enumerate(V.NAME)],
@@ -100,7 +100,7 @@ def parts():
 PIN_X = (-37.0, V.PIN_IN - 0.3)
 RX = (0.0, 17.6, V.ZL - 1.3)          # taped under the lid, over the pack
 PHASE_VIA = (V.BAY_X0 - V.BAY_WALL - 2.0, V.UP_Y0 + 2.2, V.MZ)     # just left of the lead hole in the bay wall
-WESC = (-9.0, 45.0, V.ZF + 2.05)      # lengthwise, battery leads to the rear
+WESC = (-9.0, 42.2, V.ZF + 2.05)      # lengthwise, battery leads to the rear
 TOOL = {("button", "M2"): "hex1.3", ("csk", "M2"): "hex1.3", ("button", "M3"): "hex2", ("csk", "M3"): "hex2"}
 
 
@@ -141,7 +141,7 @@ def fasteners():
     for i, a in enumerate(V.JOIN_ANG):
         y, z = V.polar(V.JOIN_R, a)
         f.append(screw(f"fs_join_{i}", "join", (V.JOINT_X + V.BPUL_WEB, V.AY + y, V.AZ + z), (-1, 0, 0), ["drum_pulley"], "weapon",
-                       "pulley to drum, three screws round a spigot, fitted on the bench", access_before=["tub", "upright_r", "skin_r", "horn_r", "ins_horn_r0", "ins_horn_r1", "fs_horn_r0", "fs_horn_r1", "fs_axle_r"]))
+                       "pulley to drum, three screws round a spigot, fitted on the bench", access_before=["tub", "upright_r", "skin_r", "horn_r", "ins_horn_r0", "ins_horn_r1"]))
     c, s = V.polar(1, V.PHI)
     for i in range(6):
         g = 1 if i < 3 else -1
@@ -164,6 +164,7 @@ def connections():
         con("lid", "tub", "screw", "four M2 screws; the plate is let into the rim, which takes side loads"),
         con("weapon_motor_stator", "tub", "screw", "four M2 screws clamp the base on the bay wall"),
         con("weapon_motor_can", "motor_pulley", "screw", "four M2 screws into the bell's taps"),
+        con("weapon_motor_can", "weapon_motor_stator", "shaft", "the motor's own shaft and bearings carry the bell"),
         con("drum_pulley", "weapon", "screw", "three M2 screws round a spigot"),
         con("belt", "motor_pulley", "interlock", "stretched O-ring sits in the groove"),
         con("belt", "drum_pulley", "interlock", "stretched O-ring sits in the groove"),

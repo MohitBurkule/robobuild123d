@@ -23,6 +23,7 @@ from robot.cad.holes import hole_plan  # noqa: E402
 
 # ---------------------------------------------------------------- masters
 CLEAR = 0.25                     # printed running or drop-in fit, per side
+PRESS = 0.03                     # undersize of a bore pressed on a shaft
 SNUG = 0.15                      # printed locating fit, per side
 WALL, FLOOR_T, LID_T = 1.6, 1.0, 1.3
 FIL = 1.1                        # inside corners in plan
@@ -59,7 +60,7 @@ TEETH = 3                        # in each of the two rows
 LOBE_W, LEDGE_W, LEDGE_DROP, LOBE_FIL = 14.4, 2.0, 1.5, 4.0
 HUB_R = 11.2
 JOINT_X = 17.4                   # drum to pulley face
-SHAFT_R, AXLE_CORE = 2.5, 12.0   # fixed axle, half length of its solid middle
+SHAFT_R, AXLE_CORE = 2.5, 27.2   # fixed axle, half length of its solid middle, which runs through both bearings
 BEAR = dict(code="MF85ZZ", ri=2.5, ro=4.0, w=2.5, flange_r=4.6, flange_t=0.6)
 SHIM_T, SHIM_R = 0.5, 3.0
 ROT_END = UP_IN - SHIM_T - BEAR["flange_t"]      # end faces of drum and pulley
@@ -77,7 +78,7 @@ BASE_PCD, BELL_PCD, BASE_BORE, BELL_BORE = 9.0, 5.0, 2.2, 2.0
 SPUL_X1 = 25.6
 SPUL_WEB, SPUL_BORE = 4.0, 4.7      # the web is as thick as the motor's shaft stub, so the screw heads sit past it
 BPUL_WEB, BPUL_RIM_IN, BPUL_BOSS = 2.5, 12.7, 5.6
-JOIN_R, JOIN_ANG = 8.8, (0.0, 120.0, 240.0)     # drum to pulley screws, world angles at rest
+JOIN_R, JOIN_ANG = 8.8, (80.0, 200.0, 320.0)     # drum to pulley screws, world angles at rest
 SPIG_R, SPIG_L, SPIG_RUN = 5.4, 1.5, 1.6         # cone that centres the pulley in the drum
 PIN_R, PIN_AT = 1.5, (-9.9, -8.4)               # lock pin, (y, z) from the axle: left upright into the rear lobe
 PIN_IN, PIN_TIP = -20.5, 1.9      # end of its hole, and the cone it ends in
@@ -98,7 +99,7 @@ UPRIGHT = ((UP_Y0, ZB), UP_BOTTOM, UP_NOSE, (102.8, 43.2), (Y_FRONT + 0.4, ZT), 
 UP_R_TOP, UP_R_NOSE = 5.0, 2.0
 SKIN_Y0, SKIN_TOP = 16.4, 25.4
 SKIN_KNEE, SKIN_NOSE, TIP_Y, TIP_T = 63.4, (93.2, 10.9), 107.0, 0.9
-FORK_IN = 27.4                   # inner face of fork and tongue
+TONGUE_IN, FORK_IN = 26.7, 27.95  # inner face of the tongue under the tub, and of the fork beside the drum
 GUARD_X, GUARD_R, GUARD_FRONT = 37.9, WHEEL_R + 1.5, 36.0
 GUARD_Y0, GUARD_Y1 = 10.5, 20.4          # lowest rear end, end of the full width
 GUARD_LIP, GUARD_T = (15.2, 23.5), 1.4  # square lip over the wheel (y, z from); wall of the hollow
@@ -123,11 +124,12 @@ BATTERY = (36.0, 18.0, 11.0)
 PACK_GAP, PACK_TOP = 0.36, 0.1   # beside and below the pack, under the lid ribs
 BATTERY_AT = (0.0, 18.0, ZF + BATTERY[2] / 2 + PACK_GAP)
 STOP_H, STOP_L, STOP_X, STOP_W = 6.0, 5.0, 4.0, 4.0      # ribs round the pack: height, half length; the ones across it
+STOP_FRONT = 8.0                 # half length of the front one, which also hides the weapon ESC from the switch opening
 
 # lid
 EAR_R = 2.9
 LID_REAR, LID_RF, LID_LF = (25.5, -8.9), (32.8, UP_Y0 - WALL - SNUG - EAR_R), (-15.3, 56.4)
-POST_H = 8.0
+POST_H, UNDERSIDE = 11.0, 50.0   # height of the front right post on the wall; slope under all posts, degrees
 NAME_AT, NAME_PITCH = (-21.2, 18.0), 6.1
 INLAY_T, INLAY_KEY = 0.9, 0.5    # black print, and how much of it is melted into the amber below
 LETTER_W, LETTER_H, STROKE = 4.7, 8.0, 1.7
@@ -136,8 +138,8 @@ LID_RIB_X, LID_RIB_Y, PACK_RIB_X, PACK_RIB_L = (14.0, 28.0), 1.0, (17.2, 18.5), 
 PANEL = ((-4.4, 10.8), (27.4, 36.2))
 
 # rear switch
-SW_Z, SW_BODY, SW_PITCH = 7.6, (11.6, 6.8), 15.0          # under the gearmotors
-SW_BOSS_R, SW_BOSS_L = 1.9, 5.6
+SW_Z, SW_BODY, SW_PITCH = 7.3, (11.6, 6.2), 15.0          # under the gearmotors
+SW_BOSS_R, SW_BOSS_L = 2.2, 5.6
 
 SKIN_SCREWS = (24.0, 70.0, 80.0)          # y, from below through the tongue
 SKIN_SCREW_X = 29.7
@@ -157,7 +159,7 @@ SCREWS = {
     "lid": dict(fastener="M2x8", head="button", into="tapped", grip=LID_T),
     "skin": dict(fastener="M2x8", head="csk", into="tapped", grip=TONGUE_T),
     "horn": dict(fastener="M2x5", head="button", into="insert", grip=HORN_T),
-    "axle": dict(fastener="M3x8", head="button", into="tapped", grip=HORN_T),
+    "axle": dict(fastener="M3x6", head="button", into="tapped", grip=HORN_T),
     "base": dict(fastener="M2x4", head="button", into="tapped", grip=BAY_WALL),
     "bell": dict(fastener="M2x6", head="button", into="tapped", grip=SPUL_WEB),
     "join": dict(fastener="M2x8", head="button", into="tapped", grip=BPUL_WEB),
@@ -269,23 +271,43 @@ def pack_stops():
     """Low ribs round the pack."""
     (x, y, _), (l, w, _) = BATTERY_AT, BATTERY
     side = bx(l / 2 + PACK_GAP, l / 2 + PACK_GAP + CRADLE_T, y - STOP_L, y + STOP_L, ZF - EAT, ZF + STOP_H)
-    for yy in (y - w / 2 - PACK_GAP - CRADLE_T, y + w / 2 + PACK_GAP):
-        side += bx(STOP_X, STOP_X + STOP_W, yy, yy + CRADLE_T, ZF - EAT, ZF + STOP_H)
+    front, rear = y + w / 2 + PACK_GAP, y - w / 2 - PACK_GAP
+    side += bx(0, STOP_FRONT, front, front + CRADLE_T, ZF - EAT, ZF + STOP_H) + bx(STOP_X, STOP_X + STOP_W, rear - CRADLE_T, rear, ZF - EAT, ZF + STOP_H)
     return both(side)
+
+
+def leaning(post, wall, out, z):
+    """The part of a post above a plane that starts at height z on its wall and rises outwards, steeper than 45 degrees, so
+    it prints without support. `out` is the unit vector (x, y) away from the wall."""
+    rise = math.tan(math.radians(UNDERSIDE))
+    pl = Plane((*wall, z), x_dir=(*out, 0), z_dir=(out[1], -out[0], 0))
+    return post & (pl * Pos(0, 0, -FAR) * extrude(Polygon((-1, -rise), (FAR, FAR * rise), (-1, FAR * rise), align=None), 2 * FAR, dir=(0, 0, 1)))
 
 
 def lid_posts():
     """Posts under the four lid screws: two outside the rear wall, one through the right skin, one on the front wall."""
-    pilot = screw_len("lid") - LID_T + EAT
-    s = both(cz(EAR_R, *LID_REAR, ZB, ZL) + bx(LID_REAR[0] - EAR_R, LID_REAR[0] + EAR_R, LID_REAR[1], Y_REAR + EAT, ZB, ZL))
+    pilot, r = screw_len("lid") - LID_T + EAT, EAR_R
+    z = ZL - pilot - LID_T - 2 * r * math.tan(math.radians(UNDERSIDE))
+    x, y = LID_REAR
+    rear = leaning(cz(r, x, y, ZB, ZL) + bx(x - r, x + r, y, Y_REAR + EAT, ZB, ZL), (x, Y_REAR), (0, -1), z)
     x, y = LID_RF
-    s += (cz(EAR_R, x, y, ZL - POST_H, ZL) + Pos(x, y, ZL - POST_H - EAR_R / 2) * Cone(EAT, EAR_R, EAR_R)) & bx(W_IN + EAT, FAR, 0, FAR, 0, FAR)
+    s = both(rear) + leaning(cz(r, x, y, ZB, ZL) & bx(W_IN + EAT, FAR, 0, FAR, 0, FAR), (W_OUT, y), (1, 0), ZL - POST_H)
     x, y = LID_LF
-    yw, back = Y_FRONT - WALL, y - EAR_R
-    lf = cz(EAR_R, x, y, ZF, ZL) + bx(x - EAR_R, x + EAR_R, y, yw + EAT, ZF, ZL)
-    run, z = yw - back, ZL - POST_H                 # 45 degrees underneath, prints without support
-    s += lf & pyz([(yw + EAT, z - run), (yw, z - run), (back, z), (back, ZL), (yw + EAT, ZL)], x - EAR_R, x + EAR_R)
+    yw = Y_FRONT - WALL
+    s += leaning(cz(r, x, y, ZF, ZL) + bx(x - r, x + r, y, yw + EAT, ZF, ZL), (x, yw), (0, -1), z)
     return s, [(k * LID_REAR[0], LID_REAR[1]) for k in (-1, 1)] + [LID_RF, LID_LF], pilot
+
+
+def lid_seat():
+    """Room for the lid in the rim. Round each post the rim is cut wider, so its corner can be rounded clear of the lid."""
+    s = Pos(0, 0, ZL) * extrude(lid_outline(0), 2 * LID_T, dir=(0, 0, 1))
+    r, (xf, yf) = EAR_R + ROUND + SNUG, LID_LF
+    wide = [(-LID_REAR[0] - r, -LID_REAR[0] + r, -FAR, Y_REAR + WALL + EAT), (LID_REAR[0] - r, LID_REAR[0] + r, -FAR, Y_REAR + WALL + EAT),
+            (W_IN - EAT, FAR, LID_RF[1] - r, LID_RF[1] + r), (xf - r, xf + r, yf, FAR), (-FAR, -UP_IN + WALL + EAT, UP_Y0 - WALL - r, UP_Y0 + 2 * WALL)]
+    for x0, x1, y0, y1 in wide:
+        b = bx(x0, x1, y0, y1, ZL, ZT + 2 * ROUND)
+        s += fillet(b.edges().group_by(Axis.Z)[0], ROUND)
+    return s
 
 
 def plate_blocks():
@@ -331,11 +353,10 @@ def tub():
     posts, pts, pilot = lid_posts()
     bosses, switch_pilots = switch_bosses()
     s = outer - closed - bay + both(blocks) + posts + both(skin_boss()) + bosses
-    rim = ZL - POST_H + EAT                  # the cone under the front right post meets the wall on a curve the kernel cannot round
-    s = corners.soften(one(s), ROUND, where=lambda e: e.center().X < W_IN or e.center().Z > rim)
+    s = corners.soften(one(s), ROUND)
     low = [e for e in s.edges() if abs(e.center().Z - ZB) < SNUG and abs(abs(e.center().X) - W_OUT) < SNUG]
     s = fillet(low, ROUND)                                                                      # room for the rounded seam of the skins
-    s -= Pos(0, 0, ZL) * extrude(lid_outline(0), 2 * LID_T, dir=(0, 0, 1))         # seat of the lid
+    s -= lid_seat()
     s += both(cradle()) + pack_stops()
     hole = fillet(Rectangle(*SW_BODY).vertices(), ROUND)
     s -= switch_pilots + Plane((0, Y_REAR - 1, SW_Z), x_dir=(1, 0, 0), z_dir=(0, 1, 0)) * extrude(hole, SW_BOSS_L + 2, dir=(0, 0, 1))
@@ -393,7 +414,7 @@ def skin_r(post=True):
     side = near(Polygon((SKIN_Y0, ZA), (SKIN_Y0, SKIN_TOP), *slope, align=None), (SKIN_KNEE, SKIN_TOP), KNEE_R)
     fork = [(FORK_Y0, ZA), (FORK_Y0, ZB), UP_BOTTOM, (UP_BOTTOM[0] + SKIN_NOSE[1] - ZB, SKIN_NOSE[1]), *slope[1:]]
     full, wheel, hollow = guard()
-    s = pyz(side, W_OUT, SKIN_X) + pyz(fork, FORK_IN, SKIN_X) + full - wheel - hollow
+    s = pyz(side, W_OUT, SKIN_X) + pyz(fork, FORK_IN, SKIN_X) + bx(TONGUE_IN, W_OUT, FORK_Y0, UP_BOTTOM[0], ZA, ZB) + full - wheel - hollow
     s = corners.soften(one(s), ROUND, where=lambda e: abs(e.center().X - W_OUT) < SNUG)
     rec = record("skin")
     for y in SKIN_SCREWS:
@@ -415,6 +436,8 @@ def lid_outline(g=SNUG):
     s, r = room(g, UP_IN - g, LID_FIL), EAR_R + SNUG - g
     for x, y in ((-LID_REAR[0], LID_REAR[1]), LID_REAR):
         s += Pos(x, y) * Circle(r) + Pos(x, y / 2) * Rectangle(2 * r, -y)
+    w = N10_BOSS_R + CLEAR - g                # tabs that close the slots over the gearmotor bosses
+    s += Rectangle(2 * (W_OUT + (1 if g == 0 else 0)), 2 * w)
     x, y = LID_RF
     return corners.soften_plan(s + Pos(x, y) * Circle(r) + Pos(x - EAR_R, y) * Rectangle(2 * EAR_R, 2 * r) + Pos(x - 2 * EAR_R, y) * Rectangle(2 * EAR_R, 2 * r), ROUND)
 
@@ -424,6 +447,7 @@ def lid():
     # ribs on the gearmotors and on the pack
     top, pack, y = WHEEL_R + N10_H / 2 + SNUG / 2, BATTERY_AT[2] + BATTERY[2] / 2 + PACK_TOP, BATTERY_AT[1]
     s += both(bx(*LID_RIB_X, LID_RIB_Y, LID_RIB_Y + CRADLE_T, top, ZL + EAT) + bx(*PACK_RIB_X, y - PACK_RIB_L, y + PACK_RIB_L, pack, ZL + EAT))
+    s += both(bx(W_IN, W_OUT, -N10_BOSS_R, N10_BOSS_R, WHEEL_R + N10_BOSS_R + CLEAR + SNUG, ZL + EAT))
     s = corners.soften(one(s), ROUND)
     for x, y in ((-LID_REAR[0], LID_REAR[1]), LID_REAR, LID_RF, LID_LF):
         s -= cz(M2_CLR, x, y, ZL - 1, ZT + 1)
@@ -554,7 +578,7 @@ def belt():
 
 
 def shaft():
-    """Drilled deep from both ends for weight, solid in the middle, M3 thread at the ends."""
+    """Solid through the bearings, M3 thread in both ends."""
     return cx(SHAFT_R, -W_OUT, W_OUT) - both(cx(FC.tap_drill(3) / 2, AXLE_CORE, W_OUT + 1))
 
 
@@ -570,11 +594,11 @@ def shim():
 
 # ---------------------------------------------------------------- wheels
 def hub():
-    h, r = WHEEL_W / 2, N10_SHAFT_R
+    h, r = WHEEL_W / 2, N10_SHAFT_R - PRESS
     bar = Rot(PEG_ANG[0], 0, 0) * bx(-h + BAR_IN, h, -RIM_IN - EAT, RIM_IN + EAT, -BAR_W / 2, BAR_W / 2)
     s = cx(RIM_R, -h, h) - cx(RIM_IN, -h - 1, h + 1) + bar + cx(BOSS_R, -h, h)
     s += union(cx(PEG_R, 0, h + PEG_L, *polar(RIM_R - PEG_R - PEG_IN, a)) for a in PEG_ANG)
-    return s - (cx(r, -FAR, FAR) - bx(-FAR, FAR, -2 * r, -N10_FLAT, -r, r))       # the gearbox lies on its side: flat towards the rear
+    return s - (cx(r, -FAR, FAR) - bx(-FAR, FAR, -2 * r, PRESS - N10_FLAT, -r, r))       # the gearbox lies on its side: flat towards the rear
 
 
 def tyre():
