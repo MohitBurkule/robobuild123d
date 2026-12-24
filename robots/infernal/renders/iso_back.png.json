@@ -1,0 +1,130 @@
+{
+ "spec": "/home/user/robobuild123d/robots/infernal/spec.json",
+ "rendered_at": 1798078301.3612351,
+ "bodies": [
+  "tub",
+  "deck",
+  "front_plate",
+  "patch",
+  "eye_r",
+  "eye_l",
+  "guard_r",
+  "guard_l",
+  "fin_r",
+  "fin_l",
+  "beam",
+  "horn",
+  "idler",
+  "pad",
+  "motor_r",
+  "motor_cap_r",
+  "wheel_r",
+  "motor_l",
+  "motor_cap_l",
+  "wheel_l",
+  "servo",
+  "battery",
+  "esc",
+  "switch",
+  "washer_front_r",
+  "insert_front_r",
+  "washer_deck_r",
+  "insert_deck_r",
+  "insert_guard_r",
+  "washer_front_l",
+  "insert_front_l",
+  "washer_deck_l",
+  "insert_deck_l",
+  "insert_guard_l",
+  "insert_switch_rear",
+  "insert_switch_front",
+  "insert_idler_0",
+  "insert_idler_1",
+  "insert_pivot",
+  "insert_beam_r",
+  "insert_beam_l",
+  "nut_horn_0",
+  "nut_horn_1",
+  "bolt_front_r",
+  "bolt_deck_r",
+  "bolt_guard_r0",
+  "bolt_guard_r1",
+  "bolt_front_l",
+  "bolt_deck_l",
+  "bolt_guard_l0",
+  "bolt_guard_l1",
+  "bolt_servo_rear",
+  "bolt_switch_rear",
+  "bolt_servo_front",
+  "bolt_switch_front",
+  "bolt_idler_0",
+  "bolt_idler_1",
+  "bolt_pivot",
+  "bolt_beam_r",
+  "bolt_beam_l",
+  "bolt_horn_0",
+  "bolt_horn_1"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    -23.6,
+    -45.8,
+    7.7
+   ],
+   "to": [
+    34.0,
+    -38.05,
+    12.85
+   ]
+  },
+  "w_sw_esc": {
+   "from": [
+    34.0,
+    -35.05,
+    12.85
+   ],
+   "to": [
+    -6.5,
+    -40.6,
+    3.95
+   ]
+  },
+  "w_esc_mr": {
+   "from": [
+    -6.5,
+    -28.6,
+    3.95
+   ],
+   "to": [
+    13.0,
+    -62.8,
+    8.7
+   ]
+  },
+  "w_esc_ml": {
+   "from": [
+    25.5,
+    -28.6,
+    3.95
+   ],
+   "to": [
+    -13.0,
+    -68.8,
+    8.7
+   ]
+  },
+  "w_esc_servo": {
+   "from": [
+    25.5,
+    -40.6,
+    3.95
+   ],
+   "to": [
+    11.0,
+    -50.05,
+    18.5
+   ]
+  }
+ }
+}
