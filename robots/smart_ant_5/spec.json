@@ -67,7 +67,7 @@
     "file": "src/build_smart_ant.py",
     "params": {
      "part": "body",
-     "rev": "3174ad6fda"
+     "rev": "3df955e249"
     }
    },
    "at": [
@@ -94,7 +94,7 @@
     "file": "src/build_smart_ant.py",
     "params": {
      "part": "door",
-     "rev": "3174ad6fda"
+     "rev": "3df955e249"
     }
    },
    "at": [
@@ -148,7 +148,7 @@
     "file": "src/build_smart_ant.py",
     "params": {
      "part": "strip",
-     "rev": "3174ad6fda"
+     "rev": "3df955e249"
     }
    },
    "at": [
@@ -179,7 +179,7 @@
     "file": "src/build_smart_ant.py",
     "params": {
      "part": "sheet",
-     "rev": "3174ad6fda"
+     "rev": "3df955e249"
     }
    },
    "at": [
@@ -211,7 +211,7 @@
     "file": "src/build_smart_ant.py",
     "params": {
      "part": "hinge_pin",
-     "rev": "3174ad6fda"
+     "rev": "3df955e249"
     }
    },
    "at": [
@@ -329,7 +329,7 @@
     "file": "src/build_smart_ant.py",
     "params": {
      "part": "servo_strap",
-     "rev": "3174ad6fda"
+     "rev": "3df955e249"
     }
    },
    "at": [
@@ -358,7 +358,7 @@
     "file": "src/build_smart_ant.py",
     "params": {
      "part": "battery_strap",
-     "rev": "3174ad6fda"
+     "rev": "3df955e249"
     }
    },
    "at": [
@@ -451,7 +451,7 @@
     "file": "src/build_smart_ant.py",
     "params": {
      "part": "horn",
-     "rev": "3174ad6fda"
+     "rev": "3df955e249"
     }
    },
    "at": [
@@ -495,7 +495,7 @@
     "file": "src/build_smart_ant.py",
     "params": {
      "part": "link",
-     "rev": "3174ad6fda"
+     "rev": "3df955e249"
     }
    },
    "at": [
@@ -522,7 +522,7 @@
     "file": "src/build_smart_ant.py",
     "params": {
      "part": "horn_pin",
-     "rev": "3174ad6fda"
+     "rev": "3df955e249"
     }
    },
    "at": [
@@ -550,7 +550,7 @@
     "file": "src/build_smart_ant.py",
     "params": {
      "part": "door_pin",
-     "rev": "3174ad6fda"
+     "rev": "3df955e249"
     }
    },
    "at": [
@@ -669,7 +669,7 @@
     "file": "src/build_smart_ant.py",
     "params": {
      "part": "base",
-     "rev": "3174ad6fda"
+     "rev": "3df955e249"
     }
    },
    "at": [
@@ -697,7 +697,7 @@
     "file": "src/build_smart_ant.py",
     "params": {
      "part": "brass",
-     "rev": "3174ad6fda"
+     "rev": "3df955e249"
     }
    },
    "at": [
@@ -836,7 +836,7 @@
     "file": "src/build_smart_ant.py",
     "params": {
      "part": "hub_r",
-     "rev": "3174ad6fda"
+     "rev": "3df955e249"
     }
    },
    "at": [
@@ -880,7 +880,7 @@
     "file": "src/build_smart_ant.py",
     "params": {
      "part": "tyre_r",
-     "rev": "3174ad6fda"
+     "rev": "3df955e249"
     }
    },
    "at": [
@@ -926,7 +926,7 @@
     "file": "src/build_smart_ant.py",
     "params": {
      "part": "hub_l",
-     "rev": "3174ad6fda"
+     "rev": "3df955e249"
     }
    },
    "at": [
@@ -970,7 +970,7 @@
     "file": "src/build_smart_ant.py",
     "params": {
      "part": "tyre_l",
-     "rev": "3174ad6fda"
+     "rev": "3df955e249"
     }
    },
    "at": [
@@ -999,7 +999,7 @@
     "file": "src/build_smart_ant.py",
     "params": {
      "part": "name_r",
-     "rev": "3174ad6fda"
+     "rev": "3df955e249"
     }
    },
    "at": [
@@ -1029,7 +1029,7 @@
     "file": "src/build_smart_ant.py",
     "params": {
      "part": "name_l",
-     "rev": "3174ad6fda"
+     "rev": "3df955e249"
     }
    },
    "at": [
@@ -1059,7 +1059,7 @@
     "file": "src/build_smart_ant.py",
     "params": {
      "part": "number_r",
-     "rev": "3174ad6fda"
+     "rev": "3df955e249"
     }
    },
    "at": [
@@ -1087,7 +1087,7 @@
     "file": "src/build_smart_ant.py",
     "params": {
      "part": "number_l",
-     "rev": "3174ad6fda"
+     "rev": "3df955e249"
     }
    },
    "at": [

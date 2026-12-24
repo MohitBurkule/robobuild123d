@@ -177,6 +177,6 @@ VIA = {"w_bat": (slope(26.0, -13.0, -35.6), slope(25.5, TRAY_N - 3.4, -35.6)),
        "w_servo": (slope(38.7, -11.2, 26.8), slope(38.7, TRAY_N - 3.4, 26.8))}
 
 # ---- lettering on both sides, cut film
-TEXT, TEXT_H, TEXT_T, TEXT_Y, TEXT_UP = "SmartAnt 5 V2.1", 6.6, 0.1, 48.0, 0.6
+TEXT, TEXT_H, TEXT_T, TEXT_Y, TEXT_UP = "SmartAnt 5 V2.1", 6.6, 0.1, 43.0, 0.6                # ends short of the door gap
 NUMBER, NUMBER_H, NUMBER_Y, NUMBER_UP = "5", 7.0, 31.0, 11.0
 TEXT_CUT_R, TEXT_CRUMB = (0.12, 0.14, 0.16, 0.19, 0.11), 0.05        # inside corner radii a cutter leaves, shortest edge to leave
