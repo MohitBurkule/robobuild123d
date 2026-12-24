@@ -185,7 +185,7 @@ def spinners(ctx) -> list:
     out = []
     for rp in ctx.r.parts:
         wd = rp.part.weapon
-        if rp.part.kind == "weapon" and wd is not None and wd.kind in SPIN_WEAPONS:
+        if rp.part.kind == "weapon" and spins(wd):
             rot = of(ctx, rp)
             if rot is not None:
                 out.append(rot)
