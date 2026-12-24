@@ -1,11 +1,17 @@
 """Rounds the inside corners of printed parts."""
 import os
+import signal
 
 import build123d as bd
+import numpy as np
+import trimesh
+from OCP.BRep import BRep_Tool
 from OCP.BRepClass3d import BRepClass3d_SolidClassifier
+from OCP.BRepMesh import BRepMesh_IncrementalMesh
 from OCP.collections import IndexedDataMap_TopoDS_Shape_List_TopoDS_Shape_TopTools_ShapeMapHasher as EdgeFaces
-from OCP.TopAbs import TopAbs_EDGE, TopAbs_FACE, TopAbs_IN
+from OCP.TopAbs import TopAbs_EDGE, TopAbs_FACE, TopAbs_IN, TopAbs_REVERSED
 from OCP.TopExp import TopExp
+from OCP.TopLoc import TopLoc_Location
 
 EPS = 0.02                              # probe distance beside an edge
 
@@ -46,6 +52,8 @@ def _corner_edges(solid, inside):
 
 GROW = 2 ** 0.5 - 1                     # a square corner clears a round of radius r once it stands GROW * r off the edge
 STEP = 0.1                              # sampling along an edge
+MESH, MESH_ANGLE = 0.02, 0.3            # mesh tolerances of the soundness test
+PATIENCE = 60                           # seconds a kernel step may take
 REFUSED = []                            # inside corners the kernel would not round, for inspection
 
 
@@ -77,8 +85,8 @@ def _filled(solid, k, r, clear):
             continue
         ends = _held(edge, n1, n2, r, inside)
         if ends:
-            out = solid.fuse(*_cove(*ends, n1, n2, r)).clean()
-            if out.is_valid and len(out.solids()) == 1:
+            out = solid.fuse(*_cove(*ends, n1, n2, r)).clean()       # not in the child: booleans want the thread pool
+            if _survives(lambda: out):
                 return out.solids()[0]
     REFUSED.append(k)
     return solid
@@ -110,15 +118,44 @@ def _chained(edges, seeds):
     return reached
 
 
-def _survives(body, r, edges):
-    """Try the fillet in a child process first: on some corner sets the kernel does not refuse, it crashes."""
+def _mesh(solid):
+    """Mesh made on one thread: the kernel's thread pool does not live on in a forked child."""
+    BRepMesh_IncrementalMesh(solid.wrapped, MESH, False, MESH_ANGLE, False)
+    points, triangles = [], []
+    for face in solid.faces():
+        place = TopLoc_Location()
+        part = BRep_Tool.Triangulation_s(face.wrapped, place)
+        base = len(points) - 1                           # the kernel counts from 1
+        move = place.Transformation()
+        points += [part.Node(i).Transformed(move).Coord() for i in range(1, part.NbNodes() + 1)]
+        corners = [part.Triangle(i).Get() for i in range(1, part.NbTriangles() + 1)]
+        turn = -1 if face.wrapped.Orientation() == TopAbs_REVERSED else 1
+        triangles += [[base + c for c in t][::turn] for t in corners]
+    unique, index = np.unique(np.round(points, 4), axis=0, return_inverse=True)       # faces share their border points
+    mesh = trimesh.Trimesh(unique, index.ravel()[np.array(triangles)], process=False)
+    mesh.update_faces(mesh.nondegenerate_faces())
+    return mesh
+
+
+def _sound(shape):
+    """One valid solid whose mesh is closed and holds the volume the kernel claims: `is_valid` alone lets broken ones by."""
+    solids = shape.solids()
+    if not shape.is_valid or len(solids) != 1:
+        return False
+    mesh = _mesh(solids[0])
+    return mesh.is_watertight and abs(mesh.volume / solids[0].volume - 1) < EPS / 4
+
+
+def _survives(make):
+    """Try a kernel step in a child process first: on some corner sets it does not refuse, it crashes or hangs."""
     pid = os.fork()
     if pid == 0:
         code = 1
         try:
+            signal.signal(signal.SIGALRM, signal.SIG_DFL)
+            signal.alarm(PATIENCE)
             os.dup2(os.open(os.devnull, os.O_WRONLY), 2)
-            out = body.fillet(r, edges)
-            code = 0 if out.is_valid and len(out.solids()) == 1 else 1
+            code = 0 if _sound(make()) else 1
         except Exception:  # noqa: BLE001 - kernel refusal
             pass
         finally:
@@ -136,7 +173,7 @@ def round_inside(solid, r, clear=()):
         now = [e for e in body.edges() if any(e.distance_to(bd.Vector(*k)) < EPS / 4 for k in keys)]
         if not now:
             return body
-        if _survives(body, r, now):
+        if _survives(lambda: body.fillet(r, now)):
             return body.fillet(r, now).solids()[0]
         if len(keys) == 1:
             refused.append(keys[0])

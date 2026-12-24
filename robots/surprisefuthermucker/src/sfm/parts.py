@@ -51,7 +51,7 @@ def bought():
     out = [box((s * P.MOTOR_X, y), motor, -P.MOTOR_HALF_H) for s in (1, -1) for y in (P.WHEEL_YF, P.WHEEL_YR)]
     low = P.Z_FLOOR + P.FIT / 2
     out.append(box(P.SWITCH_AT, (*P.SWITCH_EARS, P.SWITCH_EAR_T), P.SWITCH_SEAT_Z))
-    return [b.solid() for b in [*out, box(P.BAT_AT, turned(P.BAT_SIZE), low), box(P.RX_AT, (P.RX_SIZE[1] - 2 * P.FILLET, P.RX_SIZE[0], P.RX_SIZE[2]), low)]]
+    return [b.solid() for b in [*out, box(P.BAT_AT, turned(P.BAT_SIZE), low), box(P.RX_AT, turned(P.RX_SIZE), P.Z_FLOOR + P.RX_LIFT)]]
 
 
 def upright(part, limits=None):
@@ -77,7 +77,8 @@ def body():
     x0, x1 = P.POD_X1 - 1, P.BULGE_X
     bulge = prism([(x0, -P.BULGE_Y1), (P.POD_X1, -P.BULGE_Y1), (x1, -P.BULGE_Y0), (x1, P.BULGE_Y0), (P.POD_X1, P.BULGE_Y1), (x0, P.BULGE_Y1)],
                   P.Z_BOT, P.LID_BOT)
-    slope = bd.Plane.XZ * bd.make_face(bd.Polyline((x0, P.Z_BOT), (x1, P.Z_BOT), (x1, P.LID_BOT - x1 + P.POD_X1), (P.POD_X1, P.LID_BOT),
+    rim = P.POD_X1 + P.BULGE_RIM
+    slope = bd.Plane.XZ * bd.make_face(bd.Polyline((x0, P.Z_BOT), (x1, P.Z_BOT), (x1, P.LID_BOT - x1 + rim), (rim, P.LID_BOT),
                                                    (x0, P.LID_BOT), close=True))
     bulge &= bd.extrude(slope, P.BULGE_Y1, both=True)          # its top slopes from the lid's edge down to the outer face
     pod = bd.chamfer(pod.edges().filter_by(lambda e: e.center().Y > P.FRONT_Y_IN + EPS and e.center().Z > P.Z_TOP - EPS
@@ -172,10 +173,13 @@ def pod_cavity():
     """Room inside the right pod: motors front and rear, the bay between them, the leads' way behind each motor."""
     x1, z1, half = P.MOTOR_FACE_X + P.MOTOR_END, P.Z_TOP + 1, P.MOTOR_HALF_W + P.MOTOR_SIDE
     zm = P.Z_FLOOR
-    cav = span(MOTOR_BACK, x1, P.WHEEL_YF - half, P.WHEEL_YF + half, zm, z1)
+    front = P.WHEEL_YF + P.MOTOR_HALF_W + P.MOTOR_FRONT
+    cav = span(MOTOR_BACK, x1, P.WHEEL_YF - half, front, zm, z1)
     cav += span(MOTOR_BACK, x1, P.WHEEL_YR - P.MOTOR_HALF_W - P.MOTOR_REAR, P.WHEEL_YR + half, zm, z1)
-    cav += span(P.FOOT_X1, MOTOR_BACK + 1, P.WHEEL_YF - half, P.WHEEL_YF + half, zm, z1)
-    cav += span(P.FOOT_X1, x1, REAR_BAY, FRONT_BAY, P.Z_FLOOR, z1)
+    cav += span(MOTOR_BACK - EPS, x1, REAR_BAY, FRONT_BAY, P.Z_FLOOR, z1)
+    inner = span(P.FOOT_X1, MOTOR_BACK, REAR_BAY, front, P.Z_FLOOR, z1)          # beside the spine, its inner wall
+    cav += bd.fillet([e for e in inner.edges() if e.center().Z < z1 - EPS and (e % 0.5).X ** 2 > 1 - EPS or e.center().X < P.FOOT_X1 + EPS], P.COVE)
+    cav += span(P.FOOT_X1, MOTOR_BACK, FRONT_BAY, front, P.ARM_FOOT_Z, z1)       # above the strip the arm is the wall: square end
     (xt, yt), zt = P.LEAD_TUNNEL
     xr, yr, zr = P.LEAD_RISE
     end = MOTOR_BACK + 2 * P.COVE
@@ -221,7 +225,9 @@ def pod_fittings():
 
 def chassis():
     b = body() - both(pod_cavity())
-    b -= span(-P.POD_X0, P.POD_X0, REAR_BAY, P.SPINE_WALL_Y, P.Z_FLOOR, P.SPINE_ROOF)
+    x = P.FOOT_X1 + 2 * P.COVE
+    spine = span(-x, x, REAR_BAY, P.SPINE_WALL_Y, P.Z_FLOOR, P.SPINE_ROOF)
+    b -= bd.fillet(spine.edges().filter_by(bd.Axis.X), P.COVE)
     b -= span(-P.POD_X0, -P.LANE_X, P.EAR_TOP_Y + 1, P.SPINE_FRONT_Y + 1, *P.LANE_Z)       # lane on into the left arm
     lids = lid_block(0.0, P.LID_BOT, P.Z_TOP + 1)
     b -= both(lids)

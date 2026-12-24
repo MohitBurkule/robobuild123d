@@ -98,7 +98,7 @@ for s, n in ((1, "r"), (-1, "l")):
                          "reason": "D bore pressed on the D shaft: the turning hub's flat passes the round side of the shaft in the sweep"})
 
 # ---- electronics
-low, rx_low = P.Z_FLOOR + P.POWER_LOW, P.Z_FLOOR + P.FIT / 2
+low, rx_low = P.Z_FLOOR + P.POWER_LOW, P.Z_FLOOR + P.RX_LIFT
 cots("battery", "battery", "lipo_2s_350", (*P.BAT_AT, low + P.BAT_SIZE[2] / 2), (0, 0, -90), retained="pocket",
      retained_reason="between the bay ribs, the pod wall bosses and the arm; the screwed lid sits on top")
 connect("battery", "chassis", "interlock", "pack drops between the two bay ribs, the screw bosses and the arm base")
