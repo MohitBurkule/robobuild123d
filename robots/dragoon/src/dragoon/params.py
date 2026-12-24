@@ -109,6 +109,7 @@ TINE_W = 8.5
 TINE_X = (20.7, PLATE_HW - TINE_W / 2)
 TINE_ROOT_Z = 11.0
 TINE_LIP = 1.5                # printed lip in front of which the steel tip butts
+TINE_TOE = 1.05                # height of a tine's front end, under the metal tip
 TIP_T = 1.5
 TIP_L = 14.0
 TIP_DEG = 30.0
