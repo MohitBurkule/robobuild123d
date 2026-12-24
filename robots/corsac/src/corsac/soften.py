@@ -1,12 +1,11 @@
 """Round the concave corners of printed parts that sit in a load path."""
-import os
 from collections import Counter
 
 import build123d as bd
 from OCP.BRepClass3d import BRepClass3d_SolidClassifier
 from OCP.TopAbs import TopAbs_IN
 
-ROUND = not os.environ.get("CORSAC_SHARP")       # off for quick shape work
+ROUND = True        # False for quick shape work
 DEBUG = False       # print what stays sharp
 EPS = 0.02          # probe distance beside an edge
 MESH_TOL = 0.05

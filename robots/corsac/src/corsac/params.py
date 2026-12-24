@@ -28,11 +28,11 @@ BELLY_FRONT_Z = mm(-8.9)                # PHOTO: lower front corner of the body
 BELLY_REAR_Z = mm(-12.9)                # PHOTO: lower rear corner of the guard
 NOSE_Y = mm(17.5)                       # PHOTO: front wall
 NOSE_X = mm(35.0)                       # PHOTO: front corner
-HIP_X, HIP_Y = mm(45.8, -2.6)           # PHOTO: where the flared side meets the guard
+HIP_Y = mm(-2.6)                        # PHOTO: where the flared side meets the guard
 BEAM_X0, BEAM_Y0, BEAM_Y1, BEAM_Z = mm(22.4, -39.4, -33.9, -6.2)    # PHOTO: rear beam
 GUARD_X1 = mm(48.0)                     # PHOTO: outer face
 GUARD_OUTLINE = [mm(*p) for p in ((-39.2, -12.4), (-39.2, -7.0), (-38.0, -5.4), (-8.0, 7.6), (-1.6, 3.2), (-1.6, -9.6))]  # PHOTO: (y, z)
-GUARD_SCREWS = (mm(-36.2, -9.0), mm(-5.0, -5.4))       # PHOTO: (y, z) rear (moved 1.2 mm in for a 2 mm web) and lower front
+GUARD_SCREWS = (mm(-36.05, -9.0), mm(-5.0, -5.4))       # PHOTO: (y, z) rear (moved 1.2 mm in for a 2 mm web) and lower front
 GUARD_OPEN = mm(-5.0, 0.6)              # PHOTO: third hole, no screw in it
 # --- arm
 ARM_X0, ARM_X1 = mm(15.5, 21.5)         # PHOTO: rail and leg, |x|
@@ -91,6 +91,7 @@ BORE_D = INSERT_D - 0.2
 R_BOSS = INSERT_D
 SCREW_ROOM = 1.2
 
+HIP_X = GUARD_X1 - GUARD_T                              # PHOTO 48.1
 FLOOR_FRONT_Z = BELLY_FRONT_Z + FLOOR_T
 FLOOR_REAR_Z = BELLY_REAR_Z + FLOOR_T
 LID_Z = DECK_Z - LID_T
@@ -166,7 +167,7 @@ FLANGE_T = 1.5
 FUSE, HOLD, POST_GAP, FENCE_T, FENCE_GAP = 0.5, 0.1, 0.25, 1.2, 0.2
 FIL, BORE_FIL, LOAD_R = 1.1, 1.1, 6.5
 SHAFT_CLEAR, SHAFT_FIT, SHAFT_FLAT = 0.85, 0.05, 0.5
-SW_SLOT, SW_RELIEF = (8.0, 4.2), (2.4, 0.4)
+SW_SLOT, SW_RELIEF = (8.0, 4.2), (3.4, 0.7)
 TEETH, TOOTH_GAP, TOOTH_D = 28, 1.1, 0.8        # PHOTO: ribbed tread
 DIVIDE_Y = MOTOR_BACK_Y + MOTOR_Y + 0.4         # wall between motors and front bay
 CRADLE_Z = WHEEL_Z + 2.0                        # motor walls end above the axle
@@ -195,7 +196,7 @@ def swing(p, deg):
     return (x, HINGE_Y + math.cos(a) * dy - math.sin(a) * dz, HINGE_Z + math.sin(a) * dy + math.cos(a) * dz)
 
 
-RAMP = (STEP_Y - DIVIDE_Y - WALL) / (BELLY_FRONT_Z - BELLY_REAR_Z)      # floor steps down gently, from the wheel step to the divider
+RAMP = (STEP_Y + 2 * FIL - DIVIDE_Y - WALL) / (BELLY_FRONT_Z - BELLY_REAR_Z)      # floor steps down gently, from just ahead of the wheel step to the divider
 STOP_X = SERVO_H / 2 + GAP                      # rib between the servo and each motor's back
 STOP_T, STOP_HALF, STOP_Z = 1.1, MOTOR_Y / 4, HINGE_Z - 2.5
 HOLD_X = (-26.0, -12.0)                         # lid ribs over the battery
@@ -221,15 +222,16 @@ RAIL_HORN = 2.0                                 # rail rises this much behind th
 FOOT_GAP = 0.75                                 # clears the rounded inside corner at a servo or motor edge
 TIP_T = 1.4                                     # rail foot ends blunt under the face
 PAD_Y = NOSE_Y + 2.0                            # the face is a thick wedge from here to the chin, clear of the front wall
-PAD_HALF = mm(21.0)
+PAD_HALF, PAD_FLARE = mm(21.0), mm(32.0)        # half width behind; from here it widens to the whole chin
 PAD_RAMP = 0.9                                  # rear of the jaw pad slopes, so it makes no notch
 TOOTH_T = 5.5                                   # teeth are deep pyramids, thicker than the plate
 SERVICE_DEG = LIFT_MAX_DEG                      # arm is lifted this far to take the lid off ...
 LID_UP = 9.0                                    # ... which first rises this much, then slides forward
-BREAK_Y, NOSE_SLOPE = 5.0, 0.75                 # deck falls away under the face (hidden in the photos): room for the face's rib
+BREAK_Y, NOSE_SLOPE = 5.0, 0.75                 # trough in the deck under the face (hidden in the photos): room for the face's rib and the rail ends
 SLOPE_T = LID_T * math.hypot(1, NOSE_SLOPE)
 RIB_TOP, RIB_HALF = mm(13.7), ARM_X0 - 0.8      # the rib starts below the notch, between the rails
 RIB_GAP = 0.5
+TROUGH_X = ARM_X1 + LID_T + 1.0                 # outer half width of that trough
 POCKET_X, POCKET = 0.5, 0.38                                   # play round the servo that its rounded pocket corners need
 
 

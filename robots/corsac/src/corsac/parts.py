@@ -87,7 +87,7 @@ def screw_bosses():
     """Lid screw columns at the hips."""
     r, z0, z1 = P.R_BOSS, P.FLOOR_FRONT_Z - P.FUSE, P.LID_Z
     ((hx, hy),) = P.LID_SCREWS
-    return both(box(hx - r, P.HIP_X, P.STEP_Y, hy + r, z0, z1)) & slab(full_plan(P.FUSE, P.DIVIDE_Y), z0, z1)
+    return both(box(P.BRACKET_X1 - P.WALL, P.HIP_X, P.STEP_Y, hy + r, z0, z1)) & slab(full_plan(P.FUSE, P.DIVIDE_Y), z0, z1)
 
 
 def belly():
@@ -97,14 +97,25 @@ def belly():
     return [(P.NOSE_Y, P.BELLY_FRONT_Z), (y + step, P.BELLY_FRONT_Z), (y, P.BELLY_REAR_Z), (P.TAIL_Y, P.BELLY_REAR_Z)]
 
 
-def lid_profile(z0, z1):
-    """Everything that lies between z0 and z1 above the underside of the lid (0) or its top (LID_T)."""
-    bend = P.BREAK_Y - (P.SLOPE_T - P.LID_T) / P.NOSE_SLOPE
-    under = [(-BIG, P.LID_Z), (bend, P.LID_Z), (BIG, P.deck_z(BIG) - P.SLOPE_T)]
-    top = [(-BIG, P.DECK_Z), (P.BREAK_Y, P.DECK_Z), (BIG, P.deck_z(BIG))]
-    if z0 < 0:
-        return prism([*under, (BIG, -BIG * 2), (-BIG, -BIG * 2)], -BIG, BIG)
-    return prism([*under, *top[::-1]], -BIG, BIG)
+def bend_y():
+    return P.BREAK_Y - (P.SLOPE_T - P.LID_T) / P.NOSE_SLOPE
+
+
+def above_trough():
+    """Everything above the underside of the lid's sloping trough."""
+    return prism([(-BIG, P.LID_Z), (bend_y(), P.LID_Z), (BIG, P.deck_z(BIG) - P.SLOPE_T), (BIG, BIG), (-BIG, BIG)], -P.TROUGH_X, P.TROUGH_X)
+
+
+def ahead_of(y, z):
+    """Everything ahead of the plane that stands square on the sloping deck at (y, z)."""
+    dy = BIG * P.NOSE_SLOPE
+    return prism([(y - dy, z - BIG), (y + dy, z + BIG), (2 * BIG, z + BIG), (2 * BIG, z - BIG)], -BIG, BIG)
+
+
+def above_wall():
+    """Room above the tub's walls: the lid, and the notch in the front wall for its trough."""
+    x = P.TROUGH_X + P.FIL
+    return box(-BIG, BIG, -BIG, BIG, P.LID_Z, BIG) + box(-x, x, P.NOSE_Y - 2 * P.WALL, BIG, P.deck_z(P.NOSE_Y) - P.SLOPE_T, BIG)
 
 
 def chamber():
@@ -112,11 +123,12 @@ def chamber():
     low = belly()
     shell = slab(full_plan(0, P.DIVIDE_Y), P.BELLY_REAR_Z, P.LID_Z)
     shell &= prism([*low[:3], (P.DIVIDE_Y, P.BELLY_REAR_Z), (P.DIVIDE_Y, P.LID_Z), (P.NOSE_Y, P.LID_Z)], -BIG, BIG)
+    shell -= both(box(P.BRACKET_X1, BIG, -BIG, BIG, -BIG, P.BELLY_FRONT_Z))        # hips stay flat below
     t = P.FLOOR_T
     room = slab(full_plan(P.WALL, P.DIVIDE_Y + P.WALL), P.BELLY_REAR_Z, P.LID_Z + 1)
     room &= prism([(BIG, P.FLOOR_FRONT_Z), (low[1][0] + t / 2, P.FLOOR_FRONT_Z), (low[2][0] + t / 2, P.FLOOR_REAR_Z), (-BIG, P.FLOOR_REAR_Z), (-BIG, BIG), (BIG, BIG)], -BIG, BIG)
     flange = both(box(P.CAP_X0 - P.FIL, BIG, P.DIVIDE_Y - 1, P.STEP_Y, P.LID_Z - P.FLANGE_T, BIG))
-    return (shell - room - flange) & lid_profile(-BIG, 0)
+    return shell - room - flange - above_wall()
 
 
 def rear():
@@ -175,7 +187,7 @@ def paws():
     end = tile((x, y, z), 2 * P.CLAW_TIP_R, 2 * P.CLAW_TIP_R)
     p += bd.loft([root, end])
     p -= slab(full_plan(P.WALL / 2, P.DIVIDE_Y), -BIG, BIG)        # stay out of the bay ...
-    p -= slab(full_plan(-P.POST_GAP, P.DIVIDE_Y), -BIG, BIG) - lid_profile(-BIG, 0)      # ... and off the lid
+    p -= slab(full_plan(-P.POST_GAP, P.DIVIDE_Y), -BIG, BIG) & above_wall()      # ... and off the lid
     p -= box(0, BIG, -BIG, P.HIP_Y + P.GAP, -BIG, BIG)              # ... and off the guard
     ground = prism([(-BIG, P.floor_z(-BIG, P.PAW_LIFT)), (BIG, P.floor_z(BIG, P.PAW_LIFT)), (BIG, -2 * BIG), (-BIG, -2 * BIG)], -BIG, BIG)
     return both(p - ground)
@@ -231,7 +243,13 @@ def tub():
 # ------------------------------------------------------------------------------------------------ lid and motor caps
 def lid():
     """Black deck: covers the front bay, and its tongue runs back over the servo."""
-    p = slab(full_plan(P.POST_GAP, P.DIVIDE_Y), -BIG, BIG) & lid_profile(0, P.LID_T)
+    plan, y, x = full_plan(P.POST_GAP, P.DIVIDE_Y), P.NOSE_Y - P.POST_GAP, P.TROUGH_X
+    p = slab(plan, P.LID_Z, P.DECK_Z) - box(-x, x, bend_y(), BIG, -BIG, BIG)
+    trough = slab(plan, -BIG, P.DECK_Z) & above_trough() & box(-x, x, bend_y() - P.FUSE, BIG, -BIG, BIG)
+    inner = prism([(P.BREAK_Y, P.DECK_Z), (BIG, P.deck_z(BIG)), (BIG, BIG), (P.BREAK_Y, BIG)], P.LID_T - x, x - P.LID_T)
+    p += trough - inner - ahead_of(y, P.deck_z(y))       # square front edge
+    low = [P.swing(P.face_pt(0, s, P.FACE_T + P.HOLD), P.rest_angle())[1:] for s in (-BIG, BIG)]
+    p -= prism([*low, (BIG, 2 * BIG), (-BIG, 2 * BIG)], -BIG, BIG)       # the face lies this low in AWS 72
     p -= both(box(P.CAP_X0 - P.CAP_GAP, BIG, -BIG, P.LID_REAR_Y, -BIG, BIG))
     top, t = P.HINGE_Z + P.SERVO_W / 2 + P.HOLD, P.LID_T
     end, foot, h = P.SERVO_Y - P.SERVO_L / 2 - P.FOOT_GAP, P.TAIL_Z, P.TONGUE_HALF
@@ -317,7 +335,7 @@ def face(teeth=True):
     if teeth:
         tips = [e for e in p.edges().filter_by(bd.Axis.Z) if abs(e.center().X) > P.SIDE_TIP_X and any(abs(e.center().Y - y) < P.FUSE for _, y in side[1::2])]
         p = bd.fillet(tips, P.POINT_R)
-    p = soften(p + jaw_pad(0.0 if teeth else P.rest_angle()), P.FIL, loaded)
+    p = soften(p + (jaw_pad(0.0, P.FACE_CHIN[0]) if teeth else jaw_pad(P.rest_angle(), P.PAD_HALF)), P.FIL, loaded)
     if teeth:
         p += jaw()
     for x, s in P.FACE_SCREWS:
@@ -353,11 +371,13 @@ def rib():
     return bar & prism([a, b, (b[0], BIG), (a[0], BIG)], -BIG, BIG)
 
 
-def jaw_pad(drop):
-    """Wedge that fills the space between the plate and the floor ahead of the front wall; `drop` is the arm's angle at rest."""
+def jaw_pad(drop, end):
+    """Wedge that fills the space between the plate and the floor ahead of the front wall; `drop` is the arm's angle
+    at rest, `end` the half width at the chin."""
     start = (P.PAD_Y + P.FACE_T * math.sin(P.FT)) / math.cos(P.FT)
-    room = prism([(start, -P.FACE_T), (start + BIG / P.PAD_RAMP, -P.FACE_T - BIG), (BIG, -P.FUSE), (start, -P.FUSE)], -P.PAD_HALF, P.PAD_HALF)
-    room &= box(-BIG, BIG, 0, P.FACE_CHIN[1], -BIG, 0)
+    room = prism([(start, -P.FACE_T), (start + BIG / P.PAD_RAMP, -P.FACE_T - BIG), (BIG, -P.FUSE), (start, -P.FUSE)], -BIG, BIG)
+    cy, h = P.FACE_CHIN[1], P.PAD_HALF
+    room &= slab([(-h, 0), (h, 0), (h, P.PAD_FLARE), (end, cy), (-end, cy), (-h, P.PAD_FLARE)], -BIG, 0)
     room += rib()
     a, b = [to_face(P.swing((0, y, P.floor_z(y, P.PAW_LIFT)), -drop))[1:] for y in (-BIG, BIG)]
     return room & prism([a, b, (b[0], BIG), (a[0], BIG)], -BIG, BIG)
