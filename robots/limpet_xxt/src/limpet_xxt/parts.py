@@ -124,17 +124,13 @@ def switch_pose():
 
 
 def _switch_tray():
-    """Printed pillar from the floor up to the switch, snug cavity, so the switch is captured floor-to-lid.
-    The switch stands upright (long side along X), so the tray is long in X and narrow in Y."""
+    """Printed pillar from the floor up to the underside of the switch; the screwed lid shuts the switch in from above.
+    The switch stands upright (long side along X), so the pillar is long in X and narrow in Y. Its top is flat: a pocket
+    cut into it would leave a rim only 0.25 mm thick."""
     sw_l, sw_w, _ = hw.size(SWITCH_ID)
-    bb = catalog_solid(SWITCH_ID).bounding_box()
-    z_bot = switch_z() + bb.min.Z                       # switch bottom in world
-    z_top = switch_z() + bb.max.Z
-    tray = bd.Pos(SW_X, -SIDE_ZONE_Y, (TUB_Z0 + WALL + z_bot) / 2) * \
-        bd.Box(sw_l + 2 * CLEAR, sw_w + 2 * CLEAR, z_bot - TUB_Z0 - WALL)
-    cav = bd.Pos(SW_X, -SIDE_ZONE_Y, (z_bot - EPS + z_top + EPS) / 2) * \
-        bd.Box(sw_l + 2 * CAV_FIT, sw_w + 2 * CAV_FIT, z_top - z_bot + 2 * EPS)
-    return tray - cav
+    top = switch_z() + catalog_solid(SWITCH_ID).bounding_box().min.Z
+    return bd.Pos(SW_X, -SIDE_ZONE_Y, (TUB_Z0 + WALL + top) / 2) * \
+        bd.Box(sw_l + 2 * CLEAR, sw_w + 2 * CLEAR, top - TUB_Z0 - WALL)
 
 
 def motor_pose(front, left):
