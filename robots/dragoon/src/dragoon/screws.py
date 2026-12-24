@@ -8,7 +8,7 @@ import numpy as np
 from robot.cad.holes import hole
 
 from . import params as P
-from .front import fork_grip, fork_screws, tip_screw
+from .front import fork_grip, fork_screws, fork_window, tip_screw
 from .weapon import bell_holes
 
 
@@ -78,8 +78,6 @@ def drill(part, solid):
         if s.kind == "cross":                          # one straight bore through rib, fork and rib
             if part in s.through:
                 solid = solid.cut(bd.Solid.make_cylinder(P.M2_CLEAR_R + P.FIT / 4, s.grip + 2 * P.EPS, bd.Plane(origin=tuple(start - ax * P.EPS), z_dir=s.axis)))
-            if part == s.through[0] and P.FRONT == "wedge":        # the key reaches the head through the outer web
-                solid = solid.cut(bd.Solid.make_cylinder(P.DRIVER_R, P.PLATE_HW, bd.Plane(origin=tuple(start - ax * P.RUN), z_dir=tuple(-ax))))
             continue
         depth = 0.0
         for q, t in _stack(s):
@@ -95,6 +93,8 @@ def drill(part, solid):
         if part == s.into:
             solid, _ = hole(solid, at=tuple(start + ax * s.grip), into=s.kind, side="thread",
                             engage=float(s.size.split("x")[1]) - s.grip, **kw)
+    if P.FRONT == "wedge" and part.startswith("front_pod_"):
+        solid = solid.cut(fork_window(-1.0 if part.endswith("l") else 1.0))
     return solid
 
 

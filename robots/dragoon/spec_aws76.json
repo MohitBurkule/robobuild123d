@@ -418,7 +418,7 @@
   {
    "id": "front_pod_l",
    "kind": "wedge",
-   "material": "nylon",
+   "material": "pa_cf",
    "process": "fdm",
    "color": "#26272a",
    "label": "black hollow wedge pod with a blade slot",
@@ -503,9 +503,9 @@
    "kind": "nut",
    "catalog": "nut_m2",
    "at": [
-    -22.6,
+    -22.3,
     25.8,
-    5.85
+    10.6
    ],
    "rot": [
     0,
@@ -518,8 +518,8 @@
    "kind": "nut",
    "catalog": "nut_m2",
    "at": [
-    -22.6,
-    30.6,
+    -22.3,
+    28.2,
     5.85
    ],
    "rot": [
@@ -572,7 +572,7 @@
   {
    "id": "front_pod_r",
    "kind": "wedge",
-   "material": "nylon",
+   "material": "pa_cf",
    "process": "fdm",
    "color": "#26272a",
    "label": "black hollow wedge pod with a blade slot",
@@ -657,9 +657,9 @@
    "kind": "nut",
    "catalog": "nut_m2",
    "at": [
-    22.6,
+    22.3,
     25.8,
-    5.85
+    10.6
    ],
    "rot": [
     0,
@@ -672,8 +672,8 @@
    "kind": "nut",
    "catalog": "nut_m2",
    "at": [
-    22.6,
-    30.6,
+    22.3,
+    28.2,
     5.85
    ],
    "rot": [
@@ -952,9 +952,9 @@
    "id": "f_fork_l0",
    "designation": "M2x8",
    "at": [
-    -29.0,
+    -29.3,
     25.8,
-    5.85
+    10.6
    ],
    "dir": [
     1.0,
@@ -979,7 +979,7 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 5.6,
+    "grip": 6.2,
     "nut_fit": "surface"
    },
    "tool": "hex1.3",
@@ -989,8 +989,8 @@
    "id": "f_fork_l1",
    "designation": "M2x8",
    "at": [
-    -29.0,
-    30.6,
+    -29.3,
+    28.2,
     5.85
    ],
    "dir": [
@@ -1016,7 +1016,7 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 5.6,
+    "grip": 6.2,
     "nut_fit": "surface"
    },
    "tool": "hex1.3",
@@ -1290,9 +1290,9 @@
    "id": "f_fork_r0",
    "designation": "M2x8",
    "at": [
-    29.0,
+    29.3,
     25.8,
-    5.85
+    10.6
    ],
    "dir": [
     -1.0,
@@ -1317,7 +1317,7 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 5.6,
+    "grip": 6.2,
     "nut_fit": "surface"
    },
    "tool": "hex1.3",
@@ -1327,8 +1327,8 @@
    "id": "f_fork_r1",
    "designation": "M2x8",
    "at": [
-    29.0,
-    30.6,
+    29.3,
+    28.2,
     5.85
    ],
    "dir": [
@@ -1354,7 +1354,7 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 5.6,
+    "grip": 6.2,
     "nut_fit": "surface"
    },
    "tool": "hex1.3",

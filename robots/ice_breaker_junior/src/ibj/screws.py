@@ -33,6 +33,7 @@ class Screw:
     recess: float = 0.0        # depth of the bearing face below the surface around it
     end: str = "blind"         # insert bore: "blind" | "open" | "point"
     cleared: bool = False      # flush head partly under another feature: bore through that
+    csk_clear: float = CSK_CLEAR  # countersink wider than the head by this much
     dished: bool = False       # seat next to a wall: its edge is chamfered so the bore leaves no notch
 
     def hole(self):
@@ -40,7 +41,7 @@ class Screw:
         if self.head == "csk":
             top = tuple(a - d * self.recess for a, d in zip(self.at, self.axis))
             return holes.hole_tool(top, self.axis, self.size, "csk", self.thread, grip=self.grip + self.recess, head_clear=EPS,
-                                   csk_clear=CSK_CLEAR, sink=self.recess)
+                                   csk_clear=self.csk_clear, sink=self.recess)
         kw = {"cbore": self.recess} if self.recess else {}
         top = tuple(a - d * self.recess for a, d in zip(self.at, self.axis))
         return holes.hole_tool(top, self.axis, self.size, self.head, self.thread, grip=self.grip + self.recess,
@@ -50,7 +51,7 @@ class Screw:
         cutter, _ = self.hole()
         ahead = lambda d: tuple(a + k * d for a, k in zip(self.at, self.axis))  # noqa: E731
         if self.head == "csk" and (self.recess or self.cleared):
-            cutter += bore(self.at, self.axis, fc.head(2.0, "csk")[0] / 2 + CSK_CLEAR / 2, P.FAR / 4)
+            cutter += bore(self.at, self.axis, fc.head(2.0, "csk")[0] / 2 + self.csk_clear / 2, P.FAR / 4)
         if self.thread == "insert":
             r, floor = fc.INSERT[2.0][0] / 2, bd.Plane(ahead(self.grip + P.INSERT_L + INSERT_EXTRA), z_dir=self.axis)
             if self.end == "blind":         # rounded floor corner: no notch round the bottom
@@ -82,7 +83,7 @@ def table():
                                 ("fi", P.LID_FI, "tub")):
             out.append(Screw(f"lid_{n}_{k}", "M2x5", (s * x, y, P.LID_TOP), down, [lid], into, P.LID_T))
         x, z = P.FS_SCREW
-        out.append(Screw(f"fork_{n}_front", "M2x6", (s * x, P.FORK_FACE, z), (0, -1, 0), [fork], "tub",
+        out.append(Screw(f"fork_{n}_front", "M2x6", (s * x, P.FORK_FACE, z), (0, -1, 0), [f"tine_{n}", fork], "tub",
                          P.FORK_FACE - P.TUB_FRONT))
         y, z = P.SS_SCREW
         out.append(Screw(f"fork_{n}_side", "M2x5", (s * P.FORK_SIDE, y, z), (-s, 0, 0), [fork], "tub", P.PLATE))
@@ -91,6 +92,9 @@ def table():
             face = P.TUB_HALF_W + seat
             out.append(Screw(f"guard_{n}_{i}", "M2x8" if seat > P.GUARD_FOOT else "M2x6", (s * face, y, z), (-s, 0, 0),
                              [guard], "tub", seat, head="csk", end="open", recess=P.guard_face(y) - face))
+        for i, (dx, z) in enumerate(P.TINE_SCREWS):
+            out.append(Screw(f"tine_{n}_{i}", "M2x5", (s * (P.FORK_X + dx), P.TUB_FRONT, z), (0, 1, 0), [fork], f"tine_{n}",
+                             P.FORK_FACE - P.FLANGE_T - P.TUB_FRONT, head="csk", thread="tapped", cleared=True, csk_clear=0.4))
         strap = P.STRAP_T if s > 0 else 0.0
         for i, (y, z) in enumerate(P.ARM_SCREWS):
             out.append(Screw(f"arm_{n}_{i}", "M2x6" if s > 0 else "M2x5", (s * (P.ARM_X1 + strap), y, z), (-s, 0, 0),

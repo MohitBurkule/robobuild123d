@@ -1,0 +1,125 @@
+{
+ "spec": "/home/user/robobuild123d/robots/shark_attack/spec_barb.json",
+ "rendered_at": 1798075577.0869644,
+ "bodies": [
+  "tub",
+  "deck",
+  "lid",
+  "panel_r",
+  "panel_l",
+  "plate",
+  "barb_r",
+  "barb_l",
+  "arm",
+  "blade",
+  "pin",
+  "servo_gear",
+  "motor_r",
+  "wheel_r",
+  "motor_l",
+  "wheel_l",
+  "servo",
+  "battery",
+  "esc",
+  "switch",
+  "insert_plate0",
+  "insert_plate1",
+  "insert_plate2",
+  "insert_plate3",
+  "insert_lid0",
+  "insert_lid1",
+  "insert_lid2",
+  "insert_lid3",
+  "insert_deck0",
+  "insert_deck1",
+  "insert_deck2",
+  "insert_panel_r0",
+  "insert_panel_r1",
+  "insert_panel_l0",
+  "insert_panel_l1",
+  "insert_blade0",
+  "insert_blade1",
+  "bolt_plate0",
+  "bolt_plate1",
+  "bolt_plate2",
+  "bolt_plate3",
+  "bolt_lid0",
+  "bolt_lid1",
+  "bolt_lid2",
+  "bolt_lid3",
+  "bolt_deck0",
+  "bolt_deck1",
+  "bolt_deck2",
+  "bolt_panel_r0",
+  "bolt_panel_r1",
+  "bolt_panel_l0",
+  "bolt_panel_l1",
+  "bolt_blade0",
+  "bolt_blade1",
+  "bolt_servo0",
+  "bolt_servo1",
+  "bolt_gear"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    5.699999999999999,
+    19.05,
+    8.8
+   ],
+   "to": [
+    9.6,
+    36.5,
+    9.1
+   ]
+  },
+  "w_sw_esc": {
+   "from": [
+    17.6,
+    36.5,
+    9.1
+   ],
+   "to": [
+    -17.1,
+    -7.4,
+    21.8529
+   ]
+  },
+  "w_esc_mr": {
+   "from": [
+    -29.1,
+    24.6,
+    21.8529
+   ],
+   "to": [
+    2.9499999999999993,
+    0.7999999999999998,
+    9.0
+   ]
+  },
+  "w_esc_ml": {
+   "from": [
+    -29.1,
+    -7.4,
+    21.8529
+   ],
+   "to": [
+    -2.9499999999999993,
+    -5.200000000000002,
+    9.0
+   ]
+  },
+  "w_esc_servo": {
+   "from": [
+    -17.1,
+    24.6,
+    21.8529
+   ],
+   "to": [
+    -20.1,
+    9.0,
+    9.8029
+   ]
+  }
+ }
+}
