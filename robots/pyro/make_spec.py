@@ -7,11 +7,13 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import flames as F  # noqa: E402
 import pyro as K  # noqa: E402
 sys.path.append(str(HERE.parents[1]))
 from robot.specgen import buyer, connector, maker, shifted, tidy, write_spec  # noqa: E402
 
 BLACK, DARK, SILVER, CLEAR, BLUE, CREAM = "#24262a", "#1b1d20", "#b9bcc0", "#9fc4bb", "#1f45b5", "#d9cfae"
+PAINT = {"card": "#30383c", "crimson": "#b2344a", "orange": "#ea5a40", "yellow": "#dcc43a"}     # the flame cards, as in the photo
 SOURCE = {"robot": "Pyro", "source": "https://aws.fandom.com/wiki/Pyro (AWS 71 event photo in reference/, sizes solved in reference/MEASURED.md)"}
 SHOWS = "extrusion strokes and layer steps run across the whole {} guard's rail out to its tip"
 PRINTED = {f"guard_{k}": {"photo": "pyro.aws71.webp", "shows": SHOWS.format(side)} for k, side in (("r", "right"), ("l", "left"))}
@@ -21,6 +23,7 @@ MOTOR_URL = "https://palmbeachbots.com/products/repeat-2004-brushless-150g-fairy
 at = shifted((0, 0, -K.WHEEL_R))      # robot coordinates to spec coordinates (wheel centres at z = 0)
 made = maker("pyro.py", "part", "material", "process", "color", order="id kind material process color at rot shape *", at_as=at,
              rot_as=tidy)
+drawn = maker("flames.py", "part", "material", "process", "color", order="id kind material process color at rot shape *", at_as=at, rot_as=tidy)
 cots = buyer("at", "rot", at_as=at, rot_as=tidy)
 
 
@@ -63,6 +66,10 @@ def parts():
                      label="22 mm wheel, printed D-bore hub, cream dimpled silicone tyre"),
                 made(f"guard_{k}", "armor", f"guard_{k}", print_orientation="-x" if s > 0 else "+x", label="side guard with rail and wheel fender", **nylon),
                 made(f"fork_{k}", "fork", f"fork_{k}", print_orientation="+x", label="ground fork, replaceable", **nylon)]
+    for pid in F.PARTS:
+        pieces = len(F.build(pid).solids())
+        out.append(drawn(pid, "other", pid, "tape", "laser", PAINT[pid.split("_")[1]], retained="adhesive", label="painted flame card on the wedge",
+                         **({"solids": pieces, "solids_reason": "separate painted areas of one card, cut through by the fork"} if pieces > 1 else {})))
     return out
 
 
@@ -127,6 +134,7 @@ def connections():
          con("wesc", "lid", "interlock", "cage of ribs under the bolted lid holds the board on four sides and from above", **key),
          con("switch", "lid", "screw", "two M2 screws through the switch's ears into bosses under the lid")]
     c += [con(f"ins_{n}_{i}", n, "press_fit", "heat-set insert melted into the foot from below", interference_mm=0.1, **key) for n, foot in (("arm", K.FOOT_L), ("carrier", K.FOOT_R)) for i in range(len(foot["screws"]))]
+    c += [con(pid, "tub", "glue", "painted paper glued flat on the slope of the pod; decoration, carries no load") for pid in F.PARTS]
     for k in "rl":
         c += [con(f"ins_fork_{k}{i}", f"fork_{k}", "press_fit", "heat-set insert melted into the heel from below", interference_mm=0.1, **key) for i in range(len(K.FORK_SCREWS))]
         c += [con(f"ins_rail_{k}", "tub", "press_fit", "heat-set insert melted into the lug from above", interference_mm=0.1, **key),
