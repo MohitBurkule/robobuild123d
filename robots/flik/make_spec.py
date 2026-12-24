@@ -63,7 +63,7 @@ def build(tabs):
         w, m = f"wheel_{n}", f"motor_{n}"
         made(w, "wheel", "tpu", TYRE, "smooth black wheel, tyre and hub in one print", orient="+x" if s < 0 else "-x", rotates_with=w,
              joint=revolute([s * P.WHEEL_IN, P.AXLE_Y, 0], [s, 0, 0]))
-        bought(m, "motor", P.MOTOR, (s * P.MOTOR_CX, P.AXLE_Y, 0), (0, 0, 0 if s > 0 else 180), retained="interlock")
+        bought(m, "motor", P.MOTOR, (s * P.MOTOR_CX, P.AXLE_Y, 0), P.MOT.spec_rot(s), retained="interlock")
         join(m, w, "press_fit", "D-bore hub pressed on the 3 mm D-shaft: the flat carries the drive torque and the TPU grips the shaft",
              interference_mm=0.1, mechanical_key=True)
         join(m, "tub", "interlock", "gearbox sits in a printed cradle between the side wall, two notched ribs and an end stop; "
@@ -71,13 +71,13 @@ def build(tabs):
         overlap(m, w, 0.6, "D-bore pressed on the D-shaft")
 
     # ---- electronics
-    bought("servo", "servo", "servo_cs07", (P.SERVO_CX, P.SERVO_CY, P.SERVO_YZ[1]), (90, 0, -90), retained="interlock")
+    bought("servo", "servo", P.SERVO, (P.SERVO_CX, P.SERVO_CY, P.SERVO_YZ[1]), P.LIFT_SERVO.rot, retained="interlock")
     join("servo", "tub", "interlock", "both mounting ears drop into slotted printed posts that take the flip reaction; the screwed deck "
          "holds the servo down", mechanical_key=True)
     join("servo", "horn", "shaft", "horn hub on the servo output spline, held by the servo's own centre screw", mechanical_key=True)
-    bought("battery", "battery", "lipo_2s_180", P.BATTERY_AT, retained="velcro")
+    bought("battery", "battery", P.BATTERY, P.BATTERY_AT, retained="velcro")
     join("battery", "tub", "velcro", "pack sits between four corner rails on a velcro strip on the tub floor, a deck rib holds it down")
-    bought("esc", "esc", "bbb_malenki_nano", P.ESC_AT, retained="interlock")
+    bought("esc", "esc", P.ESC, P.ESC_AT, retained="interlock")
     join("esc", "tub", "interlock", "board drops between printed rails and a rib of the screwed deck keeps it down", mechanical_key=True)
     bought("switch", "switch", "switch_bbb_ant_rvrn2", P.SWITCH_AT, (0, 0, 90), tool_free=True, marked=True)
 
@@ -118,7 +118,7 @@ def build(tabs):
     # ---- wires
     cross = [[*rounded(p), P.LEAD_Z] for p in P.LEAD_CROSS]
     VIA = {"w_sw": [[*rounded(P.LEAD_LEFT), P.LEAD_Z], *cross[::-1]], "w_ml": cross[:3]}
-    for wid, a, b, awg, kind in (("w_bat", "battery.xt30", "switch.in", 24, "power"), ("w_sw", "switch.out", "esc.bat", 24, "power"),
+    for wid, a, b, awg, kind in (("w_bat", f"battery.{P.PACK.port}", "switch.in", 24, "power"), ("w_sw", "switch.out", "esc.bat", 24, "power"),
                                  ("w_mr", "esc.m1", "motor_r.terminals", 28, "motor"), ("w_ml", "esc.m2", "motor_l.terminals", 28, "motor"),
                                  ("w_servo", "esc.wpn", "servo.signal", 28, "signal")):
         wire(wid, a, b, awg, kind, via=VIA.get(wid))
@@ -135,6 +135,12 @@ def build(tabs):
     }, seats
 
 
-for file, tabs in (("spec.json", False), ("spec_tabs.json", True)):
-    spec, seats = build(tabs)
-    write_spec(HERE, spec, file, end="\n", holes=True, hole_fixes=seats)
+def spec():
+    """(spec, hole fixes) of the AWS 70 build."""
+    return build(tabs=False)
+
+
+if __name__ == "__main__":
+    for file, tabs in (("spec.json", False), ("spec_tabs.json", True)):
+        whole, seats = build(tabs)
+        write_spec(HERE, whole, file, end="\n", holes=True, hole_fixes=seats)

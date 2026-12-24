@@ -10,7 +10,7 @@ from robot.cad.parts_lib import catalog_size as size
 
 MOTOR_ID, SERVO_ID, BATTERY_ID = "bbb_n10_1000rpm", "servo_cs07", "lipo_2s_180"
 ESC_ID, SWITCH_ID, INSERT_ID = "malenki_nano", "switch_bbb_ant_rvrn2", "heatset_m2"
-BLACK, CLEAR, METAL, STEEL_C, FOAM = "#26282b", "#a9d3bd", "#b9b4a8", "#9a9da0", "#6a625b"
+BLACK, CLEAR, METAL, STEEL_C, FOAM = "#26282b", "#4fd68a", "#b9b4a8", "#9a9da0", "#6a625b"
 
 # ---------------------------------------------------------------------------------------- print and fit rules
 EPS = 0.05

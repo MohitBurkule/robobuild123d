@@ -11,6 +11,14 @@ from __future__ import annotations
 
 import math
 
+from robot.cad.chassis import Gearmotor, MotorSeat, Pack
+
+# --- Bought parts, by catalogue id; swap one here and the box, its lid and the spec follow (robot/cad/chassis)
+MOTOR = "n10_2200rpm_6v"
+BATTERY = "lipo_2s_180"
+RX = "malenki_nano"
+WESC = "bbb_ant_esc"
+
 LIMIT = 150.0                             # antweight rules: grams, and mm square
 FIT = 0.45                                # room round bought parts, per side (corner blends sit in it)
 SEAT = 0.2                                # and under them
@@ -37,19 +45,20 @@ FOOT_L, FOOT_FLAT, FOOT_W = 4.0, 1.5, 3.5
 
 # --- Drive: one N10 per rear wheel -----------------------------------------------------------------------------------
 WHEEL_R, WHEEL_X0, WHEEL_X1 = 15.7, 57.6, 65.3
-MOTOR_HALF_Y, MOTOR_HALF_Z, MOTOR_L = 5.0, 6.0, 10.55       # catalog n10_2200rpm_6v
-AXLE_Y = IN_REAR + FIT + MOTOR_HALF_Y
-MOTOR_X = IN_X - SEAT - MOTOR_L
-SHAFT_SLOT = 1.9
-MOTOR_RIB_T = 1.0
-MOTOR_RIB_X = (34.4, 53.4)                # floor ribs under its ends; boards and wires pass between them
-MOTOR_FRONT_Z, MOTOR_STOP_L = 17.0, 2.0   # front stops, one at each rib
-MOTOR_TAIL_T, MOTOR_TAIL_OPEN = 1.4, 2.6  # stops behind it, either side of its solder tabs
+MOT = Gearmotor.of(MOTOR, lying=False)    # stands on its narrow side
+AXLE_Y = IN_REAR + FIT + MOT.width / 2
+MOTOR_X = MotorSeat.x_at_wall(MOT, HALF_W, WALL, SEAT)
+SHAFT_GAP = 0.4                           # round the shaft where it leaves the wall
+MOTOR_RIB_T = 1.0                         # cheeks beside it
+MOTOR_TAIL_T = 1.4                        # stop behind it, clear of its terminals
+MOTOR_RIB_L = (2.4, 1.9)                  # saddles under its ends, tail and wall; boards and wires pass between them
+_STOP_X = MOTOR_X + MOT.tail - FIT - MOTOR_TAIL_T         # the tail saddle starts under the stop: a gap between them would be too narrow to round
+MOTOR_RIBS = ((_STOP_X, _STOP_X + MOTOR_RIB_L[0]), (IN_X - MOTOR_RIB_L[1], IN_X))
 RIM_R = 12.9                              # tyre seat on the hub
 LIP_R, LIP_T = 13.9, 0.9
 TREAD_H, TREAD_N, TREAD_ROOT, TREAD_TIP = 0.9, 40, 0.3, 0.2                # tooth half widths, share of the pitch
 RIM_T, WEB_T, HUB_BOSS_R = 1.8, 1.8, 3.6
-SHAFT_R, D_FLAT, SHAFT_END = 1.5, 1.0, MOTOR_X + 19.75
+SHAFT_END = MOTOR_X + MOT.tip + SEAT      # blind end of the D bore
 LENS_R, LENS_L, LENS_W, LENS_AT = 9.4, 13.0, 4.6, (80.0, 200.0, 320.0)      # three swept windows (photo)
 
 # --- Arm pivot, driven straight off the servo ------------------------------------------------------------------------
@@ -118,7 +127,7 @@ FORK_TIPS, FORK_TIP_R, FORK_CORNER_R = (0, 1), 0.4, 0.5
 BLOCK_X0, BLOCK_Y, BLOCK_Z = 40.9, (6.6, 16.0), 12.9
 
 # --- Lid -------------------------------------------------------------------------------------------------------------
-LID_SCREWS = [(-51.2, -4.0), (51.2, -4.0), (-30.6, -17.0), (-7.0, -41.4)]
+LID_SCREWS = [(-51.2, -4.0), (51.2, -4.0), (-30.6, -17.0), (-7.0, Y_REAR + 3.3)]
 LID_SLOT_X = (-5.6, 6.0)
 WINDOW_X, WINDOW_Y = (-4.6, 8.3), (-30.5, -14.0)
 TRI_ROWS = [(-5.9, -1), (-11.0, 1), (-18.6, -1), (-25.2, 1), (-32.2, -1), (-40.0, 1)]        # row y, apex direction
@@ -129,12 +138,12 @@ CLIP_X, CLIP_Y, CLIP_H, CLIP_HOLE = (-10.8, -6.9), (-9.6, -4.2), 6.4, 1.7
 MOTOR_PAD_X, MOTOR_PAD_Y = (36.0, 53.0), (-36.7, -35.5)     # rib on the gearmotor, between two rows of windows
 
 # --- Electronics -----------------------------------------------------------------------------------------------------
-BATTERY_HALF = (14.0, 9.0, 5.0)           # catalog lipo_2s_180
-BATTERY_AT = [22.4, IN_FRONT - FIT - BATTERY_HALF[0], Z_FLOOR + SEAT + BATTERY_HALF[2]]     # long side along y
-RX_HALF = (11.5, 8.0, 2.5)                # catalog malenki_nano, long side along y
-RX_AT = [-43.9, -19.3, Z_FLOOR + SEAT + RX_HALF[2]]
-ESC_HALF = (11.0, 5.5, 2.0)               # catalog bbb_ant_esc, long side along y
-ESC_AT = [41.7, -19.4, Z_FLOOR + SEAT + ESC_HALF[2]]
+# all three lie with their long side along y; `*_BOX` is where each one is
+BATTERY_YAW, RX_YAW, ESC_YAW = -90, 90, -90
+BATTERY_PACK = Pack.of(BATTERY, BATTERY_YAW)
+BATTERY_BOX = BATTERY_PACK.at(22.4, IN_FRONT - FIT - BATTERY_PACK.size[1] / 2, Z_FLOOR + SEAT)
+RX_BOX = Pack.of(RX, RX_YAW).at(-43.9, -19.3, Z_FLOOR + SEAT)
+ESC_BOX = Pack.of(WESC, ESC_YAW).at(41.7, -19.4, Z_FLOOR + SEAT)
 SWITCH_AT = [12.3, -34.4, Z_LID + 2.0]     # stands on the lid (photo)
 # ear hole pitch, ear underside and top above the switch origin, and how far each post reaches from it
 SWITCH_EAR, SWITCH_UNDER, SWITCH_TOP, SWITCH_POST = 7.5, 1.75, 2.25, (5.6, 10.3)
@@ -158,10 +167,13 @@ def at_head(radius, deg):
 # --- Wires -----------------------------------------------------------------------------------------------------------
 SWITCH_WIRE = {"external": True, "exposed_reason": "the last few millimetres run up through the lid to the switch pins, as on the real robot"}
 LEAD_BACK_Y = LOCK_Y - LOCK_EAR_R - 1.4   # behind the arm and its lock pin
-LEAD_VIA = [[30.0, -34.6, 7.0], [8.0, -34.6, 9.0], [3.0, -27.0, 16.0], [2.0, -23.5, Z_LID + 2.0], [0.4, -9.6, 41.0], [0.4, LEAD_BACK_Y, 56.0], [WM_X, LEAD_BACK_Y, LOCK_Z]]
+LEAD_REAR_Y = BATTERY_BOX.lo[1] - 4.75    # and round the fence behind the battery
+LEAD_VIA = [[30.0, LEAD_REAR_Y, 7.0], [8.0, LEAD_REAR_Y, 9.0], [3.0, -27.0, 16.0], [2.0, -23.5, Z_LID + 2.0], [0.4, -9.6, 41.0], [0.4, LEAD_BACK_Y, 56.0], [WM_X, LEAD_BACK_Y, LOCK_Z]]
 # inside runs, kept under the solid strips of the lid lattice
 ROW_GAP_Y, COL_GAP_X = -28.7, -25.6       # strip between two rows / two columns of windows
 SERVO_WIRE_VIA = [[-36.0, -8.45, 8.0], [COL_GAP_X, -8.45, 8.0], [COL_GAP_X, ROW_GAP_Y, 8.0], [-20.0, -31.3, 12.0]]
 MOTOR_L_VIA = [[-46.0, ROW_GAP_Y, 11.0], [-33.5, ROW_GAP_Y, 11.0]]
+BEHIND_WINDOW_Y = WINDOW_Y[0] - 2.0
+MOTOR_R_VIA = [[-9.0, BEHIND_WINDOW_Y, 9.7], [11.0, BEHIND_WINDOW_Y - 0.5, 14.0]]
 UNDER_ARM_Z, OVER_BATTERY_Z = 5.4, 15.4   # the signal lead dives under the arm hub, then climbs over the pack
 ESC_SIGNAL_VIA = [[-20.0, -8.2, UNDER_ARM_Z], [-8.0, -8.2, UNDER_ARM_Z], [3.0, -5.5, UNDER_ARM_Z], [11.7, -5.5, 6.0], [12.0, -2.6, OVER_BATTERY_Z], [33.0, -2.6, OVER_BATTERY_Z]]

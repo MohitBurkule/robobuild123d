@@ -9,6 +9,7 @@ from build123d import (
 from robot.cad.parts_lib import hull_yz, rod_x as cyl_x, rod_y as cyl_y, rod_z as cyl_z, side_profile as yz, total
 
 from robot.cad import rounding
+from robot.cad.chassis import Chassis, Lid, MotorSeat, Plan, Rails, ServoSeat, Shell, Stop
 from robot.cad.rounding import near
 
 from . import params as P
@@ -66,28 +67,50 @@ def _inside(n, x0, x1):
     return fillet(ends, P.EASE[0])
 
 
-def _plan(grow, z0, z1, y1=2 * P.THRU):
-    """The tub's stepped plan (narrow between the wheels), shrunk by `grow`."""
-    fx, rx = P.FRONT_X - grow, P.REAR_X - grow
-    return box(-fx, fx, P.STEP_Y + grow, y1, z0, z1) + box(-rx, rx, P.REAR_Y + grow, P.STEP_Y + grow + 1, z0, z1)
+def _plan(y1):
+    """The stepped plan of tub and deck, narrow between the wheels, up to y1."""
+    return Plan.tee(P.REAR_X, P.FRONT_X, P.REAR_Y, P.STEP_Y, y1, 0, 0, 0)
+
+
+def _chassis():
+    zs = P.SERVO_YZ[1]
+    motor = MotorSeat("motor", P.MOT, P.MOTOR_CX, P.AXLE_Y, 0, P.CRADLE_X, P.RIB, P.SNUG, P.SNUG, stop=Stop.behind(P.MOT, P.RIB, 0, P.SNUG),
+                      slot_gap=P.SLOT_GAP, grip=P.CHEEK_Z + P.MOTOR_HZ)
+    battery = P.PACK.at(*P.BATTERY_AT[:2], P.FLOOR_Z + P.SNUG)
+    board = P.BOARD.at(*P.ESC_AT[:2], P.FLOOR_Z + P.ESC_PAD)
+    slip = 2 * P.SNUG
+    return Chassis(
+        Shell(_plan(P.TOE_Y), P.WALL, P.TUB_Z0, P.FLOOR_Z, P.DECK_Z, corner_r=P.CORNER_R, notch_r=P.CORNER_R),
+        Lid(_plan(P.slope_at(P.DECK_TOP, -P.NOSE_N)[0]), P.DECK_Z, P.DECK_TOP), (motor,),
+        bays=(Rails("battery", battery, P.RIB, P.RAIL_H, slip, lap=P.CORNER),
+              Rails("receiver", board, P.RIB, P.ESC_RAIL_H, slip, P.ESC_SHARE),
+              ServoSeat("servo", P.LIFT_SERVO, (P.SERVO_CX, P.SERVO_CY, zs), (P.EAR_POST, P.EAR_POST), P.EAR_POST_Z - zs + P.SERVO_HZ,
+                        P.SNUG, P.SNUG, P.EAR_END)),
+        loose=P.PACK.leads("battery", battery))
+
+
+CHASSIS = _chassis()
+
+
+def _outside():
+    """The tub's block: sloped nose with a blunt toe and the recess for the arm."""
+    t = CHASSIS.shell.block() & _behind(-P.NOSE_N, -P.FRONT_X, P.FRONT_X, P.TUB_Z0, P.DECK_Z)
+    return t - _recess()
+
+
+def _room():
+    """What bounds the hollow behind the slopes of the nose."""
+    z1 = P.DECK_Z + 1
+    wide = _inside(-P.NOSE_N - P.WALL, P.RECESS_X + P.WALL, P.FRONT_X - P.BOSS_DEEP)     # thick cheeks hold the front side screws
+    bay = box(P.REAR_X, P.FRONT_X - P.WALL, -P.THRU, P.CHEEK_Y, P.FLOOR_Z, z1)
+    wide += fillet(bay.edges().filter_by(Axis.Z).group_by(Axis.Y)[-1].sort_by(Axis.X)[-1], P.CORNER_R)
+    mid = _inside(-P.RECESS_N - P.WALL, -P.RECESS_X - 2 * P.WALL - P.EASE[0], P.RECESS_X + 2 * P.WALL + P.EASE[0])
+    return mid + wide + mirror(wide, Plane.YZ)
 
 
 def tub():
-    z0, z1 = P.TUB_Z0, P.DECK_Z
-    t = _plan(0, z0, z1) & _behind(-P.NOSE_N, -P.FRONT_X, P.FRONT_X, z0, z1)
-    t &= box(-P.THRU, P.THRU, -P.THRU, P.TOE_Y, z0, z1)
-    t -= _recess()
-    cavity = _plan(P.WALL, P.FLOOR_Z, z1 + 1)
-    cavity = round_upright(cavity)
-    wide = _inside(-P.NOSE_N - P.WALL, P.RECESS_X + P.WALL, P.FRONT_X - P.BOSS_DEEP)     # thick cheeks hold the front side screws
-    bay = box(P.REAR_X, P.FRONT_X - P.WALL, -P.THRU, P.CHEEK_Y, P.FLOOR_Z, z1 + 1)
-    wide += fillet(bay.edges().filter_by(Axis.Z).group_by(Axis.Y)[-1].sort_by(Axis.X)[-1], P.CORNER_R)
-    mid = _inside(-P.RECESS_N - P.WALL, -P.RECESS_X - 2 * P.WALL - P.EASE[0], P.RECESS_X + 2 * P.WALL + P.EASE[0])
-    t -= cavity & (mid + wide + mirror(wide, Plane.YZ))
-    t += both(_motor_cradle)
-    t -= both(_shaft_slot)
-    t += _servo_posts() + _battery_rails() + _esc_rails()
-    return _tub_bosses(t)
+    adds = [*_bosses(), *_cradle_feet(), *_esc_pads()]
+    return ease(CHASSIS.tub(adds, _bores(), _outside(), _room()), P.EASE, near(_tub_loads(), P.EASE_REACH))
 
 
 def _recess():
@@ -95,20 +118,27 @@ def _recess():
     return slab(-P.THRU, P.LEG_END + 0.5, -P.RECESS_N, P.THRU, -P.RECESS_X, P.RECESS_X)
 
 
-def _tub_bosses(t):
-    z1, r, x_in = P.DECK_Z, P.POST_R, P.FRONT_X - P.WALL / 2
-    for x, y in P.DECK_SCREWS:                                   # posts for the deck screws, grown out of the nearest wall
-        post = cyl_z(r, z1 - P.POST_H, z1, x, y)
+def _bosses():
+    """Posts for the deck screws, grown out of the nearest wall, and bosses behind the side and rear screws."""
+    z1, r, x_in, out = P.DECK_Z, P.POST_R, P.FRONT_X - P.WALL / 2, []
+    for x, y in P.DECK_SCREWS:
+        out.append(cyl_z(r, z1 - P.POST_H, z1, x, y))
         side = 1 if x > 0 else -1
-        post += box(x - r, x + r, P.REAR_Y + P.WALL / 2, y, z1 - P.POST_H, z1) if not x else \
-            box(x, side * x_in, y - r, y + r, z1 - P.POST_H, z1)
-        t += post
-    t += both(lambda s: total(cyl_x(r, s * (P.FRONT_X - P.BOSS_DEEP), s * x_in, *yz_) for yz_ in P.SIDE_SCREWS[:1]))
-    t += both(lambda s: cyl_y(r, P.REAR_Y + P.WALL / 2, P.REAR_Y + P.REAR_BOSS, s * P.REAR_SCREW[0], P.REAR_SCREW[1]))
-    t -= total(cyl_z(P.INSERT_R, z1 - P.INSERT_BORE, P.THRU, x, y) for x, y in P.DECK_SCREWS)
-    t -= both(lambda s: total(cyl_x(P.INSERT_R, s * (P.FRONT_X - P.BOSS_DEEP - 1), s * P.THRU, *yz_) for yz_ in P.SIDE_SCREWS))
-    t -= both(lambda s: cyl_y(P.INSERT_R, -P.THRU, P.REAR_Y + P.REAR_BOSS + 1, s * P.REAR_SCREW[0], P.REAR_SCREW[1]))
-    return ease(t, P.EASE, near(_tub_loads(), P.EASE_REACH))
+        out.append(box(x - r, x + r, P.REAR_Y + P.WALL / 2, y, z1 - P.POST_H, z1) if not x else
+                   box(x, side * x_in, y - r, y + r, z1 - P.POST_H, z1))
+    for s in SIDES:
+        out.append(cyl_x(r, s * (P.FRONT_X - P.BOSS_DEEP), s * x_in, *P.SIDE_SCREWS[0]))
+        out.append(cyl_y(r, P.REAR_Y + P.WALL / 2, P.REAR_Y + P.REAR_BOSS, s * P.REAR_SCREW[0], P.REAR_SCREW[1]))
+    return out
+
+
+def _bores():
+    """Holes for the heat-set inserts."""
+    out = [cyl_z(P.INSERT_R, P.DECK_Z - P.INSERT_BORE, P.THRU, x, y) for x, y in P.DECK_SCREWS]
+    for s in SIDES:
+        out += [cyl_x(P.INSERT_R, s * (P.FRONT_X - P.BOSS_DEEP - 1), s * P.THRU, *yz_) for yz_ in P.SIDE_SCREWS]
+        out.append(cyl_y(P.INSERT_R, -P.THRU, P.REAR_Y + P.REAR_BOSS + 1, s * P.REAR_SCREW[0], P.REAR_SCREW[1]))
+    return out
 
 
 def _tub_loads():
@@ -123,74 +153,37 @@ def _tub_loads():
     return spots + [(s * x, y, z) for s in SIDES for x, y in corners]
 
 
-def _motor_cradle(s):
-    """Two notched cross ribs under the gearmotor and an end stop behind it; the side wall takes the gearbox face."""
-    ay, h, end = P.AXLE_Y, P.MOTOR_HY + P.SNUG, P.MOTOR_CX - P.MOTOR_HX - P.SNUG
-    y0 = P.REAR_Y + P.WALL / 2                                    # the ribs run into the rear wall
-    ribs = total(box(s * x, s * (x + P.RIB), y0, ay + h + P.RIB, P.FLOOR_Z, P.CHEEK_Z) for x in P.CRADLE_X)
-    ribs -= box(s * end, s * P.IN_X, ay - h, ay + h, -P.MOTOR_HZ, P.THRU)
-    return ribs + box(s * (end - P.RIB), s * end, ay - P.STOP_HY, ay + P.STOP_HY, P.FLOOR_Z, P.STOP_Z)
+def _cradle_feet():
+    """The motor's saddles run on into the rear wall."""
+    y1 = P.AXLE_Y - P.MOTOR_HY - P.SNUG
+    return [box(s * x0, s * x1, P.REAR_Y + P.WALL / 2, y1, P.FLOOR_Z - P.SNUG, P.CHEEK_Z) for x0, x1 in P.CRADLE_X for s in SIDES]
 
 
-def _shaft_slot(s):
-    x0, x1 = s * (P.IN_X - 0.5), s * (P.REAR_X + 1)
-    return box(x0, x1, P.AXLE_Y - P.SLOT_R, P.AXLE_Y + P.SLOT_R, 0, P.THRU) + cyl_x(P.SLOT_R, x0, x1, P.AXLE_Y, 0)
-
-
-def _servo_posts():
-    """A post at each end of the servo with a slot for its ear; the servo drops in from above, the deck holds it down."""
-    cy, z0 = P.SERVO_CY, P.SERVO_YZ[1] - P.SERVO_HZ - P.SNUG
-    x0, x1 = P.EAR_X[0] - P.SNUG, P.EAR_X[1] + P.SNUG
-    posts = both(lambda s: box(x0 - P.EAR_POST, x1 + P.EAR_POST, cy + s * (P.SERVO_HY + P.SNUG), cy + s * P.EAR_POST_Y,
-                               P.FLOOR_Z, P.EAR_POST_Z))
-    return posts - box(x0, x1, cy - P.EAR_HY - P.SNUG, cy + P.EAR_HY + P.SNUG, z0, P.THRU)
-
-
-def _frame(at, hx, hy, h):
-    """Rectangular ring of ribs round a pocket of half size hx x hy."""
-    x, y, _ = at
-    hx, hy = hx + P.SNUG * 2, hy + P.SNUG * 2
-    outer = box(x - hx - P.RIB, x + hx + P.RIB, y - hy - P.RIB, y + hy + P.RIB, P.FLOOR_Z, P.FLOOR_Z + h)
-    return outer - box(x - hx, x + hx, y - hy, y + hy, P.FLOOR_Z, P.THRU)
-
-
-def _battery_rails():
-    x, y, _ = P.BATTERY_AT
-    ring = _frame(P.BATTERY_AT, P.BATTERY_HX, P.BATTERY_HY, P.RAIL_H)
-    ring -= box(x - P.BATTERY_HX + P.CORNER, x + P.BATTERY_HX - P.CORNER, -P.THRU * 2, P.THRU, P.FLOOR_Z, P.THRU)
-    return ring - box(-P.THRU, P.THRU, y - P.BATTERY_HY + P.CORNER, y + P.BATTERY_HY - P.CORNER, P.FLOOR_Z, P.THRU)
-
-
-def _esc_rails():
+def _esc_pads():
     x, y, _ = P.ESC_AT
-    ring = _frame(P.ESC_AT, P.ESC_HX, P.ESC_HY, P.ESC_RAIL_H)
-    keep = box(x - P.ESC_RAIL, x + P.ESC_RAIL, -P.THRU * 2, P.THRU * 2, -P.THRU, P.THRU) + \
-        box(-P.THRU, P.THRU, y - P.ESC_RAIL, y + P.ESC_RAIL, -P.THRU, P.THRU)
-    pads = both(lambda s: box(x + s * P.ESC_RAIL, x + s * (P.ESC_RAIL + P.RIB), y - P.ESC_RAIL, y + P.ESC_RAIL, P.FLOOR_Z,
-                              P.FLOOR_Z + P.ESC_PAD))
-    return (ring & keep) + pads
+    return [box(x + s * P.ESC_RAIL, x + s * (P.ESC_RAIL + P.RIB), y - P.ESC_RAIL, y + P.ESC_RAIL, P.FLOOR_Z - P.SNUG, P.FLOOR_Z + P.ESC_PAD)
+            for s in SIDES]
 
 
 # ------------------------------------------------------------------------------------------------ deck
 def deck():
     z0, z1 = P.DECK_Z, P.DECK_TOP
-    d = _plan(0, z0, z1, P.slope_at(z1, -P.NOSE_N)[0])
-    d -= box(-P.RECESS_X, P.RECESS_X, P.slope_at(z1, -P.RECESS_N)[0], 2 * P.THRU, z0, z1)
-    d += both(lambda s: _lug(s, P.LUG_OUT) + _lug(s, P.LUG_IN))
-    d -= drill_x(P.M3_CLEAR_R, 0, P.HINGE_Z)
+    adds = [_lug(s, xs) for s in SIDES for xs in (P.LUG_OUT, P.LUG_IN)]
+    adds += [_motor_foot(1), _motor_foot(-1), _battery_foot(), _esc_foot()]
     x0, x1, y0, y1 = P.SLOT
-    d -= round_upright(box(x0, x1, y0, y1, z0 - 1, z1 + 1))
-    d += both(_motor_foot) + _battery_foot() + _esc_foot()
-    d -= total(cyl_z(P.M2_CLEAR_R, z0 - P.THRU, z1 + 1, x, y) for x, y in P.DECK_SCREWS)
+    cuts = [box(-P.RECESS_X, P.RECESS_X, P.slope_at(z1, -P.RECESS_N)[0], 2 * P.THRU, z0 - P.THRU, z1 + P.SNUG),
+            drill_x(P.M3_CLEAR_R, 0, P.HINGE_Z), round_upright(box(x0, x1, y0, y1, z0 - 1, z1 + 1))]
+    cuts += [cyl_z(P.M2_CLEAR_R, z0 - P.THRU, z1 + 1, x, y) for x, y in P.DECK_SCREWS]
     sx, sy, _ = P.SWITCH_AT
     off, hw, hl = P.SWITCH_LEVER
-    d -= round_upright(box(sx - hw, sx + hw, sy + off - hl, sy + off + hl, z0 - 1, z1 + 1), P.EASE[1])
-    d -= both(lambda s: cyl_z(P.M2_CLEAR_R, z0 - 1, z1 + 1, sx, sy + s * P.SWITCH_EAR))
+    cuts.append(round_upright(box(sx - hw, sx + hw, sy + off - hl, sy + off + hl, z0 - 1, z1 + 1), P.EASE[1]))
+    cuts += [cyl_z(P.M2_CLEAR_R, z0 - 1, z1 + 1, sx, sy + s * P.SWITCH_EAR) for s in SIDES]
+    d = CHASSIS.lid(adds, cuts)
     feet = [(s * x, y, z1) for s in SIDES for x in (*P.LUG_IN, *P.LUG_OUT) for y in P.LUG_FOOT_Y]
     ribs = [(s * P.MOTOR_FOOT_X, P.AXLE_Y, z0) for s in SIDES] + \
         [(P.ESC_FOOT_X, P.ESC_AT[1], z0), (P.BATTERY_AT[0] + P.BATTERY_HX - P.CORNER, P.BATTERY_AT[1], z0)]
     corners = [(s * x, y, z1) for s in SIDES for x, y in ((P.REAR_X, P.STEP_Y), (P.RECESS_X, P.slope_at(z1, -P.RECESS_N)[0]))]
-    return ease(d, P.EASE, near(feet + ribs + corners, P.EASE_REACH))
+    return ease(d, P.DECK_EASE, near(feet + ribs + corners, P.EASE_REACH))
 
 
 def _lug(s, xs):
