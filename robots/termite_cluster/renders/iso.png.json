@@ -1,6 +1,6 @@
 {
  "spec": "/home/user/robobuild123d/robots/termite_cluster/spec.json",
- "rendered_at": 1798064598.2818267,
+ "rendered_at": 1798111511.828988,
  "bodies": [
   "chassis",
   "lid",
@@ -9,6 +9,13 @@
   "battery",
   "rx_esc",
   "switch",
+  "sticker_white",
+  "sticker_yellow",
+  "sticker_black",
+  "sticker_steel",
+  "sticker_silver",
+  "label",
+  "label_text",
   "hub_rf",
   "wheel_rf",
   "motor_rf",
