@@ -54,6 +54,7 @@ COMB_T = 1.5            # polycarbonate sheet
 BLADE_T = 2.0           # polycarbonate sheet
 GAP = 0.3               # printed slip gap per side
 RUN = 1.0               # running clearance
+SNUG = 0.1
 STRIKE_DEG = 180.0      # arm travel, rest to strike
 
 # =============================================================================================== RELATIONS
@@ -96,7 +97,7 @@ TAP_D = 1.7
 
 # --- drive
 WHEEL_X = 32.1
-NECK_ROOM = 1.5                                             # motor face to wheel: end stop and running gap
+NECK_ROOM = 1.9                                             # motor face to wheel: end stop and running gap
 WHEEL_Y = -2.2
 AXLE_Z = WHEEL_D / 2
 MOTOR_FACE_X = WHEEL_X - WHEEL_W / 2 - NECK_ROOM
@@ -127,7 +128,8 @@ SERVO_X = SERVO_TOP_X - SERVO_H / 2
 SECTOR_X = (ARM_MID_X - ARM_X + 0.2, ARM_MID_X - POST_W / 2 - 0.5)
 
 # --- electronics
-BAT_X, BAT_Y = 16.7, WHEEL_Y + MOTOR_W / 2 + 0.9 + BAT_L / 2
+CRADLE_FRONT, CRADLE_RIB = 2.2, 1.0
+BAT_X, BAT_Y = 16.7, WHEEL_Y + MOTOR_W / 2 + GAP / 2 + CRADLE_RIB + SNUG + BAT_L / 2
 DECK_Z = max(AXLE_Z + MOTOR_H / 2, AXIS_Z + SERVO_W / 2) + 0.6        # inner deck clears motors and servo
 DECK_T = 1.5
 ESC_X, ESC_Y = -23.1, 8.6                                  # under the left hump, long side along Y
@@ -143,7 +145,7 @@ LEADS = {                                                   # way points; all go
     "w_esc_servo": ((-21.0, 22.0, UNDER_ESC), (-21.0, -8.7, UNDER_ESC), (-17.0, -11.0, 13.5), (-8.0, -10.0, 13.5), (-1.5, -5.5, 13.5),
                     (-1.5, 6.5, 14.2), (-8.0, 7.0, 14.6), (-16.0, 7.0, 14.6)),
 }
-DECK_SCREWS = ((12.4, -11.7), (-35.4, PANEL_SCREWS[0][0]), (32.6, PANEL_SCREWS[0][0]))
+DECK_SCREWS = ((12.4, -11.4), (-35.4, PANEL_SCREWS[0][0]), (32.6, PANEL_SCREWS[0][0]))
 
 # --- lid
 LID_REAR = (23.2, -13.2)                                    # rear lid screws
@@ -182,7 +184,6 @@ BIG_Z = 60.0
 FUSE = 0.5              # overlap that joins two features of one part
 CORNER_R = BEND_R + 0.1  # tub corner inside the folded side panel
 FIL = 1.1               # corner radius in load paths
-SNUG = 0.1
 PRESS = 0.05
 SHAFT_FIT, SHAFT_FLAT = 0.05, 0.5
 PIN_PLAY = 0.12
@@ -192,8 +193,7 @@ EAR_POST = SECTOR_X[0] - RUN / 2 - SERVO_X - EAR_X1
 EAR_POST_L = 4.6         # ear posts stand between the ears and the gear sector
 DRIVER_L = 16.0
 DRIVER_R = 1.35         # hole through the arm post for the driver of the servo's centre screw
-CRADLE_FRONT, CRADLE_RIB = 2.2, 0.7
-NECK_T = 0.7
+NECK_T = 1.0
 SADDLES = (1.5, 16.0)
 TAB_DROP = 1.5
 FENCE_T, FENCE_H = 1.2, 4.0

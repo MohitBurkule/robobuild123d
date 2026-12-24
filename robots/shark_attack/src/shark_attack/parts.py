@@ -136,12 +136,12 @@ def cradle():
     back, face = P.MOTOR_X - P.MOTOR_BACK - P.GAP, P.MOTOR_FACE_X
     y0, y1 = P.WHEEL_Y - P.MOTOR_W / 2 - P.GAP / 2, P.WHEEL_Y + P.MOTOR_W / 2 + P.GAP / 2
     end = face + P.SNUG + P.NECK_T
-    c = box(back - P.RIB / 2, end, y0 - P.RIB, y0, zb, zt)
+    c = box(back - P.CRADLE_RIB, end, y0 - P.RIB, y0, zb, zt)
     c += box(face - P.CRADLE_FRONT, end, y1, y1 + P.CRADLE_RIB, zb, zt)
     c += box(face + P.SNUG, end, y0 - P.FUSE, y1 + P.FUSE, zb, zt - P.SHAFT_D)
     for x in P.SADDLES:
         c += box(back + x, back + x + P.RIB, y0 - P.RIB / 2, y1, zb, zt - P.MOTOR_H / 2 - P.SNUG)
-    return c + box(back - P.RIB / 2, back, y0, y1, zb, zt - P.TAB_DROP)
+    return c + box(back - P.CRADLE_RIB, back, y0, y1, zb, zt - P.TAB_DROP)
 
 
 def servo_room():
@@ -154,8 +154,9 @@ def servo_room():
     room += box(x0, x1, y - ears - 2 * P.FIL, y + ears, P.FLOOR_Z, z + w + g)       # past the rounding at the rear post's foot
     # the front ear stands in a window of the nose wall, covered by the plate
     low, high = P.WINDOW_Z
-    window = slot((x0 + x1 + P.FIL) / 2, x1 + P.FIL - x0, high, P.FIL, low) & behind_nose(P.STACK - P.SNUG)
-    return room + bd.fillet(deep_end(window).edges(), P.FIL)
+    window = slot((x0 + x1) / 2, x1 - x0, high, P.FIL, low) & behind_nose(P.STACK - P.SNUG)
+    # the side along the ear post stays flush with it
+    return room + bd.fillet([e for e in deep_end(window).edges() if (e @ 0.5).X < x1 - P.SNUG], P.FIL)
 
 
 def battery_fence():
@@ -215,7 +216,9 @@ def tub():
     l, w = P.SW_L / 2 + P.SW_PLAY, P.SW_W / 2 + P.SNUG
     pocket = box(-l, l, -BIG, w, zf + P.SW_LIFT, BIG)        # open to the rear, front corners round
     pocket = bd.fillet(pocket.edges().filter_by(bd.Axis.Z).group_by(bd.Axis.Y)[-1], P.FIL)
-    pad = box(-l - 1, l + 1, -w - 1, w + 1, zf - P.FUSE, zf + P.SW_LIFT + 2) - pocket
+    u, v = P.SW_L / 2 - P.GAP + P.SW_END[0] / 2 + P.CRADLE_RIB, P.SW_END[1] / 2 + P.CRADLE_RIB        # a full wall around the slot's wide ends
+    rear = max(-v, P.BAT_Y + P.BAT_L / 2 + P.SNUG - P.SW_Y)         # clear of the pack
+    pad = box(-u, u, rear, v, zf - P.FUSE, zf + P.SW_LIFT + 2) - pocket
     opening = box(-P.SW_SLOT[0] / 2, P.SW_SLOT[0] / 2, -P.SW_SLOT[1] / 2, P.SW_SLOT[1] / 2, 0, zf + P.SW_LIFT + 1)
     ends = box(-P.SW_END[0] / 2, P.SW_END[0] / 2, -P.SW_END[1] / 2, P.SW_END[1] / 2, 0, zf + P.SW_LIFT + 1)
     ends = bd.fillet(ends.edges().filter_by(bd.Axis.Z), P.FIL)
@@ -226,7 +229,7 @@ def tub():
     t -= both(tang_pocket())
     # openings: wheels, servo and its gear sector
     half = P.WHEEL_W / 2 + P.RUN
-    well = box(P.WHEEL_X - half, P.WHEEL_X + half, P.WHEEL_Y - P.WELL, P.WHEEL_Y + P.WELL, 0, zf + P.FUSE)
+    well = box(P.MOTOR_FACE_X + P.SNUG + P.NECK_T, P.WHEEL_X + half, P.WHEEL_Y - P.WELL, P.WHEEL_Y + P.WELL, 0, zf + P.FUSE)
     t -= both(bd.fillet(well.edges().filter_by(bd.Axis.Z), P.FIL))
     x0, x1 = P.SECTOR_X[0] - P.RUN / 2, P.ARM_MID_X - P.POST_W / 2
     well = x_rod(x0, x1, (P.AXIS_Y, P.AXIS_Z), P.MODULE * (P.Z_SERVO / 2 + 1) + P.RUN) & box(-BIG, BIG, -BIG, BIG, zf, BIG)
@@ -254,7 +257,7 @@ def deck():
     rear = P.HUMP_Y[1] + P.HUMP_T + P.RUN / 2
     d = box(-reach, reach, rear, P.WHEEL_Y + half + P.DECK_PLAY, z0, z1)
     (x, y), (lx, ly), (rx, ry) = P.DECK_SCREWS
-    d += box(-P.CURTAIN_X - P.CURTAIN_T, x + r, y - r + P.FIL + P.GAP, rear + P.FUSE, z0, z1)         # hides the leads below the arm
+    d += box(-P.CURTAIN_X - P.CURTAIN_T, x + r, y - r + P.FIL, rear + P.FUSE, z0, z1)         # hides the leads below the arm
     # left: carries the ESC, with a wall towards the open side of the hump; right: covers the battery
     front = P.ESC_Y + P.ESC_L / 2 - P.DECK_PLAY
     inner = -(P.WHEEL_X - P.WHEEL_W / 2 - P.RUN)          # beside the wheel

@@ -9,6 +9,13 @@ Everything stated as fact is read from those photos. Anything inferred is marked
 
 Shark Attack is an **overhead hammer/axe robot** with a **fork front**: a blue printed body with **two raised hoods ("humps")** either side of a central channel, in which a **hammer arm** lies, hinged near the front and ending at the rear in an upright **"shark fin"**. When fired, the arm swings **up and forward over the hinge** to bring the fin down on an opponent held on the forks **(guess on the swing direction, high)**.
 
+> **Corrections after measuring the photos (these win over the text below).** The text below was written by eye before the cameras were solved (`reference/cameras.json`).
+> - Side panels, forks and fin (aws72, aws74) are **clear polycarbonate**, not green FR4. The green is the photo backdrop seen through them. No separate aluminium strip was found on their front edges: it is the lit edge of the sheet.
+> - The front plate is **101 mm wide at the bottom, 85 mm at the top**, and leans back 48 degrees from the floor. The body between the clear side panels is about 86 mm wide.
+> - The arm pivots at y = 26, z = 25. The fin's top is at **z = 40**, not 65 to 70. The humps are 33 mm high.
+> - aws72 looks at the robot from its **front left**, aws74 and aws76 from its **front right**. Left and right are swapped in the text below.
+> - Sizes used by the CAD are in `src/shark_attack/params.py`, marked PHOTO where a photo gave them.
+
 ---
 
 ## 0. Coordinate system and naming
