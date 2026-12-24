@@ -105,7 +105,7 @@ def middle():
     for gap in P.MID_DOORS:
         web -= door(*gap)
     y0, y1 = P.MID_BOSS
-    boss = prism_x([(y0, P.beam_top(y0) - P.MID_DEPTH), (y0, P.beam_top(y0)), (y1, P.beam_top(y1)), (y1, max(P.beam_top(y1) - P.MID_DEPTH, P.DECK_Z))], -P.MID_X, P.MID_X)
+    boss = prism_x([(y0, P.beam_top(y0) - P.MID_DEPTH), (y0, P.beam_top(y0)), (y1, P.beam_top(y1)), (y1, max(P.beam_top(y1) - P.MID_DEPTH, P.DECK_Z - P.BITE))], -P.MID_X, P.MID_X)
     post = box(-P.TAB_X, P.TAB_X, P.POST_Y0, P.YOKE_Y1, P.DECK_Z - P.BITE, P.YOKE_Z)
     legs = both(box(P.YOKE_X0, P.YOKE_X1, P.POST_Y0, P.YOKE_Y1, P.DECK_Z - P.BITE, P.YOKE_Z))
     tie = box(-P.YOKE_X1, P.YOKE_X1, P.YOKE_Y1 - P.RIB, P.YOKE_Y1, P.DECK_Z - P.BITE, P.YOKE_WEB_Z)
@@ -206,7 +206,9 @@ def loaded(p):
     clear_of_parts = p.Y > P.PLATE_Y0 or abs(p.X) > P.BEAM_X1 + P.BITE or p.Z > P.BEAM_Z0 - P.BEAM_CAP - ROOF
     in_switch_box = abs(p.X - P.SW_X) < P.SW_W and abs(p.Y - P.SW_Y) < P.SW_L
     in_bay = abs(p.X) < P.BEAM_X0 + P.BITE and p.Y < P.BAT_Y1 + P.POST_T and p.Z < P.DECK_Z + P.BITE
-    return clear_of_parts and not in_switch_box and not in_bay and p.Y < P.PLATE_Y1 + 2 * P.FIT
+    # a fillet here would run on along the whole beam, under battery and board
+    beside_parts = abs(abs(p.X) - P.BEAM_X0) < P.BITE and p.Z < P.DECK_Z + P.BITE
+    return clear_of_parts and not in_switch_box and not in_bay and not beside_parts and p.Y < P.PLATE_Y1 + 2 * P.FIT
 
 
 def eased(solid, where=None):
