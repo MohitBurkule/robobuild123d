@@ -4,7 +4,7 @@ import math
 import build123d as bd
 
 from robot.cad.parts_lib import (
-    BlindBore, both, Fence, rod_along as rod, side_profile as prism, span as box, SwitchSeat, x_rod,
+    BlindBore, both, Fence, rod_along as rod, span as box, SwitchSeat, x_rod,
 )
 
 from . import params as P
@@ -15,6 +15,14 @@ UP = (bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)
 
 
 # ------------------------------------------------------------------------------------------------------- helpers
+def prism(yz, x0, x1):
+    """Solid between x0 and x1 with the given (y, z) outline.
+
+    Not parts_lib.side_profile: that one numbers its edges in another order, and `soften` then rounds the arm differently."""
+    face = bd.make_face(bd.Polyline(*[(0, y, z) for y, z in yz], close=True))
+    return bd.Pos(x0, 0, 0) * bd.extrude(face, amount=x1 - x0, dir=(1, 0, 0))
+
+
 def bore(at, direction, depth=P.INSERT_L + P.SCREW_ROOM):
     """Insert bore, its blind end rounded so that it is no notch."""
     return BlindBore(P.BORE_D / 2, depth, P.FIL).at(at, direction)
