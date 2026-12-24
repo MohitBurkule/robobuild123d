@@ -1,5 +1,5 @@
 {
- "name": "ablation",
+ "name": "ablation_aws76",
  "profile": "aws2025",
  "robot_type": "vertical_spinner",
  "locomotion": "roller",
@@ -145,7 +145,7 @@
     ],
     "min": -152.0,
     "max": 0,
-    "default": -60.0
+    "default": -65.0
    },
    "sharp_corners_ok": "Corners are the tongue pocket and the gear flanks; the carbon tongue carries the bending past them"
   },
@@ -200,7 +200,7 @@
     ],
     "min": 0,
     "max": 152.0,
-    "default": 60.0
+    "default": 65.0
    }
   },
   {
@@ -479,7 +479,7 @@
    "kind": "belt",
    "material": "rubber",
    "process": "cots",
-   "color": "#2f8f4a",
+   "color": "#1b1d1c",
    "label": "O-ring drive to the front wheel",
    "shape": {
     "type": "model",
@@ -528,7 +528,7 @@
    "material": "nylon",
    "process": "fdm",
    "color": "#f1f2ee",
-   "label": "Eye badge inlaid in the wedge face",
+   "label": "White of the eye sticker, inlaid in the wedge face",
    "shape": {
     "type": "model",
     "file": "src/build_ablation.py",
@@ -538,14 +538,34 @@
     }
    },
    "print_orientation": "-y",
-   "fused_with": "wedge_r"
+   "fused_with": "wedge_r",
+   "volume_mm3": 24.8
+  },
+  {
+   "id": "rim_r",
+   "kind": "other",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#f1f2ee",
+   "label": "White rim of the eye sticker, inlaid in the wedge face",
+   "shape": {
+    "type": "model",
+    "file": "src/build_ablation.py",
+    "params": {
+     "part": "rim_r",
+     "build": "aws76"
+    }
+   },
+   "print_orientation": "-y",
+   "fused_with": "wedge_r",
+   "volume_mm3": 24.7
   },
   {
    "id": "fork_ro",
    "kind": "fork",
    "material": "nylon",
    "process": "fdm",
-   "color": "#26292a",
+   "color": "#1b1d1c",
    "label": "Fork with barbed ground tip",
    "shape": {
     "type": "model",
@@ -792,7 +812,7 @@
    "kind": "belt",
    "material": "rubber",
    "process": "cots",
-   "color": "#2f8f4a",
+   "color": "#1b1d1c",
    "label": "O-ring drive to the front wheel",
    "shape": {
     "type": "model",
@@ -841,7 +861,7 @@
    "material": "nylon",
    "process": "fdm",
    "color": "#f1f2ee",
-   "label": "Eye badge inlaid in the wedge face",
+   "label": "White of the eye sticker, inlaid in the wedge face",
    "shape": {
     "type": "model",
     "file": "src/build_ablation.py",
@@ -851,14 +871,34 @@
     }
    },
    "print_orientation": "-y",
-   "fused_with": "wedge_l"
+   "fused_with": "wedge_l",
+   "volume_mm3": 24.8
+  },
+  {
+   "id": "rim_l",
+   "kind": "other",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#f1f2ee",
+   "label": "White rim of the eye sticker, inlaid in the wedge face",
+   "shape": {
+    "type": "model",
+    "file": "src/build_ablation.py",
+    "params": {
+     "part": "rim_l",
+     "build": "aws76"
+    }
+   },
+   "print_orientation": "-y",
+   "fused_with": "wedge_l",
+   "volume_mm3": 24.7
   },
   {
    "id": "fork_lo",
    "kind": "fork",
    "material": "nylon",
    "process": "fdm",
-   "color": "#26292a",
+   "color": "#1b1d1c",
    "label": "Fork with barbed ground tip",
    "shape": {
     "type": "model",
@@ -1636,7 +1676,7 @@
    "id": "s_fork_ro",
    "designation": "M2x10",
    "at": [
-    56.15,
+    54.45,
     33.6,
     4.6
    ],
@@ -1827,7 +1867,7 @@
    "id": "s_fork_lo",
    "designation": "M2x10",
    "at": [
-    -56.15,
+    -54.45,
     33.6,
     4.6
    ],
@@ -1941,8 +1981,8 @@
    "designation": "M2x4",
    "at": [
     4.3,
-    -19.2189,
-    73.4797
+    -15.2672,
+    75.029
    ],
    "dir": [
     -1.0,
@@ -1976,8 +2016,8 @@
    "designation": "M2x4",
    "at": [
     4.3,
-    -22.4009,
-    78.991
+    -17.9567,
+    80.7968
    ],
    "dir": [
     -1.0,
@@ -2011,8 +2051,8 @@
    "designation": "M2x4",
    "at": [
     4.3,
-    -27.9122,
-    75.8091
+    -23.7244,
+    78.1072
    ],
    "dir": [
     -1.0,
@@ -2046,8 +2086,8 @@
    "designation": "M2x4",
    "at": [
     4.3,
-    -24.7302,
-    70.2977
+    -21.0349,
+    72.3395
    ],
    "dir": [
     -1.0,
@@ -2081,8 +2121,8 @@
    "designation": "M2x5",
    "at": [
     4.3,
-    -8.1748,
-    45.4532
+    -6.7078,
+    46.1467
    ],
    "dir": [
     -1.0,
@@ -2119,8 +2159,8 @@
    "designation": "M2x5",
    "at": [
     4.3,
-    -5.563,
-    40.4996
+    -4.5377,
+    40.9842
    ],
    "dir": [
     -1.0,
@@ -2157,8 +2197,8 @@
    "designation": "M2x3",
    "at": [
     -11.1,
-    -21.1024,
-    73.9844
+    -17.0996,
+    75.696
    ],
    "dir": [
     1.0,
@@ -2193,8 +2233,8 @@
    "designation": "M2x3",
    "at": [
     -11.1,
-    -22.9056,
-    77.1075
+    -18.6237,
+    78.9644
    ],
    "dir": [
     1.0,
@@ -2229,8 +2269,8 @@
    "designation": "M2x3",
    "at": [
     -11.1,
-    -26.0287,
-    75.3044
+    -21.892,
+    77.4403
    ],
    "dir": [
     1.0,
@@ -2265,8 +2305,8 @@
    "designation": "M2x3",
    "at": [
     -11.1,
-    -24.2255,
-    72.1813
+    -20.368,
+    74.1719
    ],
    "dir": [
     1.0,
@@ -2301,8 +2341,8 @@
    "designation": "M2x6",
    "at": [
     -1.8,
-    -9.2698,
-    70.8139
+    -5.5884,
+    71.5062
    ],
    "dir": [
     -1.0,
@@ -2337,8 +2377,8 @@
    "designation": "M2x6",
    "at": [
     -1.8,
-    -19.735,
-    88.9401
+    -14.4339,
+    90.4756
    ],
    "dir": [
     -1.0,
@@ -2373,8 +2413,8 @@
    "designation": "M2x6",
    "at": [
     -1.8,
-    -37.8613,
-    78.4749
+    -33.4033,
+    81.63
    ],
    "dir": [
     -1.0,
@@ -2409,8 +2449,8 @@
    "designation": "M2x6",
    "at": [
     -1.8,
-    -27.3961,
-    60.3487
+    -24.5577,
+    62.6607
    ],
    "dir": [
     -1.0,
@@ -2757,7 +2797,7 @@
    "slack_mm": 8,
    "via": [
     [
-     4.5,
+     5.2,
      17.5,
      16.5
     ],
@@ -2787,7 +2827,7 @@
      16.5
     ],
     [
-     4.5,
+     5.2,
      17.5,
      16.5
     ],
@@ -2929,28 +2969,28 @@
     ],
     [
      1.2999999999999998,
-     2.2111779465727626,
-     45.68030126292514
+     5.471066017765549,
+     46.31292521927351
     ],
     [
      1.2999999999999998,
-     -2.4526884568261504,
-     54.52611101507598
+     1.5959101532445192,
+     55.53155673515852
     ],
     [
      1.2999999999999998,
-     -7.1165548602250635,
-     63.37192076722682
+     -2.279245711276511,
+     64.75018825104353
     ],
     [
      1.2999999999999998,
-     -14.371737837495004,
-     68.99085905655502
+     -10.829713360931954,
+     70.13483912144972
     ],
     [
      1.2999999999999998,
-     -16.370186204095997,
-     66.56781998381845
+     -13.031738798240928,
+     67.89519669565435
     ]
    ],
    "rotor_ok": "Taped along the arm with a service loop at the pivot; passes behind the disc, on the motor-plate side",

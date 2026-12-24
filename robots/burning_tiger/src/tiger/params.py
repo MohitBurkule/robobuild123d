@@ -142,6 +142,12 @@ LUG_REACH = 6.5
 FORK_ROUNDS, FORK_ROUND = ((18.9, -11.9), (37.0, -13.0), (12.6, -9.5)), 0.6
 RAMP_REAR_CUT, RAMP_RIB_X = 1.6, 45.2
 
+# ---- clear tape on the ramps and the scoop (both photos)
+TAPE_T, TAPE_IN = 0.1, 0.6           # thickness, bare edge round it
+TAPE_SHARE = 0.7                     # upper part of the ramp, where the tape has lifted and looks pale
+RAMP_SLOPE = atan2(RAMP_TOP[1] - GROUND - 2 * FIT - RAMP_LIP, RAMP_TOE - RAMP_TOP[0])
+SCOOP_TAPE_HX, SCOOP_TAPE_D = 12.0, (STRIP_L + 2.0, SCOOP_LEN - 3.0)     # half width; from, to down the scoop slope
+
 # ---- arm, link, horn
 RAIL_SIDE = [(-79.5, 14.0), (-77.4, 23.6), (-75.0, 25.6), (-69.6, 25.7), (-56.0, 14.2), (3.0, 16.4), (7.6, 14.0), (17.4, 7.2),
              (17.4, -4.6), (13.4, -6.0), (13.4, 6.2), (6.4, 9.6), (3.0, 9.0), (-57.0, 7.7), (-70.0, 8.6)]
