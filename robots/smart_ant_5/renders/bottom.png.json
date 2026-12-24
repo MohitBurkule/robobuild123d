@@ -1,0 +1,127 @@
+{
+ "spec": "/home/user/robobuild123d/robots/smart_ant_5/spec.json",
+ "rendered_at": 1798080601.253919,
+ "bodies": [
+  "body",
+  "door",
+  "strip",
+  "sheet",
+  "hinge_pin",
+  "ins_lip0",
+  "ins_lip1",
+  "ins_lip2",
+  "ins_lip3",
+  "servo",
+  "servo_strap",
+  "battery_strap",
+  "ins_servo_rear",
+  "ins_servo_front",
+  "ins_battery_rear",
+  "ins_battery_front",
+  "horn",
+  "link",
+  "horn_pin",
+  "door_pin",
+  "battery",
+  "esc",
+  "switch",
+  "ins_sw_a",
+  "ins_sw_b",
+  "base",
+  "brass",
+  "ins_base_r0",
+  "ins_base_l0",
+  "ins_base_r1",
+  "ins_base_l1",
+  "ins_base_r2",
+  "ins_base_l2",
+  "motor_r",
+  "hub_r",
+  "tyre_r",
+  "motor_l",
+  "hub_l",
+  "tyre_l",
+  "name_r",
+  "name_l",
+  "number_r",
+  "number_l",
+  "s_lip0",
+  "s_lip1",
+  "s_lip2",
+  "s_lip3",
+  "s_servo_rear",
+  "s_servo_front",
+  "s_battery_rear",
+  "s_battery_front",
+  "s_sw_a",
+  "s_sw_b",
+  "s_base_r0",
+  "s_base_l0",
+  "s_base_r1",
+  "s_base_l1",
+  "s_base_r2",
+  "s_base_l2"
+ ],
+ "wires": {
+  "w_bat": {
+   "from": [
+    -33.5,
+    22.9589,
+    16.9361
+   ],
+   "to": [
+    -28.0,
+    11.6,
+    12.95
+   ]
+  },
+  "w_sw": {
+   "from": [
+    -25.0,
+    11.6,
+    12.95
+   ],
+   "to": [
+    5.0,
+    12.8,
+    4.75
+   ]
+  },
+  "w_mr": {
+   "from": [
+    37.0,
+    24.8,
+    4.75
+   ],
+   "to": [
+    13.8,
+    3.0,
+    14.08
+   ]
+  },
+  "w_ml": {
+   "from": [
+    5.0,
+    24.8,
+    4.75
+   ],
+   "to": [
+    -13.8,
+    -3.0000000000000018,
+    14.08
+   ]
+  },
+  "w_servo": {
+   "from": [
+    37.0,
+    12.8,
+    4.75
+   ],
+   "to": [
+    27.45,
+    31.618088309928844,
+    14.852255753310807
+   ]
+  }
+ }
+}
