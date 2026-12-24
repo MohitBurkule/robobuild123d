@@ -154,7 +154,7 @@ def wires():
             w("w_rx_l", "rx.m2", "drive_l.terminals", "motor", 26, connector="2 mm bullet"),
             w("w_rx_r", "rx.m1", "drive_r.terminals", "motor", 26, [(11.4, -20, 12), (3, -36, 14.4)], connector="2 mm bullet"),
             w("w_rx_wesc", "rx.wpn", "wesc.rx", "signal", 30, [(27.4, -10, 7), (27.4, -27, 7)]),
-            w("w_wesc_wm", "wesc.motor", "weapon_motor_stator.phases", "motor", 22, [(10.6, lane, low), (-9, lane, low), (-14.9, -13, low), (-15.2, -4, 7.5), (-15.2, -1.5, 9.5)], connector="2 mm bullet")]
+            w("w_wesc_wm", "wesc.motor", "weapon_motor_stator.phases", "motor", 22, [(10.6, lane, low), (-9, lane, low), (-22, -15.8, low), (-15.6, -13.5, low), (-15.2, -4, 7.5), (-15.2, -1.5, 9.5)], connector="2 mm bullet")]
 
 
 def way_out(ids, reason, *moves):
