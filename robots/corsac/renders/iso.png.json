@@ -1,11 +1,15 @@
 {
- "spec": "/home/user/robobuild123d/robots/corsac/spec.json",
- "rendered_at": 1798101717.873068,
+ "spec": "/home/user/wt-e/robots/corsac/spec.json",
+ "rendered_at": 1798115942.0039709,
  "bodies": [
   "tub",
   "lid",
   "arm",
   "face",
+  "print_white",
+  "print_cream",
+  "print_grey",
+  "print_ink",
   "hinge_pin",
   "side_rod",
   "cap_r",

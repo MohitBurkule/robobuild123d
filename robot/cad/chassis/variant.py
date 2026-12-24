@@ -19,7 +19,7 @@ from pathlib import Path
 from robot import params_override
 from robot.specgen import write_spec
 
-GENERATORS = ("make_spec.py", "src/build_*.py")
+GENERATORS = ("make_spec.py", "src/build*.py")
 SPEC_CALLS = ("spec", "make_spec")
 VARIANT = "spec.variant.json"            # the photo checks take it for spec.json (robot/checks/photobuild.py)
 

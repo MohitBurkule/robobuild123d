@@ -1,11 +1,13 @@
 """Ant Ratchet manufactured parts. Static parts and the lifter are built in the robot frame at rest; wheels and tyres
 in their axle frame (origin at the wheel centre, axis X). One side is modelled, the other mirrored across YZ."""
 import math
+from functools import partial
 
 import build123d as bd
 
 from robot.cad.parts_lib import both, mirrored as mirror_x, rod_x as xcyl, single as one, span as box
 
+from . import artwork
 from .params import *  # noqa: F401,F403
 
 EPS = 0.5       # cut overshoot
@@ -299,7 +301,7 @@ def lifter():
 
 
 def lifter_plate():
-    """Clear PC face with the art print behind it; its free lower edge is bent flatter and is the lip."""
+    """Clear PC face on the art print; its free lower edge is bent flatter and is the lip."""
     y1, z1 = slope_pt(BEND_S)
     tip = (y1 + LIP_LEN * LIP_C, z1 - LIP_LEN * LIP_S)
     half = PLATE_T * math.tan(math.radians((SLOPE - LIP_DEG) / 2))
@@ -311,7 +313,14 @@ def lifter_plate():
         p = p.fillet(r, [edge])
     for at in plate_screws():
         p -= drill(at, PLATE_IN, CLEAR_D / 2, -2 * PLATE_T, PLATE_T)
-    return one(p)
+    return one(bd.Pos(0, ART_T * SL_S, ART_T * SL_C) * p)
+
+
+def art(ink):
+    """All areas of one colour of the print, flat: X as on the robot, Y down the slope from the nose, Z out of the plate."""
+    areas = artwork.areas(LIFTER_X - ART_SIDE, ART_TOP, BACK_LEN)[ink]
+    holes = [bd.Pos(s * PLATE_SCREW_X, v) * bd.Cylinder(CLEAR_D / 2, 1) for s in (1, -1) for v in PLATE_SCREW_S]
+    return bd.Compound([s for a in areas for s in (bd.extrude(artwork.face(a), ART_T, dir=(0, 0, 1)) - holes).solids()])
 
 
 def pivot_pin():
@@ -392,7 +401,7 @@ PARTS = {
     "anchor_hub": anchor_hub, "guard_l": guard, "guard_r": lambda: mirror_x(guard()), "skid_l": skid,
     "skid_r": lambda: mirror_x(skid()), "whub_l": wheel_hub, "whub_r": lambda: mirror_x(wheel_hub()),
     "wheel_l": tyre, "wheel_r": lambda: mirror_x(tyre()),
-}
+} | {f"art_{ink}": partial(art, ink) for ink in artwork.INKS}
 
 
 def build(part="chassis"):

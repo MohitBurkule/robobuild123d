@@ -61,5 +61,10 @@ BOLT_YS = (16.2, 26.2)
 BOLT_LEN = 12
 NUT_T = 1.6
 NOTCH_W = 4.0                      # slot in the plate's top edge that the blade passes through
-HORN = [(BLOCK_Y0 - 2, SLOT_Z), (BLOCK_Y0 - 2, FLOOR + 32.0), (44.0, FLOOR + 42.5), (38.0, FLOOR + 27.0), (33.8, SLOT_Z)]   # (y, z)
-HORN_R = 1.0
+# (y, z): a beak. Its top edge rises a little from the block to a tip far ahead of the plate, a hollow front edge runs back to a narrow foot
+# in the plate's slot. Measured in the plane of the blade through both cameras (tip 19 to 27 mm over the axles, 45 to 54 mm forward).
+HORN_FOOT = (33.8, SLOT_Z)
+HORN_BACK = [(BLOCK_Y0 - 2, SLOT_Z), (BLOCK_Y0 - 2, FLOOR + 30.0)]
+HORN_TIP = [(48.0, FLOOR + 34.5), (48.0, FLOOR + 32.8)]
+HORN_HOLLOW = [(41.0, FLOOR + 29.5), (35.6, FLOOR + 26.0), (33.8, FLOOR + 23.6)]
+HORN_R = 0.7

@@ -45,14 +45,14 @@ def wells():
     return front + rear + hollow
 
 
-def seat(gap=0.0):
-    s = C.lid_seat(P, gap)
+def ears(gap=0.0):
+    """The lid's ear on each side and, with no gap, its seat in the tub."""
     r = P.EAR_R + gap
     mid = (P.LID_Z + P.TOP) / 2
     ear = bd.Pos(P.EAR_X, P.MID_Y, mid) * bd.Cylinder(r, P.SKIN) + box(P.BAY_X, P.EAR_X, P.MID_Y - r, P.MID_Y + r, P.LID_Z, P.TOP)
     rim = [e for e in ear.edges() if e.bounding_box().max.Z < mid and e.bounding_box().max.X > P.EAR_X - P.RUN]
     ear = bd.fillet(rim, P.EAR_ROUND[gap < 0])
-    return s + both(ear)
+    return both(ear)
 
 
 def blade_slot(x):
@@ -61,25 +61,36 @@ def blade_slot(x):
     return bd.chamfer([e for e in s.edges() if e.center().Z > -BIG and e.center().Y < BIG], P.SLOT_BEVEL)
 
 
-def tub():
+CHASSIS = C.chassis(P)
+
+
+def outside():
+    """The tub's outside: wheel wells, and a sloped nose that is hollow but for a block round each blade."""
     frame = box(-P.WELL_IN, P.WELL_IN, P.FRAME_YR, P.NOSE, P.BOTTOM, P.TOP)
     pods = both(box(P.WELL_IN, P.HALF_W, P.TAIL_Y, P.NOSE, P.BOTTOM, P.TOP))
     body = (frame + pods) & slab_x(P.SIDE_PROFILE, -BIG, BIG)
     body -= both(wells())
     low = P.BOTTOM + P.SKIN
-    body -= box(-P.BAY_X, P.BAY_X, P.BAY_YR, P.BAY_YF, low, BIG)
     cavity = box(-P.BAY_X, P.BAY_X, P.BAY_YF - 1, P.NOSE, low, P.LID_Z) & behind_slope(P.NOSE_SKIN, -P.BAY_X, P.BAY_X)
     body -= bd.fillet([e for e in cavity.edges() if e.center().Y > P.BAY_YF - 1 + P.RUN / 100 and e.center().Z < P.LID_Z], P.ROUND)
     blocks = [box(x - P.BLOCK_W / 2, x + P.BLOCK_W / 2, P.BAY_YF, P.NOSE, low - 1, P.LID_Z + 1) & behind_slope(P.NOSE_SKIN / 2, -BIG, BIG, P.BLOCK_DEEP)
               for x in P.FORK_XS]
-    for r in [*blocks, *C.tub_ribs(P)]:
-        body += r
-    for y in (P.WHEEL_YF, P.WHEEL_YR):
-        body -= both(C.axle_slot(P, y))
-    for x in P.FORK_XS:
-        body -= blade_slot(x)
-    body -= seat()
-    body = C.switch_mount(P, body)
+    for b in blocks:
+        body += b
+    return body
+
+
+def ribs():
+    """Walls that close the motor pockets along y, as the bay is longer than its motors, and the screw posts in the webs."""
+    base = P.BOTTOM + P.SKIN / 2
+    x0, h = P.MOTOR_X - P.MOTOR_TAIL - P.LID_GAP - P.RIB, P.LID_Z - base
+    walls = [both(box(x0, P.BAY_X + P.RIB / 2, y0, y1, base, P.BAT_WALL_TOP)) for y0, y1 in P.MOTOR_WALLS]
+    return walls + [bd.Pos(x, y, base + h / 2) * bd.Cylinder(P.POST_R, h) for x, y in P.POSTS]
+
+
+def tub():
+    cuts = [C.lead_gap(P), ears(), *(blade_slot(x) for x in P.FORK_XS)]
+    body = C.switch_mount(P, CHASSIS.tub(ribs(), cuts, outside()))
     # blade pin: pressed in the blocks, slides in from the right
     body -= rod_x(P.PIN_BORE / 2, -P.PIN_X - P.LID_GAP, P.PIN_X - P.PIN_ENTRY, P.HINGE_Y, P.HINGE_Z)
     body -= bore_end((0, P.HINGE_Y, P.HINGE_Z), (-1, 0, 0), P.PIN_X + P.LID_GAP, P.PIN_BORE / 2)
@@ -88,10 +99,7 @@ def tub():
 
 
 def lid():
-    s = seat(-P.LID_GAP)
-    for r in C.lid_ribs(P):
-        s += r
-    return one(cut_holes("lid", s))
+    return one(cut_holes("lid", CHASSIS.lid([*C.radio_ribs(P), ears(-P.LID_GAP)])))
 
 
 # ---------------------------------------------------------------- red plate (flat frame: x, s, outward)
