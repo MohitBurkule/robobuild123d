@@ -32,7 +32,7 @@ BOX_HW, BOX_Y0, BOX_Y1 = 34.0, -35.6, 54.2
 BELLY_Z, LID_TOP, LID_T = 3.0, 26.7, 1.0
 RIM_Z = LID_TOP - LID_T
 DECK_Z = BELLY_Z + FLOOR_T
-BOX_R, LID_R = 1.5, 2.0
+LID_R = 2.0
 LID_X, LID_YR, LID_YF = 30.7, -31.0, 47.2                       # five lid screws: four corners and the middle of the rear
 FRONT_TOP = 21.4                                                # the front wall stops below the lid, the pack shows in the gap
 NOSE_R = 6.0                                                    # its lower edge is rounded like a beam
@@ -40,12 +40,12 @@ NOSE_R = 6.0                                                    # its lower edge
 # ---------------------------------------------------------------------------------------- scoop (PHOTO)
 SCOOP_T, SCOOP_HW = 2.0, 50.8
 SCOOP_RIDE = 0.3                                                # its lower edge clears the floor
-SCOOP_TOP, SCOOP_TIP = (59.2, 24.8), (82.4, SCOOP_RIDE + 0.72 * SCOOP_T)       # (y, z) of the outer face
+SCOOP_TOP, SCOOP_TIP = (59.9, 24.8), (83.1, SCOOP_RIDE + 0.72 * SCOOP_T)       # (y, z) of the outer face
 SCOOP_S = (0.18, 0.57)                                          # screws, as a share of the way down
 LUG_X0, LUG_X1 = 25.6, BOX_HW                                   # printed lugs that carry it
 FLAP_SPLAY = 18.0                                               # the side flaps stand this far off square
 FLAP_BACK = 20.0                                                # floor length of a flap
-FLAP_TOP = 4.0                                                  # back edge starts this far below the top corner
+FLAP_TOP = 5.0                                                  # back edge starts this far below the top corner
 FLAP_HEEL, FLAP_KNEE = (0.85, 0.3), (0.75, 9.0)                 # lower rear corner (share of the length, lift) and knee of the back edge
 FLAP_LIFT, FLAP_R, FLAP_NECK = 3.0, 2.0, 0.1
 TOE_X, TOE_Z = 43.5, 10.0                           # foot of the lug runs outwards behind the sheet and carries its corner
@@ -70,7 +70,6 @@ PEG_R, PEG_RND, PEG_T, PEG_W = 10.6, 1.6, 1.0, 3.0              # ring of three 
 SHAFT_R, FLAT_Z = 1.5, 1.0                                      # CAT: D shaft of the gearmotor
 AXLE_D, AXLE_L, AXLE_BORE = 3.0, 16.0, 0.3                      # front wheels turn on a fixed M3 screw
 SEAT_X, SEAT_R = 42.2, 1.1                                      # floor of the open middle: head of the axle screw, end of the motor shaft
-AXLE_HEAD_R = 2.85
 RING_R, RING_GAP = 2.4, 0.08                                    # the boss of a free wheel runs on this small end against the box
 
 # ---------------------------------------------------------------------------------------- motors
@@ -91,7 +90,6 @@ CLAMP_T, CLAMP_W, CLAMP_END = 2.4, 12.0, 3.0
 M2_CLEAR, M2_HEAD, M2_K = 2.4, 3.5, 1.3
 INSERT_R, INSERT_L, INSERT_BOSS = 1.45, 3.0, 3.0
 POST_Z = MOTOR_TOP + MOTOR_GAP
-M2_L = 6
 
 # ---------------------------------------------------------------------------------------- rear cap with its two ears (PHOTO)
 CAP_AIR = (0.5, 0.75)                                           # more room at the gearbox, so that the roof's corners can be round
@@ -108,7 +106,7 @@ ESC_L, ESC_W, ESC_H = size(ESC_ID)
 BAT_X, BAT_Y = 0.0, BOX_Y1 - WALL - SNUG - BAT_W / 2             # against the front wall
 BAT_SHELF, STOP_L = 9.4, 6.0                                                # pack stands high, right under the lid as in the photo
 BAT_Z = BAT_SHELF + BAT_H / 2
-SW_FLANGE_L, SW_FLANGE_W, SW_FLANGE_T, SW_FLANGE_Z = 20.0, 5.8, 0.5, 1.75   # CAT
+SW_FLANGE_L, SW_FLANGE_T, SW_FLANGE_Z = 20.0, 0.5, 1.75   # CAT
 SW_HOLE, SW_LEVER = 7.5, 5.45                                   # CAT
 SW_SEAT = BELLY_Z + 0.5 + SW_LEVER - SW_FLANGE_Z - SW_FLANGE_T  # the lever tip stays inside the belly
 SW_Z = SW_SEAT + SW_FLANGE_Z + SW_FLANGE_T
@@ -121,6 +119,7 @@ ESC_STOP = 5.0
 # ---------------------------------------------------------------------------------------- name label (PHOTO)
 LABEL_SIZE, LABEL_AT, LABEL_TURN, LABEL_T = (50.0, 21.0), (0.0, 9.8), 2.0, 0.2
 LETTER_H, LETTER_T, LINE_GAP = 9.0, 0.1, 9.5
+NIB_R = 0.15                                                    # the marker rounds the inside corners of its strokes
 WORDS = ("BLUE", "TERROR")
 
 # ---------------------------------------------------------------------------------------- blocks of the box

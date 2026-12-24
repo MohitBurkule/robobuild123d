@@ -1,0 +1,139 @@
+{
+ "spec": "/home/user/robobuild123d/robots/blue_terror/spec.json",
+ "rendered_at": 1798078196.9841013,
+ "bodies": [
+  "tub",
+  "lid",
+  "ins_lid_rr",
+  "ins_lid_rl",
+  "ins_lid_rm",
+  "ins_lid_fr",
+  "ins_lid_fl",
+  "scoop",
+  "ins_scoop_r0",
+  "ins_scoop_r1",
+  "ins_scoop_l0",
+  "ins_scoop_l1",
+  "clamp",
+  "cap",
+  "ins_clamp_0",
+  "ins_clamp_1",
+  "ins_cap_0",
+  "ins_cap_1",
+  "hub_fr",
+  "wheel_fr",
+  "hub_mr",
+  "wheel_mr",
+  "motor_mr",
+  "hub_rr",
+  "wheel_rr",
+  "motor_rr",
+  "hub_fl",
+  "wheel_fl",
+  "hub_ml",
+  "wheel_ml",
+  "motor_ml",
+  "hub_rl",
+  "wheel_rl",
+  "motor_rl",
+  "battery",
+  "pad",
+  "rx_esc",
+  "switch",
+  "ins_switch_0",
+  "ins_switch_1",
+  "label",
+  "ink",
+  "scr_lid_rr",
+  "scr_lid_rl",
+  "scr_lid_rm",
+  "scr_lid_fr",
+  "scr_lid_fl",
+  "scr_scoop_r0",
+  "scr_scoop_r1",
+  "scr_scoop_l0",
+  "scr_scoop_l1",
+  "scr_clamp_0",
+  "scr_clamp_1",
+  "scr_cap_0",
+  "scr_cap_1",
+  "axle_r",
+  "axle_l",
+  "scr_switch_0",
+  "scr_switch_1"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    -1.3471114790620886e-15,
+    32.25,
+    14.9
+   ],
+   "to": [
+    -19.0,
+    18.6,
+    14.45
+   ]
+  },
+  "w_sw_esc": {
+   "from": [
+    -16.0,
+    18.6,
+    14.45
+   ],
+   "to": [
+    1.5,
+    14.600000000000001,
+    7.15
+   ]
+  },
+  "w_mr": {
+   "from": [
+    24.5,
+    22.6,
+    7.15
+   ],
+   "to": [
+    11.049999999999999,
+    0.0,
+    16.4
+   ]
+  },
+  "w_rr": {
+   "from": [
+    24.5,
+    22.6,
+    7.15
+   ],
+   "to": [
+    11.049999999999999,
+    -42.2,
+    16.4
+   ]
+  },
+  "w_ml": {
+   "from": [
+    1.5,
+    22.6,
+    7.15
+   ],
+   "to": [
+    -11.049999999999999,
+    -1.2797559051089842e-15,
+    16.4
+   ]
+  },
+  "w_rl": {
+   "from": [
+    1.5,
+    22.6,
+    7.15
+   ],
+   "to": [
+    -11.049999999999999,
+    -42.2,
+    16.4
+   ]
+  }
+ }
+}

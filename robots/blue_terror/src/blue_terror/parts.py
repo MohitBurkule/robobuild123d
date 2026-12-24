@@ -383,10 +383,20 @@ def label():
     return one(on_lid(bd.Rectangle(*P.LABEL_SIZE), P.LID_TOP, P.LABEL_T))
 
 
+def marker(letter):
+    """The letter with its inside corners rounded by the pen's nib."""
+    def inside(v):
+        dot = bd.Pos(*v) * bd.Circle(P.EPS)
+        return sum(f.area for f in (dot & letter).faces()) > dot.area / 2 + P.EPS * dot.area
+    corners = [v for v in letter.vertices() if inside(v)]
+    return letter.fillet_2d(P.NIB_R, corners) if corners else letter
+
+
 def ink():
-    """The hand-written name on the tape, read from behind the robot: ten separate letters."""
+    """The hand-written name on the tape, read from in front of the robot: ten separate letters."""
     lines = [bd.Pos(0, s * P.LINE_GAP / 2) * bd.Text(w, P.LETTER_H) for s, w in zip((1, -1), P.WORDS)]
-    return on_lid(bd.Sketch() + lines, P.LID_TOP + P.LABEL_T, P.LETTER_T)
+    letters = bd.Sketch() + [marker(f) for line in lines for f in line.faces()]
+    return on_lid(bd.Rot(0, 0, 180) * letters, P.LID_TOP + P.LABEL_T, P.LETTER_T)
 
 
 RIGHT = {"hub_drive": lambda: hub(True), "hub_free": lambda: hub(False), "tyre": tyre}
