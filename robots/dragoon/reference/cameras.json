@@ -1,0 +1,6 @@
+{
+ "about": "Perspective cameras solved from hand-picked corner points shared by the photos (robot frame: +x right, +y forward, +z up, floor z = 0, mm). Azimuth is measured from +x towards +y about the robot origin.",
+ "dragoon.aws72.webp": {"focal_px": 3347, "position_mm": [-154, 245, 252], "azimuth_deg": 122, "elevation_deg": 41, "worst_residual_px": 38, "confidence": "fair"},
+ "dragoon.aws74.webp": {"focal_px": 2794, "position_mm": [-163, 244, 154], "azimuth_deg": 124, "elevation_deg": 28, "worst_residual_px": 25, "confidence": "fair"},
+ "dragoon.aws76.webp": {"focal_px": 2542, "position_mm": [325, -84, 208], "azimuth_deg": -15, "elevation_deg": 32, "confidence": "low, few shared points: the pods and weapon differ from the other two photos"}
+}

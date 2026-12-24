@@ -1,0 +1,1897 @@
+{
+ "name": "Wendsleydale",
+ "profile": "aws2025",
+ "robot_type": "lifter",
+ "locomotion": "roller",
+ "generator": "make_spec.py",
+ "reference_copy": {
+  "robot": "Wendsleydale",
+  "source": "AWS wiki photos, AWS 63, 65 and 68 (robots/wendsleydale/REFERENCE.md)"
+ },
+ "electronics": {
+  "failsafe": true,
+  "weapon_remote_disable": true,
+  "radio": "2.4 GHz",
+  "cells": 2
+ },
+ "reference": [
+  {
+   "image": "reference/wendsleydale.aws65.webp",
+   "mask": "reference/wendsleydale.aws65_mask.png",
+   "view": "iso",
+   "approximate": true
+  },
+  {
+   "image": "reference/wendsleydale.aws68.webp",
+   "mask": "reference/wendsleydale.aws68_mask.png",
+   "view": "iso",
+   "approximate": true
+  }
+ ],
+ "parts": [
+  {
+   "id": "chassis",
+   "kind": "structure",
+   "material": "petg",
+   "process": "fdm",
+   "color": "#1f57b8",
+   "shape": {
+    "type": "model",
+    "file": "src/build_wendsleydale.py",
+    "params": {
+     "part": "chassis"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "label": "blue printed tub: rear housing with two ears, motor pockets, two bays",
+   "print_orientation": "+z"
+  },
+  {
+   "id": "flipper",
+   "kind": "weapon",
+   "material": "petg",
+   "process": "fdm",
+   "color": "#1f57b8",
+   "shape": {
+    "type": "model",
+    "file": "src/build_wendsleydale.py",
+    "params": {
+     "part": "flipper"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "label": "blue flipper: hump over the servo, arm and full-width front plate in one",
+   "print_orientation": "-z",
+   "rotates_with": "flipper",
+   "weapon": {
+    "kind": "lifter",
+    "motor": "servo"
+   },
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     0.0,
+     -34.0,
+     23.6
+    ],
+    "min": 0.0,
+    "max": 48.0,
+    "default": 0.0
+   }
+  },
+  {
+   "id": "horn",
+   "kind": "other",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#e8e8e8",
+   "shape": {
+    "type": "model",
+    "file": "src/build_wendsleydale.py",
+    "params": {
+     "part": "horn"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "label": "servo horn keyed into the flipper's right cheek",
+   "parent": "flipper",
+   "print_orientation": "+x",
+   "rotates_with": "flipper"
+  },
+  {
+   "id": "lid_r",
+   "kind": "armor",
+   "material": "petg",
+   "process": "fdm",
+   "color": "#1f57b8",
+   "shape": {
+    "type": "model",
+    "file": "src/build_wendsleydale.py",
+    "params": {
+     "part": "lid_r"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "label": "blue bay lid (r)",
+   "print_orientation": "-z"
+  },
+  {
+   "id": "pad_r",
+   "kind": "other",
+   "material": "tpu",
+   "process": "fdm",
+   "color": "#f28a1e",
+   "shape": {
+    "type": "model",
+    "file": "src/build_wendsleydale.py",
+    "params": {
+     "part": "pad_r"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "label": "orange wear pad on the lid front (r)",
+   "print_orientation": "+z"
+  },
+  {
+   "id": "side_plate_r",
+   "kind": "armor",
+   "material": "pc",
+   "process": "laser",
+   "color": "#c9d6de",
+   "shape": {
+    "type": "model",
+    "file": "src/build_wendsleydale.py",
+    "params": {
+     "part": "side_plate_r"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "label": "clear polycarbonate wedge side plate (r)"
+  },
+  {
+   "id": "guard_r",
+   "kind": "other",
+   "material": "petg",
+   "process": "fdm",
+   "color": "#f28a1e",
+   "shape": {
+    "type": "model",
+    "file": "src/build_wendsleydale.py",
+    "params": {
+     "part": "guard_r"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "label": "orange curved strip clamping the side plate by the hub (r)",
+   "print_orientation": "+x"
+  },
+  {
+   "id": "fender_r",
+   "kind": "other",
+   "material": "petg",
+   "process": "fdm",
+   "color": "#f28a1e",
+   "shape": {
+    "type": "model",
+    "file": "src/build_wendsleydale.py",
+    "params": {
+     "part": "fender_r"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "label": "orange wheel fender (r)",
+   "print_orientation": "+x"
+  },
+  {
+   "id": "hinge_pin_r",
+   "kind": "pin",
+   "material": "steel",
+   "process": "cots",
+   "color": "#b8bec4",
+   "shape": {
+    "type": "model",
+    "file": "src/build_wendsleydale.py",
+    "params": {
+     "part": "hinge_pin_r"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "label": "3 mm steel hinge pin (r)",
+   "stock": "3 mm dowel pin x 10"
+  },
+  {
+   "id": "hub_r",
+   "kind": "other",
+   "material": "petg",
+   "process": "fdm",
+   "color": "#3f7fd6",
+   "shape": {
+    "type": "model",
+    "file": "src/build_wendsleydale.py",
+    "params": {
+     "part": "hub_r"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "label": "blue cup hub over the gearbox (r)",
+   "print_orientation": "+x",
+   "rotates_with": "wheel_r",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     0.0,
+     -34.0,
+     13.5
+    ],
+    "min": 0.0,
+    "max": 360.0,
+    "default": 0.0
+   }
+  },
+  {
+   "id": "tyre_r",
+   "kind": "wheel",
+   "material": "rubber",
+   "process": "cots",
+   "color": "#1b1b1b",
+   "shape": {
+    "type": "model",
+    "file": "src/build_wendsleydale.py",
+    "params": {
+     "part": "tyre_r"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "label": "grooved black tyre (r)",
+   "parent": "hub_r",
+   "tyre_of": "hub_r",
+   "rotates_with": "wheel_r",
+   "stock": "27 x 12.5 mm rubber tyre, 19.8 mm seat"
+  },
+  {
+   "id": "motor_r",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    24.4,
+    -34.0,
+    13.5
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "motor_clamp_r",
+   "kind": "structure",
+   "material": "petg",
+   "process": "fdm",
+   "color": "#1f57b8",
+   "shape": {
+    "type": "model",
+    "file": "src/build_wendsleydale.py",
+    "params": {
+     "part": "motor_clamp_r"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "label": "belly plate that clamps the gearmotor in its pocket (r)",
+   "print_orientation": "-z"
+  },
+  {
+   "id": "lid_l",
+   "kind": "armor",
+   "material": "petg",
+   "process": "fdm",
+   "color": "#1f57b8",
+   "shape": {
+    "type": "model",
+    "file": "src/build_wendsleydale.py",
+    "params": {
+     "part": "lid_l"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "label": "blue bay lid (l)",
+   "print_orientation": "-z"
+  },
+  {
+   "id": "pad_l",
+   "kind": "other",
+   "material": "tpu",
+   "process": "fdm",
+   "color": "#f28a1e",
+   "shape": {
+    "type": "model",
+    "file": "src/build_wendsleydale.py",
+    "params": {
+     "part": "pad_l"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "label": "orange wear pad on the lid front (l)",
+   "print_orientation": "+z"
+  },
+  {
+   "id": "side_plate_l",
+   "kind": "armor",
+   "material": "pc",
+   "process": "laser",
+   "color": "#c9d6de",
+   "shape": {
+    "type": "model",
+    "file": "src/build_wendsleydale.py",
+    "params": {
+     "part": "side_plate_l"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "label": "clear polycarbonate wedge side plate (l)"
+  },
+  {
+   "id": "guard_l",
+   "kind": "other",
+   "material": "petg",
+   "process": "fdm",
+   "color": "#f28a1e",
+   "shape": {
+    "type": "model",
+    "file": "src/build_wendsleydale.py",
+    "params": {
+     "part": "guard_l"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "label": "orange curved strip clamping the side plate by the hub (l)",
+   "print_orientation": "+x"
+  },
+  {
+   "id": "fender_l",
+   "kind": "other",
+   "material": "petg",
+   "process": "fdm",
+   "color": "#f28a1e",
+   "shape": {
+    "type": "model",
+    "file": "src/build_wendsleydale.py",
+    "params": {
+     "part": "fender_l"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "label": "orange wheel fender (l)",
+   "print_orientation": "+x"
+  },
+  {
+   "id": "hinge_pin_l",
+   "kind": "pin",
+   "material": "steel",
+   "process": "cots",
+   "color": "#b8bec4",
+   "shape": {
+    "type": "model",
+    "file": "src/build_wendsleydale.py",
+    "params": {
+     "part": "hinge_pin_l"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "label": "3 mm steel hinge pin (l)",
+   "stock": "3 mm dowel pin x 10"
+  },
+  {
+   "id": "hub_l",
+   "kind": "other",
+   "material": "petg",
+   "process": "fdm",
+   "color": "#3f7fd6",
+   "shape": {
+    "type": "model",
+    "file": "src/build_wendsleydale.py",
+    "params": {
+     "part": "hub_l"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "label": "blue cup hub over the gearbox (l)",
+   "print_orientation": "+x",
+   "rotates_with": "wheel_l",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     0.0,
+     -34.0,
+     13.5
+    ],
+    "min": 0.0,
+    "max": 360.0,
+    "default": 0.0
+   }
+  },
+  {
+   "id": "tyre_l",
+   "kind": "wheel",
+   "material": "rubber",
+   "process": "cots",
+   "color": "#1b1b1b",
+   "shape": {
+    "type": "model",
+    "file": "src/build_wendsleydale.py",
+    "params": {
+     "part": "tyre_l"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "label": "grooved black tyre (l)",
+   "parent": "hub_l",
+   "tyre_of": "hub_l",
+   "rotates_with": "wheel_l",
+   "stock": "27 x 12.5 mm rubber tyre, 19.8 mm seat"
+  },
+  {
+   "id": "motor_l",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    -24.4,
+    -34.0,
+    13.5
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    180.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "motor_clamp_l",
+   "kind": "structure",
+   "material": "petg",
+   "process": "fdm",
+   "color": "#1f57b8",
+   "shape": {
+    "type": "model",
+    "file": "src/build_wendsleydale.py",
+    "params": {
+     "part": "motor_clamp_l"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "label": "belly plate that clamps the gearmotor in its pocket (l)",
+   "print_orientation": "-z"
+  },
+  {
+   "id": "servo",
+   "kind": "servo",
+   "catalog": "servo_cs07",
+   "at": [
+    -0.5,
+    -28.5,
+    23.6
+   ],
+   "rot": [
+    90.0,
+    0.0,
+    90.0
+   ],
+   "exposed": true,
+   "exposed_reason": "AWS 65 shows the servo through the open rear window of the housing; the replica keeps it"
+  },
+  {
+   "id": "battery",
+   "kind": "battery",
+   "catalog": "lipo_2s_180",
+   "at": [
+    -34.98,
+    2.52,
+    8.65
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    -90.0
+   ],
+   "retained": "pocket"
+  },
+  {
+   "id": "esc",
+   "kind": "esc",
+   "catalog": "bbb_malenki_nano",
+   "at": [
+    33.8,
+    6.5,
+    4.9
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    90.0
+   ],
+   "retained": "tape"
+  },
+  {
+   "id": "switch",
+   "kind": "switch",
+   "catalog": "switch_bbb_ant_rvrn2",
+   "at": [
+    31.4,
+    1.1155,
+    19.109
+   ],
+   "rot": [
+    -12.0115,
+    0.0,
+    0.0
+   ],
+   "retained": "press_fit",
+   "tool_free": true,
+   "marked": true,
+   "off_dir": [
+    -1,
+    0,
+    0
+   ]
+  }
+ ],
+ "fasteners": [
+  {
+   "id": "s_lid_r0",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    28.6,
+    -14.9,
+    26.8617
+   ],
+   "dir": [
+    -0.0,
+    -0.2081,
+    -0.9781
+   ],
+   "through": [
+    "lid_r"
+   ],
+   "threads_into": "chassis",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 4.4,
+    "cbore_depth": 0.0,
+    "grip": 2.0,
+    "tap_d": 1.6,
+    "thread_depth": 6.0
+   }
+  },
+  {
+   "id": "s_lid_r1",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    37.2,
+    -14.9,
+    26.8617
+   ],
+   "dir": [
+    -0.0,
+    -0.2081,
+    -0.9781
+   ],
+   "through": [
+    "lid_r"
+   ],
+   "threads_into": "chassis",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 4.4,
+    "cbore_depth": 0.0,
+    "grip": 2.0,
+    "tap_d": 1.6,
+    "thread_depth": 6.0
+   }
+  },
+  {
+   "id": "s_lid_r2",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    20.5,
+    22.8,
+    15.9528
+   ],
+   "dir": [
+    -0.0,
+    -0.5036,
+    -0.8639
+   ],
+   "through": [
+    "lid_r"
+   ],
+   "threads_into": "chassis",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 4.4,
+    "cbore_depth": 0.0,
+    "grip": 2.0,
+    "tap_d": 1.6,
+    "thread_depth": 6.0
+   }
+  },
+  {
+   "id": "s_lid_r3",
+   "designation": "M2x10",
+   "material": "steel",
+   "at": [
+    20.5,
+    32.5095,
+    13.3019
+   ],
+   "dir": [
+    -0.0,
+    -0.5036,
+    -0.8639
+   ],
+   "through": [
+    "pad_r",
+    "lid_r"
+   ],
+   "threads_into": "chassis",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 10.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 4.4,
+    "cbore_depth": 0.0,
+    "grip": 4.6,
+    "tap_d": 1.6,
+    "thread_depth": 5.4
+   }
+  },
+  {
+   "id": "s_lid_r4",
+   "designation": "M2x10",
+   "material": "steel",
+   "at": [
+    32.5,
+    32.5095,
+    13.3019
+   ],
+   "dir": [
+    -0.0,
+    -0.5036,
+    -0.8639
+   ],
+   "through": [
+    "pad_r",
+    "lid_r"
+   ],
+   "threads_into": "chassis",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 10.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 4.4,
+    "cbore_depth": 0.0,
+    "grip": 4.6,
+    "tap_d": 1.6,
+    "thread_depth": 5.4
+   }
+  },
+  {
+   "id": "s_side_r0",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    47.5,
+    33.2,
+    5.4
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "side_plate_r"
+   ],
+   "threads_into": "chassis",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 4.4,
+    "cbore_depth": 0.0,
+    "grip": 1.5,
+    "tap_d": 1.6,
+    "thread_depth": 6.5
+   }
+  },
+  {
+   "id": "s_guard_r0",
+   "designation": "M2x10",
+   "material": "steel",
+   "at": [
+    50.3,
+    -14.9,
+    21.2169
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "guard_r",
+    "side_plate_r"
+   ],
+   "threads_into": "chassis",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 10.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 4.4,
+    "cbore_depth": 0.0,
+    "grip": 4.3,
+    "tap_d": 1.6,
+    "thread_depth": 5.7
+   }
+  },
+  {
+   "id": "s_guard_r1",
+   "designation": "M2x10",
+   "material": "steel",
+   "at": [
+    50.3,
+    -14.9,
+    5.7831
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "guard_r",
+    "side_plate_r"
+   ],
+   "threads_into": "chassis",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 10.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 4.4,
+    "cbore_depth": 0.0,
+    "grip": 4.3,
+    "tap_d": 1.6,
+    "thread_depth": 5.7
+   }
+  },
+  {
+   "id": "s_fender_r0",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    47.5,
+    -39.2533,
+    29.668
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "side_plate_r"
+   ],
+   "threads_into": "fender_r",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 4.4,
+    "cbore_depth": 0.0,
+    "grip": 1.5,
+    "tap_d": 1.6,
+    "thread_depth": 6.5
+   }
+  },
+  {
+   "id": "s_clamp_r0",
+   "designation": "M2x12",
+   "material": "steel",
+   "at": [
+    21.5,
+    -41.9,
+    5.6
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "motor_clamp_r"
+   ],
+   "threads_into": "chassis",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 12.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 5.6,
+    "cbore_depth": 3.6,
+    "grip": 6.5,
+    "tap_d": 1.6,
+    "thread_depth": 9.1
+   }
+  },
+  {
+   "id": "s_clamp_r1",
+   "designation": "M2x12",
+   "material": "steel",
+   "at": [
+    21.5,
+    -26.1,
+    5.6
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "motor_clamp_r"
+   ],
+   "threads_into": "chassis",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 12.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 5.6,
+    "cbore_depth": 3.6,
+    "grip": 6.5,
+    "tap_d": 1.6,
+    "thread_depth": 9.1
+   }
+  },
+  {
+   "id": "s_lid_l0",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    -28.6,
+    -14.9,
+    26.8617
+   ],
+   "dir": [
+    -0.0,
+    -0.2081,
+    -0.9781
+   ],
+   "through": [
+    "lid_l"
+   ],
+   "threads_into": "chassis",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 4.4,
+    "cbore_depth": 0.0,
+    "grip": 2.0,
+    "tap_d": 1.6,
+    "thread_depth": 6.0
+   }
+  },
+  {
+   "id": "s_lid_l1",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    -37.2,
+    -14.9,
+    26.8617
+   ],
+   "dir": [
+    -0.0,
+    -0.2081,
+    -0.9781
+   ],
+   "through": [
+    "lid_l"
+   ],
+   "threads_into": "chassis",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 4.4,
+    "cbore_depth": 0.0,
+    "grip": 2.0,
+    "tap_d": 1.6,
+    "thread_depth": 6.0
+   }
+  },
+  {
+   "id": "s_lid_l2",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    -20.5,
+    22.8,
+    15.9528
+   ],
+   "dir": [
+    -0.0,
+    -0.5036,
+    -0.8639
+   ],
+   "through": [
+    "lid_l"
+   ],
+   "threads_into": "chassis",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 4.4,
+    "cbore_depth": 0.0,
+    "grip": 2.0,
+    "tap_d": 1.6,
+    "thread_depth": 6.0
+   }
+  },
+  {
+   "id": "s_lid_l3",
+   "designation": "M2x10",
+   "material": "steel",
+   "at": [
+    -20.5,
+    32.5095,
+    13.3019
+   ],
+   "dir": [
+    -0.0,
+    -0.5036,
+    -0.8639
+   ],
+   "through": [
+    "pad_l",
+    "lid_l"
+   ],
+   "threads_into": "chassis",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 10.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 4.4,
+    "cbore_depth": 0.0,
+    "grip": 4.6,
+    "tap_d": 1.6,
+    "thread_depth": 5.4
+   }
+  },
+  {
+   "id": "s_lid_l4",
+   "designation": "M2x10",
+   "material": "steel",
+   "at": [
+    -32.5,
+    32.5095,
+    13.3019
+   ],
+   "dir": [
+    -0.0,
+    -0.5036,
+    -0.8639
+   ],
+   "through": [
+    "pad_l",
+    "lid_l"
+   ],
+   "threads_into": "chassis",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 10.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 4.4,
+    "cbore_depth": 0.0,
+    "grip": 4.6,
+    "tap_d": 1.6,
+    "thread_depth": 5.4
+   }
+  },
+  {
+   "id": "s_side_l0",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    -47.5,
+    33.2,
+    5.4
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "side_plate_l"
+   ],
+   "threads_into": "chassis",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 4.4,
+    "cbore_depth": 0.0,
+    "grip": 1.5,
+    "tap_d": 1.6,
+    "thread_depth": 6.5
+   }
+  },
+  {
+   "id": "s_guard_l0",
+   "designation": "M2x10",
+   "material": "steel",
+   "at": [
+    -50.3,
+    -14.9,
+    21.2169
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "guard_l",
+    "side_plate_l"
+   ],
+   "threads_into": "chassis",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 10.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 4.4,
+    "cbore_depth": 0.0,
+    "grip": 4.3,
+    "tap_d": 1.6,
+    "thread_depth": 5.7
+   }
+  },
+  {
+   "id": "s_guard_l1",
+   "designation": "M2x10",
+   "material": "steel",
+   "at": [
+    -50.3,
+    -14.9,
+    5.7831
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "guard_l",
+    "side_plate_l"
+   ],
+   "threads_into": "chassis",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 10.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 4.4,
+    "cbore_depth": 0.0,
+    "grip": 4.3,
+    "tap_d": 1.6,
+    "thread_depth": 5.7
+   }
+  },
+  {
+   "id": "s_fender_l0",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    -47.5,
+    -39.2533,
+    29.668
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "side_plate_l"
+   ],
+   "threads_into": "fender_l",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 4.4,
+    "cbore_depth": 0.0,
+    "grip": 1.5,
+    "tap_d": 1.6,
+    "thread_depth": 6.5
+   }
+  },
+  {
+   "id": "s_clamp_l0",
+   "designation": "M2x12",
+   "material": "steel",
+   "at": [
+    -21.5,
+    -41.9,
+    5.6
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "motor_clamp_l"
+   ],
+   "threads_into": "chassis",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 12.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 5.6,
+    "cbore_depth": 3.6,
+    "grip": 6.5,
+    "tap_d": 1.6,
+    "thread_depth": 9.1
+   }
+  },
+  {
+   "id": "s_clamp_l1",
+   "designation": "M2x12",
+   "material": "steel",
+   "at": [
+    -21.5,
+    -26.1,
+    5.6
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "motor_clamp_l"
+   ],
+   "threads_into": "chassis",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 12.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 5.6,
+    "cbore_depth": 3.6,
+    "grip": 6.5,
+    "tap_d": 1.6,
+    "thread_depth": 9.1
+   }
+  },
+  {
+   "id": "s_servo",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    7.65,
+    -14.75,
+    23.6
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "servo"
+   ],
+   "threads_into": "chassis",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 4.4,
+    "cbore_depth": 0.0,
+    "grip": 2.5,
+    "tap_d": 1.6,
+    "thread_depth": 5.5
+   },
+   "access_before": [
+    "flipper",
+    "lid_r"
+   ],
+   "reason": "the ears of an SG90-class servo take screws along its output shaft only; the cradle under the case carries the lift reaction, the screw only keeps the ear on its post"
+  }
+ ],
+ "wires": [
+  {
+   "id": "w_bat_sw",
+   "from": "battery.xt30",
+   "to": "switch.in",
+   "awg": 24,
+   "kind": "power",
+   "slack_mm": 8.0,
+   "connector": "2 mm bullet"
+  },
+  {
+   "id": "w_sw_esc",
+   "from": "switch.out",
+   "to": "esc.bat",
+   "awg": 24,
+   "kind": "power",
+   "slack_mm": 8.0,
+   "connector": "2 mm bullet"
+  },
+  {
+   "id": "w_esc_mr",
+   "from": "esc.m1",
+   "to": "motor_r.terminals",
+   "awg": 26,
+   "kind": "motor",
+   "slack_mm": 8.0
+  },
+  {
+   "id": "w_esc_ml",
+   "from": "esc.m2",
+   "to": "motor_l.terminals",
+   "awg": 26,
+   "kind": "motor",
+   "slack_mm": 8.0
+  },
+  {
+   "id": "w_servo",
+   "from": "esc.wpn",
+   "to": "servo.signal",
+   "awg": 28,
+   "kind": "signal",
+   "slack_mm": 8.0
+  }
+ ],
+ "sim": {
+  "forward": [
+   0,
+   1
+  ],
+  "strategy": "lifter",
+  "drive": {
+   "max_rad_s": 104.7,
+   "torque_Nm": 0.02
+  },
+  "lifter": {
+   "group": "flipper",
+   "up_rad": 0.838,
+   "down_rad": 0,
+   "torque_Nm": 0.176,
+   "lock": [
+    "horn"
+   ]
+  },
+  "danger": [
+   {
+    "deg": 0,
+    "half_deg": 40,
+    "reach_mm": 70
+   }
+  ],
+  "battery": {
+   "cells": 2,
+   "mAh": 180,
+   "r_int_ohm": 0.08
+  }
+ },
+ "teardown": [
+  {
+   "parts": [
+    "lid_r",
+    "switch"
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ],
+   "reason": "the switch is pressed into the lid and lifts off with it"
+  }
+ ],
+ "modules": [
+  {
+   "id": "lid_switch",
+   "root": "lid_r",
+   "parts": [
+    "switch"
+   ],
+   "note": "the power switch stays pressed in its lid"
+  }
+ ],
+ "connections": [
+  {
+   "a": "horn",
+   "b": "flipper",
+   "method": "press_fit",
+   "reason": "Horn arm is pressed into a matching pocket in the cheek, so its shape carries the lift torque",
+   "interference_mm": 0.05,
+   "mechanical_key": true
+  },
+  {
+   "a": "horn",
+   "b": "servo",
+   "method": "shaft",
+   "reason": "Horn sits on the servo's splined output on the hinge axis and carries the lift torque"
+  },
+  {
+   "a": "motor_r",
+   "b": "chassis",
+   "method": "interlock",
+   "reason": "Gearmotor lies in a box pocket; the pocket walls take the drive torque",
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_r",
+   "b": "motor_clamp_r",
+   "method": "press_fit",
+   "reason": "Two M2 screws squeeze the gearmotor between the belly plate and the pocket roof",
+   "interference_mm": 0.05,
+   "mechanical_key": true
+  },
+  {
+   "a": "hub_r",
+   "b": "motor_r",
+   "method": "press_fit",
+   "reason": "D-bore of the hub pressed on the motor's 3 mm D-shaft; the flat carries the drive torque",
+   "interference_mm": 0.05,
+   "mechanical_key": true
+  },
+  {
+   "a": "tyre_r",
+   "b": "hub_r",
+   "method": "press_fit",
+   "reason": "Rubber tyre stretched over the hub ring",
+   "interference_mm": 0.2,
+   "mechanical_key": true
+  },
+  {
+   "a": "hinge_pin_r",
+   "b": "chassis",
+   "method": "press_fit",
+   "reason": "Steel pin pressed into the 8 mm deep bore of the ear, carries the flipper's hinge load",
+   "interference_mm": 0.05,
+   "mechanical_key": true
+  },
+  {
+   "a": "flipper",
+   "b": "hinge_pin_r",
+   "method": "shaft",
+   "reason": "Flipper cheek turns on the steel pin",
+   "clearance_mm": 0.15
+  },
+  {
+   "a": "fender_r",
+   "b": "chassis",
+   "method": "interlock",
+   "reason": "Printed peg sits in a socket in the ear, a screw through the side plate holds the other end",
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_l",
+   "b": "chassis",
+   "method": "interlock",
+   "reason": "Gearmotor lies in a box pocket; the pocket walls take the drive torque",
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_l",
+   "b": "motor_clamp_l",
+   "method": "press_fit",
+   "reason": "Two M2 screws squeeze the gearmotor between the belly plate and the pocket roof",
+   "interference_mm": 0.05,
+   "mechanical_key": true
+  },
+  {
+   "a": "hub_l",
+   "b": "motor_l",
+   "method": "press_fit",
+   "reason": "D-bore of the hub pressed on the motor's 3 mm D-shaft; the flat carries the drive torque",
+   "interference_mm": 0.05,
+   "mechanical_key": true
+  },
+  {
+   "a": "tyre_l",
+   "b": "hub_l",
+   "method": "press_fit",
+   "reason": "Rubber tyre stretched over the hub ring",
+   "interference_mm": 0.2,
+   "mechanical_key": true
+  },
+  {
+   "a": "hinge_pin_l",
+   "b": "chassis",
+   "method": "press_fit",
+   "reason": "Steel pin pressed into the 8 mm deep bore of the ear, carries the flipper's hinge load",
+   "interference_mm": 0.05,
+   "mechanical_key": true
+  },
+  {
+   "a": "flipper",
+   "b": "hinge_pin_l",
+   "method": "shaft",
+   "reason": "Flipper cheek turns on the steel pin",
+   "clearance_mm": 0.15
+  },
+  {
+   "a": "fender_l",
+   "b": "chassis",
+   "method": "interlock",
+   "reason": "Printed peg sits in a socket in the ear, a screw through the side plate holds the other end",
+   "mechanical_key": true
+  },
+  {
+   "a": "servo",
+   "b": "chassis",
+   "method": "screw",
+   "reason": "Front ear is screwed to its post, the cradle rib carries the case, and the horn on the hinge axis holds the rear",
+   "mechanical_key": true
+  },
+  {
+   "a": "switch",
+   "b": "lid_r",
+   "method": "press_fit",
+   "reason": "Flange pressed into a printed socket under the lid, lever comes up through a slot",
+   "interference_mm": 0.05,
+   "mechanical_key": true
+  },
+  {
+   "a": "battery",
+   "b": "chassis",
+   "method": "interlock",
+   "reason": "Pack stands in a box of low walls, screw posts and the outer wall; a rib under the lid holds it down",
+   "mechanical_key": true
+  },
+  {
+   "a": "esc",
+   "b": "chassis",
+   "method": "tape",
+   "reason": "Double-sided foam tape on the bay floor; a rib under the lid holds the board down"
+  }
+ ],
+ "allow_overlap": [
+  {
+   "a": "motor_r",
+   "b": "hub_r",
+   "max_depth_mm": 1.5,
+   "reason": "hub turns with the D-shaft; a sweep about a still shaft is a motion that never happens [expires 2027-12-31]"
+  },
+  {
+   "a": "motor_l",
+   "b": "hub_l",
+   "max_depth_mm": 1.5,
+   "reason": "hub turns with the D-shaft; a sweep about a still shaft is a motion that never happens [expires 2027-12-31]"
+  }
+ ]
+}
