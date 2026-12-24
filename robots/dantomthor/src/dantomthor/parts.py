@@ -4,6 +4,9 @@ import math
 import build123d as bd
 
 from robot.cad import gears, rounding
+from robot.cad.bay import Box3
+from robot.cad.chassis import Chassis, Lid, Rails, Shell
+from robot.cad.chassis.fittings import Placed
 from robot.cad.parts_lib import both, mirror_of as mirrored, one, rod_x, rod_z, side_profile, span, Tyre
 
 from . import body as B
@@ -38,7 +41,7 @@ def shaft_slot():
     def outline(r):
         return disc(r, P.AXLE_Y, P.AXLE_Z) + panel(P.AXLE_Y - r, P.AXLE_Y + r, P.AXLE_Z, P.BULK_TOP + P.RUN)
 
-    wide, narrow = P.COLLAR_R + P.POCKET, P.SHAFT_R + P.POCKET
+    wide, narrow = P.MOTOR.collar_r + P.POCKET, P.MOTOR.shaft_r + P.POCKET
     return bd.loft([bd.Plane.YZ.offset(x) * outline(r).faces()[0] for x, r in ((P.BULK_X, wide), (P.BULK_X + P.BULK_T, narrow))], ruled=True)
 
 
@@ -124,16 +127,6 @@ def switch_holes():
     return both_ends(P.SW_X, P.SW_HOLE, lambda x: rod_z(P.M2_TAP / 2, 0, P.SW_SEAT + P.SWITCH_SCREW_L + P.CHIP, x, P.SW_Y))
 
 
-def bay(x, y, length, width, ends):
-    """Short walls at the middle of the sides of a flat component; `ends` lists the sides that get one, as (dx, dy)."""
-    a, b, t, z = length / 2 + P.POCKET, width / 2 + P.POCKET, P.RIB, P.DECK_Z + P.LIFT + P.RIB_UP
-    out = []
-    for dx, dy in ends:
-        cx, cy, hx, hy = x + dx * (a + t / 2), y + dy * (b + t / 2), t / 2 if dx else a / 3, t / 2 if dy else b / 3
-        out.append(on_floor(cx - hx, cx + hx, cy - hy, cy + hy, z))
-    return out
-
-
 def both_ends(c, d, fn):
     return fn(c - d) + fn(c + d)
 
@@ -145,25 +138,35 @@ def rear_corner(x, y, lean=0.0):
     return B.prism_z([(x0, y0), (B.BIG, y0), (B.BIG, 2 * y0 + P.STERN[1]), (x0 + shift + P.STERN[1] * shift / y0, 2 * y0 + P.STERN[1])], 0, B.BIG)
 
 
-def base():
-    """Black tub: floor, low walls, scoop bed, motor bulkheads, patch under the hammer mount, switch pod, screw posts."""
-    tub = B.base_block() - bd.extrude(bd.Pos(0, 0, P.DECK_Z) * B.base_ring(P.WALL), P.SEAM_Z)
-    tub += span(-P.BED_HW, P.BED_HW, P.SEAM_END_Y, P.BED_Y1, P.BELLY_Z, P.BED_Z) - outside_scoop()
-    tub += both(bulkhead()) + switch_pod()
-    tub += on_floor(-P.CHEEK_OUT - P.RUN, P.ESC_X - P.ESC_W / 2 - P.POCKET, P.CHEEK_Y0 - P.RUN, P.BAT_Y - P.BAT_W / 2 - P.POCKET, P.MOUNT_Z)
+def chassis():
+    """The tub as `robot.cad.chassis` data. The flat floor of the red shell's front pocket is its lid; the motors hang on bulkheads
+    of the robot's own, so their room, with the way up out of it, is only kept free."""
+    plan, low = B.base_plan(), P.DECK_Z + P.LIFT
     x, y = P.SHELL_SCREWS[1]
-    tub += both(rear_corner(x, y) & B.base_block())
-    tub += bay(P.BAT_X, P.BAT_Y, P.BAT_L, P.BAT_W, [(-1, 0), (0, -1)])   # the switch block and the tub's front wall close the rest
-    tub += bay(P.ESC_X, P.ESC_Y, P.ESC_W, P.ESC_L, [(-1, 0), (1, 0), (0, 1)])
+    x0, y0 = x - P.COLUMN_R - P.RUN, y + P.COLUMN_R + P.WALL
+    corners = (x0, B.BIG, -B.BIG, y0), (-B.BIG, -x0, -B.BIG, y0)          # solid round the rear shell screws, out to the walls
+    shell = Shell(plan, P.WALL, P.BELLY_Z, P.DECK_Z, P.SEAM_Z, keep=corners, corner_r=0, notch_r=0)      # `finish` rounds it
+    walls = {"t": P.RIB, "up": P.LIFT + P.RIB_UP, "gap": P.POCKET, "share": 1 / 3}
+    # the switch block and the tub's front wall close the battery's other sides, a rib to the rear wall the ESC's
+    bays = (Rails("battery", P.BATTERY.at(P.BAT_X, P.BAT_Y, low), skip=("+x", "+y"), **walls),
+            Rails("rx_esc", P.ESC.at(P.ESC_X, P.ESC_Y, low), skip=("-y",), **walls))
+    right = Placed("motor", P.MOTOR, P.MOTOR_X, P.AXLE_Y, P.AXLE_Z).room
+    left = Box3((-right.hi[0], *right.lo[1:]), (-right.lo[0], *right.hi[1:]))
+    return Chassis(shell, Lid(plan, P.POCKET_Z - P.WALL, P.POCKET_Z), bays=bays, loose=(("motor_r", right), ("motor_l", left)))
+
+
+def base():
+    """Black tub: floor, low walls and bays from `chassis`; the robot's own scoop bed, motor bulkheads, patch under the hammer mount, switch pod."""
     third = (P.ESC_W / 2 + P.POCKET) / 3
-    tub += on_floor(P.ESC_X - third, P.ESC_X + third, P.STERN[1] + P.WALL / 2, P.ESC_Y - P.ESC_L / 2 - P.POCKET, P.DECK_Z + P.LIFT + P.RIB_UP)
-    tub = blend(tub - both(wheel_slot()) - switch_cut()) - both(bulkhead_holes()) - switch_holes()
-    tub -= both(csk_from_below(x, y, P.M25_CLEAR, P.CSK_M25, P.SEAM_Z - P.BELLY_Z))
-    for x, y in (P.SHELL_SCREWS[0], *P.SCOOP_SCREWS):
-        tub -= both(csk_from_below(x, y, P.M25_CLEAR, P.CSK_M25, P.BED_T))
-    for x, y in P.MOUNT_SCREWS:
-        tub -= csk_from_below(x, y, P.M25_CLEAR, P.CSK_M25, P.MOUNT_Z - P.BELLY_Z)
-    return one(tub)
+    adds = [span(-P.BED_HW, P.BED_HW, P.SEAM_END_Y, P.BED_Y1, P.BELLY_Z, P.BED_Z) - outside_scoop(), both(bulkhead()), switch_pod(),
+            on_floor(-P.CHEEK_OUT - P.RUN, P.ESC_X - P.ESC_W / 2 - P.POCKET, P.CHEEK_Y0 - P.RUN, P.BAT_Y - P.BAT_W / 2 - P.POCKET, P.MOUNT_Z),
+            on_floor(P.ESC_X - third, P.ESC_X + third, P.STERN[1] + P.WALL / 2, P.ESC_Y - P.ESC_L / 2 - P.POCKET, P.DECK_Z + P.LIFT + P.RIB_UP)]
+    front, (x, y) = P.SHELL_SCREWS
+    cuts = [both(bulkhead_holes()), switch_holes(), both(csk_from_below(x, y, P.M25_CLEAR, P.CSK_M25, P.SEAM_Z - P.BELLY_Z))]
+    cuts += [both(csk_from_below(*at, P.M25_CLEAR, P.CSK_M25, P.BED_T)) for at in (front, *P.SCOOP_SCREWS)]
+    cuts += [csk_from_below(*at, P.M25_CLEAR, P.CSK_M25, P.MOUNT_Z - P.BELLY_Z) for at in P.MOUNT_SCREWS]
+    # the switch sits in its pod from below, the wheels in bays that are open to the side
+    return chassis().tub(adds, cuts, block=B.base_block(), finish=lambda body: blend(body - both(wheel_slot()) - switch_cut()))
 
 
 # ------------------------------------------------------------------------------------------------ shell
@@ -397,8 +400,8 @@ def hub_r():
     reach = P.HUB_R - P.RIM_T / 2
     web += [bd.Rot(0, 0, 360 * k / P.SPOKES) * bd.Pos(reach / 2, 0) * bd.Rectangle(reach, P.SPOKE_W) for k in range(P.SPOKES)]
     body = slab_x(rounding.soften_plan(web, P.BLEND), -half, half)
-    r = P.SHAFT_R + P.BORE_FIT
-    bore = rod_x(r, -half - P.EPS, half + P.EPS) & span(-half - P.EPS, half + P.EPS, -r, r, -r, P.FLAT_Z + P.BORE_FIT)
+    r = P.MOTOR.shaft_r + P.BORE_FIT
+    bore = rod_x(r, -half - P.EPS, half + P.EPS) & span(-half - P.EPS, half + P.EPS, -r, r, -r, P.MOTOR.flat + P.BORE_FIT)
     return one(body - bore)
 
 
