@@ -1,0 +1,177 @@
+{
+ "spec": "/home/user/robobuild123d/robots/thwack_attack/spec.json",
+ "rendered_at": 1798071340.144228,
+ "bodies": [
+  "tub",
+  "lid_l",
+  "lid_r",
+  "wedge",
+  "arm",
+  "hammer",
+  "pinion",
+  "pivot_pin",
+  "wm_stator",
+  "blade",
+  "wm_bell",
+  "cap",
+  "blade_lock",
+  "side_l",
+  "fork_l",
+  "axle_l",
+  "belt_l",
+  "motor_l",
+  "hub_front_l",
+  "pulley_front_l",
+  "tyre_front_l",
+  "hub_rear_l",
+  "pulley_rear_l",
+  "tyre_rear_l",
+  "side_r",
+  "fork_r",
+  "axle_r",
+  "belt_r",
+  "motor_r",
+  "hub_front_r",
+  "pulley_front_r",
+  "tyre_front_r",
+  "hub_rear_r",
+  "pulley_rear_r",
+  "tyre_rear_r",
+  "arm_motor",
+  "battery",
+  "rx",
+  "wesc",
+  "switch",
+  "f_lid_l1",
+  "f_lid_l2",
+  "f_lid_l3",
+  "f_lid_l4",
+  "f_lid_r1",
+  "f_lid_r2",
+  "f_lid_r3",
+  "f_lid_r4",
+  "f_side_l1",
+  "f_side_l2",
+  "f_fork_l1",
+  "f_fork_l2",
+  "f_fork_l3",
+  "f_wedge_l1",
+  "f_wedge_l2",
+  "f_side_r1",
+  "f_side_r2",
+  "f_fork_r1",
+  "f_fork_r2",
+  "f_fork_r3",
+  "f_wedge_r1",
+  "f_wedge_r2",
+  "f_switch_1",
+  "f_switch_2",
+  "f_hammer_1",
+  "f_hammer_2",
+  "f_hammer_3",
+  "f_stator_1",
+  "f_stator_2",
+  "f_stator_3",
+  "f_stator_4",
+  "f_bell_1",
+  "f_bell_2"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    -35.459999999999994,
+    19.459999999999994,
+    12.650000000000002
+   ],
+   "to": [
+    -29.0,
+    -10.5,
+    9.000000000000004
+   ]
+  },
+  "w_sw_rx": {
+   "from": [
+    -26.0,
+    -10.5,
+    9.000000000000004
+   ],
+   "to": [
+    10.5,
+    9.6,
+    5.55
+   ]
+  },
+  "w_sw_wesc": {
+   "from": [
+    -26.0,
+    -10.5,
+    9.000000000000004
+   ],
+   "to": [
+    32.5,
+    -6.000000000000002,
+    5.05
+   ]
+  },
+  "w_ml": {
+   "from": [
+    10.5,
+    17.6,
+    5.55
+   ],
+   "to": [
+    -18.25,
+    -28.0,
+    13.1
+   ]
+  },
+  "w_mr": {
+   "from": [
+    33.5,
+    17.6,
+    5.55
+   ],
+   "to": [
+    18.25,
+    -28.0,
+    13.1
+   ]
+  },
+  "w_arm": {
+   "from": [
+    33.5,
+    9.6,
+    5.55
+   ],
+   "to": [
+    31.050000000000004,
+    31.69135875320544,
+    9.85
+   ]
+  },
+  "w_weapon": {
+   "from": [
+    10.5,
+    -8.999999999999998,
+    5.05
+   ],
+   "to": [
+    1.399999999999999,
+    19.599999999999994,
+    115.19999999999999
+   ]
+  },
+  "w_sig_wesc": {
+   "from": [
+    33.5,
+    9.6,
+    5.55
+   ],
+   "to": [
+    32.5,
+    -12.000000000000002,
+    5.05
+   ]
+  }
+ }
+}

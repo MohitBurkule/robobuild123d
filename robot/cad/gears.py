@@ -17,6 +17,7 @@ import math
 DEDENDUM = 1.25
 PRESSURE_DEG = 20.0
 FLANK_POINTS = 5
+ROOT_LAP = 0.15  # mm the gear body runs past both tooth ends, so a flat tooth foot never leaves hair edges on the round body
 
 
 def _inv(a):
@@ -29,7 +30,7 @@ def tooth(m, zv, backlash, root_extra):
     al = math.radians(PRESSURE_DEG)
     rb, ra, rf = rp * math.cos(al), rp + m, rp - DEDENDUM * m
     half = math.pi / (2 * zv) - backlash / (2 * rp)  # half tooth angle at the pitch circle
-    lo = max(rb, rf)
+    lo = max(rb, rf - ROOT_LAP)  # the bend at the foot stays below the gear body
     right = []
     for i in range(FLANK_POINTS):
         r = lo + (ra - lo) * i / (FLANK_POINTS - 1)
@@ -84,7 +85,8 @@ def bevel(m, z, mate, face, back=1.5, backlash=0.15, gap=False, bore=0.0, shaft_
     one = bd.loft(faces, ruled=True)
     root = at(0, -DEDENDUM * m)
     zb = root.Z + back
-    prof = bd.Polyline((0, 0, root.Z * k), (root.X * k, 0, root.Z * k), (root.X, 0, root.Z), (root.X, 0, zb), (0, 0, zb), close=True)
+    toe, heel = (root * s for s in (k - ROOT_LAP / ro, 1 + ROOT_LAP / ro))
+    prof = bd.Polyline((0, 0, toe.Z), (toe.X, 0, toe.Z), (heel.X, 0, heel.Z), (heel.X, 0, zb), (0, 0, zb), close=True)
     body = bd.revolve(bd.make_face(prof), axis=bd.Axis.Z)
     turn = 180.0 / z if gap else 0.0
     out = body.fuse(*[bd.Rot(0, 0, turn + 360.0 * i / z) * one for i in range(z)])

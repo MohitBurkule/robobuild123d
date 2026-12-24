@@ -1,0 +1,956 @@
+{
+ "name": "Do you dream of being an ambulance?",
+ "profile": "aws2025",
+ "robot_type": "wedge",
+ "locomotion": "roller",
+ "generator": "src/build_ambulance.py",
+ "reference_copy": {
+  "robot": "Do you dream of being an ambulance?",
+  "source": "AWS 71 competitor photo (reference/)"
+ },
+ "proven_design": {
+  "robot": "Do you dream of being an ambulance?",
+  "source": "AWS 71 competitor photo (reference/)"
+ },
+ "can_run_inverted": true,
+ "parts": [
+  {
+   "id": "tub",
+   "kind": "structure",
+   "material": "petg",
+   "process": "fdm",
+   "color": "#7a3fb0",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "+z",
+   "shape": {
+    "type": "model",
+    "file": "src/build_ambulance.py",
+    "params": {
+     "part": "tub"
+    }
+   },
+   "sharp_corners_ok": "outer corners are rounded; what is left are square pockets round square bought parts and rib roots that the motors, pack and screws load in compression",
+   "label": "Purple printed tub: motor saddles, battery and receiver rails, plug cradle"
+  },
+  {
+   "id": "lid",
+   "kind": "structure",
+   "material": "petg",
+   "process": "fdm",
+   "color": "#20302f",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "-z",
+   "shape": {
+    "type": "model",
+    "file": "src/build_ambulance.py",
+    "params": {
+     "part": "lid"
+    }
+   },
+   "sharp_corners_ok": "rib roots on a flat plate: the ribs press on motors, pack and receiver, so the roots are in compression",
+   "label": "Dark lid printed face down; its ribs hold the motors, battery and receiver"
+  },
+  {
+   "id": "module",
+   "kind": "wedge",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#7a3fb0",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "+z",
+   "shape": {
+    "type": "model",
+    "file": "src/build_ambulance.py",
+    "params": {
+     "part": "module"
+    }
+   },
+   "solid_fraction": 0.62,
+   "label": "Purple front module: nylon beam and two prongs, 5 perimeters, 2.2 mm solid top and bottom, 20 % infill"
+  },
+  {
+   "id": "tape",
+   "kind": "other",
+   "material": "tape",
+   "process": "laser",
+   "color": "#c9d3d2",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "shape": {
+    "type": "model",
+    "file": "src/build_ambulance.py",
+    "params": {
+     "part": "tape"
+    }
+   },
+   "parent": "lid",
+   "retained_reason": "clear adhesive tape stuck on the lid, as on the real robot",
+   "label": "torn clear tape"
+  },
+  {
+   "id": "hub_fr",
+   "kind": "other",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#1d2322",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "-x",
+   "shape": {
+    "type": "model",
+    "file": "src/build_ambulance.py",
+    "params": {
+     "part": "hub_f"
+    }
+   },
+   "label": "Hub, three lens windows, D-bore"
+  },
+  {
+   "id": "wheel_fr",
+   "kind": "wheel",
+   "material": "tpu",
+   "process": "fdm",
+   "color": "#2b3330",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "-x",
+   "shape": {
+    "type": "model",
+    "file": "src/build_ambulance.py",
+    "params": {
+     "part": "tyre_f"
+    }
+   },
+   "tyre_of": "hub_fr",
+   "label": "Ribbed tyre, 34 mm, 44 teeth"
+  },
+  {
+   "id": "motor_fr",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    31.35,
+    22.4,
+    17.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "exposed": true,
+   "exposed_reason": "only the 3 mm output shaft leaves the tub, and it sits inside the wheel hub"
+  },
+  {
+   "id": "hub_fl",
+   "kind": "other",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#1d2322",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "+x",
+   "shape": {
+    "type": "model",
+    "file": "src/build_ambulance.py",
+    "params": {
+     "part": "hub_f",
+     "mirror": true
+    }
+   },
+   "label": "Hub, three lens windows, D-bore"
+  },
+  {
+   "id": "wheel_fl",
+   "kind": "wheel",
+   "material": "tpu",
+   "process": "fdm",
+   "color": "#2b3330",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "+x",
+   "shape": {
+    "type": "model",
+    "file": "src/build_ambulance.py",
+    "params": {
+     "part": "tyre_f",
+     "mirror": true
+    }
+   },
+   "tyre_of": "hub_fl",
+   "label": "Ribbed tyre, 34 mm, 44 teeth"
+  },
+  {
+   "id": "motor_fl",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    -31.35,
+    22.4,
+    17.0
+   ],
+   "rot": [
+    0,
+    0,
+    180
+   ],
+   "exposed": true,
+   "exposed_reason": "only the 3 mm output shaft leaves the tub, and it sits inside the wheel hub"
+  },
+  {
+   "id": "hub_rr",
+   "kind": "other",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#1d2322",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "-x",
+   "shape": {
+    "type": "model",
+    "file": "src/build_ambulance.py",
+    "params": {
+     "part": "hub_r"
+    }
+   },
+   "label": "Hub, three lens windows, D-bore"
+  },
+  {
+   "id": "wheel_rr",
+   "kind": "wheel",
+   "material": "tpu",
+   "process": "fdm",
+   "color": "#2b3330",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "-x",
+   "shape": {
+    "type": "model",
+    "file": "src/build_ambulance.py",
+    "params": {
+     "part": "tyre_r"
+    }
+   },
+   "tyre_of": "hub_rr",
+   "label": "Ribbed tyre, 34 mm, 44 teeth"
+  },
+  {
+   "id": "motor_rr",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    31.35,
+    -35.4,
+    17.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "exposed": true,
+   "exposed_reason": "only the 3 mm output shaft leaves the tub, and it sits inside the wheel hub"
+  },
+  {
+   "id": "hub_rl",
+   "kind": "other",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#1d2322",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "+x",
+   "shape": {
+    "type": "model",
+    "file": "src/build_ambulance.py",
+    "params": {
+     "part": "hub_r",
+     "mirror": true
+    }
+   },
+   "label": "Hub, three lens windows, D-bore"
+  },
+  {
+   "id": "wheel_rl",
+   "kind": "wheel",
+   "material": "tpu",
+   "process": "fdm",
+   "color": "#2b3330",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "+x",
+   "shape": {
+    "type": "model",
+    "file": "src/build_ambulance.py",
+    "params": {
+     "part": "tyre_r",
+     "mirror": true
+    }
+   },
+   "tyre_of": "hub_rl",
+   "label": "Ribbed tyre, 34 mm, 44 teeth"
+  },
+  {
+   "id": "motor_rl",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    -31.35,
+    -35.4,
+    17.0
+   ],
+   "rot": [
+    0,
+    0,
+    180
+   ],
+   "exposed": true,
+   "exposed_reason": "only the 3 mm output shaft leaves the tub, and it sits inside the wheel hub"
+  },
+  {
+   "id": "battery",
+   "kind": "battery",
+   "catalog": "lipo_2s_180_turnabot",
+   "at": [
+    -20.0,
+    -6.0,
+    11.25
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "retained": "pocket",
+   "retained_reason": "printed rails on four sides, tub floor below, two lid ribs above [expires 2027-12-31]"
+  },
+  {
+   "id": "esc",
+   "kind": "esc",
+   "catalog": "bbb_malenki_nano",
+   "at": [
+    25.0,
+    -4.5,
+    7.0
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "retained": "pocket",
+   "retained_reason": "printed rails on four sides, tub floor below, two lid ribs above [expires 2027-12-31]"
+  },
+  {
+   "id": "link",
+   "kind": "switch",
+   "catalog": "jst_rcy_pair",
+   "at": [
+    6.6,
+    -4.4,
+    18.8
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "ratings": {
+    "current_a": 3.0
+   },
+   "tool_free": true,
+   "marked": true,
+   "color": "#d8322f",
+   "label": "POWER: red plug pair in the lid window, plugged = ON, pulled apart = OFF",
+   "off_dir": [
+    0,
+    0,
+    1
+   ]
+  }
+ ],
+ "fasteners": [
+  {
+   "id": "f_lid_0",
+   "designation": "M3x10",
+   "at": [
+    -38.9,
+    32.6,
+    23.7
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 3.0,
+    "length": 10.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 5.7,
+    "head_k": 1.65,
+    "clearance_d": 3.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 6.1,
+    "cbore_depth": 0.0,
+    "grip": 1.5,
+    "tap_d": 2.5,
+    "thread_depth": 9.0
+   },
+   "tool": "hex2",
+   "removable": true
+  },
+  {
+   "id": "f_lid_1",
+   "designation": "M3x10",
+   "at": [
+    38.9,
+    32.6,
+    23.7
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 3.0,
+    "length": 10.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 5.7,
+    "head_k": 1.65,
+    "clearance_d": 3.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 6.1,
+    "cbore_depth": 0.0,
+    "grip": 1.5,
+    "tap_d": 2.5,
+    "thread_depth": 9.0
+   },
+   "tool": "hex2",
+   "removable": true
+  },
+  {
+   "id": "f_lid_2",
+   "designation": "M3x10",
+   "at": [
+    -38.9,
+    -23.1,
+    23.7
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 3.0,
+    "length": 10.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 5.7,
+    "head_k": 1.65,
+    "clearance_d": 3.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 6.1,
+    "cbore_depth": 0.0,
+    "grip": 1.5,
+    "tap_d": 2.5,
+    "thread_depth": 9.0
+   },
+   "tool": "hex2",
+   "removable": true
+  },
+  {
+   "id": "f_lid_3",
+   "designation": "M3x10",
+   "at": [
+    38.9,
+    -23.1,
+    23.7
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 3.0,
+    "length": 10.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 5.7,
+    "head_k": 1.65,
+    "clearance_d": 3.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 6.1,
+    "cbore_depth": 0.0,
+    "grip": 1.5,
+    "tap_d": 2.5,
+    "thread_depth": 9.0
+   },
+   "tool": "hex2",
+   "removable": true
+  },
+  {
+   "id": "f_lid_4",
+   "designation": "M3x10",
+   "at": [
+    0.0,
+    -37.6,
+    23.7
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 3.0,
+    "length": 10.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 5.7,
+    "head_k": 1.65,
+    "clearance_d": 3.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 6.1,
+    "cbore_depth": 0.0,
+    "grip": 1.5,
+    "tap_d": 2.5,
+    "thread_depth": 9.0
+   },
+   "tool": "hex2",
+   "removable": true
+  },
+  {
+   "id": "f_module_0",
+   "designation": "M3x16",
+   "at": [
+    -22.8,
+    46.2,
+    16.5
+   ],
+   "dir": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "through": [
+    "module"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 3.0,
+    "length": 16.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 5.7,
+    "head_k": 1.65,
+    "clearance_d": 3.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 6.1,
+    "cbore_depth": 0.0,
+    "grip": 5.2,
+    "tap_d": 2.5,
+    "thread_depth": 11.3
+   },
+   "tool": "hex2",
+   "removable": true
+  },
+  {
+   "id": "f_module_1",
+   "designation": "M3x16",
+   "at": [
+    0.0,
+    46.2,
+    16.5
+   ],
+   "dir": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "through": [
+    "module"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 3.0,
+    "length": 16.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 5.7,
+    "head_k": 1.65,
+    "clearance_d": 3.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 6.1,
+    "cbore_depth": 0.0,
+    "grip": 5.2,
+    "tap_d": 2.5,
+    "thread_depth": 11.3
+   },
+   "tool": "hex2",
+   "removable": true
+  },
+  {
+   "id": "f_module_2",
+   "designation": "M3x16",
+   "at": [
+    22.8,
+    46.2,
+    16.5
+   ],
+   "dir": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "through": [
+    "module"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 3.0,
+    "length": 16.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 5.7,
+    "head_k": 1.65,
+    "clearance_d": 3.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 6.1,
+    "cbore_depth": 0.0,
+    "grip": 5.2,
+    "tap_d": 2.5,
+    "thread_depth": 11.3
+   },
+   "tool": "hex2",
+   "removable": true
+  }
+ ],
+ "wires": [
+  {
+   "id": "w_bat_link",
+   "from": "battery.jst_rcy",
+   "to": "link.in",
+   "kind": "power",
+   "awg": 22,
+   "slack_mm": 10
+  },
+  {
+   "id": "w_link_esc",
+   "from": "link.out",
+   "to": "esc.bat",
+   "kind": "power",
+   "awg": 22,
+   "slack_mm": 10
+  },
+  {
+   "id": "w_fl",
+   "from": "esc.m1",
+   "to": "motor_fl.terminals",
+   "kind": "motor",
+   "awg": 26,
+   "slack_mm": 10
+  },
+  {
+   "id": "w_rl",
+   "from": "esc.m1",
+   "to": "motor_rl.terminals",
+   "kind": "motor",
+   "awg": 26,
+   "slack_mm": 10
+  },
+  {
+   "id": "w_fr",
+   "from": "esc.m2",
+   "to": "motor_fr.terminals",
+   "kind": "motor",
+   "awg": 26,
+   "slack_mm": 10
+  },
+  {
+   "id": "w_rr",
+   "from": "esc.m2",
+   "to": "motor_rr.terminals",
+   "kind": "motor",
+   "awg": 26,
+   "slack_mm": 10
+  }
+ ],
+ "connections": [
+  {
+   "a": "battery",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "pack boxed by printed rails, held down by two lid ribs"
+  },
+  {
+   "a": "esc",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "receiver board boxed by printed rails, held down by two lid ribs"
+  },
+  {
+   "a": "link",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "plug pair pushed between two pairs of springy printed walls that grip its flat sides; it lifts out by hand",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "tape",
+   "b": "lid",
+   "method": "tape",
+   "reason": "self-adhesive clear tape on the lid, carries no load"
+  },
+  {
+   "a": "motor_fr",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "gearmotor sits in two printed saddles against the wall lip, lid above it and a lid finger behind it"
+  },
+  {
+   "a": "hub_fr",
+   "b": "motor_fr",
+   "method": "press_fit",
+   "reason": "D-bore pressed on the 3 mm D-shaft; the flat carries drive torque",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "wheel_fr",
+   "b": "hub_fr",
+   "method": "press_fit",
+   "reason": "tyre stretched over the rim; the rim bead stops it walking off, the squeeze carries torque",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "motor_fl",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "gearmotor sits in two printed saddles against the wall lip, lid above it and a lid finger behind it"
+  },
+  {
+   "a": "hub_fl",
+   "b": "motor_fl",
+   "method": "press_fit",
+   "reason": "D-bore pressed on the 3 mm D-shaft; the flat carries drive torque",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "wheel_fl",
+   "b": "hub_fl",
+   "method": "press_fit",
+   "reason": "tyre stretched over the rim; the rim bead stops it walking off, the squeeze carries torque",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "motor_rr",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "gearmotor sits in two printed saddles against the wall lip, lid above it and a lid finger behind it"
+  },
+  {
+   "a": "hub_rr",
+   "b": "motor_rr",
+   "method": "press_fit",
+   "reason": "D-bore pressed on the 3 mm D-shaft; the flat carries drive torque",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "wheel_rr",
+   "b": "hub_rr",
+   "method": "press_fit",
+   "reason": "tyre stretched over the rim; the rim bead stops it walking off, the squeeze carries torque",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "motor_rl",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "gearmotor sits in two printed saddles against the wall lip, lid above it and a lid finger behind it"
+  },
+  {
+   "a": "hub_rl",
+   "b": "motor_rl",
+   "method": "press_fit",
+   "reason": "D-bore pressed on the 3 mm D-shaft; the flat carries drive torque",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "wheel_rl",
+   "b": "hub_rl",
+   "method": "press_fit",
+   "reason": "tyre stretched over the rim; the rim bead stops it walking off, the squeeze carries torque",
+   "interference_mm": 0.1
+  }
+ ],
+ "electronics": {
+  "failsafe": true,
+  "weapon_remote_disable": true,
+  "radio": "2.4 GHz AFHDS 2A",
+  "cells": 2
+ },
+ "claims": [
+  {
+   "id": "c_mass",
+   "text": "150 g or less",
+   "metric": "mass_total_g",
+   "op": "<=",
+   "value": 150.0
+  },
+  {
+   "id": "c_footprint",
+   "text": "Fits the 150 mm square",
+   "metric": "footprint_mm",
+   "op": "<=",
+   "value": 150.0
+  }
+ ],
+ "reference": [
+  {
+   "image": "reference/do_you_dream_of_being_an_ambulance.aws71.webp",
+   "mask": "reference/do_you_dream_of_being_an_ambulance.aws71_mask.png",
+   "view": "iso",
+   "approximate": true
+  }
+ ]
+}

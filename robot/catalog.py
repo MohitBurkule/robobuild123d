@@ -425,11 +425,39 @@ def builtin() -> list[CatalogEntry]:
                      {"signal": [-11.5, 0, 0]}, None,
                      {"stall_torque_kgcm": 1.8, "nominal_v": 4.8, "stall_current_a": 0.7, "mount_holes_mm": [[13.75, 0, 5.65], [-13.75, 0, 5.65]],
                       "mount_thread": "M2", "mount_source": "TowerPro SG90 datasheet (E 32, F 19.5); pitch 27.5 derived"}, "#4a4e57"),
+        CatalogEntry("servo_cs07_no_ears", "servo", "KingMax CS07 micro servo with both mounting ears cut off, held in a box", 8.7, "estimate",
+                     box(23, 12, 22.7), {"signal": [-11.5, 0, 0]}, None,
+                     {"stall_torque_kgcm": 1.8, "nominal_v": 4.8, "stall_current_a": 0.7, "mount_holes_mm": []}, "#4a4e57"),
+        # Savox SB-2272MG data sheet: 40.3 x 20.2 x 38.7 over the spline, 66 g, 7 kgcm and 0.032 s/60 deg at 7.4 V, stall 7.4 A.
+        # Mounting ears cut off (2 x 7 x 20 x 2.5 aluminium, 1.9 g) and the 250 mm lead with plug cut to 50 mm (about 3 g): 61 g.
+        CatalogEntry("servo_sb2272mg", "servo", "Savox SB-2272MG brushless HV servo, ears and lead cut short", 61.0, "estimate",
+                     union([at(box(40.3, 20.2, 34.5), 0, 0, -2.1), at(cyl(2.95, 4.4), 10.15, 0, 17.15)]),
+                     {"signal": [20.15, 0, -13.0]}, {"at": [10.15, 0, 15.15], "dir": [0, 0, 1], "len": 4.2, "dia": 5.9},
+                     {"stall_torque_kgcm": 7.0, "nominal_v": 7.4, "stall_current_a": 7.4, "no_load_current_a": 0.22}, "#17191c"),
+        # KST DS215MG V3.0, metal case, seen in The Underminer's photos. 23 x 12 x 27.5 mm, 20 g, 3.1 kgcm at 6 V and 3.7 kgcm
+        # at 7.4 V are the maker's figures as listed by dealers (rcdrone.top, aerobertics.be). Ear length (32), ear height
+        # and the output shaft's offset are read from the AWS 67 photo; the 1.5 A stall current is an estimate from
+        # torque x no-load speed (0.05 s/60 deg) at 7.4 V, no published value was found.
+        CatalogEntry("servo_kst_ds215mg", "servo", "KST DS215MG V3.0 metal-case servo (23 x 12 x 27.5, 2S)", 20.0, "datasheet",
+                     union([box(23, 12, 27.5), minus(at(box(32, 12, 2.0), 0, 0, 7.2), [at(cyl(1.1, 3), x, 0, 7.2) for x in (-13.75, 13.75)]),
+                            at(cyl(2.5, 4.0), 5.75, 0, 15.25)]),
+                     {"signal": [-11.5, 0, -11.0]}, None,
+                     {"stall_torque_kgcm": 3.7, "nominal_v": 7.4, "stall_current_a": 1.5, "mount_holes_mm": [[13.75, 0, 6.2], [-13.75, 0, 6.2]],
+                      "mount_thread": "M2", "mount_source": "ear length from photo, 27.5 pitch as on other 23 mm servos (estimate)"}, "#a9adb0"),
         flat("switch_slide_12x4", "Miniature slide switch 11.8 x 3.8 (PCB-pin body, no mounting ears: bonded)", "switch", 11.8, 3.8, 4, 0.5,
              {"in": [-4, 0, -2.5], "out": [4, 0, -2.5]}, {"mount_holes_mm": []}, "#111111"),
         CatalogEntry("switch_slide_bbb_ant", "switch", "BBB ant slide switch 11.8 x 3.8 with a front mounting ear (2 x M2 holes)", 0.6, "estimate",
                      union([box(11.8, 3.8, 4), minus(at(box(15.8, 6.4, 1.0), 13.8, 0.8, 2.5), [at(cyl(1.1, 3), x, 0.8, 2.5) for x in (12.1, 18.1)])]),
                      {"in": [-4, 0, -2.5], "out": [4, 0, -2.5]}, None, {"mount_holes_mm": [[12.1, 0.8, 3.0], [18.1, 0.8, 3.0]], "mount_thread": "M2"}, "#111111"),
+        # Removable power link: the red JST RCY plug + receptacle, mated (jst.co.uk pid 12605: 23.3 long, 4.0 thick, 3 A, 2.5 pitch). The
+        # 6.6 depth, the smaller plug end and the mass (PA66 + 4 brass crimps) are estimates.
+        CatalogEntry("jst_rcy_pair", "connector", "JST RCY plug + receptacle, mated (23.3 x 6.6 x 4.0), used as removable power link", 0.8, "estimate",
+                     union([at(box(16.0, 4.0, 6.6), 3.65, 0, 0), at(box(7.5, 3.4, 5.8), -7.9, 0, 0)]),
+                     {"in": [11.65, 0, 0], "out": [-11.65, 0, 0]}, None, {"rated_current_a": 3.0, "mount_holes_mm": []}, "#d8322f",
+                     "https://www.jst.co.uk/productSeries.php?pid=12605"),
+        CatalogEntry("link_jst_rcy", "connector", "Removable power link: JST-RCY (BEC) 2-way pair, plug half with a wire loop; pull it out to switch off", 0.9, "estimate",
+                     union([box(5.0, 7.0, 13.0), at(box(5.0, 5.4, 7.0), 0, -0.8, 10.0)]),
+                     {"in": [0, -2.0, -7.0], "out": [0, 2.0, -7.0]}, None, {"rated_current_a": 3.0}, "#c22536"),
         wheel("wheel_28x10", 28, 10, 19, 3.4),
         wheel("wheel_30x8", 30, 8, 19, 3.0),
         wheel("wheel_20x8", 20, 8, 12, 1.8, d_bore=True),
@@ -488,10 +516,38 @@ def builtin() -> list[CatalogEntry]:
                      hex_nut(5.5, 1.8, 3.0), {}, None, {"thread_d_mm": 3.0}, "#aaaaaa"),
         CatalogEntry("heatset_m2_4", "insert", "M2 brass heat-set insert 3.5 OD x 4 (FS1)", 0.15, "estimate", heatset(3.5, 4.0, 2.0),
                      {}, None, {"thread_d_mm": 2.0}, "#d4af37"),
+        CatalogEntry("nut_m5_nyloc", "nut", "M5 nylon-insert lock nut DIN 985 (8 AF x 5)", 1.1, "datasheet",
+                     hex_nut(8.0, 5.0, 5.0), {}, None, {"thread_d_mm": 5.0}, "#a9adb2"),
         CatalogEntry("nut_m2", "nut", "M2 hex nut", 0.1, "datasheet",
                      hex_nut(4.0, 1.6, 2.0), {}, None, {"thread_d_mm": 2.0}, "#aaaaaa"),
     ]
+    v += pneumatics()
     return v
+
+
+def pneumatics() -> list[CatalogEntry]:
+    """Low pressure air parts of a pneumatic flipper. Axis along +x; masses and sizes are estimates unless noted."""
+    ram_pin = at(rot(cyl(1.15, 4.0), [90.0, 0.0, 0.0]), -12.0, 0, 0)
+    return [
+        CatalogEntry("air_tank_26x55", "gas_tank", "Aluminium buffer tank 26 OD x 55.5, 0.5 mm wall, 27 ml, filled to 5 bar",
+                     9.0, "estimate", cyl_x(13.0, 55.5), {"out": [10.0, 13.0, 0], "fill": [23.5, 12.9, 1.5]}, None,
+                     {"gas": "air", "volume_ml": 27.0, "pressure_bar": 5.0}, "#c0c4c8"),
+        CatalogEntry("air_fill_valve_m7", "fill_valve", "Aluminium fill valve, 7 mm threaded body, 11 AF hex head, one-way seal",
+                     2.5, "estimate", union([cyl_x(3.5, 11.0), at(rot({"type": "prism", "points": [
+                         [round(6.35 * math.cos(math.radians(60 * k + 30)), 3), round(6.35 * math.sin(math.radians(60 * k + 30)), 3)]
+                         for k in range(6)], "height": 3.0}, [0.0, 90.0, 0.0]), 6.0, 0, 0)]),
+                     {"out": [-5.5, 0, 0]}, None, {"max_bar": 10.0}, "#1aa0c8"),
+        CatalogEntry("valve_3way_7mm", "valve", "7 mm 3-port direct solenoid valve (SMC S070 class, 0.5 W type: 5 bar max)",
+                     5.0, "estimate", box(25.0, 11.0, 7.0), {"coil": [-12.5, 3.0, 0], "in": [-8.0, -5.5, 0], "out": [-4.5, -2.5, 3.5]}, None,
+                     {"power_w": 0.5, "max_bar": 5.0}, "#d8dade",
+                     "https://my.misumi-ec.com/vona2/detail/221300030124/"),
+        CatalogEntry("ram_8bore_8stroke", "ram", "Single-acting spring-return mini cylinder, 8 mm bore, 8 mm stroke, rear clevis",
+                     9.0, "estimate",
+                     {"type": "subtract", "base": union([cyl_x(5.5, 18.0), at(cyl_x(1.5, 6.0), 12.0, 0, 0), at(box(5.0, 3.0, 6.0), -11.5, 0, 0)]),
+                      "cut": [ram_pin]},
+                     {"port": [-6.0, -5.5, 0], "rod": [15.0, 0, 0]}, None,
+                     {"bore_mm": 8.0, "stroke_mm": 8.0, "max_bar": 10.0}, "#1565c0"),
+    ]
 
 
 CATEGORY_KIND = {
@@ -834,4 +890,6 @@ MOTOR_FACES = {
     "bl_1806_stator": {"stator_face": "-x", "depth_mm": 2.0},
     "be1806_bbb": {"stator_face": "-x", "depth_mm": 3.5},
     "gr1507": {"stator_face": "-x", "depth_mm": 2.0},
+    "dys_be1104_4000kv": {"stator_face": "-x", "depth_mm": 3.5},
+    "dys_be1104_4000kv__fixed": {"stator_face": "-x", "depth_mm": 3.5},
 }

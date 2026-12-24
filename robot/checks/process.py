@@ -5,6 +5,7 @@ Every made part declares `process`; the geometry must be makeable that way:
     metals) or 0.5 t, internal corner radius >= kerf, web between features >= t; no pockets/chamfers/countersinks unless
     declared in `secondary_ops`.
   sheet_bent: planar + cylindrical faces only, inside bend radius >= k t, flange >= 3 t + r, holes >= 2 t from bends.
+              A radius >= ROLLED_R_OVER_T t is rolled, not folded: straight ends >= 3 t or none, holes allowed in the arc.
   turned: surfaces of revolution about one axis (+ declared flat / keyway / cross_hole / drilled).
   milled: no internal corner radius < tool radius, no sharp vertical internal corner, every face reachable along +-X/Y/Z.
   fdm / sla: geometry left to `mfg` / `printability`; `print_orientation` required, weapon supports print layer-safe.
@@ -289,6 +290,30 @@ def analyse_sheet_cut(solid, material, kerf, secondary):
     return probs, info
 
 
+ROLLED_R_OVER_T = 10.0  # rolled over a mandrel: outer strain t / (2 r + t) is under 5 %, so a hole in the arc stays round
+
+
+def _rolled_free_end(edge, plane, bend):
+    """The plane is the cut end of a rolled arc (it stands across the sheet), not a straight run that leaves it."""
+    q = _v(edge.center()) - bend["loc"]
+    q = q - (q @ bend["dir"]) * bend["dir"]
+    return abs(plane["n"] @ _unit(q)) < 0.5
+
+
+def _rolled_thickness(infos, plane_area):
+    """Wall of a part that is mostly one rolled arc: the gap to the concentric face of its largest cylinder, else None."""
+    cyl = [d for d in infos if d["kind"] == "cylinder"]
+    if not cyl or max(d["area"] for d in cyl) <= plane_area:
+        return None
+    m = max(cyl, key=lambda d: d["area"])
+    gaps = []
+    for d in cyl:
+        off = d["loc"] - m["loc"]
+        if abs(abs(d["dir"] @ m["dir"]) - 1) < ANG and np.linalg.norm(off - (off @ m["dir"]) * m["dir"]) < 0.05:
+            gaps.append(abs(d["r"] - m["r"]))
+    return min((g for g in gaps if g > 0.05), default=None)
+
+
 def analyse_sheet_bent(solid, material, secondary):
     probs = []
     infos = [face_info(f) for f in solid.faces()]
@@ -301,6 +326,9 @@ def analyse_sheet_bent(solid, material, secondary):
     big = max(planes, key=lambda d: d["area"])
     seps = [abs(float((d["c"] - big["c"]) @ big["n"])) for d in planes if d["n"] @ big["n"] < -1 + ANG]
     seps = [s for s in seps if s > 0.05]
+    wall = _rolled_thickness(infos, big["area"])
+    if wall is not None:
+        seps = [wall]
     if not seps:
         return probs + [(BLOCKER, "process.geometry", "no opposite face to the largest face: thickness undefined")], {}
     t = min(seps)
@@ -339,6 +367,7 @@ def analyse_sheet_bent(solid, material, secondary):
                           "thickness not constant through the bend"))
         if rin < k * t - TOL:
             probs.append((BLOCKER, "process.geometry", f"inside bend radius {rin:.2f} mm < {k:g} x t = {k * t:.2f} mm"))
+        rolled = rin >= ROLLED_R_OVER_T * t - TOL
         # Flanges: planar faces sharing an edge with the bend.
         ax = g[0]["dir"]
         for e, fl in ef:
@@ -348,13 +377,15 @@ def analyse_sheet_bent(solid, material, secondary):
                 d = _same_face(infos, f)
                 if d is None or d["kind"] != "plane" or abs(d["n"] @ ax) > ANG:
                     continue
+                if rolled and _rolled_free_end(e, d, g[0]):
+                    continue
                 dirn = _unit(np.cross(d["n"], ax))
                 vs = np.array([_v(x) for x in f.vertices()])
                 ln = float((vs @ dirn).max() - (vs @ dirn).min())
-                need = 3 * t + rin
+                need = 3 * t + (0.0 if rolled else rin)
                 if ln < need - TOL:
-                    probs.append((BLOCKER, "process.geometry", f"flange {ln:.2f} mm < 3t + r = {need:.2f} mm"))
-        for hg in holes:
+                    probs.append((BLOCKER, "process.geometry", f"flange {ln:.2f} mm < 3t{'' if rolled else ' + r'} = {need:.2f} mm"))
+        for hg in [] if rolled else holes:
             dist = min(hg[0]["f"].distance_to(x["f"]) for x in g)
             if dist < 2 * t - TOL:
                 probs.append((BLOCKER, "process.geometry", f"hole dia {2 * hg[0]['r']:.2f} is {dist:.2f} mm from a bend "
@@ -487,13 +518,23 @@ def analyse_milled(solid, mesh, secondary):
 
 
 # ---------------------------------------------------------------- cots stock
+def _bearing_sizes():
+    """Every designation with its size, longest first (F683 before the 683 inside it); a flanged one has the ring of its plain sister."""
+    sizes = dict(catalog.BEARINGS)
+    for des in catalog.BEARING_FLANGE_OD:
+        plain = "mr" + des[2:] if des.startswith("mf") else des[1:]
+        if des not in sizes and plain in sizes:
+            sizes[des] = sizes[plain]
+    return sorted(sizes.items(), key=lambda e: -len(e[0]))
+
+
 def check_cots(p, g):
     """(ok, text) for a bought part with free geometry."""
     lo, hi = g.bounds
     s = sorted(float(x) for x in hi - lo)
     if p.kind == "bearing":
         txt = f"{p.label or ''} {p._extra.get('stock') or ''}".lower()
-        for des, (bore, od, w) in catalog.BEARINGS.items():
+        for des, (bore, od, w) in _bearing_sizes():
             if des in txt.replace("zz", " ").replace("2rs", " ").split() or f"{des}zz" in txt or f"{des} " in txt + " ":
                 fl = catalog.BEARING_FLANGE_OD.get(des) if hasattr(catalog, "BEARING_FLANGE_OD") else None
                 if abs(s[1] - od) < 0.1 and abs(s[2] - od) < 0.1 and abs(s[0] - w) < 0.1:

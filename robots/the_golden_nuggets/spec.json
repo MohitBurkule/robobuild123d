@@ -1,0 +1,2315 @@
+{
+ "name": "The Golden Nuggets",
+ "profile": "aws2025",
+ "robot_type": "lifter",
+ "locomotion": "roller",
+ "generator": "make_spec.py",
+ "reference_copy": {
+  "robot": "The Golden Nuggets They Taste Yeee Haa Conspiracy To Commit Mass Murder",
+  "source": "AWS fan wiki photo aws67"
+ },
+ "proven_design": {
+  "robot": "The Golden Nuggets They Taste Yeee Haa Conspiracy To Commit Mass Murder",
+  "source": "AWS fan wiki photo aws67"
+ },
+ "electronics": {
+  "failsafe": true,
+  "weapon_remote_disable": true,
+  "radio": "2.4 GHz",
+  "cells": 2
+ },
+ "claims": [
+  {
+   "id": "c_mass",
+   "text": "150 g or less",
+   "metric": "mass_total_g",
+   "op": "<=",
+   "value": 150.0
+  },
+  {
+   "id": "c_fit",
+   "text": "fits the 150 mm square",
+   "metric": "footprint_mm",
+   "op": "<=",
+   "value": 150.0
+  }
+ ],
+ "reference": [
+  {
+   "image": "reference/the_golden_nugget.aws67.webp",
+   "mask": "reference/the_golden_nugget.aws67_mask.png",
+   "view": "iso",
+   "approximate": true
+  }
+ ],
+ "gears": [
+  {
+   "a": "hub_rm",
+   "b": "idler_rf",
+   "teeth_a": 12,
+   "teeth_b": 12,
+   "module": 1.2
+  },
+  {
+   "a": "hub_rf",
+   "b": "idler_rf",
+   "teeth_a": 12,
+   "teeth_b": 12,
+   "module": 1.2
+  },
+  {
+   "a": "hub_rm",
+   "b": "idler_rb",
+   "teeth_a": 12,
+   "teeth_b": 12,
+   "module": 1.2
+  },
+  {
+   "a": "hub_rb",
+   "b": "idler_rb",
+   "teeth_a": 12,
+   "teeth_b": 12,
+   "module": 1.2
+  },
+  {
+   "a": "hub_lm",
+   "b": "idler_lf",
+   "teeth_a": 12,
+   "teeth_b": 12,
+   "module": 1.2
+  },
+  {
+   "a": "hub_lf",
+   "b": "idler_lf",
+   "teeth_a": 12,
+   "teeth_b": 12,
+   "module": 1.2
+  },
+  {
+   "a": "hub_lm",
+   "b": "idler_lb",
+   "teeth_a": 12,
+   "teeth_b": 12,
+   "module": 1.2
+  },
+  {
+   "a": "hub_lb",
+   "b": "idler_lb",
+   "teeth_a": 12,
+   "teeth_b": 12,
+   "module": 1.2
+  }
+ ],
+ "teardown": [
+  {
+   "parts": [
+    "motor_r"
+   ],
+   "path": [
+    [
+     -10.0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     60.0
+    ]
+   ],
+   "reason": "with its wheel and top plate off, the motor slides inwards until the shaft leaves the wall, then lifts out"
+  },
+  {
+   "parts": [
+    "motor_l"
+   ],
+   "path": [
+    [
+     10.0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     60.0
+    ]
+   ],
+   "reason": "with its wheel and top plate off, the motor slides inwards until the shaft leaves the wall, then lifts out"
+  },
+  {
+   "parts": [
+    "rx_esc"
+   ],
+   "path": [
+    [
+     0,
+     0,
+     8.0
+    ],
+    [
+     0,
+     -6.0,
+     0
+    ],
+    [
+     0,
+     0,
+     60.0
+    ]
+   ],
+   "reason": "the board lifts out of its fence and comes back from under the front pod's roof"
+  },
+  {
+   "parts": [
+    "switch"
+   ],
+   "path": [
+    [
+     0,
+     -10.1,
+     0
+    ],
+    [
+     0,
+     0,
+     60.0
+    ]
+   ],
+   "reason": "with the board out, the switch slides back out of the pod's hollow, its fence is open there"
+  }
+ ],
+ "parts": [
+  {
+   "id": "tub",
+   "kind": "structure",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "print_orientation": "+z",
+   "color": "#2f78d6",
+   "label": "printed tub with both front pods, one piece",
+   "shape": {
+    "type": "model",
+    "file": "src/build_nuggets.py",
+    "params": {
+     "part": "tub"
+    }
+   }
+  },
+  {
+   "id": "ins_plate_r0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    31.4,
+    15.3,
+    16.9
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_plate_r1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    31.4,
+    -28.3,
+    16.9
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_plate_l0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -31.4,
+    15.3,
+    16.9
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_plate_l1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -31.4,
+    -28.3,
+    16.9
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_strap_r",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    19.55,
+    -29.55,
+    9.5
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_strap_l",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -19.55,
+    -29.55,
+    9.5
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_clamp_side",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -23.25,
+    12.75,
+    10.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_clamp_front",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -4.45,
+    29.8,
+    10.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "plate_r",
+   "kind": "structure",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "print_orientation": "-z",
+   "color": "#5b9bea",
+   "serviceable": true,
+   "label": "top plate over motor and gears, 2 screws",
+   "shape": {
+    "type": "model",
+    "file": "src/build_nuggets.py",
+    "params": {
+     "part": "plate_r"
+    }
+   }
+  },
+  {
+   "id": "plate_l",
+   "kind": "structure",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "print_orientation": "-z",
+   "color": "#5b9bea",
+   "serviceable": true,
+   "label": "top plate over motor and gears, 2 screws",
+   "shape": {
+    "type": "model",
+    "file": "src/build_nuggets.py",
+    "params": {
+     "part": "plate_l"
+    }
+   }
+  },
+  {
+   "id": "motor_r",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    23.15,
+    -7.3,
+    10.9
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "clamp",
+   "retained_reason": "gearbox boxed in by the side beams, the wall and the screwed top plate",
+   "rotates_with": "fixed",
+   "exposed": true,
+   "exposed_reason": "as on the real robot (photo aws67): the bay is covered by the thick lid flipper, wires and motors show in the gap beside it"
+  },
+  {
+   "id": "hub_rf",
+   "kind": "pulley",
+   "at": [
+    0.0,
+    21.5,
+    10.9
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "print_orientation": "+x",
+   "color": "#f0bd12",
+   "rotates_with": "hub_rf",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0,
+    "pivot": [
+     0.0,
+     21.5,
+     10.9
+    ]
+   },
+   "label": "printed hub with its gear, turns on an M3 screw",
+   "shape": {
+    "type": "model",
+    "file": "src/build_nuggets.py",
+    "params": {
+     "part": "hub_r"
+    }
+   }
+  },
+  {
+   "id": "wheel_rf",
+   "kind": "wheel",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "rubber",
+   "process": "molded",
+   "color": "#2b2422",
+   "tyre_of": "hub_rf",
+   "parent": "hub_rf",
+   "rotates_with": "hub_rf",
+   "label": "foam rubber tyre",
+   "shape": {
+    "type": "model",
+    "file": "src/build_nuggets.py",
+    "params": {
+     "part": "tyre_r"
+    }
+   }
+  },
+  {
+   "id": "hub_rm",
+   "kind": "pulley",
+   "at": [
+    0.0,
+    -7.3,
+    10.9
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "print_orientation": "+x",
+   "color": "#f0bd12",
+   "rotates_with": "hub_rm",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0,
+    "pivot": [
+     0.0,
+     -7.3,
+     10.9
+    ]
+   },
+   "label": "printed hub with its gear, pressed on the motor shaft",
+   "shape": {
+    "type": "model",
+    "file": "src/build_nuggets.py",
+    "params": {
+     "part": "hub_drive_r"
+    }
+   }
+  },
+  {
+   "id": "wheel_rm",
+   "kind": "wheel",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "rubber",
+   "process": "molded",
+   "color": "#2b2422",
+   "tyre_of": "hub_rm",
+   "parent": "hub_rm",
+   "rotates_with": "hub_rm",
+   "label": "foam rubber tyre",
+   "shape": {
+    "type": "model",
+    "file": "src/build_nuggets.py",
+    "params": {
+     "part": "tyre_r"
+    }
+   }
+  },
+  {
+   "id": "hub_rb",
+   "kind": "pulley",
+   "at": [
+    0.0,
+    -36.1,
+    10.9
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "print_orientation": "+x",
+   "color": "#f0bd12",
+   "rotates_with": "hub_rb",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0,
+    "pivot": [
+     0.0,
+     -36.1,
+     10.9
+    ]
+   },
+   "label": "printed hub with its gear, turns on an M3 screw",
+   "shape": {
+    "type": "model",
+    "file": "src/build_nuggets.py",
+    "params": {
+     "part": "hub_r"
+    }
+   }
+  },
+  {
+   "id": "wheel_rb",
+   "kind": "wheel",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "rubber",
+   "process": "molded",
+   "color": "#2b2422",
+   "tyre_of": "hub_rb",
+   "parent": "hub_rb",
+   "rotates_with": "hub_rb",
+   "label": "foam rubber tyre",
+   "shape": {
+    "type": "model",
+    "file": "src/build_nuggets.py",
+    "params": {
+     "part": "tyre_r"
+    }
+   }
+  },
+  {
+   "id": "idler_rf",
+   "kind": "pulley",
+   "at": [
+    0.0,
+    7.1,
+    10.9
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "print_orientation": "+x",
+   "color": "#f0bd12",
+   "rotates_with": "idler_rf",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0,
+    "pivot": [
+     0.0,
+     7.1,
+     10.9
+    ]
+   },
+   "label": "printed idler gear between two wheels",
+   "shape": {
+    "type": "model",
+    "file": "src/build_nuggets.py",
+    "params": {
+     "part": "idler_r"
+    }
+   }
+  },
+  {
+   "id": "idler_rb",
+   "kind": "pulley",
+   "at": [
+    0.0,
+    -21.7,
+    10.9
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "print_orientation": "+x",
+   "color": "#f0bd12",
+   "rotates_with": "idler_rb",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0,
+    "pivot": [
+     0.0,
+     -21.7,
+     10.9
+    ]
+   },
+   "label": "printed idler gear between two wheels",
+   "shape": {
+    "type": "model",
+    "file": "src/build_nuggets.py",
+    "params": {
+     "part": "idler_r"
+    }
+   }
+  },
+  {
+   "id": "motor_l",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    -23.15,
+    -7.3,
+    10.9
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    180.0
+   ],
+   "retained": "clamp",
+   "retained_reason": "gearbox boxed in by the side beams, the wall and the screwed top plate",
+   "rotates_with": "fixed",
+   "exposed": true,
+   "exposed_reason": "as on the real robot (photo aws67): the bay is covered by the thick lid flipper, wires and motors show in the gap beside it"
+  },
+  {
+   "id": "hub_lf",
+   "kind": "pulley",
+   "at": [
+    0.0,
+    21.5,
+    10.9
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "print_orientation": "-x",
+   "color": "#f0bd12",
+   "rotates_with": "hub_lf",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0,
+    "pivot": [
+     0.0,
+     21.5,
+     10.9
+    ]
+   },
+   "label": "printed hub with its gear, turns on an M3 screw",
+   "shape": {
+    "type": "model",
+    "file": "src/build_nuggets.py",
+    "params": {
+     "part": "hub_l"
+    }
+   }
+  },
+  {
+   "id": "wheel_lf",
+   "kind": "wheel",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "rubber",
+   "process": "molded",
+   "color": "#2b2422",
+   "tyre_of": "hub_lf",
+   "parent": "hub_lf",
+   "rotates_with": "hub_lf",
+   "label": "foam rubber tyre",
+   "shape": {
+    "type": "model",
+    "file": "src/build_nuggets.py",
+    "params": {
+     "part": "tyre_l"
+    }
+   }
+  },
+  {
+   "id": "hub_lm",
+   "kind": "pulley",
+   "at": [
+    0.0,
+    -7.3,
+    10.9
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "print_orientation": "-x",
+   "color": "#f0bd12",
+   "rotates_with": "hub_lm",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0,
+    "pivot": [
+     0.0,
+     -7.3,
+     10.9
+    ]
+   },
+   "label": "printed hub with its gear, pressed on the motor shaft",
+   "shape": {
+    "type": "model",
+    "file": "src/build_nuggets.py",
+    "params": {
+     "part": "hub_drive_l"
+    }
+   }
+  },
+  {
+   "id": "wheel_lm",
+   "kind": "wheel",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "rubber",
+   "process": "molded",
+   "color": "#2b2422",
+   "tyre_of": "hub_lm",
+   "parent": "hub_lm",
+   "rotates_with": "hub_lm",
+   "label": "foam rubber tyre",
+   "shape": {
+    "type": "model",
+    "file": "src/build_nuggets.py",
+    "params": {
+     "part": "tyre_l"
+    }
+   }
+  },
+  {
+   "id": "hub_lb",
+   "kind": "pulley",
+   "at": [
+    0.0,
+    -36.1,
+    10.9
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "print_orientation": "-x",
+   "color": "#f0bd12",
+   "rotates_with": "hub_lb",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0,
+    "pivot": [
+     0.0,
+     -36.1,
+     10.9
+    ]
+   },
+   "label": "printed hub with its gear, turns on an M3 screw",
+   "shape": {
+    "type": "model",
+    "file": "src/build_nuggets.py",
+    "params": {
+     "part": "hub_l"
+    }
+   }
+  },
+  {
+   "id": "wheel_lb",
+   "kind": "wheel",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "rubber",
+   "process": "molded",
+   "color": "#2b2422",
+   "tyre_of": "hub_lb",
+   "parent": "hub_lb",
+   "rotates_with": "hub_lb",
+   "label": "foam rubber tyre",
+   "shape": {
+    "type": "model",
+    "file": "src/build_nuggets.py",
+    "params": {
+     "part": "tyre_l"
+    }
+   }
+  },
+  {
+   "id": "idler_lf",
+   "kind": "pulley",
+   "at": [
+    0.0,
+    7.1,
+    10.9
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "print_orientation": "-x",
+   "color": "#f0bd12",
+   "rotates_with": "idler_lf",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0,
+    "pivot": [
+     0.0,
+     7.1,
+     10.9
+    ]
+   },
+   "label": "printed idler gear between two wheels",
+   "shape": {
+    "type": "model",
+    "file": "src/build_nuggets.py",
+    "params": {
+     "part": "idler_l"
+    }
+   }
+  },
+  {
+   "id": "idler_lb",
+   "kind": "pulley",
+   "at": [
+    0.0,
+    -21.7,
+    10.9
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "print_orientation": "-x",
+   "color": "#f0bd12",
+   "rotates_with": "idler_lb",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0,
+    "pivot": [
+     0.0,
+     -21.7,
+     10.9
+    ]
+   },
+   "label": "printed idler gear between two wheels",
+   "shape": {
+    "type": "model",
+    "file": "src/build_nuggets.py",
+    "params": {
+     "part": "idler_l"
+    }
+   }
+  },
+  {
+   "id": "lid",
+   "kind": "weapon",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "print_orientation": "-z",
+   "color": "#f7d21e",
+   "rotates_with": "lid",
+   "weapon": {
+    "kind": "lifter",
+    "motor": "servo"
+   },
+   "actuated_by": "servo",
+   "label": "lid flipper, hinged at the foot of its nose, its rear edge lifts",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     -1.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     0.0,
+     38.6,
+     8.0
+    ],
+    "min": 0.0,
+    "max": 25.0,
+    "default": 0.0
+   },
+   "shape": {
+    "type": "model",
+    "file": "src/build_nuggets.py",
+    "params": {
+     "part": "lid"
+    }
+   }
+  },
+  {
+   "id": "pin_r",
+   "kind": "pin",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "steel",
+   "process": "cots",
+   "stock": "2 mm steel rod",
+   "color": "#b9b2ac",
+   "retained": "press_fit",
+   "label": "hinge pin, 2 mm rod",
+   "shape": {
+    "type": "model",
+    "file": "src/build_nuggets.py",
+    "params": {
+     "part": "pin_r"
+    }
+   }
+  },
+  {
+   "id": "pin_l",
+   "kind": "pin",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "steel",
+   "process": "cots",
+   "stock": "2 mm steel rod",
+   "color": "#b9b2ac",
+   "retained": "press_fit",
+   "label": "hinge pin, 2 mm rod",
+   "shape": {
+    "type": "model",
+    "file": "src/build_nuggets.py",
+    "params": {
+     "part": "pin_l"
+    }
+   }
+  },
+  {
+   "id": "horn",
+   "kind": "other",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "print_orientation": "+x",
+   "color": "#2b2422",
+   "rotates_with": "horn",
+   "label": "servo horn, its round end pushes the lid up from below",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     -1.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     5.2,
+     16.25,
+     10.3
+    ],
+    "min": 0.0,
+    "max": 69.0,
+    "default": 0.0
+   },
+   "shape": {
+    "type": "model",
+    "file": "src/build_nuggets.py",
+    "params": {
+     "part": "horn"
+    }
+   }
+  },
+  {
+   "id": "servo",
+   "kind": "servo",
+   "catalog": "servo_cs07",
+   "at": [
+    -6.35,
+    10.75,
+    10.3
+   ],
+   "rot": [
+    90.0,
+    0.0,
+    90.0
+   ],
+   "retained": "clamp",
+   "exposed": true,
+   "exposed_reason": "as on the real robot (photo aws67): the bay is covered by the thick lid flipper, wires and motors show in the gap beside it",
+   "retained_reason": "front ear in a slotted post, case between ribs and under the screwed clamp"
+  },
+  {
+   "id": "servo_clamp",
+   "kind": "structure",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "print_orientation": "-z",
+   "color": "#2f78d6",
+   "label": "clamp over the servo, 2 screws",
+   "shape": {
+    "type": "model",
+    "file": "src/build_nuggets.py",
+    "params": {
+     "part": "servo_clamp"
+    }
+   }
+  },
+  {
+   "id": "battery",
+   "kind": "battery",
+   "catalog": "lipo_2s_180",
+   "at": [
+    0.0,
+    -29.05,
+    9.3
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "exposed": true,
+   "exposed_reason": "as on the real robot (photo aws67): the bay is covered by the thick lid flipper, wires and motors show in the gap beside it",
+   "retained": "clamp",
+   "retained_reason": "boxed in on four sides, strap with two screws over it"
+  },
+  {
+   "id": "strap",
+   "kind": "structure",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "print_orientation": "+y",
+   "color": "#2f78d6",
+   "serviceable": true,
+   "label": "battery strap, 2 screws",
+   "shape": {
+    "type": "model",
+    "file": "src/build_nuggets.py",
+    "params": {
+     "part": "strap"
+    }
+   }
+  },
+  {
+   "id": "rx_esc",
+   "kind": "esc",
+   "catalog": "bbb_malenki_nano",
+   "at": [
+    18.6,
+    16.25,
+    5.3
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    -90.0
+   ],
+   "retained": "adhesive"
+  },
+  {
+   "id": "switch",
+   "kind": "switch",
+   "catalog": "switch_slide_12x4",
+   "at": [
+    27.9,
+    37.4,
+    6.8
+   ],
+   "rot": [
+    180.0,
+    0.0,
+    0.0
+   ],
+   "tool_free": true,
+   "marked": true,
+   "label": "POWER ON/OFF",
+   "off_dir": [
+    -1,
+    0,
+    0
+   ],
+   "actuation": [
+    1,
+    0,
+    0
+   ],
+   "retained": "adhesive"
+  }
+ ],
+ "fasteners": [
+  {
+   "id": "scr_plate_r0",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    31.4,
+    15.3,
+    20.0
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "plate_r"
+   ],
+   "threads_into": "ins_plate_r0",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 1.6
+   }
+  },
+  {
+   "id": "scr_plate_r1",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    31.4,
+    -28.3,
+    20.0
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "plate_r"
+   ],
+   "threads_into": "ins_plate_r1",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 1.6
+   }
+  },
+  {
+   "id": "scr_plate_l0",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    -31.4,
+    15.3,
+    20.0
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "plate_l"
+   ],
+   "threads_into": "ins_plate_l0",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 1.6
+   }
+  },
+  {
+   "id": "scr_plate_l1",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    -31.4,
+    -28.3,
+    20.0
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "plate_l"
+   ],
+   "threads_into": "ins_plate_l1",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 1.6
+   }
+  },
+  {
+   "id": "axle_rf",
+   "designation": "M3x12",
+   "material": "steel",
+   "at": [
+    41.1,
+    21.5,
+    10.9
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "hub_rf"
+   ],
+   "threads_into": "tub",
+   "tool": "hex2",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 3.0,
+    "clearance_d": 3.3,
+    "into": "through",
+    "side": "head",
+    "length": 12.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 5.7,
+    "head_k": 1.65,
+    "grip": 4.5
+   },
+   "reason": "axle screw cut into a solid block along the layers: it carries the wheel sideways and stays in when the wheel is serviced"
+  },
+  {
+   "id": "axle_rb",
+   "designation": "M3x12",
+   "material": "steel",
+   "at": [
+    41.1,
+    -36.1,
+    10.9
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "hub_rb"
+   ],
+   "threads_into": "tub",
+   "tool": "hex2",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 3.0,
+    "clearance_d": 3.3,
+    "into": "through",
+    "side": "head",
+    "length": 12.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 5.7,
+    "head_k": 1.65,
+    "grip": 4.5
+   },
+   "reason": "axle screw cut into a solid block along the layers: it carries the wheel sideways and stays in when the wheel is serviced"
+  },
+  {
+   "id": "pivot_rf",
+   "designation": "M2x10",
+   "material": "steel",
+   "at": [
+    39.8,
+    7.1,
+    10.9
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "idler_rf"
+   ],
+   "threads_into": "tub",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.3,
+    "into": "through",
+    "side": "head",
+    "length": 10.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 3.2
+   },
+   "reason": "axle screw cut into a solid block along the layers: it carries the wheel sideways and stays in when the wheel is serviced"
+  },
+  {
+   "id": "pivot_rb",
+   "designation": "M2x10",
+   "material": "steel",
+   "at": [
+    39.8,
+    -21.7,
+    10.9
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "idler_rb"
+   ],
+   "threads_into": "tub",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.3,
+    "into": "through",
+    "side": "head",
+    "length": 10.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 3.2
+   },
+   "reason": "axle screw cut into a solid block along the layers: it carries the wheel sideways and stays in when the wheel is serviced"
+  },
+  {
+   "id": "axle_lf",
+   "designation": "M3x12",
+   "material": "steel",
+   "at": [
+    -41.1,
+    21.5,
+    10.9
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "hub_lf"
+   ],
+   "threads_into": "tub",
+   "tool": "hex2",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 3.0,
+    "clearance_d": 3.3,
+    "into": "through",
+    "side": "head",
+    "length": 12.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 5.7,
+    "head_k": 1.65,
+    "grip": 4.5
+   },
+   "reason": "axle screw cut into a solid block along the layers: it carries the wheel sideways and stays in when the wheel is serviced"
+  },
+  {
+   "id": "axle_lb",
+   "designation": "M3x12",
+   "material": "steel",
+   "at": [
+    -41.1,
+    -36.1,
+    10.9
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "hub_lb"
+   ],
+   "threads_into": "tub",
+   "tool": "hex2",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 3.0,
+    "clearance_d": 3.3,
+    "into": "through",
+    "side": "head",
+    "length": 12.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 5.7,
+    "head_k": 1.65,
+    "grip": 4.5
+   },
+   "reason": "axle screw cut into a solid block along the layers: it carries the wheel sideways and stays in when the wheel is serviced"
+  },
+  {
+   "id": "pivot_lf",
+   "designation": "M2x10",
+   "material": "steel",
+   "at": [
+    -39.8,
+    7.1,
+    10.9
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "idler_lf"
+   ],
+   "threads_into": "tub",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.3,
+    "into": "through",
+    "side": "head",
+    "length": 10.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 3.2
+   },
+   "reason": "axle screw cut into a solid block along the layers: it carries the wheel sideways and stays in when the wheel is serviced"
+  },
+  {
+   "id": "pivot_lb",
+   "designation": "M2x10",
+   "material": "steel",
+   "at": [
+    -39.8,
+    -21.7,
+    10.9
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "idler_lb"
+   ],
+   "threads_into": "tub",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.3,
+    "into": "through",
+    "side": "head",
+    "length": 10.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 3.2
+   },
+   "reason": "axle screw cut into a solid block along the layers: it carries the wheel sideways and stays in when the wheel is serviced"
+  },
+  {
+   "id": "scr_clamp_side",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    -23.25,
+    12.75,
+    12.7
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "servo_clamp"
+   ],
+   "threads_into": "ins_clamp_side",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 1.2
+   },
+   "access_before": [
+    "lid",
+    "plate_l"
+   ]
+  },
+  {
+   "id": "scr_clamp_front",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    -4.45,
+    29.8,
+    12.7
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "servo_clamp"
+   ],
+   "threads_into": "ins_clamp_front",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 1.2
+   },
+   "access_before": [
+    "lid",
+    "plate_l"
+   ]
+  },
+  {
+   "id": "scr_strap_r",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    19.55,
+    -29.55,
+    12.5
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "strap"
+   ],
+   "threads_into": "ins_strap_r",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 1.5
+   },
+   "access_before": [
+    "lid",
+    "plate_r"
+   ]
+  },
+  {
+   "id": "scr_strap_l",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    -19.55,
+    -29.55,
+    12.5
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "strap"
+   ],
+   "threads_into": "ins_strap_l",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 1.5
+   },
+   "access_before": [
+    "lid",
+    "plate_l"
+   ]
+  }
+ ],
+ "wires": [
+  {
+   "id": "w_bat_sw",
+   "from": "battery.xt30",
+   "to": "switch.in",
+   "kind": "power",
+   "awg": 22,
+   "slack_mm": 8.0,
+   "via": [
+    [
+     7.0,
+     -7.3,
+     6.6
+    ],
+    [
+     18.6,
+     3.0,
+     8.0
+    ],
+    [
+     24.6,
+     24.0,
+     9.5
+    ]
+   ]
+  },
+  {
+   "id": "w_sw_esc",
+   "from": "switch.out",
+   "to": "rx_esc.bat",
+   "kind": "power",
+   "awg": 22,
+   "slack_mm": 8.0
+  },
+  {
+   "id": "w_m_r",
+   "from": "rx_esc.m2",
+   "to": "motor_r.terminals",
+   "kind": "motor",
+   "awg": 26,
+   "slack_mm": 6.0,
+   "via": [
+    [
+     23.6,
+     24.0,
+     9.0
+    ],
+    [
+     13.0,
+     0.85,
+     9.5
+    ]
+   ]
+  },
+  {
+   "id": "w_m_l",
+   "from": "rx_esc.m1",
+   "to": "motor_l.terminals",
+   "kind": "motor",
+   "awg": 26,
+   "slack_mm": 6.0,
+   "via": [
+    [
+     12.0,
+     0.85,
+     7.0
+    ],
+    [
+     7.5,
+     -7.3,
+     7.0
+    ]
+   ]
+  },
+  {
+   "id": "w_servo",
+   "from": "rx_esc.wpn",
+   "to": "servo.signal",
+   "kind": "signal",
+   "awg": 26,
+   "slack_mm": 6.0
+  }
+ ],
+ "connections": [
+  {
+   "a": "ins_plate_r0",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_plate_r1",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_plate_l0",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_plate_l1",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_strap_r",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_strap_l",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_clamp_side",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_clamp_front",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "motor_r",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "gearbox sits between the two side beams, which take the drive torque, with its face on the side wall",
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_r",
+   "b": "plate_r",
+   "method": "interlock",
+   "reason": "rib of the screwed top plate on the gearbox, its corner stops behind it: it can neither lift nor walk inwards",
+   "mechanical_key": true
+  },
+  {
+   "a": "wheel_rf",
+   "b": "hub_rf",
+   "method": "press_fit",
+   "reason": "foam rubber ring stretched over the hub drum and glued",
+   "interference_mm": 0.2,
+   "mechanical_key": true
+  },
+  {
+   "a": "hub_rf",
+   "b": "tub",
+   "method": "shaft",
+   "reason": "hub turns on the smooth M3 screw that is fixed in the tub's side beam; the head keeps it on",
+   "clearance_mm": 0.15
+  },
+  {
+   "a": "wheel_rm",
+   "b": "hub_rm",
+   "method": "press_fit",
+   "reason": "foam rubber ring stretched over the hub drum and glued",
+   "interference_mm": 0.2,
+   "mechanical_key": true
+  },
+  {
+   "a": "hub_rm",
+   "b": "motor_r",
+   "method": "press_fit",
+   "reason": "D bore pressed on the 3 mm D shaft; the flat carries the drive torque",
+   "interference_mm": 0.1,
+   "mechanical_key": true
+  },
+  {
+   "a": "wheel_rb",
+   "b": "hub_rb",
+   "method": "press_fit",
+   "reason": "foam rubber ring stretched over the hub drum and glued",
+   "interference_mm": 0.2,
+   "mechanical_key": true
+  },
+  {
+   "a": "hub_rb",
+   "b": "tub",
+   "method": "shaft",
+   "reason": "hub turns on the smooth M3 screw that is fixed in the tub's side beam; the head keeps it on",
+   "clearance_mm": 0.15
+  },
+  {
+   "a": "idler_rf",
+   "b": "tub",
+   "method": "shaft",
+   "reason": "idler turns on the M2 screw that is fixed in the tub's side beam; the head keeps it on",
+   "clearance_mm": 0.15
+  },
+  {
+   "a": "idler_rb",
+   "b": "tub",
+   "method": "shaft",
+   "reason": "idler turns on the M2 screw that is fixed in the tub's side beam; the head keeps it on",
+   "clearance_mm": 0.15
+  },
+  {
+   "a": "motor_l",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "gearbox sits between the two side beams, which take the drive torque, with its face on the side wall",
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_l",
+   "b": "plate_l",
+   "method": "interlock",
+   "reason": "rib of the screwed top plate on the gearbox, its corner stops behind it: it can neither lift nor walk inwards",
+   "mechanical_key": true
+  },
+  {
+   "a": "wheel_lf",
+   "b": "hub_lf",
+   "method": "press_fit",
+   "reason": "foam rubber ring stretched over the hub drum and glued",
+   "interference_mm": 0.2,
+   "mechanical_key": true
+  },
+  {
+   "a": "hub_lf",
+   "b": "tub",
+   "method": "shaft",
+   "reason": "hub turns on the smooth M3 screw that is fixed in the tub's side beam; the head keeps it on",
+   "clearance_mm": 0.15
+  },
+  {
+   "a": "wheel_lm",
+   "b": "hub_lm",
+   "method": "press_fit",
+   "reason": "foam rubber ring stretched over the hub drum and glued",
+   "interference_mm": 0.2,
+   "mechanical_key": true
+  },
+  {
+   "a": "hub_lm",
+   "b": "motor_l",
+   "method": "press_fit",
+   "reason": "D bore pressed on the 3 mm D shaft; the flat carries the drive torque",
+   "interference_mm": 0.1,
+   "mechanical_key": true
+  },
+  {
+   "a": "wheel_lb",
+   "b": "hub_lb",
+   "method": "press_fit",
+   "reason": "foam rubber ring stretched over the hub drum and glued",
+   "interference_mm": 0.2,
+   "mechanical_key": true
+  },
+  {
+   "a": "hub_lb",
+   "b": "tub",
+   "method": "shaft",
+   "reason": "hub turns on the smooth M3 screw that is fixed in the tub's side beam; the head keeps it on",
+   "clearance_mm": 0.15
+  },
+  {
+   "a": "idler_lf",
+   "b": "tub",
+   "method": "shaft",
+   "reason": "idler turns on the M2 screw that is fixed in the tub's side beam; the head keeps it on",
+   "clearance_mm": 0.15
+  },
+  {
+   "a": "idler_lb",
+   "b": "tub",
+   "method": "shaft",
+   "reason": "idler turns on the M2 screw that is fixed in the tub's side beam; the head keeps it on",
+   "clearance_mm": 0.15
+  },
+  {
+   "a": "pin_r",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "2 mm rod pressed through the hinge knuckle, carries the lifting load in shear",
+   "interference_mm": 0.05,
+   "mechanical_key": true
+  },
+  {
+   "a": "lid",
+   "b": "pin_r",
+   "method": "shaft",
+   "reason": "tab of the lid turns on the end of the pin",
+   "clearance_mm": 0.05
+  },
+  {
+   "a": "pin_l",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "2 mm rod pressed through the hinge knuckle, carries the lifting load in shear",
+   "interference_mm": 0.05,
+   "mechanical_key": true
+  },
+  {
+   "a": "lid",
+   "b": "pin_l",
+   "method": "shaft",
+   "reason": "tab of the lid turns on the end of the pin",
+   "clearance_mm": 0.05
+  },
+  {
+   "a": "horn",
+   "b": "servo",
+   "method": "shaft",
+   "reason": "horn hub on the servo's splined output with its centre screw; the spline carries the torque",
+   "mechanical_key": true
+  },
+  {
+   "a": "servo",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "front ear in a slotted post and the case between ribs on the floor take the push of the horn",
+   "mechanical_key": true
+  },
+  {
+   "a": "servo",
+   "b": "servo_clamp",
+   "method": "interlock",
+   "reason": "printed clamp with two M2 screws sits 0.1 mm over the servo case",
+   "mechanical_key": true
+  },
+  {
+   "a": "battery",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "blocks, rear wall and front rib box the pack in on all four sides",
+   "mechanical_key": true
+  },
+  {
+   "a": "battery",
+   "b": "strap",
+   "method": "interlock",
+   "reason": "printed strap with two M2 screws lies 0.1 mm over the pack",
+   "mechanical_key": true
+  },
+  {
+   "a": "rx_esc",
+   "b": "tub",
+   "method": "glue",
+   "reason": "receiver / ESC board bonded to the floor with silicone between its printed fence and the side beam, so shocks go into the soft bond"
+  },
+  {
+   "a": "switch",
+   "b": "tub",
+   "method": "glue",
+   "reason": "switch body bonded with epoxy inside its printed fence, slider through the belly slot"
+  }
+ ],
+ "allow_overlap": [
+  {
+   "a": "ins_plate_r0",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore [expires 2028-12-31]"
+  },
+  {
+   "a": "ins_plate_r1",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore [expires 2028-12-31]"
+  },
+  {
+   "a": "ins_plate_l0",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore [expires 2028-12-31]"
+  },
+  {
+   "a": "ins_plate_l1",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore [expires 2028-12-31]"
+  },
+  {
+   "a": "ins_strap_r",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore [expires 2028-12-31]"
+  },
+  {
+   "a": "ins_strap_l",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore [expires 2028-12-31]"
+  },
+  {
+   "a": "ins_clamp_side",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore [expires 2028-12-31]"
+  },
+  {
+   "a": "ins_clamp_front",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore [expires 2028-12-31]"
+  },
+  {
+   "a": "hub_rm",
+   "b": "motor_r",
+   "max_depth_mm": 2.0,
+   "reason": "D bore pressed on the D shaft: the turning flat passes the round side of the shaft in the sweep [expires 2028-12-31]"
+  },
+  {
+   "a": "hub_lm",
+   "b": "motor_l",
+   "max_depth_mm": 2.0,
+   "reason": "D bore pressed on the D shaft: the turning flat passes the round side of the shaft in the sweep [expires 2028-12-31]"
+  },
+  {
+   "a": "horn",
+   "b": "lid",
+   "max_depth_mm": 14.0,
+   "reason": "the horn lifts the lid: it only turns while the lid rises, but the sweep turns it with the lid held shut [expires 2028-12-31]"
+  }
+ ]
+}

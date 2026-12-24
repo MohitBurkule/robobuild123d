@@ -70,38 +70,57 @@ def measure_len(f):
     return float(m.group(1)) if m else 0.0
 
 
+def _resume(ctx, members, d, base, offs, present):
+    """The record of this same slide from earlier in the teardown ({"k": step it got to, "last": {body: last t its box
+    was met}}), or a fresh one. Bodies are only ever taken away during a teardown, so the steps that were clear still
+    are, and the slide goes on from the step where it was stopped. A body that is back makes the record void."""
+    memo = getattr(ctx, "asm_memo", None)
+    here = np.asarray(present, bool)
+    if memo is None:
+        return {"k": 0, "last": {}, "present": here}
+    key = (tuple(members), d.tobytes(), base.tobytes(), tuple(np.asarray(offs.get(m, np.zeros(3)), float).tobytes() for m in members))
+    rec = memo.get(key)
+    if rec is None or (here & ~rec["present"]).any():
+        rec = memo[key] = {"k": 0, "last": {}}
+    rec["present"] = here
+    return rec
+
+
 def slide(ctx, members, present, d, base=None):
     """Slide `members` along `d` (starting from offset `base`): ('ok', travel) when clear of every present body,
     ('hit', j, t, at) for the first body hit."""
     w, r = ctx.world, ctx.r
+    d = np.asarray(d, float)
     base = np.zeros(3) if base is None else np.asarray(base, float)
     offs = getattr(ctx, "asm_offsets", None) or {}
     others = [j for j, o in enumerate(w.bodies) if present[j] and j not in members and not o.is_wire]
-    if others:
-        others_max = max(float((_corners(w.bodies[j].aabb) @ d).max()) for j in others)
-    else:
-        others_max = -math.inf
-    mine_min = min(float((_corners(w.bodies[m].aabb + base + offs.get(m, 0.0)) @ d).min()) for m in members)
-    last = 0.0
-    for k in range(int(MAX_TRAVEL / STEP) + 1):
+    boxes = np.array([w.bodies[j].aabb for j in others], float).reshape(-1, 2, 3)
+    others_max = max((float((_corners(b) @ d).max()) for b in boxes), default=-math.inf)
+    mine = [w.bodies[m].aabb + offs.get(m, 0.0) for m in members]
+    mine_min = min(float((_corners(b + base) @ d).min()) for b in mine)
+    rec = _resume(ctx, members, d, base, offs, present)
+    met = rec["last"]
+    for k in range(rec["k"], int(MAX_TRAVEL / STEP) + 1):
         t = k * STEP
+        rec["k"] = k
         if mine_min + t > others_max + 0.1:
             break
         shift = base + d * t
-        for j in others:
+        near = np.array([(b[0] + shift <= boxes[:, 1]).all(axis=1) & (b[1] + shift >= boxes[:, 0]).all(axis=1) for b in mine])
+        for c in np.flatnonzero(near.any(axis=0)):
+            j = others[c]
             o = w.bodies[j]
-            for m in members:
+            for mi in np.flatnonzero(near[:, c]):
+                m = members[mi]
                 b = w.bodies[m]
                 sh = shift + offs.get(m, 0.0)
-                if not measure.aabb_overlap(b.aabb + sh, o.aabb):
-                    continue
-                last = t
+                met[j] = t
                 allow = allowed_depth(r, b, o)
                 if math.isinf(allow) or allow >= 1.0e3:
                     continue
                 if measure.overlap_exceeds(b, o, max(allow, 0.05), sh):
                     return ("hit", j, t, b.aabb.mean(axis=0) + sh)
-    return ("ok", last + 3.0)
+    return ("ok", max((met[j] for j in others if j in met), default=0) + 3.0)
 
 
 def shank_clears(ctx, i, present):
@@ -195,6 +214,27 @@ def two_leg_exit(ctx, i, present):
     return None
 
 
+MAX_LEGS = 4   # a declared path of more moves than this is not something a builder repeats by hand
+
+
+def path_exit(ctx, members, present, t):
+    """A declared teardown move `t`: `dir` (one straight slide out) or `path`, a list of moves in mm of which the last is
+    a direction to leave along. Every move is swept like any other. Returns (last direction, total travel) or None."""
+    legs = [np.asarray(v, float) for v in t.get("path") or [t.get("dir") or [0, 0, 1]]]
+    if len(legs) > MAX_LEGS or any(v.shape != (3,) or np.linalg.norm(v) < 1e-9 for v in legs):
+        return None
+    base, total = np.zeros(3), 0.0
+    for v in legs[:-1]:
+        length = float(np.linalg.norm(v))
+        res = slide(ctx, members, present, v / length, base=base)
+        if res[0] == "hit" and res[2] <= length + STEP:
+            return None
+        base, total = base + v, total + length
+    d = legs[-1] / np.linalg.norm(legs[-1])
+    res = slide(ctx, members, present, d, base=base)
+    return (d, total + float(res[1])) if res[0] == "ok" else None
+
+
 def candidate_dirs(ctx, i):
     b, r = ctx.world.bodies[i], ctx.r
     if b.fastener:
@@ -212,7 +252,16 @@ def candidate_dirs(ctx, i):
 
 
 def _sweep(ctx, present, root, teardown, steps):
-    """Repeatedly take off whatever can leave; `teardown` entries ({parts, dir}) are declared one-direction moves."""
+    """`_take_apart` with a record of the slides already tried; it holds for this teardown and its pose only."""
+    ctx.asm_memo = {}
+    try:
+        _take_apart(ctx, present, root, teardown, steps)
+    finally:
+        ctx.asm_memo = None
+
+
+def _take_apart(ctx, present, root, teardown, steps):
+    """Repeatedly take off whatever can leave; `teardown` entries ({parts, dir} or {parts, path}) are declared moves."""
     r, w = ctx.r, ctx.world
     n = len(w.bodies)
     while True:
@@ -249,13 +298,11 @@ def _sweep(ctx, present, root, teardown, steps):
             members = sorted({m for k in ks for m in group(ctx, w.bodies[k].id, present) if present[m]})
             if root in members:
                 continue
-            d = np.asarray(t.get("dir") or [0, 0, 1], float)
-            d = d / np.linalg.norm(d)
-            res = slide(ctx, members, present, d)
-            if res[0] == "ok":
+            le = path_exit(ctx, members, present, t)
+            if le is not None:
                 for m in members:
                     present[m] = False
-                    steps.append(AssemblyStep(len(steps) + 1, w.bodies[m].id, [float(x) for x in d], float(res[1])))
+                    steps.append(AssemblyStep(len(steps) + 1, w.bodies[m].id, [float(x) for x in le[0]], le[1]))
                 progress = True
         left = sum(1 for i in range(n) if present[i] and i != root)
         if left == 0:
@@ -377,7 +424,8 @@ def _run(ctx):
         if worst is not None:
             t, j, d, _ = worst
             msg = (f"`{b.id}` is trapped: its best way out is along ({d[0]:.0f}, {d[1]:.0f}, {d[2]:.0f}), which gets "
-                   f"{t:.1f} mm before it hits `{w.bodies[j].id}`.")
+                   f"{t:.1f} mm before it hits `{w.bodies[j].id}`. Move or open `{w.bodies[j].id}` on that line, or give "
+                   f"`{b.id}` a lid/opening along another axis.")
         else:
             msg = f"`{b.id}` has no way out."
         bad = assembly_waiver(ctx, b.id)

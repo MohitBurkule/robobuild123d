@@ -10,6 +10,9 @@ A build that carries another weapon says so with its own `"weapon": {kind, axis,
 Photos without an entry show `spec.json`. A photo is scored, at the same pass mark, against the build it names, and that
 build must be the same robot: SHARED_MIN of the parts of both specs are identical and in the same place, and the main
 printed body keeps BODY_MIN of its volume. Every spec needs at least one photo of its own.
+
+A photo that shows the same build with a joint moved (a flipper up) needs no second spec: `"pose": {photo: {part: angle}}`
+turns joints the spec declares, inside their own min..max, for that photo only.
 """
 
 from __future__ import annotations
@@ -23,6 +26,7 @@ MAIN = "spec.json"
 SHARED_MIN = 0.6
 BODY_MIN = 0.7
 SAME_MM = 0.1
+MIN_VOX = 0.4
 
 
 def declared(rj, name) -> tuple[str, str]:
@@ -65,8 +69,31 @@ def _load(spec, file):
 
 
 def world_of(spec, world, rj, name):
-    """The world of the build the photo shows (this one when it is the photo's own)."""
-    return world if is_own(spec, rj, name) else _load(spec, declared(rj, name)[0])[1]
+    """The world the photo shows: its build (this one when it is the photo's own), its joints posed."""
+    from .. import world as world_mod
+    own, turned = is_own(spec, rj, name), bool((rj.get("pose") or {}).get(name))
+    if own and not turned:
+        return world
+    r, w = (world_mod.resolve(spec, fast=True), world) if own else _load(spec, declared(rj, name)[0])
+    return posed(r, w, rj, name)[0]
+
+
+def posed(r, world, rj, name):
+    """(world, note, problem) with the joints turned as REFERENCE.json `pose` says for this photo."""
+    want = (rj.get("pose") or {}).get(name)
+    if not want:
+        return world, "", None
+    if not isinstance(want, dict):
+        return world, "", "`pose` must be {part: angle}"
+    for pid, v in want.items():
+        j = getattr(r.spec.part(pid), "joint", None)
+        if j is None:
+            return world, "", f"`{pid}` has no joint in this spec"
+        if not isinstance(v, (int, float)) or (j.min is not None and v < j.min) or (j.max is not None and v > j.max):
+            return world, "", f"`{pid}` at {v} is outside its joint's {j.min:g}..{j.max:g}"
+    from .. import world as world_mod
+    note = " Posed for this photo: " + ", ".join(f"`{p}` at {v:g}" for p, v in sorted(want.items())) + "."
+    return world_mod.World.build(r, {**world.joints, **want}), note, None
 
 
 def _parts(world):
@@ -81,14 +108,23 @@ def _same(a, b) -> bool:
 
 
 def _body_overlap(r, w, r2, w2) -> float:
-    """Voxel IoU of the biggest made part of `w` with its namesake in `w2` (0 when that part is missing)."""
-    from .likeness import _jac, _made, _vox
+    """Shared volume over joint volume of the biggest made part of `w` with its namesake in `w2` (0 when that part is missing)."""
+    from .likeness import VOX, _jac, _made, _vox
     made = [b for b in _made(w, r) if b.kind == "structure"] or _made(w, r)
     if not made:
         return 1.0
     big = max(made, key=lambda b: abs(b.mesh.volume))
     twin = next((b for b in _made(w2, r2) if b.id == big.id), None)
-    return _jac(_vox([big]), _vox([twin])) if twin is not None else 0.0
+    if twin is None:
+        return 0.0
+    if _same(big, twin):
+        return 1.0
+    shared, va, vb = (float(m.volume()) for m in (big.manifold ^ twin.manifold, big.manifold, twin.manifold))
+    if min(va, vb) > 1e-6:   # exact, so a tub with 1.2 mm walls does not depend on where a grid falls
+        return shared / (va + vb - shared)
+    # a mesh that is no closed solid is compared on a grid; a carbon plate is thinner than the usual grid: two cells through the thinner side, but no finer than MIN_VOX
+    pitch = float(np.clip(min(np.ptp(b.aabb, axis=0).min() for b in (big, twin)) / 2, MIN_VOX, VOX))
+    return _jac(_vox([big], pitch), _vox([twin], pitch))
 
 
 def compare(r, w, r2, w2) -> tuple[list, list]:
@@ -112,16 +148,16 @@ def compare(r, w, r2, w2) -> tuple[list, list]:
 
 
 def other(ctx, rj, name) -> SimpleNamespace:
-    """The other build a photo shows: file, why, world, diff (part ids), problems (reasons it does not count)."""
+    """The other build a photo shows: file, why, r, world, diff (part ids), problems (reasons it does not count)."""
     file, why = declared(rj, name)
     memo = ctx.__dict__.setdefault("_photo_builds", {})
     if file not in memo:
         try:
             r2, w2 = _load(ctx.r.spec, file)
-            memo[file] = (w2, *compare(ctx.r, ctx.world, r2, w2))
+            memo[file] = (r2, w2, *compare(ctx.r, ctx.world, r2, w2))
         except Exception as e:  # noqa: BLE001 - an unbuildable sibling is a finding, not a crash
-            memo[file] = (None, [f"it does not build: {e}"], [])
-    w2, bad, diff = memo[file]
+            memo[file] = (None, None, [f"it does not build: {e}"], [])
+    r2, w2, bad, diff = memo[file]
     if not why and file != MAIN:
         bad = [*bad, "REFERENCE.json gives no `why` for it"]
-    return SimpleNamespace(file=file, why=why, world=w2, diff=diff, problems=bad)
+    return SimpleNamespace(file=file, why=why, r=r2, world=w2, diff=diff, problems=bad)

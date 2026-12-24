@@ -1,0 +1,3 @@
+building 20 changed part solids on 2 processes
+elevron red aws72: ok=True 0 blockers in 0 root causes, mass 146.3/150 g
+cache: distance 47 hit / 202 miss, group 0 hit / 75 miss, inside 1072 hit / 2270 miss, min_gap 115 hit / 74 miss, overlap 1582 hit / 3849 miss, part_check 4 hit / 36 miss, part_geom 164 hit / 0 miss, ray 817 hit / 602 miss

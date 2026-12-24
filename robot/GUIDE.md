@@ -88,6 +88,9 @@ wide, 3+ mm tall) between pockets.
 Every part must be attached to the chassis. Screws, a shared print (`fused_with`), a pocket that captures it on all sides, a joint or
 a `connections` entry `{a, b, method, reason}` counts. Methods: screw, shaft, pin, press_fit (add `interference_mm` 0.05 to 0.4),
 glue, tape, snap, interlock, velcro, none (loose on purpose). The reason must be real engineering (30+ characters, say what load it carries).
+A low front part (front edge under 8 mm tall and within 3 mm of the floor: blade, fork, nose block) must take 300 N at its tip without
+yielding, whatever it is called and however thick it is (`arch.blade_root_stress`). Printed ABS noses usually fail; use aluminium. A narrow ground fork (up to 10 mm wide, 3 times as long) that yields is
+a warning on a `reference_copy` with a `source`, else a blocker; TPU parts, folded sheet wedges, printed noses the photo shows (`printed_front`, see `reference_copy`) and parts held without bolts get a warning. Shorten the overhang, support it nearer the tip or use thicker, harder metal.
 Glue and tape are rejected on wedges, weapons, armour, forks and on HDPE, PP, nylon (unless `mechanical_key`). Bolt impact parts.
 
 ### claims[]
@@ -184,6 +187,7 @@ Every non-catalog part declares `process`; the `process` group checks the exact 
   `secondary_ops: ["pocket"|"chamfer"|"countersink"]`. Spinner teeth are part of the outline, never a block on top.
 - `sheet_bent`: planar + cylindrical faces only, bends as cylindrical folds with inside radius >= k t (k = 1, spring
   steel 2, Ti 2.5, Hardox 3), flange >= 3 t + r, holes >= 2 t from a bend. Sharp folds fail.
+  An inside radius >= 10 t counts as rolled: straight ends >= 3 t or none at all, and holes may sit in the arc.
 - `turned` / `lathe`: surfaces of revolution about one axis; flats, keyways, cross holes and off-axis drillings need
   `secondary_ops: ["flat"|"keyway"|"cross_hole"|"drilled"]`.
 - `milled` / `cnc`: internal corner radius >= 1 mm, no sharp internal corner a tool cannot reach along a face normal,
@@ -210,12 +214,17 @@ build --hypothesis` that matches the weapon, `robot mask reference/<p> reference
 REFERENCE.json (collector only): {robot_type, wheels, weapon: {kind disc|drum|bar|lifter|flipper|wedge, axis x|y|z,
 position front|middle|rear, width_frac, teeth}, photos: [usable files], mask_thr: {file: thr}, crop: {file: [x0,y0,x1,y1] 0..1}}. Use the
 `robot mask ... --thr T --crop x0,y0,x1,y1` the file gives. Busy floor: `--textured` (wood, carpet) or `--cut` (glossy wood,
-glare, several colours), recorded as `mask_mode` {file: "textured"|"cut"}. A black robot on a black table has no outline to
+glare, several colours), recorded as `mask_mode` {file: "textured"|"cut"}. When another object touches the robot
+(a neighbour robot, a box), name it: `not_robot` {file: [{"what": "neighbour robot", "poly": [[x, y], ...]}]}, a rough polygon in
+fractions 0..1 of the whole photo, then `robot mask --cut`. Draw it round the other object only: `likeness.not_robot` blocks a polygon
+that cuts through the robot. When a wheel sits near the photo's edge or the floor has the robot's colours, name the floor all round
+the robot too, a little way off it. When the photo shows a joint moved, turn it for that photo: `pose` {file: {"flipper": 68}}, an angle inside
+the joint's min..max. A black robot on a black table has no outline to
 read: leave that photo out of `photos`.
 PHOTO OF ANOTHER BUILD (other nose or weapon fitted, arm swung, guard torn off): never bend one model to fit both. Write a
 sibling spec for it and name it in REFERENCE.json: `"build": {file: {"spec": "spec_wedges.json", "why": "wedge nose"}}`.
 Another weapon goes in the same entry, `"weapon": {kind, axis, ...}`. Photos not named show `spec.json`. The photo is scored on that build at the same 0.87; the builds must share 60 % of their
-parts in the same place and 70 % of the main body, and each spec needs one photo of its own (`likeness.build`).
+parts in the same place and 70 % of the main body (shared volume over joint volume), and each spec needs one photo of its own (`likeness.build`).
 GENERATOR INTENT KEEPS YOUR ADDITIONS: put `reference`, `robot_type`, and hand-made `extra_parts` / `extra_fasteners` /
 `extra_connections` (e.g. idler wheels) in intent.json; every `robot gen build --intent` re-adds them, so no patch scripts.
 LOOKS FIRST: `robot kit kit.json spec.json` builds a shape draft from named numbers (body box / twin pods with a centre
@@ -477,7 +486,7 @@ python3 -m robot gen layouts hspin_bar -k 3           # or the layout problem of
 - **Modules unplug** (`disasm.wire_cut`): a wire that crosses a `modules` boundary needs `connector` (bullets on the
   weapon phases), or removing the module means desoldering.
 - **Switch OFF direction** (`electrical.switch_direction`): declare `off_dir` on every switch (missing = warning, wrong = blocker); OFF must be the outward
-  (pulled) direction through the face it sits in.
+  (pulled) direction through the face it sits in. A catalogue slide switch (named so, or with a `lever_travel_mm`) lying flat in a face may declare its sideways throw instead.
 - **Reference notes stay current** (`reference.doc_consistency`): `reference_doc: {path, must_mention, must_not_mention}`
   names the parts the write-up must describe and the retired ones it must no longer claim.
 
@@ -898,6 +907,28 @@ model is all grey". Fix them with these tools instead of reshaping, then re-run 
 - Overlap of a few tenths of a mm: the `fit.interference` message gives the measured move; apply it, don't guess.
 - Generate spec.json from the CAD masters (`make_spec.py`); never hand-patch coordinates that a master drives.
 
+- Two-wheel robot: add a part of kind `skid` or `caster` (ball caster) on the centre-of-mass side; `ground.pitch_rest` tells you the max height so it lands before the weapon.
+
+
+## Small-LLM playbook (from Haiku runs, 2026-11-17)
+1. Commit after every fix step (small commits; never `git stash` a shared tree).
+2. Run `verify`, `probe --place`, `render` in the background and wait on the output file; never `sleep` loops.
+3. Inner tier `proxy.*` lines are approximations: confirm with the full group (`--only wiring,assembly`) before redesigning.
+4. Look things up, don't guess: `robot field NAME` (examples + keys used inside a block, e.g. wire `via`),
+   `robot catalog --kind battery|bearing --fits LxWxH`, `robot probe`.
+5. Use known part kinds (`craft.unknown_kind` lists them): `motor` for drive gearmotors, `weapon_motor`, `caster`, `skid`, `hub`.
+   A wrong kind silently turns checks off.
+6. Read masses and sizes from the catalogue in your params; never copy them as literals (they go stale).
+7. Rotor parts share one `rotates_with` label (a label, not a part id); a part bolted to the rotor is part of it.
+8. Things under a horizontal spinner: the bar sweeps a full disc; only parts on the axis (hub, centre caster on a bearing) can sit inside it.
+9. Spin-up kick: declare `weapon.esc_ramp_s` when the ESC ramps the throttle.
+10. Fix lines carry numbers (mAh needed, mm to move, skid height): apply them literally first.
+11. Do not stop to report a plan: implement it, commit, verify, repeat until 0 blockers or truly stuck.
+12. Fast loop: `robot verify SPEC --failing --llm` re-runs only the groups that blocked last time (plus integrity, mass);
+    `--except visual` runs everything else. Finish with one full run.
+13. `--llm` ends with OPT-OUTS: every exposed/waive/assembly_ok/... in the spec. Adding one to clear a blocker is cheating;
+    fix the geometry instead.
+
 ## Copying a real robot (`reference_copy`)
 A copy must look and work like the original, so our own combat-effectiveness taste must not force it to change. Add
 `"reference_copy": {"robot": "Baphomet", "source": "AWS wiki photos aws74-77"}` to the spec: `spinner.reach` (rim must reach the
@@ -906,6 +937,10 @@ floor, weapon must lead), `spinner.mass_share`, `shape.weapon_leads`, `archetype
 (interference, assembly, mass, fit, fasteners, wiring) is never relaxed. Our own robots (no `reference_copy`) keep every rule.
 With a `source`, a weapon axis leaning up to 20 deg from the one its robot type implies (`kin.weapon_axis_orientation`) is a
 warning too: model the real lean, never straighten it.
+A printed nose over 5 mm thick that yields under the 300 N tip load is a warning when a photo of the real robot shows that part
+printed in that shape. Name the photo (a file in `reference/`) and what it shows, per part, in `reference_copy`:
+`"printed_front": {"nose": {"photo": "ref.png", "shows": "layer lines run across the whole orange nose"}}`. Never claim it without
+seeing it; a part you cannot see, or added yourself, must be strong enough.
 Code: `robot/checks/copymode.py`.
 
 ## Photo pose (`robot pose-photo SPEC`)
