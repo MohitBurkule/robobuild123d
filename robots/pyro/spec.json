@@ -11,7 +11,17 @@
  },
  "reference_copy": {
   "robot": "Pyro",
-  "source": "https://aws.fandom.com/wiki/Pyro (AWS 71 event photo in reference/, sizes solved in reference/MEASURED.md)"
+  "source": "https://aws.fandom.com/wiki/Pyro (AWS 71 event photo in reference/, sizes solved in reference/MEASURED.md)",
+  "printed_front": {
+   "guard_r": {
+    "photo": "pyro.aws71.webp",
+    "shows": "extrusion strokes and layer steps run across the whole right guard's rail out to its tip"
+   },
+   "guard_l": {
+    "photo": "pyro.aws71.webp",
+    "shows": "extrusion strokes and layer steps run across the whole left guard's rail out to its tip"
+   }
+  }
  },
  "parts": [
   {

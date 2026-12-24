@@ -12,6 +12,8 @@ import pyro as K  # noqa: E402
 
 BLACK, DARK, SILVER, CLEAR, BLUE, CREAM = "#24262a", "#1b1d20", "#b9bcc0", "#9fc4bb", "#1f45b5", "#d9cfae"
 SOURCE = {"robot": "Pyro", "source": "https://aws.fandom.com/wiki/Pyro (AWS 71 event photo in reference/, sizes solved in reference/MEASURED.md)"}
+SHOWS = "extrusion strokes and layer steps run across the whole {} guard's rail out to its tip"
+PRINTED = {f"guard_{k}": {"photo": "pyro.aws71.webp", "shows": SHOWS.format(side)} for k, side in (("r", "right"), ("l", "left"))}
 MOTOR_URL = "https://palmbeachbots.com/products/repeat-2004-brushless-150g-fairyweight-motor"
 
 
@@ -164,7 +166,7 @@ def way_out(ids, reason, *moves):
 def spec():
     return {
         "name": "pyro", "profile": "aws2025", "robot_type": "vertical_spinner", "locomotion": "roller", "generator": "make_spec.py", "can_run_inverted": False,
-        "proven_design": SOURCE, "reference_copy": SOURCE,
+        "proven_design": SOURCE, "reference_copy": {**SOURCE, "printed_front": PRINTED},
         "parts": parts(), "fasteners": fasteners(), "wires": wires(), "connections": connections(),
         "allow_overlap": [{"a": "bearing", "b": "weapon_motor_can", "max_depth_mm": 0.15, "reason": "running fit: the catalogue draws the 3 mm shaft slightly thick"},
                           {"a": "hub", "b": "weapon_motor_can", "max_depth_mm": 0.15, "reason": "press fit on the 3 mm shaft"},
