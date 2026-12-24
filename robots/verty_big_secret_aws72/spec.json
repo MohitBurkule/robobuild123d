@@ -2002,7 +2002,7 @@
    "a": "drive_r",
    "b": "tub",
    "method": "interlock",
-   "reason": "gearbox drops into a cradle: ribs both sides, rails under, side wall and end stops, bolted lid on top"
+   "reason": "gearbox drops into a cradle: cheeks both sides, saddles under, side wall and an end stop between the tabs, bolted lid on top"
   },
   {
    "a": "wheel_r",
@@ -2042,7 +2042,7 @@
    "a": "drive_l",
    "b": "tub",
    "method": "interlock",
-   "reason": "gearbox drops into a cradle: ribs both sides, rails under, side wall and end stops, bolted lid on top"
+   "reason": "gearbox drops into a cradle: cheeks both sides, saddles under, side wall and an end stop between the tabs, bolted lid on top"
   },
   {
    "a": "wheel_l",
