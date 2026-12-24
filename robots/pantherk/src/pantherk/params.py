@@ -4,7 +4,7 @@ Built to the AWS 67 photo (blue robot, one side blade on the robot's right); the
 prongs are from AWS 68. No photo has a scale: width comes from the 4 inch cube the robot was built for, the rest are
 ratios read from the photos.
 """
-from robot import catalog
+from robot.cad.chassis import Gearmotor, Pack
 
 # ---- bought parts -------------------------------------------------------------------------------------------
 MOTOR_ID = "n10_2200rpm_6v"
@@ -12,12 +12,10 @@ BATTERY_ID = "lipo_2s_180"
 ESC_ID = "malenki_nano"
 SWITCH_ID = "switch_slide_12x4"
 INSERT_ID = "heatset_m2"
-MOTOR_SHAFT = catalog.find(MOTOR_ID).shaft
-MOTOR_BACK = 10.55                 # catalogue: motor origin to the rear face of the can
-MOTOR_HY, MOTOR_HZ = 5.0, 6.0      # catalogue: half width (Y) and half height (Z)
-BAT_L, BAT_W, BAT_H = 28.0, 18.0, 10.0
-ESC_L, ESC_W, ESC_H = 23.0, 16.0, 5.0
-SW_L, SW_W, SW_H = 11.8, 3.8, 4.0
+LENGTHWISE = 90                    # degrees: long side along Y
+MOTOR = Gearmotor.of(MOTOR_ID, lying=False)      # sizes of all of these are measured from the catalogue solids
+BATTERY, ESC, SWITCH = (Pack.of(i, LENGTHWISE) for i in (BATTERY_ID, ESC_ID, SWITCH_ID))
+SW_W, SW_L, SW_H = SWITCH.size
 INSERT_R, INSERT_L = 1.6, 3.0
 
 # ---- fits ---------------------------------------------------------------------------------------------------
@@ -54,10 +52,13 @@ IN_X, IN_Y = TUB_HX - WALL, TUB_HY - WALL
 IN_Z = TUB_Z0 + FLOOR_T
 WHEEL_X = TUB_HX + RUN + WHEEL_W / 2
 WHEEL_OUT_X = WHEEL_X + WHEEL_W / 2
-MOTOR_X = IN_X - MOTOR_SHAFT["at"][0]          # gearbox face against the inside of the side wall
-MOTOR_IN_X = MOTOR_X - MOTOR_BACK
-RIB = 1.4                          # motor cradle ribs
-RIB_TOP = 2.0
+MOTOR_X = IN_X - MOTOR.face        # gearbox face against the inside of the side wall
+RIB = 1.4                          # motor cradle walls and rear stop
+RIB_TOP = 2.0                      # they end this far above the shaft
+STOP_LOW = 1.5                     # the rear stop ends this far below the shaft: the motor's leads pass over it
+SADDLE = 3 * RIB
+MOTOR_IN_X = MOTOR_X + MOTOR.tail
+SADDLES = tuple((x, x + SADDLE) for x in (MOTOR_IN_X, IN_X - 2 * SADDLE))
 
 # ---- lid ----------------------------------------------------------------------------------------------------
 LID_T = 2.0
@@ -66,15 +67,14 @@ LID_HX, LID_HY = IN_X - CLEAR, IN_Y - CLEAR
 TAB_X, TAB_W = 21.1, 7.6          # the two black tabs that run forward over the front block
 TAB_OVER = 4.6
 PIC_HX, PIC_Y0, PIC_Y1, PIC_T = 24.2, -24.6, 21.0, 0.9   # edges 3 mm clear of the screw heads
-PAD_WALL = 1.2                     # hollow hold-down pads under the lid
-
-PAD_L = 10.0
-BAT_PAD_W, MOTOR_PAD_W, MOTOR_PAD_L = 8.0, 12.0, 6.0
-SHAFT_SLOT_R = 2.0                 # U-slot in the side wall; a tongue on the lid fills it above the shaft
-TONGUE_Z = SHAFT_SLOT_R + 0.7
+PAD_WALL, PAD_L = 1.2, 14.0        # hold-down ribs under the lid, two on the battery and two on the ESC
+MOTOR_PAD_HW = 1.0                 # half width of the rib on a motor
+SHAFT_PLAY = 0.5                   # round the shaft in its U-slot in the side wall
+TONGUE_PLAY = 1.2                  # over the shaft, under the lid tongue that closes the slot
 ROUND = 1.1                        # inside corners in the load paths
 LID_CORNER_R = 2.0
 SEAT_R = 1.5                       # upright inside corners of the tub
+LID_SEAT_R = LID_CORNER_R + CLEAR  # and of the seat that the lid sinks into
 END_STEP = 0.08                    # end radius of a rounded pocket is a touch smaller, so corners stay clean faces
 LAYER = 0.25
 LID_EDGE_R = ROUND + 0.3           # underside edge, clears the rounded corner of the boss seats
@@ -133,6 +133,7 @@ LIP_BAR = 2 * BOSS_R - 0.6               # width of the bar under the ramp that 
 BAT_X = 16.4                       # clear of the lid boss above, so the pack lifts straight out
 FENCE_T, FENCE_H = 1.2, 3.0      # low rings that stop the battery and ESC sliding
 ESC_X = -17.2                      # clear of the switch tray
+ESC_LAP = 3.0                      # its ring stands round the corners only: leads leave at both ends
 SW_X, SW_Y = -29.4, -6.0
 SW_Z = LID_Z0 - CLEAR / 2 - SW_H / 2
 SLOT_X = (SW_X - 1.2, SW_X + 2.2)          # opening shows the slider and one end of the body, the rim holds the rest

@@ -100,11 +100,11 @@ def make(front="wedgelets", spec_name="Pantherk II"):
 
     floor = P.IN_Z
     parts += [
-        bought("battery", "battery", P.BATTERY_ID, (P.BAT_X, 0, floor + P.BAT_H / 2), [0, 0, 90],
+        bought("battery", "battery", P.BATTERY_ID, (P.BAT_X, 0, floor + P.BATTERY.size[2] / 2), [0, 0, P.LENGTHWISE],
                "2S 180 mAh LiPo between the axles, under the lid pad", retained="pocket"),
-        bought("esc", "esc", P.ESC_ID, (P.ESC_X, 0, floor + P.ESC_H / 2), [0, 0, 90],
+        bought("esc", "esc", P.ESC_ID, (P.ESC_X, 0, floor + P.ESC.size[2] / 2), [0, 0, P.LENGTHWISE],
                "Malenki Nano receiver + dual ESC, under the lid pad", retained="pocket"),
-        bought("switch", "switch", P.SWITCH_ID, (P.SW_X, P.SW_Y, P.SW_Z), [0, 0, 90],
+        bought("switch", "switch", P.SWITCH_ID, (P.SW_X, P.SW_Y, P.SW_Z), [0, 0, P.LENGTHWISE],
                "slide switch in its tray under the lid slot, marked ON / OFF", retained="press_fit", tool_free=True,
                marked=True, off_dir=[0, -1, 0]),
     ]
