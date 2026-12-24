@@ -283,7 +283,7 @@ def wedge():
     for s in (-1, 1):
         arm = [(s * WEDGE_ARM_IN, 0.0), (s * WEDGE_W0 / 2, 0.0), (s * WEDGE_W1 / 2, y1), (s * WEDGE_ARM_IN, y1)]
         plate = plate + bd.Pos(0, 0, base) * bd.extrude(bd.Polygon(*arm, align=None), amount=WEDGE_ARM_T, dir=(0, 0, 1))
-    plate = plate - bd.Pos(0, cb_y, 0) * x_cyl(CROSSBAR_D / 2 + BORE_FIT, WEDGE_W1 + 2 * EPS)
+    plate = plate - bd.Pos(0, cb_y, CROSSBAR_Z) * x_cyl(CROSSBAR_D / 2 + BORE_FIT, WEDGE_W1 + 2 * EPS)
     # Knuckles round the hinge pin and the tail the servo horn presses on
     for s in (-1, 1):
         plate = plate + bd.Pos(s * (WEDGE_ARM_IN + WEDGE_W0 / 2) / 2, 0, 0) * x_cyl(HINGE_R, WEDGE_W0 / 2 - WEDGE_ARM_IN)

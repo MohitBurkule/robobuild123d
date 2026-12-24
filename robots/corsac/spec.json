@@ -175,11 +175,131 @@
     0.0,
     0.0
    ],
-   "color": "#8d9096",
-   "label": "fox face plate with saw teeth along the chin (AWS 74, AWS 76)",
+   "color": "#1b1c20",
+   "label": "black printed face plate, saw teeth along the chin in one print with it (AWS 74, AWS 76)",
    "parent": "arm",
    "rotates_with": "arm",
    "print_orientation": "-z"
+  },
+  {
+   "id": "print_white",
+   "kind": "other",
+   "material": "tape",
+   "process": "laser",
+   "shape": {
+    "type": "model",
+    "file": "src/build_corsac.py",
+    "params": {
+     "part": "print_white"
+    }
+   },
+   "at": [
+    0.0,
+    27.1728,
+    37.6084
+   ],
+   "rot": [
+    -42.6,
+    0.0,
+    0.0
+   ],
+   "color": "#f4f2ee",
+   "label": "fox face print on paper, white",
+   "retained": "adhesive",
+   "solids": 9,
+   "solids_reason": "separate colour areas of one printed sheet",
+   "parent": "arm",
+   "rotates_with": "arm"
+  },
+  {
+   "id": "print_cream",
+   "kind": "other",
+   "material": "tape",
+   "process": "laser",
+   "shape": {
+    "type": "model",
+    "file": "src/build_corsac.py",
+    "params": {
+     "part": "print_cream"
+    }
+   },
+   "at": [
+    0.0,
+    27.1728,
+    37.6084
+   ],
+   "rot": [
+    -42.6,
+    0.0,
+    0.0
+   ],
+   "color": "#d9d3c8",
+   "label": "fox face print on paper, cream",
+   "retained": "adhesive",
+   "solids": 3,
+   "solids_reason": "separate colour areas of one printed sheet",
+   "parent": "arm",
+   "rotates_with": "arm"
+  },
+  {
+   "id": "print_grey",
+   "kind": "other",
+   "material": "tape",
+   "process": "laser",
+   "shape": {
+    "type": "model",
+    "file": "src/build_corsac.py",
+    "params": {
+     "part": "print_grey"
+    }
+   },
+   "at": [
+    0.0,
+    27.1728,
+    37.6084
+   ],
+   "rot": [
+    -42.6,
+    0.0,
+    0.0
+   ],
+   "color": "#a3a2a5",
+   "label": "fox face print on paper, grey",
+   "retained": "adhesive",
+   "solids": 3,
+   "solids_reason": "separate colour areas of one printed sheet",
+   "parent": "arm",
+   "rotates_with": "arm"
+  },
+  {
+   "id": "print_ink",
+   "kind": "other",
+   "material": "tape",
+   "process": "laser",
+   "shape": {
+    "type": "model",
+    "file": "src/build_corsac.py",
+    "params": {
+     "part": "print_ink"
+    }
+   },
+   "at": [
+    0.0,
+    27.1728,
+    37.6084
+   ],
+   "rot": [
+    -42.6,
+    0.0,
+    0.0
+   ],
+   "color": "#2a2b2c",
+   "label": "fox face print on paper, ink",
+   "retained": "adhesive",
+   "solids": 9,
+   "solids_reason": "separate colour areas of one printed sheet",
+   "parent": "arm",
+   "rotates_with": "arm"
   },
   {
    "id": "hinge_pin",
@@ -1158,6 +1278,30 @@
   }
  ],
  "connections": [
+  {
+   "a": "print_white",
+   "b": "face",
+   "method": "tape",
+   "reason": "paper print glued flat on the face plate over its whole area; decoration, carries no load"
+  },
+  {
+   "a": "print_cream",
+   "b": "face",
+   "method": "tape",
+   "reason": "paper print glued flat on the face plate over its whole area; decoration, carries no load"
+  },
+  {
+   "a": "print_grey",
+   "b": "face",
+   "method": "tape",
+   "reason": "paper print glued flat on the face plate over its whole area; decoration, carries no load"
+  },
+  {
+   "a": "print_ink",
+   "b": "face",
+   "method": "tape",
+   "reason": "paper print glued flat on the face plate over its whole area; decoration, carries no load"
+  },
   {
    "a": "motor_r",
    "b": "wheel_r",

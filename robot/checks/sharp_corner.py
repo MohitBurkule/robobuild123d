@@ -613,8 +613,8 @@ def run(ctx):
             out.append(fail(CID, G, sev, "Sharp internal corner" + (" in a load path" if sev == BLOCKER else ""),
                             f"`{p.id}` ({p.process}): {len(rs)} concave corner region(s) below r {lim_s:g} mm: {txt}{more}.")
                        .on(p.id).here(w["at"]).expect(f"r >= {lim_s:g} mm", f"r {w['r_mm']:.2f} mm")
-                       .fix("Fillet the inside corner (PLA cracks from a sharp notch), or opt out with "
-                            "`sharp_ok: [{part, near, r_mm, reason}]` / part `sharp_corners_ok: \"reason\"`."))
+                       .fix(f"Round the inside corner to {lim_s:g} mm or more: a print cracks from a sharp notch. In a JSON shape wrap the "
+                            f"part: {{\"type\": \"round_inside\", \"shape\": ..., \"radius\": {lim_s:g}, \"axis\": \"z\"}}."))
         if sev_groups[INFO]:
             txt = "; ".join(_fmt(r) for r in sev_groups[INFO][:8])
             out.append(note(CID, G, "Sharp corners accepted", f"`{p.id}`: {len(sev_groups[INFO])} region(s): {txt}.").on(p.id))

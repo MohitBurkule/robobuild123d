@@ -5,34 +5,55 @@
   "blockers": [
     {
       "id": "mass.over",
-      "msg": "152.4 g is over the 150 g limit",
+      "msg": "152.4 g is over the 150 g limit.",
       "expected": "<= 150 g",
       "actual": "152.4 g",
       "parts": [],
+      "fix": "Cut grams from the wedge or the chassis shell.",
       "fixes": [
-        "Cut grams from the wedge or the chassis shell."
+        {
+          "kind": "param",
+          "target": "mass budget: weapon disc thickness / tub wall / infill",
+          "direction": "decrease",
+          "amount": null,
+          "unit": "g",
+          "parts": [],
+          "why": "Cut grams from the wedge or the chassis shell."
+        }
       ]
     },
     {
-      "id": "interference.static",
-      "msg": "`battery` overlaps `chassis` by 0.6 mm",
+      "id": "interference.overlap",
+      "msg": "`battery` overlaps `chassis` by 0.60 mm.",
       "expected": "no overlap",
-      "actual": "0.6 mm",
+      "actual": "0.60 mm",
       "parts": [
         "battery",
         "chassis"
       ],
+      "fix": "Move `battery` up 0.7 mm or deepen its pocket.",
       "fixes": [
-        "Move battery up 1 mm or deepen the pocket."
+        {
+          "kind": "move",
+          "target": "placement/clearance of listed parts",
+          "direction": "move_apart",
+          "amount": null,
+          "unit": "mm",
+          "parts": [
+            "battery",
+            "chassis"
+          ],
+          "why": "Move `battery` up 0.7 mm or deepen its pocket."
+        }
       ]
     }
   ],
   "warnings": [
     {
       "id": "fastener.too_long",
-      "msg": "M2x8 screw bottoms out in a 6 mm boss",
+      "msg": "`lid_1` (M2x8) bottoms out in a 6 mm boss.",
       "parts": [
-        "lid"
+        "lid_1"
       ]
     }
   ],

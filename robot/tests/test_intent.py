@@ -2,6 +2,7 @@
 and passes on one that works."""
 
 import math
+from types import SimpleNamespace
 
 import numpy as np
 import trimesh
@@ -143,16 +144,19 @@ def test_tool_count():
     assert not I._rule(ctx(["hex2", "hex1.3"]), e)[0]   # the module swap needs two keys
 
 
+REVRON = SimpleNamespace(raw={"reference_cad": {"parts": {"RV01": "tub", "RV26": "base"}}})
+
+
 def test_fillet_exempt():
     found = [(2.0, 2.0)]
     cite = "RVRN STEP RV01 has a sharp inside corner here"
-    b, m, s = I.fillet_exempt(found, [{"at": [2.2, 2.1], "reason": cite}])
+    b, m, s = I.fillet_exempt(found, [{"at": [2.2, 2.1], "reason": cite}], REVRON)
     assert not b and m == [((2.0, 2.0), cite)] and not s                      # valid -> INFO
-    b, m, s = I.fillet_exempt(found, [{"at": [2.0, 2.0], "reason": "the original has it sharp too"}])
+    b, m, s = I.fillet_exempt(found, [{"at": [2.0, 2.0], "reason": "the original has it sharp too"}], REVRON)
     assert b and "invalid exemption" in b[0][1] and not m                     # missing citation blocks
-    b, m, s = I.fillet_exempt(found, [{"at": [3.0, 2.0], "reason": cite}])
+    b, m, s = I.fillet_exempt(found, [{"at": [3.0, 2.0], "reason": cite}], REVRON)
     assert b == [((2.0, 2.0), "")] and not m and len(s) == 1                  # far point doesn't exempt (and is stale)
-    b, m, s = I.fillet_exempt([], [{"at": [9, 9], "reason": cite}])
+    b, m, s = I.fillet_exempt([], [{"at": [9, 9], "reason": cite}], REVRON)
     assert not b and not m and s == [{"at": [9, 9], "reason": cite}]         # stale -> warning
 
 
@@ -198,12 +202,12 @@ def test_seat_locates_gap_ok_claims_one_bounded_shift():
     free = I.seat_free(motor, hosts, (0, 0, 1), (0, 0, 0))
     assert [x.replace("-0.0", "0.0") for x in free] == ["shift [0.0, -1.0, 0.0]"], free
     why = "RVRN RV26 pad leaves 0.25 mm under the N10 gearbox in the STEP"
-    left, ok_, bad = I.seat_gap_waive(motor, hosts, {"gap_ok": [{"shift": [0, -1, 0], "max_mm": 0.3, "reason": why}]}, free)
+    left, ok_, bad = I.seat_gap_waive(motor, hosts, {"gap_ok": [{"shift": [0, -1, 0], "max_mm": 0.3, "reason": why}]}, free, REVRON)
     assert not left and ok_ and not bad
     # too tight a bound: the part is still free at 0.2 mm, so the waiver does not hold
-    _, _, bad = I.seat_gap_waive(motor, hosts, {"gap_ok": [{"shift": [0, -1, 0], "max_mm": 0.2, "reason": why}]}, free)
+    _, _, bad = I.seat_gap_waive(motor, hosts, {"gap_ok": [{"shift": [0, -1, 0], "max_mm": 0.2, "reason": why}]}, free, REVRON)
     assert bad and "still free" in bad[0]
     # uncited reason, over-wide bound, stale direction
-    assert I.seat_gap_waive(motor, hosts, {"gap_ok": [{"shift": [0, -1, 0], "max_mm": 0.3, "reason": "it was like that anyway ok"}]}, free)[2]
-    assert I.seat_gap_waive(motor, hosts, {"gap_ok": [{"shift": [0, -1, 0], "max_mm": 2.0, "reason": why}]}, free)[2]
-    assert "stale" in I.seat_gap_waive(motor, hosts, {"gap_ok": [{"shift": [1, 0, 0], "max_mm": 0.3, "reason": why}]}, free)[2][0]
+    assert I.seat_gap_waive(motor, hosts, {"gap_ok": [{"shift": [0, -1, 0], "max_mm": 0.3, "reason": "it was like that anyway ok"}]}, free, REVRON)[2]
+    assert I.seat_gap_waive(motor, hosts, {"gap_ok": [{"shift": [0, -1, 0], "max_mm": 2.0, "reason": why}]}, free, REVRON)[2]
+    assert "stale" in I.seat_gap_waive(motor, hosts, {"gap_ok": [{"shift": [1, 0, 0], "max_mm": 0.3, "reason": why}]}, free, REVRON)[2][0]

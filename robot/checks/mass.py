@@ -2,12 +2,78 @@
 
 from __future__ import annotations
 
+import math
+
 import numpy as np
 
-from .. import catalog, xform
+from .. import catalog, measure, xform
 from ..finding import BLOCKER, WARNING, MassLine, fail, ok
 
 G = "mass"
+
+CALIBRATION = (0.9, 1.1)  # a scale factor per part kind corrects a slicer or a filament, it does not halve a part
+FILL_MIN, FILL_MIN_SOFT = 0.3, 0.12  # a printed part's walls and floors alone weigh about this much of a solid one (TPU pads print at 5 % infill)
+FILL_MAX = 1.05
+SLICER_MAX = 1.1  # of the solid part
+WEIGHED_TOL = 0.25  # a real part off its catalogue or computed mass by more than this needs `scale_source`
+SOURCE_MIN = 10  # characters
+OWN_SHAFT_MAX = 0.7  # of the motor half it belongs to; the 29 mm shaft of a GR1507 is 0.62 of its bell
+
+
+def _solid_g(p, b):
+    """Volume times density, or None when the material is unknown."""
+    d = catalog.density(p.material)
+    return None if d is None else b.geom.volume * 1e-3 * d
+
+
+def _counted_in(r, w, p, b):
+    """(True, "") when `shaft_of` names the catalogue part whose mass already includes this shaft (a motor's own)."""
+    host = p._extra.get("shaft_of")
+    if not host:
+        return False, "A shaft that belongs to a catalogue motor says so: `shaft_of`: \"<motor id>\""
+    hb = w.body(host)
+    rp = r.parts[hb.part_idx] if hb is not None and hb.part_idx is not None else None
+    if rp is None or rp.cat is None:
+        return False, f"`shaft_of` names `{host}`, which is no catalogue part"
+    if p.kind not in ("shaft", "axle", "pin") or measure.min_gap(b, hb, 1.0) > 0.1:
+        return False, f"it is no shaft inside `{host}`"
+    own = _solid_g(p, b)
+    if own is not None and own > OWN_SHAFT_MAX * rp.cat.mass_g:
+        return False, f"it weighs {own:.1f} g and `{host}` only {rp.cat.mass_g:g} g, so the catalogue mass cannot include it"
+    return True, ""
+
+
+def declared_mass_faults(r, w, p, rp, b, cal):
+    """[(severity, message)]: a mass written in the spec has to agree with the modelled part, or say where it comes from."""
+    out = []
+    for k in ("scale_mass_g", "slicer_mass_g", "solid_fraction", "mass_g"):
+        v = getattr(p, k)
+        if v is not None and not (isinstance(v, (int, float)) and math.isfinite(v) and v > 0):
+            out.append((BLOCKER, f"`{k}` is {v!r}; it must be a positive number"))
+    if not (math.isfinite(cal) and CALIBRATION[0] <= cal <= CALIBRATION[1]):
+        out.append((BLOCKER, f"`calibration.{p.kind}` is {cal:g}; only {CALIBRATION[0]:g} to {CALIBRATION[1]:g} is a calibration"))
+    if out:
+        return out
+    solid, printed = _solid_g(p, b), bool(p.process) and catalog.is_printed(p.process)
+    m = catalog.material(p.material) if p.material else None
+    floor = (FILL_MIN_SOFT if m is not None and m.cls == "elastomer" else FILL_MIN) if printed else 1.0
+    if p.scale_mass_g is not None:
+        want = (rp.cat.mass_g,) * 2 if rp.cat is not None else (solid * floor, solid) if solid else None
+        if want and not want[0] * (1 - WEIGHED_TOL) <= p.scale_mass_g <= want[1] * (1 + WEIGHED_TOL):
+            src = str(p._extra.get("scale_source") or p._extra.get("mass_source") or "").strip()
+            out.append((WARNING if len(src) >= SOURCE_MIN else BLOCKER,
+                        f"`scale_mass_g` {p.scale_mass_g:g} g against {want[1]:.1f} g by "
+                        + ("the catalogue" if rp.cat is not None else "volume and density")
+                        + (f" (source: {src})" if src else "; give `scale_source` (photo or date of the weighing, or the shop page with the mass) or correct it")))
+    elif p.slicer_mass_g is not None:
+        if solid and not solid * floor <= p.slicer_mass_g <= solid * SLICER_MAX:
+            out.append((BLOCKER, f"`slicer_mass_g` {p.slicer_mass_g:g} g, but the modelled part weighs {solid:.1f} g solid and at least {solid * floor:.1f} g"))
+    elif p.solid_fraction is not None and rp.cat is None and not floor <= p.solid_fraction <= FILL_MAX:
+        inside, why = _counted_in(r, w, p, b)
+        if not inside:
+            out.append((BLOCKER, f"`solid_fraction` {p.solid_fraction:g} on a {p.process or 'solid'} {p.material} part; possible is {floor:g} to {FILL_MAX:g}. "
+                        + why))
+    return out
 
 
 def run(ctx):
@@ -29,6 +95,9 @@ def run(ctx):
             p = rp.part
             kind = p.kind
             cal = float(r.spec.calibration.get(kind, 1.0))
+            for sev, why in declared_mass_faults(r, w, p, rp, b, cal):
+                out.append(fail("mass.declared_value", G, sev, "Declared mass does not fit the part", f"`{p.id}`: {why}.").on(p.id)
+                           .fix("Remove the override and let the mass come from the model, or make the part lighter in the CAD."))
             if p.scale_mass_g is not None:
                 g, t, src = float(p.scale_mass_g), 0.005, "scale"
             elif p.slicer_mass_g is not None:
@@ -83,10 +152,10 @@ def run(ctx):
     est = sum(l.tol_g for l in lines if l.source in ("catalog", "declared"))
     msg = (f"{total:.1f} g (range {lo:.1f} to {hi:.1f} g) against the {limit:.0f} g limit; {est:.1f} g of the uncertainty is catalog "
            "estimates, weigh the real parts and set `scale_mass_g`.")
-    if lo > limit or total > limit:
+    if not (lo <= limit and total <= limit):  # also true for NaN
         out.append(fail("mass.over", G, BLOCKER, "Over the weight limit", msg).expect(f"<= {limit:.0f} g", f"{total:.1f} g")
                    .fix("Hollow structure, thin walls, smaller battery or motor; biggest masses are listed in the report."))
-    elif hi > limit:
+    elif not hi <= limit:
         out.append(fail("mass.may_be_over", G, BLOCKER if ctx.opts.strict_catalog else WARNING, "May be over the weight limit", msg)
                    .expect(f"<= {limit:.0f} g", f"{total:.1f} g (up to {hi:.1f})")
                    .fix("Weigh real parts and set `scale_mass_g`, or remove mass until the upper bound fits."))

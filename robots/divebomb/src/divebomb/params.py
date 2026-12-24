@@ -4,11 +4,23 @@ Frame: +x = robot's right, +y = forward, +z = up, floor z = 0, y = 0 is the midd
 
 Outside sizes come from a perspective camera solve of reference/divebomb.aws67.webp, scaled by the weapon motor (its can
 is printed "1404 3700KV", an 18.2 mm bell). Sizes marked (choice) cannot be seen in the photo.
+Swap MOTOR, BATTERY, RECEIVER or WEAPON_ESC by catalogue id: tub and spec follow (robot/cad/chassis).
 """
 
 from __future__ import annotations
 
 import math
+
+from robot.cad.chassis import Gearmotor, Pack
+
+# --- Bought parts, by catalogue id ------------------------------------------------------------------------------------
+MOTOR = "n10_2200rpm_6v"
+BATTERY = "tattu_2s_300_75c_hv"
+RECEIVER = "malenki_nano"
+WEAPON_ESC = "bbb_ant_esc"
+SERVO = "servo_cs07"
+SERVO_ROT = (90, 0, -90)
+MOT, PACK, BOARD, WESC = Gearmotor.of(MOTOR, upright=True), Pack.of(BATTERY), Pack.of(RECEIVER), Pack.of(WEAPON_ESC)
 
 # --- Shared fits ----------------------------------------------------------------------------------------------------
 RUN = 0.12               # radial running clearance of a bore on its axle
@@ -20,7 +32,8 @@ GEAR_RUN = 0.8           # gear teeth to a fixed wall, along the axle
 # --- Chassis tub -----------------------------------------------------------------------------------------------------
 LIMIT = 150.0            # antweight rules: grams, and mm square
 HALF_W = 43.5            # plate / tub half width
-Y_REAR, Y_FRONT = -29.6, 28.9
+Y_REAR = -29.6
+Y_FRONT = 28.9
 WALL = 1.6               # (choice) 4 perimeters
 FLOOR = 1.4              # (choice)
 Z_BELLY = 2.8            # ground clearance (photo)
@@ -52,9 +65,8 @@ AXLE_D = 3.0
 AXLE_BOSS_R = 3.2
 AXLE_IN = 37.0           # inner end of the axle bosses
 LIVE_AXLE_IN = 40.6      # left rear: short boss, the axle turns in it and is headed on the inside
-MOTOR_NOSE = 10.55       # catalog n10_2200rpm_6v: gearbox face from its origin
-MOTOR_TAIL = 10.55
-MOTOR_HALF_Y, MOTOR_HALF_Z = 5.0, 6.0
+MOTOR_NOSE, MOTOR_TAIL = MOT.face, -MOT.tail        # from the motor's origin
+MOTOR_HALF_Y, MOTOR_HALF_Z = MOT.width / 2, MOT.height / 2
 MOTOR_X = IN_X - 0.15 - MOTOR_NOSE
 FIT = 0.15               # snug print clearance per side
 
@@ -114,12 +126,12 @@ STRIP_SCREWS = ("M2x8", "M2x8", "M2x6")   # the ramp is thin at the lowest one
 SIDE_STRIP_Y0, MID_STRIP_Y0 = 33.5, 38.6
 
 # --- Electronics ----------------------------------------------------------------------------------------------------
-BATTERY_AT = [-16.4, IN_REAR + 0.05 + 8.0, Z_DECK - FIT - 6.0]      # tattu 2S 300 mAh, 45 x 16 x 12, leads forward
-BATTERY_HALF = (22.5, 8.0, 6.0)
+BATTERY_HALF = tuple(v / 2 for v in PACK.size)
+BATTERY_AT = [-16.4, IN_REAR + SEAT_GAP + BATTERY_HALF[1], Z_DECK - FIT - BATTERY_HALF[2]]      # leads forward
 SERVO_BACK_X = SERVO_X + SERVO_HALF_H + FIT + WALL      # far face of the wall behind the servo
-RX_HALF = (8.0, 11.5, 2.5)                # Malenki Nano, standing on its long edge against that wall
+RX_HALF = tuple(BOARD.size[i] / 2 for i in (1, 0, 2))        # standing on its long edge against that wall
 RX_AT = [SERVO_BACK_X + FIT + RX_HALF[2], 0.4, Z_DECK - SEAT_GAP - RX_HALF[0]]
-ESC_AT = [-25.8, -4.3, Z_FLOOR + 2.0]
+ESC_AT = [-25.8, -4.3, Z_FLOOR + WESC.size[2] / 2]
 SWITCH_AT = [33.4, 9.0, Z_DECK - 1.45 - 2.25]     # screw heads stay under the plate
 LEAD_HOLE = (-21.4, -17.6, 2.9, 6.8)              # x0, x1, y0, y1: motor leads through the plate
 
@@ -134,7 +146,7 @@ HUB_BOSS_R, AXLE_HUB_BOSS_R = 3.3, 4.1     # the second carries the sunk axle he
 RIM_T = 2.4                               # rim under the tyre
 WEB_T = 1.6                               # disc behind the spokes, and the closed face
 SPOKES, SPOKE_HALF_W, SPOKE_T = 5, 1.0, 3.0
-D_FLAT, SHAFT_END = 1.0, MOTOR_X + 19.75  # N10 shaft: flat above the axis, end of the bore
+D_FLAT, SHAFT_END = MOT.flat, MOTOR_X + MOT.tip + 0.2  # shaft: flat above the axis, end of the bore
 AXLE_HEAD_R, AXLE_HEAD_T, AXLE_HEAD_SINK = 2.6, 1.2, 0.45
 AXLE_HEAD_POCKET_R, AXLE_HEAD_POCKET = 3.1, 0.6
 AXLE_BORE_STEP = 0.8                      # the axle bore starts this far inside its boss
@@ -168,6 +180,7 @@ RX_KEEL_Z = RX_AT[2] - RX_HALF[0] - SEAT_GAP - FLOOR      # the floor dips under
 RX_POST_Y = (-8.0, 5.0)
 BATTERY_SEAT = BATTERY_AT[2] - BATTERY_HALF[2] - SEAT_GAP
 BATTERY_STOP_Z = BATTERY_AT[2] + 2.0
+BATTERY_STOP_Y = 2.0                      # the right end stop reaches this far past the pack's middle
 BATTERY_RAILS = (-13.0, 11.4)             # rail x from the pack centre
 BATTERY_END_L = 2.4
 SWITCH_PITCH = 7.5                        # ear holes, each way from the slider centre
@@ -183,7 +196,7 @@ PLATE_BLOCKS = [((-IN_X, BATTERY_AT[0] - BATTERY_HALF[0] - FIT), (-15.6, -11.2))
 CLIP_DROP = 4.0                           # how far the lid clips root into the wall
 SIDE_POCKETS = ((48.2, 52.8), (59.2, 65.5))        # y ranges under the strips
 ARM_GEAR_CLEAR_R = GEAR_M * ARM_TEETH / 2 + 1.6
-TIE_SLOT_HALF, TIE_SLOT_Y = 1.5, (6.4, 8.0)       # cable tie round the weapon ESC
+TIE_SLOT_HALF, TIE_SLOT_T, TIE_OUT = 1.5, 1.6, 0.9       # cable tie round the weapon ESC
 FAR = 90.0                                # past every face of the robot
 
 LID_BLOCK_GAP = FIT + ROOT_R             # clears the blend at the foot of the pivot blocks

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import build123d as bd
 
+from robot.cad.fastener_catalog import head
 from robot.cad.four_wheel import FAR, by_screws, cut_holes, lever_slot
 from robot.cad.parts_lib import both, one, rect, rod_y, rod_z, span
 from robot.cad.rounding import round_notches, soften, watertight
@@ -96,4 +97,27 @@ def deck():
     return one(cut_holes(sheet, "deck", screws()))
 
 
-PARTS = {"tub": tub, "cover": cover, "deck": deck, "wedge": lambda: one(cut_holes(W.build(), "wedge", screws())), "tyre": D.tyre, "hub": D.hub}
+def _patch(points):
+    face = bd.make_face(bd.Polyline(*points, close=True))
+    return bd.Sketch() + bd.fillet(face.vertices(), P.TAPE_R)
+
+
+def _tongue():
+    """Plan of the round tongue under the rear screw."""
+    a, b, side, tip = P.TONGUE
+    return bd.make_face([bd.Line(a, b), bd.Line(b, side), bd.ThreePointArc(side, tip, (a[0], side[1])), bd.Line((a[0], side[1]), a)])
+
+
+def tape(name):
+    """One piece of white tape on the deck, cut along the pieces above it and round the screw heads it reaches."""
+    plans = {n: _patch(p) for n, p in P.TAPES.items()} | {"tongue": bd.Sketch() + _tongue()}
+    above = P.TAPE_UNDER.get(name, ())
+    plan = plans[name]
+    for n in above:
+        plan -= bd.offset(plans[n], P.GAP)
+    plan -= [bd.Pos(*s.at[:2]) * bd.Circle(head(s.diameter, s.head)[0] / 2 + P.HEAD_ROOM) for s in screws() if "deck" in s.through]
+    return one(bd.Pos(0, 0, P.DECK) * bd.extrude(plan, P.TAPE_T))
+
+
+PARTS = {**{f"tape_{n}": (lambda n=n: tape(n)) for n in P.TAPE_COLOR},
+         "tub": tub, "cover": cover, "deck": deck, "wedge": lambda: one(cut_holes(W.build(), "wedge", screws())), "tyre": D.tyre, "hub": D.hub}

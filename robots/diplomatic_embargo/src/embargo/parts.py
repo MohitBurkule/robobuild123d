@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import build123d as bd
+from robot.cad.chassis import Post
 
 from . import common as C
 from . import params as P
@@ -37,7 +38,11 @@ def plan():
     return bd.fillet(tips, P.EDGE_R)
 
 
-def tub():
+CHASSIS = C.chassis(P, [Post(x, y, P.POST_R) for x, y in P.POSTS])
+
+
+def outside():
+    """The tub's outside with its bevels, wheel wells and fork slots."""
     body = bd.Pos(0, 0, P.BOTTOM) * bd.extrude(plan(), P.TOP - P.BOTTOM)
     body &= slab_x(P.SIDE_PROFILE, -BIG, BIG)
     # bevel on the top front of the cradles
@@ -48,13 +53,11 @@ def tub():
     body -= both(C.wells(P))
     for x in P.FORK_XS:
         body -= box(x - P.SLOT_W / 2, x + P.SLOT_W / 2, P.FRAME_YF, BIG, -BIG, BIG)
-    body -= box(-P.BAY_X, P.BAY_X, P.BAY_YR, P.BAY_YF, P.BOTTOM + P.SKIN, BIG)
-    for r in C.tub_ribs(P):
-        body += r
-    for y in (P.WHEEL_YF, P.WHEEL_YR):
-        body -= both(C.axle_slot(P, y))
-    body -= C.lid_seat(P)
-    body = C.switch_mount(P, body)
+    return body
+
+
+def tub():
+    body = C.switch_mount(P, CHASSIS.tub(cuts=[C.lead_gap(P), *C.saddle_ends(P)], block=outside()))
     # hinge pins: pressed through the cheeks, each slides in from the right through the pod
     body -= rod_x(P.PIN_BORE / 2, -P.FORK_X - P.CRADLE_W / 2 - P.LID_GAP, P.POD_X0 - P.RUN, P.HINGE_Y, P.HINGE_Z)
     body -= rod_x(P.PIN_FREE / 2, P.POD_X0 - P.RUN, BIG, P.HINGE_Y, P.HINGE_Z)
@@ -63,10 +66,7 @@ def tub():
 
 # ---------------------------------------------------------------- lid
 def lid():
-    s = C.lid_seat(P, -P.LID_GAP)
-    for r in C.lid_ribs(P):
-        s += r
-    return one(cut_holes("lid", s))
+    return one(cut_holes("lid", CHASSIS.lid(C.radio_ribs(P))))
 
 
 # ---------------------------------------------------------------- forks

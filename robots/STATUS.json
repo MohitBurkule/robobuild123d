@@ -1,0 +1,1060 @@
+{
+ "builds": [
+  {
+   "build": "robot/templates/hspin_bar.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robot/templates/vspin_drisk.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robot/templates/wedge_2wd.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/ablation/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/ablation/spec_aws76.json",
+   "blockers": {
+    "wiring.route": 1,
+    "legal.footprint": 1,
+    "arch.blade_orientation": 2,
+    "tool_access.nut_blocked": 2
+   },
+   "examples": {
+    "wiring.route": "Wire `w_wesc_wm` (22 AWG, 1.9 mm thick) from `wesc.motor` to `wmotor.phases` has no clear path; it gets within 3.8 mm of the end at (-2.5, -13.0, 36.1) and `arm` blocks it.",
+    "legal.footprint": "Smallest square that holds the robot is 163.8 mm; the limit is 150 mm with no overhang at any height.",
+    "arch.blade_orientation": "`wedge_r` tip vector from its mount points 22\u00b0 off straight ahead.",
+    "tool_access.nut_blocked": "`nut_head0` (the nut of `s_head0`) is boxed in by `nut_head1`: no spanner or socket fits around it, so the joint cannot be tightened."
+   },
+   "revision": 64
+  },
+  {
+   "build": "robots/alpha/spec.json",
+   "blockers": {
+    "mfg.thin_wall": 1,
+    "kin.rigid_mix": 1,
+    "kin.rotating_electronics": 1,
+    "kin.motor_mount": 3,
+    "kin.joint_axis_motor": 3,
+    "kin.balance_static": 1,
+    "kin.sweep_rotating": 2,
+    "kin.wire_to_rotor": 7,
+    "assembly.blocked": 4,
+    "contain.electronics_exposed": 1,
+    "contain.line_of_sight": 3,
+    "contain.wire_line_of_sight": 5,
+    "support.loose": 2
+   },
+   "examples": {
+    "mfg.thin_wall": "`chassis` has walls down to 0.05 mm near (0.5, 6.5, 8.0); fdm nylon needs at least 0.9 mm (118 mm\u00b2 in one place).",
+    "kin.rigid_mix": "Rigid group chassis+el_battery+el_esc+el_switch+link_l+link_r+scoop+scoop_eyes holds spinning `scoop` and static `chassis` via pin connection `scoop`-`chassis`; it cannot turn (or rips apart).",
+    "kin.rotating_electronics": "`el_battery`, `el_esc`, `el_switch` are rigidly joined to rotating chassis+el_battery+el_esc+el_switch+link_l+link_r+scoop+scoop_eyes; wires would wrap and tear.",
+    "kin.motor_mount": "Nothing static holds `dm_wheel_l0` (no screw into its stator face, no connection to a static part, no contact).",
+    "kin.joint_axis_motor": "`dm_wheel_l0` shaft is 47.41 mm / 0.00 deg off the axis of chassis+el_battery+el_esc+el_switch+link_l+link_r+scoop+scoop_eyes (joint of `scoop`); allowed 0.1 mm / 0.5 deg.",
+    "kin.balance_static": "The mass centre of chassis+el_battery+el_esc+el_switch+link_l+link_r+scoop+scoop_eyes (93.0 g) is 25.43 mm off the spin axis; allowed 0.5 mm.",
+    "kin.sweep_rotating": "`dt_hub_wheel_l0` (turning with dt_hub_wheel_l0+wheel_l0) reaches 9.6 mm into the volume chassis+el_battery+el_esc+el_switch+link_l+link_r+scoop+scoop_eyes sweeps.",
+    "kin.wire_to_rotor": "Wire `w_bat_sw` ends on `el_battery.xt30`, which turns with chassis+el_battery+el_esc+el_switch+link_l+link_r+scoop+scoop_eyes; it wraps and tears on the first turn.",
+    "assembly.blocked": "`el_battery` is trapped: its best way out is along (0, 0, 1), which gets 0.7 mm before it hits `chassis`. Move or open `chassis` on that line, or give `el_battery` a lid/opening along another axis.",
+    "contain.electronics_exposed": "`wa_act` has 26 % of its surface outside the chassis envelope; a hit lands on it directly.",
+    "contain.line_of_sight": "`dm_wheel_l0`: 24 % of its surface has a clear straight line out along (+0.0, +0.0, +1.0) (24 % from some direction); nothing armours it there.",
+    "contain.wire_line_of_sight": "Wire `w_bat_sw`: 31 % of its run is in straight view from outside along (-0.7, +0.0, +0.7).",
+    "support.loose": "`wheel_l0` (moving as one with `dt_hub_wheel_l0`, `dm_wheel_l0`) is not fastened, press-fit, clamped or captured to the chassis: it slides freely +x >=10 mm (limit 0.2 mm). Upside down or in a hit it drops out or rattles."
+   },
+   "revision": 64
+  },
+  {
+   "build": "robots/ant_ratchet/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/antic/spec.json",
+   "blockers": {
+    "contain.line_of_sight": 1
+   },
+   "examples": {
+    "contain.line_of_sight": "`esc`: 13 % of its surface has a clear straight line out along (+0.0, -0.7, +0.7) (22 % from some direction); nothing armours it there."
+   },
+   "revision": 64
+  },
+  {
+   "build": "robots/antomic/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/auger_the_top/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/baby_boomer/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/baphomet/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/beater_griffin/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/blue_terror/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/bolt/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/boss_baby/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/brisk/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/burning_tiger/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/burning_tiger/spec_wedges.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/buzzkill/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/bzwroink/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/corsac/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/corsac/spec_plain.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/counterinsurgency/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/dantomthor/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/delta_v/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/delta_v/spec_aws74.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/delta_v/spec_aws76.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/diplomatic_embargo/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/diplomatic_embargo_aws72/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/disector/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/divebomb/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/do_you_dream_of_being_an_ambul/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/doubletap/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/dragoon/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/dragoon/spec_aws74.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/dragoon/spec_aws76.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/duck/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/duck/spec_fork.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/elevron_red/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/elevron_red/spec_aws72.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/expandabot/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/expandabot_classic/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/expandabot_classic/spec_lifted.json",
+   "blockers": {
+    "kin.sweep_rotating": 1
+   },
+   "examples": {
+    "kin.sweep_rotating": "`horn` reaches 1.5 mm into the volume `wedge` sweeps; `allow_overlap` lets the linkage reach 1.3 mm."
+   },
+   "revision": 64
+  },
+  {
+   "build": "robots/expandabot_classic/spec_stowed.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/failure_to_launch/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/flik/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/flik/spec_tabs.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/flippant/spec.json",
+   "blockers": {
+    "mfg.thin_wall": 1,
+    "kin.rigid_mix": 1,
+    "kin.rotating_electronics": 1,
+    "kin.motor_mount": 2,
+    "kin.joint_axis_motor": 2,
+    "kin.balance_static": 1,
+    "kin.sweep_rotating": 2,
+    "kin.wire_to_rotor": 10,
+    "arch.motor_mount": 2,
+    "assembly.blocked": 5,
+    "contain.wire_line_of_sight": 3,
+    "support.loose": 1
+   },
+   "examples": {
+    "mfg.thin_wall": "`chassis` has walls down to 0.00 mm near (-23.5, -21.1, -4.0); fdm nylon needs at least 0.9 mm (110 mm\u00b2 in one place).",
+    "kin.rigid_mix": "Rigid group chassis+el_battery+el_rx_esc+el_servo_hoop_l+el_servo_hoop_r+el_switch+hoop_l+hoop_r+lid holds spinning `hoop_l`, `hoop_r` and static `chassis` via pin connection `hoop_l`-`chassis`; it cannot turn (or rips apart).",
+    "kin.rotating_electronics": "`el_battery`, `el_rx_esc`, `el_servo_hoop_l`, `el_servo_hoop_r`, `el_switch` are rigidly joined to rotating chassis+el_battery+el_rx_esc+el_servo_hoop_l+el_servo_hoop_r+el_switch+hoop_l+hoop_r+lid; wires would wrap and tear.",
+    "kin.motor_mount": "Nothing static holds `dm_wheel_l0` (no screw into its stator face, no connection to a static part, no contact).",
+    "kin.joint_axis_motor": "`dm_wheel_l0` shaft is 14.87 mm / 0.00 deg off the axis of chassis+el_battery+el_rx_esc+el_servo_hoop_l+el_servo_hoop_r+el_switch+hoop_l+hoop_r+lid (joint of `hoop_r`); allowed 0.1 mm / 0.5 deg.",
+    "kin.balance_static": "The mass centre of chassis+el_battery+el_rx_esc+el_servo_hoop_l+el_servo_hoop_r+el_switch+hoop_l+hoop_r+lid (106.7 g) is 20.91 mm off the spin axis; allowed 0.5 mm.",
+    "kin.sweep_rotating": "`dt_hub_wheel_l0` (turning with dt_hub_wheel_l0+wheel_l0) reaches 9.6 mm into the volume chassis+el_battery+el_rx_esc+el_servo_hoop_l+el_servo_hoop_r+el_switch+hoop_l+hoop_r+lid sweeps.",
+    "kin.wire_to_rotor": "Wire `w_bat_sw` ends on `el_battery.xt30`, which turns with chassis+el_battery+el_rx_esc+el_servo_hoop_l+el_servo_hoop_r+el_switch+hoop_l+hoop_r+lid; it wraps and tears on the first turn.",
+    "arch.motor_mount": "`dm_wheel_l0` is held to ['chassis'] only by ['press_fit']; drive torque and hits walk it out.",
+    "assembly.blocked": "`el_battery` is trapped: its best way out is along (0, 0, 1), which gets 0.7 mm before it hits `chassis`. Move or open `chassis` on that line, or give `el_battery` a lid/opening along another axis.",
+    "contain.wire_line_of_sight": "Wire `w_bat_sw`: 21 % of its run is in straight view from outside along (-0.7, +0.0, +0.7).",
+    "support.loose": "`el_switch` is not fastened, press-fit, clamped or captured to the chassis: it slides freely +z >=10 mm (limit 0.2 mm). Upside down or in a hit it drops out or rattles."
+   },
+   "revision": 64
+  },
+  {
+   "build": "robots/for_box_sake/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/gargantua/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/gnc/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/goobers/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/grandmaster_smash/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/gyronino/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/gyronino/spec_aws72.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/hot_flip/spec.json",
+   "blockers": {
+    "mfg.thin_wall": 1,
+    "kin.rigid_mix": 1,
+    "kin.rotating_electronics": 1,
+    "kin.motor_mount": 3,
+    "kin.joint_axis_motor": 3,
+    "kin.balance_static": 1,
+    "kin.sweep_rotating": 2,
+    "kin.wire_to_rotor": 7,
+    "assembly.blocked": 4,
+    "contain.electronics_exposed": 2,
+    "support.loose": 2
+   },
+   "examples": {
+    "mfg.thin_wall": "`chassis` has walls down to 0.55 mm near (1.2, 9.3, 0.3); fdm nylon needs at least 0.9 mm (25 mm\u00b2 in one place).",
+    "kin.rigid_mix": "Rigid group chassis+el_battery+el_esc+el_switch+flipper holds spinning `flipper` and static `chassis` via pin connection `flipper`-`chassis`; it cannot turn (or rips apart).",
+    "kin.rotating_electronics": "`el_battery`, `el_esc`, `el_switch` are rigidly joined to rotating chassis+el_battery+el_esc+el_switch+flipper; wires would wrap and tear.",
+    "kin.motor_mount": "Nothing static holds `dm_wheel_l0` (no screw into its stator face, no connection to a static part, no contact).",
+    "kin.joint_axis_motor": "`dm_wheel_l0` shaft is 50.01 mm / 0.00 deg off the axis of chassis+el_battery+el_esc+el_switch+flipper (joint of `flipper`); allowed 0.1 mm / 0.5 deg.",
+    "kin.balance_static": "The mass centre of chassis+el_battery+el_esc+el_switch+flipper (110.0 g) is 41.30 mm off the spin axis; allowed 0.5 mm.",
+    "kin.sweep_rotating": "`dt_hub_wheel_l0` (turning with dt_hub_wheel_l0+wheel_l0) reaches 9.1 mm into the volume chassis+el_battery+el_esc+el_switch+flipper sweeps.",
+    "kin.wire_to_rotor": "Wire `w_bat_sw` ends on `el_battery.xt30`, which turns with chassis+el_battery+el_esc+el_switch+flipper; it wraps and tears on the first turn.",
+    "assembly.blocked": "`el_battery` is trapped: its best way out is along (0, 0, 1), which gets 0.7 mm before it hits `chassis`. Move or open `chassis` on that line, or give `el_battery` a lid/opening along another axis.",
+    "contain.electronics_exposed": "`dm_wheel_l0` has 6 % of its surface outside the chassis envelope; a hit lands on it directly.",
+    "support.loose": "`wheel_l0` (moving as one with `dt_hub_wheel_l0`, `dm_wheel_l0`) is not fastened, press-fit, clamped or captured to the chassis: it slides freely +x >=10 mm (limit 0.2 mm). Upside down or in a hit it drops out or rattles."
+   },
+   "revision": 64
+  },
+  {
+   "build": "robots/i_never_asked_for_this/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/i_saw_that/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/ice_breaker_junior/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/iceberg/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/immovable_object/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/infernal/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/io/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/jiggy_sawdust/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/kharuul/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/liftoff/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/limpet_xxt/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/look_what_you_ve_done_to_our_b/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/mini_e/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/mutant/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/my_first_bot/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/my_first_bot/spec_blade.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/nightwish/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/orion/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/p_s_t_f_u/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/pantherk/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/pantherk/spec_nameplate.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/pingu/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/pla_st_is_a_perfectly_legitima/spec.json",
+   "blockers": {
+    "contain.line_of_sight": 1
+   },
+   "examples": {
+    "contain.line_of_sight": "`esc`: 13 % of its surface has a clear straight line out along (+0.0, -0.7, +0.7) (14 % from some direction); nothing armours it there."
+   },
+   "revision": 64
+  },
+  {
+   "build": "robots/push_comes_to_shove/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/pyro/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/queen_sarah_denning/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/rammstein/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/rbmk/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/recycler/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/refined_for_the_roboteers_plea/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/refined_for_the_roboteers_plea/spec_axe.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/relativity/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/revron/spec.json",
+   "blockers": {
+    "internal.wire_in_solid": 1,
+    "kin.rub_gap": 1,
+    "process.geometry": 1,
+    "thermal.brownout": 1,
+    "contain.wire_line_of_sight": 2,
+    "likeness.no_reference": 1,
+    "mfg.sharp_internal_corner": 5,
+    "param.literals": 5,
+    "geom.tiny_edge": 5,
+    "wire.gauge_current": 1,
+    "connector.rating": 1
+   },
+   "examples": {
+    "internal.wire_in_solid": "Routed wire `w_wesc_m` runs inside `tub` for about 5.5 mm away from its ends.",
+    "kin.rub_gap": "disc_a+disc_b+dspacer+spider+weapon_motor_can+wshaft passes 0.60 mm from `tub` (need 1.0 mm for a weapon). Invalid rub_gap_ok: closest point [-10.3, 25.8, 13.9] is not within 1.0 mm of the waived `at`.",
+    "process.geometry": "`top_panel` (laser): 4 sharp internal corner(s): radius 0 < kerf 0.1 mm (add a fillet >= kerf or the mating part will not seat).",
+    "thermal.brownout": "7.4 V pack sags to 5.3 V at 21.2 A (100 mOhm), below 2.75 V/cell - the receiver resets mid-fight.",
+    "contain.wire_line_of_sight": "Wire `w_wesc_m`: 57 % of its run is in straight view from outside along (+0.0, +1.0, +0.0).",
+    "likeness.no_reference": "This robot has reference photos but the spec has no `reference` entry with an `image` from reference/ and a `mask`.",
+    "mfg.sharp_internal_corner": "`tub` (fdm): 31 concave corner region(s) below r 1 mm: (-27.5, -25.4, 5.9) r 0.00 near fastener `bolt_b1`, fastener `bolt_b2`, fastener `bolt_b3`; (29.5, -8.7, 8.5) r 0.00 near fastener `bolt_src`, joint with `base_panel`; (27.5, 6.3, 17.5) r 0.00 near fastener `bolt_t0`; (27.5, -17.5, 17.5) r 0.00 ",
+    "param.literals": "spec.py:416 `_printable_dev` has 8 unexplained numeric literals (0.27/line; worst L442\u00d73, L429\u00d72, L438\u00d72).",
+    "geom.tiny_edge": "`tub`: 34 edge(s) shorter than 0.05 mm, shortest 0.0050 mm. World mm: [-10.3, 15.0, 17.5] 0.0050 mm; [-17.4, 15.0, 17.5] 0.0050 mm; [-13.4, 15.0, 17.5] 0.0050 mm; [17.4, 13.0, 19.5] 0.0050 mm; [13.4, 13.0, 19.5] 0.0050 mm (+29 more).",
+    "wire.gauge_current": "wire `w_sw_rx` is 26 AWG (about 12 A burst) but carries 21.2 A.",
+    "connector.rating": "`w_bat_sw` uses jst_rcy (about 9 A burst) but the robot peaks at 21.2 A."
+   },
+   "revision": 64
+  },
+  {
+   "build": "robots/ripper_remix/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/ripsaw/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/road_runner/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/runtime_exception/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/runtime_exception/spec_forks.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/sawcon/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/scythe/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/scythe_classic/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/shark_attack/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/shark_attack/spec_barb.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/shoveron/spec.json",
+   "blockers": {
+    "contain.line_of_sight": 1
+   },
+   "examples": {
+    "contain.line_of_sight": "`servo`: 14 % of its surface has a clear straight line out along (+0.6, -0.6, +0.6) (31 % from some direction); nothing armours it there."
+   },
+   "revision": 64
+  },
+  {
+   "build": "robots/slice_and_dice/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/slice_and_dice_aws64/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/slipper/spec.json",
+   "blockers": {
+    "contain.line_of_sight": 1
+   },
+   "examples": {
+    "contain.line_of_sight": "`servo`: 14 % of its surface has a clear straight line out along (+0.0, +0.7, +0.7) (45 % from some direction); nothing armours it there."
+   },
+   "revision": 64
+  },
+  {
+   "build": "robots/smart_ant_5/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/smashie_tip/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/speed_demon/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/stack_overflow/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/stagnant/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/step_up/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/steve/spec.json",
+   "blockers": {
+    "contain.line_of_sight": 2
+   },
+   "examples": {
+    "contain.line_of_sight": "`motor_r`: 12 % of its surface has a clear straight line out along (-0.7, +0.0, +0.7) (13 % from some direction); nothing armours it there."
+   },
+   "revision": 64
+  },
+  {
+   "build": "robots/stronghold/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/stronghold/spec_aws72.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/surprisefuthermucker/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/team_phyte_s_little_sytes/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/termite_cluster/spec.json",
+   "blockers": {
+    "contain.line_of_sight": 4
+   },
+   "examples": {
+    "contain.line_of_sight": "`motor_rf`: 17 % of its surface has a clear straight line out along (-0.6, -0.6, -0.6) (39 % from some direction); nothing armours it there."
+   },
+   "revision": 64
+  },
+  {
+   "build": "robots/th_under_er/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/the_golden_nuggets/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/the_underminer/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/the_undertaker/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/thwack_attack/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/time_for_crab/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/tip_and_pit/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/trapdoor/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/trappist_1/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/tritongue/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/undertow/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/unorthodox/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/unstoppable_force/spec.json",
+   "blockers": {
+    "contain.line_of_sight": 1
+   },
+   "examples": {
+    "contain.line_of_sight": "`wesc`: 10 % of its surface has a clear straight line out along (+0.6, +0.6, +0.6) (11 % from some direction); nothing armours it there."
+   },
+   "revision": 64
+  },
+  {
+   "build": "robots/unstoppable_force/spec_aws69.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/upgraded_for_the_roboteers_ple/spec.json",
+   "blockers": {
+    "mfg.thin_wall": 1,
+    "kin.rigid_mix": 1,
+    "kin.rotating_electronics": 1,
+    "kin.motor_mount": 3,
+    "kin.joint_axis_motor": 3,
+    "kin.balance_static": 1,
+    "kin.sweep_rotating": 2,
+    "kin.wire_to_rotor": 7,
+    "assembly.blocked": 4,
+    "contain.electronics_exposed": 2,
+    "support.loose": 2
+   },
+   "examples": {
+    "mfg.thin_wall": "`chassis` has walls down to 0.05 mm near (-9.8, 1.4, 7.5); fdm nylon needs at least 0.9 mm (59 mm\u00b2 in one place).",
+    "kin.rigid_mix": "Rigid group arm+chassis+el_battery+el_esc+el_switch+gear holds spinning `arm` and static `chassis` via pin connection `arm`-`chassis`; it cannot turn (or rips apart).",
+    "kin.rotating_electronics": "`el_battery`, `el_esc`, `el_switch` are rigidly joined to rotating arm+chassis+el_battery+el_esc+el_switch+gear; wires would wrap and tear.",
+    "kin.motor_mount": "Nothing static holds `dm_wheel_l0` (no screw into its stator face, no connection to a static part, no contact).",
+    "kin.joint_axis_motor": "`dm_wheel_l0` shaft is 39.36 mm / 0.00 deg off the axis of arm+chassis+el_battery+el_esc+el_switch+gear (joint of `arm`); allowed 0.1 mm / 0.5 deg.",
+    "kin.balance_static": "The mass centre of arm+chassis+el_battery+el_esc+el_switch+gear (101.9 g) is 14.46 mm off the spin axis; allowed 0.5 mm.",
+    "kin.sweep_rotating": "`dt_hub_wheel_l0` (turning with dt_hub_wheel_l0+wheel_l0) reaches 9.3 mm into the volume arm+chassis+el_battery+el_esc+el_switch+gear sweeps.",
+    "kin.wire_to_rotor": "Wire `w_bat_sw` ends on `el_battery.xt30`, which turns with arm+chassis+el_battery+el_esc+el_switch+gear; it wraps and tears on the first turn.",
+    "assembly.blocked": "`el_battery` is trapped: its best way out is along (0, 0, 1), which gets 0.7 mm before it hits `chassis`. Move or open `chassis` on that line, or give `el_battery` a lid/opening along another axis.",
+    "contain.electronics_exposed": "`dm_wheel_l0` has 8 % of its surface outside the chassis envelope; a hit lands on it directly.",
+    "support.loose": "`wheel_l0` (moving as one with `dt_hub_wheel_l0`, `dm_wheel_l0`) is not fastened, press-fit, clamped or captured to the chassis: it slides freely +x >=10 mm (limit 0.2 mm). Upside down or in a hit it drops out or rattles."
+   },
+   "revision": 64
+  },
+  {
+   "build": "robots/valkyrie/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/vampire/spec.json",
+   "blockers": {
+    "contain.line_of_sight": 2
+   },
+   "examples": {
+    "contain.line_of_sight": "`motor_r`: 13 % of its surface has a clear straight line out along (+0.0, +1.0, +0.0) (18 % from some direction); nothing armours it there."
+   },
+   "revision": 64
+  },
+  {
+   "build": "robots/vampire/spec_aws74.json",
+   "blockers": {
+    "contain.line_of_sight": 2
+   },
+   "examples": {
+    "contain.line_of_sight": "`motor_r`: 13 % of its surface has a clear straight line out along (+0.0, +1.0, +0.0) (17 % from some direction); nothing armours it there."
+   },
+   "revision": 64
+  },
+  {
+   "build": "robots/vampire/spec_aws76.json",
+   "blockers": {
+    "contain.line_of_sight": 2
+   },
+   "examples": {
+    "contain.line_of_sight": "`motor_r`: 13 % of its surface has a clear straight line out along (+0.0, +1.0, +0.0) (18 % from some direction); nothing armours it there."
+   },
+   "revision": 64
+  },
+  {
+   "build": "robots/vanquish/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/vector/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/verty_big_secret/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/verty_big_secret/spec_aws74.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/verty_big_secret_aws72/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/verty_little_secret/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/verty_little_secret/spec_aws72.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/wedge_2wd/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/wendsleydale/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/whopper_bvm/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  },
+  {
+   "build": "robots/zero/spec.json",
+   "blockers": {},
+   "examples": {},
+   "revision": 64
+  }
+ ]
+}
