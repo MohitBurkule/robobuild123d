@@ -25,7 +25,7 @@ CHEEK_LINE = ((-7.0, 1.6), (-10.0, 19.6), (-47.0, 38.6), (-60.0, 39.6), (-75.0, 
 FRONT_DROP = 0.83      # PHOTO: outward slope of the front facet (z per x)
 REAR_DROP = 0.45       # PHOTO: outward slope of the rear facet
 REAR_TOP = 40.0        # PHOTO: rear facet height at the inner edge
-COVER_SCREWS = ((22.6, -40.0), (22.6, -69.5))   # PHOTO: black button screws
+COVER_SCREWS = ((22.6, -40.0), (22.6, -68.5))   # PHOTO: black button screws
 
 # --- chassis (white)
 HALF_W = 30.4          # PHOTO: outer face of the white side walls
@@ -60,7 +60,7 @@ WAIST_X = 33.9                  # PHOTO: inner face where the guard comes in to 
 POD_OUTER = ((43.0, -1.2), (47.8, -6.0), (49.0, -13.0), (49.0, -24.0), (46.4, -30.0), (38.6, -37.0), (36.3, -43.0),
              (37.6, -50.0), (43.0, -59.0), (47.6, -68.0), (48.8, -78.0), (48.8, -89.0))
 # param: end
-HOLE_D = 7.0                    # PHOTO: round holes in the front shell
+HOLE_D = 7.8                    # PHOTO: round holes in the front shell
 HOLE2_AT, HOLE2_DEG = (46.8, -7.2, 7.0), 45.0     # PHOTO: second hole, points out between front and side
 
 # --- forks: 2.5 mm aluminium plates on edge
@@ -68,8 +68,7 @@ FORK_X = 27.1          # PHOTO
 FORK_T = 2.5           # PHOTO
 FORK_TIP = (17.6, 0.4)          # PHOTO: (y, z)
 FORK_TOP = (-4.9, 10.0)         # PHOTO: top edge meets the block face
-FORK_REAR_Y = -9.2
-FORK_SCREW = (-5.4, 6.1)        # GUESS: (y, z) cross screw through block and fork
+FORK_SCREW = (-6.3, 6.1)        # GUESS: (y, z) cross screw through block and fork
 
 # --- lifter
 PIVOT_Y, PIVOT_Z = -75.0, 29.6  # PHOTO y (rod end); GUESS z
@@ -79,7 +78,7 @@ RIB_W, RIB_H = 2.4, 2.6         # GUESS: side ribs of the arm
 ARM_FRONT_Y = -9.0              # PHOTO: black edge ends just above the lip bend
 CLAMP_Y = (-69.6, -61.6)        # PHOTO: black clamp bar on the shovel's rear end
 CLAMP_H = 5.0                   # PHOTO
-CLAMP_SCREW_X = 9.9
+CLAMP_SCREW_X = 9.4
 
 # --- bought parts
 MOTOR_ID = "n10_2200rpm_spicy"
@@ -112,16 +111,19 @@ RATIO = REAR_D / FRONT_D
 REAR_PITCH_R = FRONT_PITCH_R * RATIO           # same rim speed front and rear
 AXLE_DIST = math.hypot(REAR_AXLE_Y - FRONT_AXLE_Y, REAR_AXLE_Z - FRONT_AXLE_Z)
 BELT_LEN = 2 * AXLE_DIST + math.pi * (FRONT_PITCH_R + REAR_PITCH_R) + (REAR_PITCH_R - FRONT_PITCH_R) ** 2 / AXLE_DIST
-GROOVE_W = BELT_CS + 0.3
-FLANGE_T = 0.7
-FLANGE_H = 1.1                                  # flange over the belt's centre line
+GROOVE_R = 1.02                                 # round groove, the ring lies in its bottom
+GROOVE_W = 2 * GROOVE_R
+FLANGE_T = 0.5
+FLANGE_H = 1.2                                  # flange over the belt's centre line
 
 _motor = find(MOTOR_ID)
 SHAFT_AT, SHAFT_L, SHAFT_D = _motor.shaft["at"][0], _motor.shaft["len"], _motor.shaft["dia"]
 MOTOR_FACE = 7.9                                # CAT: gearbox face along its axis
 MOTOR_REAR = -15.9                              # CAT: end bell
 MOTOR_HALF_Y, MOTOR_HALF_Z = 5.0, 6.0           # CAT
-MOTOR_X = IN_X - FIT - MOTOR_FACE
+RIB_ABOVE = 3.0                                 # ribs reach this far over the motor axis
+MOTOR_GAP = 0.9                                 # off the wall, clear of its rounded corner
+MOTOR_X = IN_X - MOTOR_GAP - MOTOR_FACE
 
 SPACER_D, AXLE_D = 5.0, 3.0
 SHELL_X = 41.5                                  # inner face of the front shell = spacer end
@@ -175,19 +177,25 @@ RIM_T = 2.2                                     # frame above the servo window
 ROOF_D = ARM_T + RIB_H + RUN                    # roof under the arm's ribs
 ROOF_T = 1.4
 ROOF_REAR_Y = -49.0
-SEAT_DROP = 1.4                                 # cover screw heads sit this far below the skin's low side
+SEAT_DROP = 3.0                                 # cover screw heads sit this far below the skin's low side
 SEAT_T = 2.0
-CHASSIS_FRONT_Y = -10.6
-CHASSIS_NOSE_H, CHASSIS_FRONT_H = 9.0, 13.0     # under the arm, beside it
+CHASSIS_FRONT_Y = -13.4
+FORK_REAR_Y = CHASSIS_FRONT_Y + 0.3             # fork ends butt on the front wall, which takes the push
+CHASSIS_NOSE_H, CHASSIS_FRONT_H = 6.0, 13.0     # under the arm, beside it
 
 # --- feet that carry the pods, and their screws from below
 BLOCK_FOOT_X = (FORK_X + FORK_T / 2 + 0.6, 38.6)
+FOOT_ROOT_Y = -9.6                              # behind the fork's step the foot is as wide as the block
+FOOT_ROOT_X = 32.5                              # inboard of the front tyre
+FOOT_TYRE_Y = FRONT_AXLE_Y + math.sqrt((FRONT_D / 2) ** 2 - (FRONT_AXLE_Z - TONGUE_TOP) ** 2) + RUN
+FORK_STEP_Y = FOOT_ROOT_Y + 2 * FIT + 0.2
 BLOCK_FOOT_Y1 = -2.4
 BLOCK_SCREW = (35.4, -6.4)
 WAIST_SCREW = (37.4, -43.0)
 WAIST_BOSS_H = 6.8
-FOOT_SCREW_L, HEAD_SINK = 6.0, 1.4              # button heads flush in the feet
+FOOT_SCREW_L, HEAD_SINK = 6.0, 1.4
 FORK_HEAD_X = 21.9
+HEAD_DRAFT = 0.3                                # the head pocket opens outwards this much
 
 # --- electronics
 BATTERY_SIZE = (28.0, 18.0, 10.0)
@@ -199,17 +207,31 @@ TRAY_T, TRAY_H = 1.4, 3.0
 
 # --- power switch, in the right side wall
 SWITCH_SIZE = (11.8, 3.8, 4.0)                  # CAT: along the wall, height, depth
-SWITCH_YZ = (-55.5, 24.5)
+SWITCH_YZ = (-55.5, 22.5)
 SWITCH_X = HALF_W - SWITCH_SIZE[2] / 2          # face flush with the wall
-SLEEVE_T = 1.6                                  # printed sleeve round the glued switch
+SLEEVE_T = 1.4                                  # printed sleeve round the glued switch
 M2_TAP = 1.6
 
 # --- inside corners
+SHALLOW = 38.0                                  # RULE: corners turning less than 45 degrees need no fillet
 R_UP, R_FLOOR = 1.2, 1.05                       # RULE: loaded printed inside corners r >= 1
 EAR_BOSS_L = 5.6                                # thread length for the servo's ear screws
-FOOT_SINK = 0.9                                 # screw heads recessed in the 2 mm feet
+CSK_D = 4.4                                     # flush countersunk heads in the 2 mm feet
+PIN_ACCESS_R = PIN_HEAD_D / 2 + 0.3             # holes in line with the pivot: pin and horn screw go in through them
+COWL_Y, COWL_TOP = -83.6, PIVOT_Z + SERVO_W / 2  # rear wall behind the servo
 FORK_SCREW_L = 12.0
+POD_RIM_R = 3.0                                 # PHOTO: soft top edge of the front shell
+BOSS_TIP_H = 4.2                                # cone over the waist boss, prints without support
+FORK_TIP_H = 0.8                                # PHOTO
+HEX_TURN = 0.0
 HOLE2_DEPTH = 4.0
 FRONT_TYRE_T, REAR_TYRE_T, TYRE_EDGE_R = 2.8, 3.5, 1.0
 HUB_R = 3.6
+SHAFT_ROOM = 0.4                                # side wall round the turning shaft
+AXLE_FIT = 0.2
+LIP_H = 1.1                                     # hub flange outside the front tyre
+HUB_GAP = 0.3                                   # front hub to pod shell
+HUB_RIM_T, HUB_WEB_T, HUB_NOSE_T = 1.6, 2.0, 1.2
+SHAFT_END = 0.4                                 # bore past the shaft's end
+PRESS = 0.05                                    # per side
 D_FLAT = 1.0                                    # CAT: shaft centre to its flat

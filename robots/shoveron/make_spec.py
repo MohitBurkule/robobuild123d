@@ -51,6 +51,12 @@ def screw(sid, d, length, at, direction, through, into, grip, reason=None, pilot
                       **({"reason": reason} if reason else {}), "hole": hole, **kw})
 
 
+def countersunk(f):
+    f["head"] = "countersunk"
+    f["hole"].update({"head": "csk", "head_std": "ISO 14581", "head_dk": 3.8, "head_k": 1.2, "csk_angle": 90.0,
+                      "csk_d": P.CSK_D, "csk_depth": P.CSK_D / 2 - P.M2_CLEAR / 2})
+
+
 def insert(iid, host, at, rot=O, **kw):
     cots(iid, "insert", P.INSERT_ID, at, rot, retained="press_fit", **kw)
     connect(iid, host, "press_fit", "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
@@ -118,11 +124,13 @@ for t, s in SIDES:
     fasteners[-1]["hole"]["cbore_d"] = P.HOLE_D
     for n, (x, y) in (("block", P.BLOCK_SCREW), ("waist", P.WAIST_SCREW)):
         insert(f"ins_{n}_{t}", pod, [s * x, y, P.TONGUE_TOP + P.INSERT_L / 2])
-        z = P.BELLY_Z + P.FOOT_SINK
+        z = P.BELLY_Z
         screw(f"scr_{n}_{t}", 2.0, P.FOOT_SCREW_L, [s * x, y, z], UP, ["chassis"], f"ins_{n}_{t}", P.TONGUE_TOP - z)
+        countersunk(fasteners[-1])
     y, z = P.FORK_SCREW
     screw(f"scr_fork_{t}", 2.0, P.FORK_SCREW_L, [s * P.FORK_HEAD_X, y, z], [s, 0, 0], [pod, fk], pod, P.FORK_X + P.FORK_T / 2 - P.FORK_HEAD_X,
           FORMING + "; crosses the fork, which sits in its slot", P.M2_TAP, access_before=["cover", "chassis", "shovel", "arm", "bracket"])
+    countersunk(fasteners[-1])
     connect(fk, pod, "interlock", "fork stands in a slot of the block that takes the side and lifting loads; the cross screw keeps it in", mechanical_key=True)
 
 # ------------------------------------------------------------------------------------------------- bought parts

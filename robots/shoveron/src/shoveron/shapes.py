@@ -7,7 +7,7 @@ EPS = 0.5
 BIG = 150.0
 C, LO = bd.Align.CENTER, bd.Align.MIN
 PROBE = 0.05
-MIN_TURN = math.sin(math.radians(20.0))
+MIN_TURN = math.sin(math.radians(40.0))      # shallower corners carry no notch stress worth a fillet
 
 
 def ccw(pts):
@@ -83,8 +83,18 @@ def both(p):
 def one(p):
     s = p.solids()
     if len(s) != 1:
-        raise ValueError(f"part came out as {len(s)} solids: {[round(k.volume, 1) for k in s]}")
+        raise ValueError(f"part came out as {len(s)} solids: {[(round(k.volume, 1), k.bounding_box()) for k in s]}")
     return s[0]
+
+
+def cut(p, *tools):
+    """p minus each tool in turn; the kernel sometimes returns the part uncut or open, which must not go unseen."""
+    for t in tools:
+        q = p - t
+        if not one(q).is_valid or q.volume > p.volume - PROBE ** 3:
+            raise ValueError(f"cut failed at {t.bounding_box()}")
+        p = one(q)
+    return p
 
 
 # ------------------------------------------------------------------------------------------- inside corners
@@ -149,7 +159,8 @@ def round_chain(p, edges, r):
 
 def soften(p, r_up, r_floor, skip=lambda e: False):
     """Round every inside corner: upright ones first, then the rest with a slightly smaller radius."""
-    for r, upright in ((r_up, True), (r_floor, False)):
+    step = (r_up - r_floor) / 3
+    for r, upright in ((r_up, True), (r_floor, False), (r_up - step, True), (r_floor - step, False), (r_up - 2 * step, True)):
         todo = [e for e in concave(p) if not skip(e) and (abs(e.tangent_at(0.5).Z) > 0.95) == upright]
         for group in [{key(e) for e in g} for g in chains(todo)]:
             now = [e for e in p.edges() if key(e) in group]
