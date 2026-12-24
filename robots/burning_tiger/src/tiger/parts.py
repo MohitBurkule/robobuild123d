@@ -283,14 +283,17 @@ def nose_wedge():
 
 
 def _ramp(s):
-    """Hollow ramp, open underneath, with one rib under the sloped face."""
+    """Hollow ramp with a closed floor and one rib: a box section, so a hit on the tip does not fold it at the middle."""
     (x0, x1), (ty, tz), w, back = P.RAMP_X, P.RAMP_TOP, P.RAMP_WALL, P.RAMP_BACK
     g, toe = P.GROUND + P.FIT * 2, P.RAMP_TOE
-    outer = yz([(back, P.BODY_Z0), (back, tz), (ty, tz), (toe, g + 1), (toe, g), (P.NOSE_Y1 + P.RAMP_REAR_CUT, g)], s * x0, s * x1)
+    outer = yz([(back, P.BODY_Z0), (back, tz), (ty, tz), (toe, g + P.RAMP_LIP), (toe, g), (P.NOSE_Y1 + P.RAMP_REAR_CUT, g)], s * x0, s * x1)
     run = toe - 2 * 2 * w
     core = yz([(back + w, g - 1), (back + w, tz - w), (ty, tz - w), (run, g), (run, g - 1)], s * (x0 + w), s * (x1 - w))
+    bend = P.NOSE_Y1 + P.RAMP_REAR_CUT + P.RAMP_FLOOR / 2                                 # the floor follows the kinked underside
+    core = core & yz([(back + w, P.BODY_Z0), (bend, g + P.RAMP_FLOOR), (P.THRU, g + P.RAMP_FLOOR), (P.THRU, P.THRU),
+                      (back + w, P.THRU)], -P.THRU, P.THRU)
     ramp = outer - core
-    ramp -= box(s * (x0 + w), s * (x1 - w), back + w, P.NOSE_Y1 + 2, -P.THRU, P.BODY_Z0)
+    ramp -= box(s * (x0 + w), s * (x1 - w), back + w, P.RAMP_VENT_Y, -P.THRU, P.BODY_Z0)              # slot that keeps the hollow open
     return ramp + (core & outer & box(s * P.RAMP_RIB_X, s * (P.RAMP_RIB_X + P.RIB), 0, P.THRU, -P.THRU, P.THRU))
 
 

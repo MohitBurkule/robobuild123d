@@ -1,0 +1,24 @@
+{
+ "photo": "reference/sawcon.aws66.webp",
+ "model": "pinhole",
+ "image_size_px": [
+  420,
+  384
+ ],
+ "azimuth_deg": 72.58,
+ "elevation_deg": 32.88,
+ "roll_deg": 9.67,
+ "distance_mm": 774.1,
+ "shift_mm": [
+  -3.11,
+  8.54
+ ],
+ "focal_px": 2513.3,
+ "principal_point_px": [
+  210.0,
+  192.0
+ ],
+ "frame": "+x robot right, +y forward, +z up, z=0 floor, mm; azimuth 0 = +x, 90 = front",
+ "projection": "c=(cos az cos el, sin az cos el, sin el); right=(-sin az, cos az, 0); up=c x right; q=P-(0,0,12); d=distance-q.c; u=(q.right-tx)/d; v=-(q.up-ty)/d; rotate (u,v) by roll; pixel=principal+focal*(u,v)",
+ "method": "least squares on landmarks read off both photos (lid corners, screws, plough tips, wheels); both cameras and the part sizes were solved together"
+}

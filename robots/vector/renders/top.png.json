@@ -1,0 +1,182 @@
+{
+ "spec": "/home/user/robobuild123d/robots/vector/spec.json",
+ "rendered_at": 1798073325.5709314,
+ "bodies": [
+  "tub",
+  "lid",
+  "lid_panel",
+  "name_0",
+  "name_1",
+  "name_2",
+  "name_3",
+  "name_4",
+  "name_5",
+  "weapon",
+  "drum_pulley",
+  "weapon_motor_stator",
+  "motor_pulley",
+  "weapon_motor_can",
+  "belt",
+  "axle",
+  "lock_pin",
+  "battery",
+  "rx",
+  "wesc",
+  "switch",
+  "tooth_0",
+  "tooth_1",
+  "tooth_2",
+  "tooth_3",
+  "tooth_4",
+  "tooth_5",
+  "skin_r",
+  "upright_r",
+  "washer_r",
+  "horn_r",
+  "bearing_r",
+  "shim_r",
+  "drive_r",
+  "hub_r",
+  "wheel_r",
+  "ins_horn_r0",
+  "ins_horn_r1",
+  "skin_l",
+  "upright_l",
+  "washer_l",
+  "horn_l",
+  "bearing_l",
+  "shim_l",
+  "drive_l",
+  "hub_l",
+  "wheel_l",
+  "ins_horn_l0",
+  "ins_horn_l1",
+  "fs_lid_rr",
+  "fs_lid_rl",
+  "fs_lid_fr",
+  "fs_lid_fl",
+  "fs_skin_r0",
+  "fs_skin_r1",
+  "fs_skin_r2",
+  "fs_horn_r0",
+  "fs_horn_r1",
+  "fs_up_r0",
+  "fs_up_r1",
+  "fs_up_r2",
+  "fs_axle_r",
+  "fs_skin_l0",
+  "fs_skin_l1",
+  "fs_skin_l2",
+  "fs_horn_l0",
+  "fs_horn_l1",
+  "fs_up_l0",
+  "fs_up_l1",
+  "fs_up_l2",
+  "fs_axle_l",
+  "fs_base_0",
+  "fs_base_1",
+  "fs_base_2",
+  "fs_base_3",
+  "fs_bell_0",
+  "fs_bell_1",
+  "fs_bell_2",
+  "fs_bell_3",
+  "fs_join_0",
+  "fs_join_1",
+  "fs_join_2",
+  "fs_tooth_0",
+  "fs_tooth_1",
+  "fs_tooth_2",
+  "fs_tooth_3",
+  "fs_tooth_4",
+  "fs_tooth_5",
+  "fs_switch_0",
+  "fs_switch_1"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    -1.3471114790620886e-15,
+    7.0,
+    -5.54
+   ],
+   "to": [
+    -3.0,
+    0.25,
+    -8.25
+   ]
+  },
+  "w_sw_wesc": {
+   "from": [
+    0.0,
+    0.25,
+    -8.25
+   ],
+   "to": [
+    -6.000000000000001,
+    31.200000000000003,
+    -9.35
+   ]
+  },
+  "w_wesc_wm": {
+   "from": [
+    -9.0,
+    53.2,
+    -9.35
+   ],
+   "to": [
+    1.5999999999999996,
+    41.0,
+    1.4
+   ]
+  },
+  "w_sw_rx": {
+   "from": [
+    0.0,
+    0.25,
+    -8.25
+   ],
+   "to": [
+    16.0,
+    23.6,
+    8.4
+   ]
+  },
+  "w_rx_l": {
+   "from": [
+    16.0,
+    11.6,
+    8.4
+   ],
+   "to": [
+    -5.649999999999999,
+    -1.7451216887849782e-15,
+    3.0
+   ]
+  },
+  "w_rx_r": {
+   "from": [
+    -16.0,
+    11.600000000000003,
+    8.4
+   ],
+   "to": [
+    5.649999999999999,
+    1.8369701987210297e-16,
+    3.0
+   ]
+  },
+  "w_rx_wesc": {
+   "from": [
+    -16.0,
+    23.6,
+    8.4
+   ],
+   "to": [
+    -12.0,
+    31.200000000000003,
+    -9.35
+   ]
+  }
+ }
+}

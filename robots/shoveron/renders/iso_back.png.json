@@ -1,0 +1,136 @@
+{
+ "spec": "/home/user/robobuild123d/robots/shoveron/spec.json",
+ "rendered_at": 1798075589.611209,
+ "bodies": [
+  "chassis",
+  "cover",
+  "bracket",
+  "shovel",
+  "arm",
+  "clamp",
+  "horn",
+  "pivot_pin",
+  "ins_clamp_0",
+  "ins_clamp_1",
+  "pod_r",
+  "fork_r",
+  "spacer_r",
+  "hub_b_r",
+  "hub_f_r",
+  "wheel_b_r",
+  "wheel_f_r",
+  "belt_r",
+  "motor_r",
+  "ins_axle_r",
+  "ins_block_r",
+  "ins_waist_r",
+  "pod_l",
+  "fork_l",
+  "spacer_l",
+  "hub_b_l",
+  "hub_f_l",
+  "wheel_b_l",
+  "wheel_f_l",
+  "belt_l",
+  "motor_l",
+  "ins_axle_l",
+  "ins_block_l",
+  "ins_waist_l",
+  "servo",
+  "battery",
+  "rx_esc",
+  "switch",
+  "ins_cover_0",
+  "ins_cover_1",
+  "ins_cover_2",
+  "ins_cover_3",
+  "ins_bracket_0",
+  "ins_bracket_1",
+  "ins_bracket_2",
+  "ins_bracket_3",
+  "scr_clamp_0",
+  "scr_clamp_1",
+  "scr_axle_r",
+  "scr_block_r",
+  "scr_waist_r",
+  "scr_fork_r",
+  "scr_axle_l",
+  "scr_block_l",
+  "scr_waist_l",
+  "scr_fork_l",
+  "scr_cover_0",
+  "scr_cover_1",
+  "scr_cover_2",
+  "scr_cover_3",
+  "scr_bracket_0",
+  "scr_bracket_1",
+  "scr_bracket_2",
+  "scr_bracket_3",
+  "scr_servo_0",
+  "scr_servo_1",
+  "scr_horn",
+  "scr_horn_tip"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    0.0,
+    -26.0,
+    8.5
+   ],
+   "to": [
+    25.9,
+    -59.5,
+    22.5
+   ]
+  },
+  "w_sw_esc": {
+   "from": [
+    25.9,
+    -51.5,
+    22.5
+   ],
+   "to": [
+    -11.5,
+    -72.0,
+    6.0
+   ]
+  },
+  "w_m_r": {
+   "from": [
+    11.5,
+    -64.0,
+    6.0
+   ],
+   "to": [
+    4.1,
+    -88.0,
+    17.8
+   ]
+  },
+  "w_m_l": {
+   "from": [
+    -11.5,
+    -64.0,
+    6.0
+   ],
+   "to": [
+    -4.1,
+    -88.0,
+    17.8
+   ]
+  },
+  "w_servo": {
+   "from": [
+    11.5,
+    -72.0,
+    6.0
+   ],
+   "to": [
+    0.9999999999999993,
+    -80.9,
+    29.6
+   ]
+  }
+ }
+}
