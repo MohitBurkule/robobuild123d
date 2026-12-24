@@ -1,136 +1,93 @@
-"""Front wedge, forks, fork mounts, outer skids, side wheel guards, and googly eyes for Disector."""
+"""Front: bright sheet, googly eyes, tine mounts with hinged forks, flared outer arms."""
 
 from __future__ import annotations
 
 import math
+
 import build123d as bd
+
 from . import params as P
+from .shapes import cove, mirrored, rod, rod_x, slab_n, slab_x, solid, span, on_slope
+from .soften import soften
 
 
-def _box_bounds(x0: float, x1: float, y0: float, y1: float, z0: float, z1: float) -> bd.Solid:
-    sx, sy, sz = x1 - x0, y1 - y0, z1 - z0
-    return bd.Solid.make_box(sx, sy, sz).moved(bd.Location((x0, y0, z0)))
+def _above_belly(s):
+    return s - span((-P.FAR, P.FAR), (-P.FAR, P.FAR), (-P.FAR, P.Z_BELLY))
 
 
-def build_wedge_front() -> bd.Solid:
-    """1.5 mm aluminium sloped front wedge plate on the 45-degree front face."""
-    # Local box centered on origin, rotated +45 deg around X?
-    # Let's check: tub front face goes from (Y=8, Z=24) to (Y=28, Z=4).
-    # Normal is (0, +1/sqrt(2), +1/sqrt(2)).
-    # A plate in XY plane (normal +Z) rotated +45 deg about X has normal (0, -sin(45), cos(45)) = (0, -0.707, +0.707).
-    # Rotated -45 deg about X has normal (0, +sin(45), +cos(45)) = (0, +0.707, +0.707)!
-    plate = bd.Solid.make_box(P.WEDGE_W, P.WEDGE_SLOPE_LEN, P.WEDGE_T).moved(
-        bd.Location((-P.WEDGE_W / 2, -P.WEDGE_SLOPE_LEN / 2, 0.0))
-    )
-    # Move 0.05 mm off the tub face to avoid coplanar overlap, then rotate -45 deg about X and place at midpoint
-    loc = bd.Location((0.0, P.WEDGE_MID_Y + 0.05, P.WEDGE_MID_Z + 0.05)) * bd.Rotation(-45.0, 0.0, 0.0)
-    return plate.moved(loc).clean()
+def build_sheet():
+    sheet = slab_n(P.SHEET, -P.SHEET_T, 0, P.SHEET_R)
+    for x, s in P.EYE_AT:
+        sheet = sheet - _disc(x, s, P.PEG_R - P.PEG_PRESS / 2, -P.FAR, P.FAR)
+    return solid(sheet)
 
 
-def build_fork_mount(side: float) -> bd.Solid:
-    """Orange clevis mount bolted to the lower front wedge (side = -1 left, +1 right)."""
-    cx = side * P.FORK_MOUNT_X
-    # Wedge outer face is at Y + Z = 32.10 + 1.0*sqrt(2) = 33.51.
-    # Flat 45-deg mounting pad at Y + Z = 33.51 + 3.2*sqrt(2) = 38.04 (3.2 mm normal thickness).
-    d_in = 33.51
-    d_out = 38.04
-    pts = [
-        (d_in - 2.5, 2.5),
-        (d_out - 4.0, 2.5),
-        (d_out - 4.0, 4.0),
-        (d_in - 12.0 + 3.2 * P.INV_SQRT2, 12.0 + 3.2 * P.INV_SQRT2),
-        (d_in - 12.0, 12.0),
-    ]
-    with bd.BuildPart() as bp:
-        with bd.BuildSketch(bd.Plane.YZ):
-            with bd.BuildLine():
-                bd.Polyline(*pts, close=True)
-            bd.make_face()
-        bd.extrude(amount=7.5, both=True)
-    base = bp.part.solids()[0].moved(bd.Location((cx, 0.0, 0.0)))
-    # Two clevis ears around X = cx +/- 1.1 (gap 2.2 mm for 1.5 mm fork)
-    ear_l = _box_bounds(cx - 4.0, cx - 1.1, 31.2, 37.0, 2.5, 9.0)
-    ear_r = _box_bounds(cx + 1.1, cx + 4.0, 31.2, 37.0, 2.5, 9.0)
-    u = base.fuse(ear_l).fuse(ear_r)
-    # Cut clevis slot so fork clears freely at all angles
-    slot = _box_bounds(cx - 1.1, cx + 1.1, 31.2, 37.5, 3.5, 10.0)
-    u = u.cut(slot)
-    # Cut pivot pin bore (M2, r=1.1 mm) along X
-    pin_hole = bd.Solid.make_cylinder(1.1, 10.0, bd.Plane(origin=(cx - 5.0, P.FORK_PIVOT_Y, P.FORK_PIVOT_Z), z_dir=(1, 0, 0)))
-    return u.cut(pin_hole).clean()
+def _disc(x, s, r, n0, n1):
+    return rod(r, on_slope(x, s, n0), (0, P.SL_Z, P.SL_Y), n1 - n0)
 
 
-def build_fork(side: float) -> bd.Solid:
-    """1.5 mm titanium pivoting front fork (side = -1 left, +1 right)."""
-    cx = side * P.FORK_MOUNT_X
-    # Profile in Y-Z plane, extruded along X by FORK_T (centered on cx)
-    pts = [
-        (P.FORK_PIVOT_Y - 2.3, P.FORK_PIVOT_Z + 2.8),
-        (P.FORK_PIVOT_Y + 3.0, P.FORK_PIVOT_Z + 2.8),
-        (P.FORK_TIP_Y, P.FORK_TIP_Z + 0.6),
-        (P.FORK_TIP_Y, P.FORK_TIP_Z),
-        (P.FORK_PIVOT_Y - 2.3, P.FORK_PIVOT_Z - 2.2),
-    ]
-    with bd.BuildPart() as bp:
-        with bd.BuildSketch(bd.Plane.YZ):
-            with bd.BuildLine():
-                bd.Polyline(*pts, close=True)
-            bd.make_face()
-        bd.extrude(amount=P.FORK_T / 2, both=True)
-    fork = bp.part.solids()[0].moved(bd.Location((cx, 0.0, 0.0)))
-    pin_hole = bd.Solid.make_cylinder(1.05, 4.0, bd.Plane(origin=(cx - 2.0, P.FORK_PIVOT_Y, P.FORK_PIVOT_Z), z_dir=(1, 0, 0)))
-    return fork.cut(pin_hole).clean()
+def build_eyes():
+    out = None
+    for x, s in P.EYE_AT:
+        e = _disc(x, s, P.EYE_R, P.TOUCH, P.EYE_T) + _disc(x, s, P.PEG_R, -P.PEG_L, P.EYE_T)
+        out = e if out is None else out + e
+    for x, s in P.EYE_AT:
+        out = out - _disc(x, s, P.IRIS_R, P.EYE_T - P.IRIS_IN, P.FAR)
+    return solid(out)
 
 
-def build_skid(side: float) -> bd.Solid:
-    """Orange outer forward wedge skid/arm bolted to outer front corner (side = -1 left, +1 right)."""
-    cx = side * P.SKID_X
-    # Back face sits on wedge_front outer plane (Y + Z = 33.51).
-    # Flat 45-deg mounting pad at Y + Z = 38.04 (3.2 mm normal thickness) from Z=6 to Z=20.
-    d_in = 33.51
-    d_out = 38.04
-    pts = [
-        (d_in - 20.0, 20.0),
-        (d_in - 20.0 + 3.2 * P.INV_SQRT2, 20.0 + 3.2 * P.INV_SQRT2),
-        (d_out - 6.0, 6.0),
-        (P.SKID_TIP_Y, P.SKID_TIP_Z + 1.5),
-        (P.SKID_TIP_Y, P.SKID_TIP_Z),
-        (d_in - 4.0, 4.0),
-    ]
-    with bd.BuildPart() as bp:
-        with bd.BuildSketch(bd.Plane.YZ):
-            with bd.BuildLine():
-                bd.Polyline(*pts, close=True)
-            bd.make_face()
-        bd.extrude(amount=3.5, both=True)
-    return bp.part.solids()[0].moved(bd.Location((cx, 0.0, 0.0))).clean()
+def build_iris(k):
+    x, s = P.EYE_AT[k]
+    return solid(_disc(x, s, P.IRIS_R, P.EYE_T - 2 * P.IRIS_IN, P.EYE_T + P.IRIS_T))
 
 
-def build_guard(side: float) -> bd.Solid:
-    """Orange side wheel guard covering the wheel well (side = -1 left, +1 right)."""
-    x0 = side * (P.GUARD_X0 + (0.0 if side > 0 else P.GUARD_T))
-    x1 = x0 + P.GUARD_T
-    # Profile in Y-Z plane: bridges over wheel well [-34, -10], bolted at Y in [-39, -34] and [-10, -4]
-    pts = [
-        (-39.0, 4.0),
-        (-4.0, 4.0),
-        (-4.0, 16.0),
-        (-16.0, 22.0),
-        (-32.0, 22.0),
-        (-39.0, 14.0),
-    ]
-    with bd.BuildPart() as bp:
-        with bd.BuildSketch(bd.Plane.YZ):
-            with bd.BuildLine():
-                bd.Polyline(*pts, close=True)
-            bd.make_face()
-        bd.extrude(amount=P.GUARD_T)
-    return bp.part.solids()[0].moved(bd.Location((x0, 0.0, 0.0))).clean()
+def build_mount(side):
+    """Tine mount: pad on the slope, neck, and a clevis for the fork."""
+    c, h = P.MOUNT_X, P.CLEVIS_HALF
+    pad = _above_belly(slab_n([(c - x, s) for x, s in P.MOUNT_PAD], -P.SHEET_T, P.MOUNT_T, P.OVER))
+    neck = slab_x(P.NECK_SIDE, c - P.MOUNT_NECK_HALF, c + P.MOUNT_NECK_HALF)
+    neck = neck - slab_n([(-P.FAR, -P.FAR), (P.FAR, -P.FAR), (P.FAR, P.FAR), (-P.FAR, P.FAR)], -P.FAR, 0)
+    clevis = slab_x(P.CLEVIS_SIDE, c - h, c + h, only=P.CLEVIS_ROUND)
+    m = soften(solid(pad + neck + clevis), P.ROOT_R).solids()[0]
+    w = P.FORK_T / 2 + P.FORK_GAP
+    y = P.HINGE_Y - P.CLEVIS_HALF / 2 - P.OVER - P.FORK_GAP + w          # the slot ends in a full round
+    m = m - span((c - w, c + w), (y, P.FAR), (-P.FAR, P.FAR)) - rod(w, (c, y, -P.FAR), (0, 0, 1), 2 * P.FAR)
+    return mirrored(solid(m), side)
 
 
-def build_eye(side: float) -> bd.Solid:
-    """Googly eye disc on the front wedge plate (side = -1 left, +1 right)."""
-    # Positioned flush on the 45 deg wedge plate at X = +/-6.5
-    disc = bd.Solid.make_cylinder(4.2, 1.4)
-    loc = bd.Location((side * 6.5, P.WEDGE_MID_Y + 1.11, P.WEDGE_MID_Z + 1.11)) * bd.Rotation(-45.0, 0.0, 0.0)
-    return disc.moved(loc).clean()
+def build_fork(side):
+    """Blade on edge, drawn along its own length and turned so that the tip rests on the floor."""
+    a = math.radians(-P.FORK_REST)
+    pts = [(P.HINGE_Y + u * math.cos(a) - v * math.sin(a), P.HINGE_Z + u * math.sin(a) + v * math.cos(a)) for u, v in P.FORK_SIDE]
+    x = P.MOUNT_X
+    f = slab_x(pts, x - P.FORK_T / 2, x + P.FORK_T / 2, P.FORK_EDGE_R)
+    return mirrored(solid(f - rod_x(P.HINGE_R + P.FORK_GAP, x - P.FAR, x + P.FAR, P.HINGE_Y, P.HINGE_Z)), side)
+
+
+def fin_key(gap=0.0):
+    """Tongue on the back of the fin's pad (grown by `gap` it cuts the slot in the tub)."""
+    (x0, x1), (s0, s1) = P.FIN_KEY_X, P.FIN_KEY_S
+    pts = [(x0 - gap, s0 - gap), (x1 + gap, s0 - gap), (x1 + gap, s1 + gap), (x0 - gap, s1 + gap)]
+    return slab_n(pts, -P.SHEET_T - P.FIN_KEY_L - gap, -P.SHEET_T + P.OVER)
+
+
+def build_fin(side):
+    """Flared outer arm: pad with two screws and an upright strip that runs outward and forward."""
+    face = [*P.FIN_PAD[:-1], (P.FIN_FOOT_X, P.FIN_PAD[-1][1])]
+    pad = _above_belly(slab_n(P.FIN_PAD, -P.SHEET_T, P.FIN_PAD_T, P.ROOT_R) + slab_n(face, 0, P.FIN_PAD_T, P.ROOT_R))
+    (x0, y0), (x1, y1) = P.FIN_ROOT, P.FIN_TIP
+    d = bd.Vector(x1 - x0, y1 - y0, 0)
+    out = bd.Vector(d.Y, -d.X, 0).normalized() * P.FIN_T
+    side_face = bd.Face(bd.Wire.make_polygon([bd.Vector(x0, y0, P.Z_BELLY), bd.Vector(x1, y1, P.FIN_Z0), bd.Vector(x1, y1, P.FIN_TOP_TIP),
+                                              bd.Vector(x0, y0, P.FIN_TOP_ROOT)], close=True))
+    strip = bd.Solid.extrude(side_face, out)
+    strip = strip - slab_n([(-P.FAR, -P.FAR), (P.FAR, -P.FAR), (P.FAR, P.FAR), (-P.FAR, P.FAR)], -P.FAR, 0)
+    # round corner between the pad's face and the strip's inner face
+    up, inward = bd.Vector(0, P.SL_Z, P.SL_Y), out.normalized() * -1
+    run = up.cross(inward).normalized()
+    foot = bd.Plane(origin=(x0, y0, 0), z_dir=inward).intersect(bd.Plane(origin=on_slope(0, 0, P.FIN_PAD_T), z_dir=up))
+    at = bd.Vector(foot.position) + run * (bd.Vector(x0, y0, P.WHEEL_R) - foot.position).dot(run)
+    fill = cove(at - run * P.FAR, inward - up * inward.dot(up), up - inward * inward.dot(up), run * (2 * P.FAR), P.ROOT_R)
+    fill = fill & _above_belly(slab_n(P.FIN_PAD, 0, P.FAR, P.ROOT_R)) & bd.Solid.extrude(side_face, inward * P.FAR).moved(bd.Location(d.normalized() * -P.FIN_PAD_T))
+    fin = solid(pad + strip + fill)
+    return mirrored(solid(fin + fin_key()), side)

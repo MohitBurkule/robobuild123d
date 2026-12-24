@@ -1,0 +1,24 @@
+{
+ "robot_type": "vertical_spinner",
+ "wheels": 2,
+ "weapon": {
+  "kind": "disc",
+  "axis": "x",
+  "teeth": 6
+ },
+ "photos": [
+  "disector.png"
+ ],
+ "view": {
+  "disector.png": "front_right_iso"
+ },
+ "view_source": {
+  "disector.png": "camera solve over 25 left/right pairs in the photo (pose/camera.json): azimuth 41 deg on the right of the nose; the near side plate is the robot's right"
+ },
+ "pose": {
+  "disector.png": {
+   "fork_l": -9,
+   "fork_r": -9
+  }
+ }
+}
