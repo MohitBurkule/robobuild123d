@@ -554,9 +554,8 @@ def run(ctx):
             hits = scan(body.mesh, lim, prm["window_mm"], prm["grid_mm"], prm["min_turn_deg"])
             one = one_print.whole(ctx, body) if hits else None
             if one is not None:      # a colour area of a bigger print: a corner that another colour fills is no notch
-                hits = scan(one.mesh, lim, prm["window_mm"], prm["grid_mm"], prm["min_turn_deg"])
-                here = one_print.on(body, [h[0] for h in hits])
-                hits = [h for h, k in zip(hits, here) if k]
+                kept = [h[0] for h in scan(one.mesh, lim, prm["window_mm"], prm["grid_mm"], prm["min_turn_deg"])]
+                hits = [h for h in hits if kept and np.linalg.norm(np.asarray(kept) - h[0], axis=1).min() <= prm["grid_mm"]]
         except Exception as ex:  # noqa: BLE001 - fail closed
             out.append(fail(CID, G, WARNING, "Sharp-corner scan could not run", f"`{p.id}`: {type(ex).__name__}: {ex}").on(p.id))
             ctx.not_checked.append(f"Sharp internal corners of `{p.id}`")

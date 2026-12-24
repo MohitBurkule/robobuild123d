@@ -55,6 +55,16 @@ def _ring(c, d, r, n=12):
     return c + np.outer(np.cos(a), u) * r + np.outer(np.sin(a), v) * r
 
 
+def _head_low(body, at, dr, d, dk, k):
+    """Height of the lowest point of the screw's head. The tip does not count: it may end near the floor inside the part."""
+    V = np.asarray(body.mesh.vertices, float) - at if body is not None and body.mesh is not None else np.zeros((0, 3))
+    if len(V):
+        V = V[np.linalg.norm(V - np.outer(V @ dr, dr), axis=1) > 0.6 * d]     # wider than the shank
+    if not len(V):
+        V = np.vstack([_ring(-dr * s, dr, dk / 2) for s in (0.0, k)])
+    return float(at[2] + V[:, 2].min())
+
+
 def _angle(a, b):
     """Angle (deg) between two lines (sign ignored)."""
     return math.degrees(math.acos(min(1.0, abs(float(np.dot(_unit(a), _unit(b)))))))
@@ -491,7 +501,7 @@ def run(ctx):
             rec = np.vstack([_ring(at - dr * (k * 0.5), dr, dk / 2 + 0.5, 12)])
             recessed = max((float(o.inside(rec).mean()) for o in bodies_solid), default=0.0) >= 0.5
             if exposed and not recessed:
-                low = float(min(_ring(at - dr * s, dr, dk / 2)[:, 2].min() for s in (0.0, k)))   # the head alone: the tip may end near the floor inside the part
+                low = _head_low(w.body(fid), at, dr, d, dk, k)
                 if floor is not None and low < floor + 1.0:
                     out.append(fail("joint.head_ground", G, BLOCKER, "Screw head touches the ground",
                                     f"The head of `{fid}` sits {low - floor:.1f} mm above the floor plane and sticks out of `{head}`; it scrapes the arena and holds the robot up.")

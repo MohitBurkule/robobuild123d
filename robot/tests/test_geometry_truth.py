@@ -144,3 +144,11 @@ def test_corner_filled_by_another_colour_is_no_notch():
     c = ctx(_inlay(1.0, 3.0, fused_with="plate"))
     assert not failed(sharp_corner.run(c), "mfg.sharp_internal_corner")
     assert failed(sharp_corner.run(ctx(_inlay(1.0, 3.0)[:1])), "mfg.sharp_internal_corner")
+
+
+def test_two_colours_meeting_in_a_corner_add_no_notch():
+    """Each part alone has no inside corner; where a letter stands on a plate the two make one, which is no fault of either part."""
+    from robot.checks import sharp_corner
+
+    on = [box("plate", (0, 0, 0), (30, 20, 3)), box("letter", (0, 0, 2.4), (8, 8, 2), fused_with="plate")]
+    assert not failed(sharp_corner.run(ctx(on)), "mfg.sharp_internal_corner")
