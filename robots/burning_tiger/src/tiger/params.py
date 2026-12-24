@@ -128,7 +128,8 @@ SWITCH_BLOCK, SWITCH_EAR = (LUG_X[1] + FIT, 6.0), 7.5
 # ---- lid details
 WINDOW_R = 1.0
 LID_RELIEF = 0.65                    # height of the bevel under the side edges
-TONGUE_HY, TONGUE_Z = 2.1, 2.3       # closes the motor boss slot in the side wall
+TONGUE_Z = MOT.collar_r + SLOT_GAP      # closes the motor boss slot in the side wall: height of its underside, half width
+TONGUE_HY = TONGUE_Z - FIT
 FOOT_X, FOOT_HY = 5.0, 6.0          # ribs that hold the battery down: off its middle, half length
 
 # ---- nose details
