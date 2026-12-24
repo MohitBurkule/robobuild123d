@@ -1,0 +1,138 @@
+{
+ "spec": "/home/user/robobuild123d/robots/the_undertaker/spec.json",
+ "rendered_at": 1798070995.1374223,
+ "bodies": [
+  "shell",
+  "base",
+  "lid",
+  "nose_guard",
+  "side_r",
+  "side_l",
+  "hub_r",
+  "wheel_r",
+  "motor_r",
+  "hub_l",
+  "wheel_l",
+  "motor_l",
+  "weapon_motor_stator",
+  "weapon_motor_can",
+  "blade",
+  "weapon_shaft",
+  "shim",
+  "battery",
+  "rx_esc",
+  "weapon_esc",
+  "switch",
+  "name",
+  "name_the",
+  "motto",
+  "s_side_r0",
+  "s_side_r1",
+  "s_nose_r",
+  "s_base_r0",
+  "s_base_r1",
+  "s_lid_r",
+  "s_side_l0",
+  "s_side_l1",
+  "s_nose_l",
+  "s_base_l0",
+  "s_base_l1",
+  "s_lid_l",
+  "s_base_b",
+  "s_lid_f",
+  "s_stator_0",
+  "s_stator_1",
+  "s_stator_2",
+  "s_stator_3",
+  "s_blade_0",
+  "s_blade_1",
+  "s_blade_2",
+  "s_blade_3"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    0.0,
+    -23.700000000000003,
+    15.424999999999999
+   ],
+   "to": [
+    -32.9,
+    -41.0,
+    24.0
+   ]
+  },
+  "w_sw_wesc": {
+   "from": [
+    -24.9,
+    -41.0,
+    24.0
+   ],
+   "to": [
+    37.5,
+    -16.6,
+    11.799999999999999
+   ]
+  },
+  "w_sw_rx": {
+   "from": [
+    -24.9,
+    -41.0,
+    24.0
+   ],
+   "to": [
+    -15.9,
+    -52.5,
+    24.1
+   ]
+  },
+  "w_phase": {
+   "from": [
+    15.5,
+    -19.6,
+    11.799999999999999
+   ],
+   "to": [
+    9.215180625339977,
+    -13.296837110752428,
+    21.05
+   ]
+  },
+  "w_m_r": {
+   "from": [
+    7.1,
+    -44.5,
+    24.1
+   ],
+   "to": [
+    11.899999999999995,
+    -48.6,
+    15.0
+   ]
+  },
+  "w_m_l": {
+   "from": [
+    -15.9,
+    -44.5,
+    24.1
+   ],
+   "to": [
+    -11.899999999999995,
+    -54.6,
+    15.0
+   ]
+  },
+  "w_wpn": {
+   "from": [
+    7.1,
+    -52.5,
+    24.1
+   ],
+   "to": [
+    37.5,
+    -22.6,
+    11.799999999999999
+   ]
+  }
+ }
+}

@@ -1,0 +1,139 @@
+{
+ "spec": "/home/user/robobuild123d/robots/gnc/spec.json",
+ "rendered_at": 1798072359.8177404,
+ "bodies": [
+  "tub",
+  "lid_r",
+  "wedgelet_r",
+  "fork_r",
+  "pin_r",
+  "eye_r",
+  "ink_r",
+  "lid_l",
+  "wedgelet_l",
+  "fork_l",
+  "pin_l",
+  "eye_l",
+  "ink_l",
+  "arm",
+  "horn",
+  "motor_fr",
+  "wheel_fr",
+  "motor_rr",
+  "wheel_rr",
+  "motor_fl",
+  "wheel_fl",
+  "motor_rl",
+  "wheel_rl",
+  "servo",
+  "battery",
+  "esc",
+  "switch",
+  "insert_lid_r0",
+  "insert_lid_r1",
+  "insert_wedge_r0",
+  "insert_wedge_r1",
+  "insert_lid_l0",
+  "insert_lid_l1",
+  "insert_wedge_l0",
+  "insert_wedge_l1",
+  "insert_horn0",
+  "insert_horn1",
+  "bolt_lid_r0",
+  "bolt_lid_r1",
+  "bolt_wedge_r0",
+  "bolt_wedge_r1",
+  "bolt_lid_l0",
+  "bolt_lid_l1",
+  "bolt_wedge_l0",
+  "bolt_wedge_l1",
+  "bolt_horn0",
+  "bolt_horn1"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    34.2,
+    24.7,
+    16.0
+   ],
+   "to": [
+    17.4,
+    6.9,
+    22.3
+   ]
+  },
+  "w_sw_esc": {
+   "from": [
+    25.4,
+    6.9,
+    22.3
+   ],
+   "to": [
+    27.2,
+    13.2,
+    7.9
+   ]
+  },
+  "w_esc_fr": {
+   "from": [
+    19.2,
+    36.2,
+    7.9
+   ],
+   "to": [
+    14.25,
+    52.0,
+    13.7
+   ]
+  },
+  "w_esc_rr": {
+   "from": [
+    19.2,
+    36.2,
+    7.9
+   ],
+   "to": [
+    14.25,
+    -2.6,
+    16.7
+   ]
+  },
+  "w_esc_fl": {
+   "from": [
+    19.2,
+    13.2,
+    7.9
+   ],
+   "to": [
+    -14.25,
+    46.0,
+    13.7
+   ]
+  },
+  "w_esc_rl": {
+   "from": [
+    19.2,
+    13.2,
+    7.9
+   ],
+   "to": [
+    -14.25,
+    -2.600000000000002,
+    10.7
+   ]
+  },
+  "w_esc_servo": {
+   "from": [
+    27.2,
+    36.2,
+    7.9
+   ],
+   "to": [
+    -23.85,
+    11.600000000000001,
+    17.5
+   ]
+  }
+ }
+}

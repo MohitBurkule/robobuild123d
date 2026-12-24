@@ -1,0 +1,137 @@
+{
+ "spec": "/home/user/robobuild123d/robots/tritongue/spec.json",
+ "rendered_at": 1798070150.4545014,
+ "bodies": [
+  "shell",
+  "plate_r",
+  "plate_l",
+  "weapon",
+  "drum_core",
+  "drum_pulley",
+  "axle",
+  "drum_bearing_r",
+  "axle_shim_r",
+  "drum_bearing_l",
+  "axle_shim_l",
+  "axle_nut",
+  "weapon_motor_stator",
+  "weapon_motor_can",
+  "weapon_shaft",
+  "motor_pulley",
+  "motor_bearing",
+  "belt",
+  "drive_r",
+  "hub_r",
+  "wheel_r",
+  "drive_l",
+  "hub_l",
+  "wheel_l",
+  "battery",
+  "rx_esc",
+  "weapon_esc",
+  "switch",
+  "nut_sw_0",
+  "nut_sw_1",
+  "f_plate_r0",
+  "f_plate_r1",
+  "f_plate_r2",
+  "f_drive_r0",
+  "f_drive_r1",
+  "f_plate_l0",
+  "f_plate_l1",
+  "f_plate_l2",
+  "f_drive_l0",
+  "f_drive_l1",
+  "f_wm0",
+  "f_wm1",
+  "f_wm2",
+  "f_sw0",
+  "f_sw1"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    13.9,
+    -34.2,
+    29.0246
+   ],
+   "to": [
+    24.24,
+    -44.34803795292321,
+    29.15730184114479
+   ]
+  },
+  "w_sw_wesc": {
+   "from": [
+    24.24,
+    -41.5,
+    30.1
+   ],
+   "to": [
+    -2.0,
+    -55.39711856889423,
+    10.753645506012973
+   ]
+  },
+  "w_sw_rx": {
+   "from": [
+    24.24,
+    -41.5,
+    30.1
+   ],
+   "to": [
+    23.5,
+    -43.55,
+    14.600000000000001
+   ]
+  },
+  "w_wesc_m": {
+   "from": [
+    20.0,
+    -52.4,
+    10.8851
+   ],
+   "to": [
+    -7.350000000000001,
+    -51.9,
+    20.3
+   ]
+  },
+  "w_rx_r": {
+   "from": [
+    0.5,
+    -43.55,
+    22.6
+   ],
+   "to": [
+    7.949999999999999,
+    -62.7,
+    16.5
+   ]
+  },
+  "w_rx_l": {
+   "from": [
+    23.5,
+    -43.55,
+    22.6
+   ],
+   "to": [
+    -7.949999999999999,
+    -68.7,
+    16.5
+   ]
+  },
+  "w_rx_wesc": {
+   "from": [
+    0.5,
+    -43.55,
+    14.600000000000001
+   ],
+   "to": [
+    -2.0,
+    -49.40288143110577,
+    11.016554493987027
+   ]
+  }
+ }
+}

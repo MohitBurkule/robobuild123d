@@ -1460,21 +1460,68 @@ def cantilevers(a):
 
 # --------------------------------------------------------------------------------------------------------------- blades
 
+LIP_FLOOR_MM = 3.0    # a lip rides within this of the floor
+LIP_SHEET_MM = 5.0    # a lip cut from sheet or a slim bar, not a pod or a hull
+LIP_EDGE_MM = 8.0     # its front edge is this low; an upright or a side wall ends in a tall one
+TINE_WIDE_MM = 10.0   # a tine is no wider than this and at least TINE_SLENDER times as long
+TINE_SLENDER = 3.0
+_BLADE_NAME = re.compile(r"blade|wedgelet|scoop")
+
+
 def _is_blade(p):
-    return p.kind == "wedge" or (p.kind in STRUCT and re.search(r"blade|wedgelet|fork_blade|scoop", p.id))
+    return p.kind == "wedge" or (p.kind in STRUCT and bool(_BLADE_NAME.search(p.id)))
+
+
+def _extents(b):
+    """Side lengths of the smallest upright box round the part, sorted (a tine that points outward is measured along itself)."""
+    from shapely.geometry import MultiPoint
+
+    V = b.mesh.vertices
+    xs, ys = MultiPoint(V[:, :2]).minimum_rotated_rectangle.exterior.coords.xy
+    e = [math.dist((xs[q], ys[q]), (xs[q + 1], ys[q + 1])) for q in range(2)]
+    return sorted(e + [float(np.ptp(V[:, 2]))]), min(e), max(e)
+
+
+def _front_lip(a, b, p):
+    """What a blade or fork does, whatever it is called: a thin part that is not the chassis nor turns with the weapon,
+    whose low front end is the front of the robot's body and runs just above the floor."""
+    if p.kind not in STRUCT or b.id == a.chassis.id or any(b.id in s for s in a.rotor.values()):
+        return False
+    if any(b in (x[1], x[2]) for x in _supports(a).values()):
+        return False   # an upright with a low foot; `strength` cuts and judges it
+    V = b.mesh.vertices
+    front = V[V[:, 1] > V[:, 1].max() - 3.0]
+    ext = b.aabb[1] - b.aabb[0]
+    if float(np.ptp(front[:, 2])) > LIP_EDGE_MM or float(ext[2]) > float(ext[1]):
+        return False
+    return (_extents(b)[0][0] <= LIP_SHEET_MM and float(front[:, 2].min()) - ph.floor_z(a.ctx) <= LIP_FLOOR_MM
+            and float(b.aabb[1][1]) > float(a.chassis.aabb[1][1]) - 1.0)
+
+
+def _tine(b):
+    """A ground fork: a lip that is a narrow bar pointing forward."""
+    _, across, along = _extents(b)
+    ext = b.aabb[1] - b.aabb[0]
+    return across <= TINE_WIDE_MM and along >= TINE_SLENDER * across and float(ext[1]) > float(ext[0])
 
 
 def blades(a):
+    from .copymode import sourced
+
     out = []
     structs = [b for b in a.solids if b.kind in STRUCT]
     for b in a.solids:
         p = a.part(b.id)
-        if p is None or not _is_blade(p):
+        lip = p is not None and _front_lip(a, b, p)
+        if p is None or not (lip or _is_blade(p)):
             continue
         fs = a.fasteners_of(b.id)
+        # A real robot's ground forks may be this thin or sit on one screw: a warning on a copy that names its source.
+        fork = lip and _tine(b) and sourced(a.spec)
+        hinged = p.joint is not None and p.joint.kind != "fixed"
         fused = bool(p.fused_with) or any(c.method in ("glue", "interlock") for c in a.conns(b.id))
-        if len(fs) < 2 and not fused:
-            out.append(fail("arch.blade_bolts", G, BLOCKER, "Blade held by fewer than two bolts",
+        if len(fs) < 2 and not fused and not hinged:
+            out.append(fail("arch.blade_bolts", G, WARNING if fork or not _is_blade(p) else BLOCKER, "Blade held by fewer than two bolts",
                             f"`{b.id}` has {len(fs)} bolts; one bolt is a pivot.").on(b.id).fix("Use ≥ 2 bolts (3 for a long blade)."))
         else:
             out.append(ok("arch.blade_bolts", G, "Blade bolted at ≥ 2 points", f"`{b.id}`: {len(fs)} bolts."))
@@ -1547,9 +1594,9 @@ def blades(a):
         sig, Zmin, dims = worst
         w2, t_ = dims
         m = f"`{b.id}`: {BLADE_TIP_N:.0f} N at the tip, {L:.1f} mm from the bolts, from its last support, root ~{w2:.1f} x {t_:.1f} mm (Z {Zmin:.0f} mm³) → {sig:.0f} MPa (yield {sy:.0f})."
-        small_blade = bool(re.search(r"blade|wedgelet|scoop", b.id))
+        sev = WARNING if fork else BLOCKER if lip or _BLADE_NAME.search(b.id) else WARNING   # else: a big wedge body
         if sig > sy:
-            out.append(fail("arch.blade_root_stress", G, BLOCKER if small_blade else WARNING, "Blade bends at the root", m).on(b.id).expect(f"<= {sy / 1.5:.0f} MPa", f"{sig:.0f} MPa")
+            out.append(fail("arch.blade_root_stress", G, sev, "Blade bends at the root", m).on(b.id).expect(f"<= {sy / 1.5:.0f} MPa", f"{sig:.0f} MPa")
                        .fix("Thicker blade, shorter overhang or support the root closer to the tip."))
         elif sig > sy / 1.5:
             out.append(fail("arch.blade_root_stress", G, WARNING, "Blade root is marginal", m).on(b.id))

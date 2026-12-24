@@ -1,0 +1,15 @@
+{
+ "robot_type": "drum",
+ "wheels": 2,
+ "weapon": {
+  "kind": "drum",
+  "axis": "x"
+ },
+ "photos": [
+  "tritongue.aws71.webp"
+ ],
+ "view": {
+  "tritongue.aws71.webp": "front_right_iso",
+  "tritongue.aws73.webp": "right"
+ }
+}
