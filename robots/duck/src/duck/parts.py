@@ -1,11 +1,14 @@
 """Duck(ling) manufactured parts, built in world coordinates at rest (floor Z = 0)."""
 import math
+from functools import lru_cache
 
 import build123d as bd
 
 from robot.cad.parts_lib import (
     BlindBore, both, DShaftWheel, Fence, side_profile as prism, span as box, SwitchSeat, x_rod,
 )
+from robot.cad.chassis import Chassis, Lid, MotorSeat, Plan, Post, Rails, Shell, Stop
+from robot.cad.chassis.fittings import span
 from robot.cad.rounding import at_mid, soften
 
 from . import params as P
@@ -106,45 +109,45 @@ def servo_post(d0, d1, drop):
     return prism([a, b, (b[0], z), (foot[0], z), foot], P.POST_X - P.POST_W, P.POST_X)
 
 
-def fence(x, y, sx, sy, h):
-    """Low rib frame on the floor round a flat component."""
-    return Fence(P.FENCE_GAP, P.FENCE_T, P.FUSE).at(x, y, P.FLOOR_Z, sx, sy, h)
+def corner_posts():
+    """Bosses for the deck screws, run on into the walls beside them; no slit between a front boss and the nose wall."""
+    ys = [P.slope(u, -P.DECK_T - P.INSERT_L / 2)[0] for u in (P.CORNER_U, P.MID_U)]
+    slit = P.NOSE_Y - P.RIB - ys[0] - P.BOSS_D / 2 + P.HOLD_CLEAR
+    return tuple(Post(s * P.CORNER_X, y, P.BOSS_D / 2, square=True, min_gap=slit) for s in (-1, 1) for y in ys)
 
 
-def shell():
-    """Floor, side walls, inner walls and screw bosses, trimmed under the deck."""
-    in_x, rib, well_in = P.HALF_W - P.WALL + P.FUSE, P.RIB, P.WELL_X - P.RIB
-    fl0, fl1 = P.BELLY_Z, P.FLOOR_Z
-    t = box(-in_x, in_x, P.WELL_Y1, P.NOSE_Y, fl0, fl1) + box(-P.WELL_X, P.WELL_X, P.BODY_REAR_Y, P.WELL_Y1 + 1, fl0, fl1)
-    t += both(side_wall())
-    walls = box(-P.WELL_X, P.WELL_X, P.BODY_REAR_Y, P.BODY_REAR_Y + rib, fl0, P.TALL)
-    walls += both(box(well_in, P.WELL_X, P.BODY_REAR_Y, P.WELL_Y1 + rib, fl0, P.TALL))
-    walls += both(box(well_in, in_x, P.WELL_Y1, P.WELL_Y1 + rib, fl0, P.TALL))
-    walls += box(-in_x, in_x, P.NOSE_Y - rib, P.NOSE_Y, fl0, P.TALL)
+def _chassis():
+    """The tub inside its side walls: narrow between the wheels, open up to the sloping deck."""
+    side = P.HALF_W - P.WALL + P.RIB                    # the outer part of these walls lies in the side walls
+    plan = Plan(((P.WELL_X, P.BODY_REAR_Y, 0), (P.WELL_X, P.WELL_Y1, 0), (side, P.WELL_Y1, 0), (side, P.NOSE_Y, 0)))
+    x, back, rib = P.MOTOR_X, P.MOTOR_X - P.MOTOR_BACK - P.GAP, P.RIB
+    saddles = tuple((a, a + rib) for a in (back + P.CRADLE_SADDLE[0], P.WELL_X - rib - P.CRADLE_SADDLE[1]))
+    motor = MotorSeat("motor", P.MOT, x, P.WHEEL_Y, P.AXLE_Z, saddles, 0, P.POCKET_GAP, P.POCKET_GAP, under=P.CRADLE_GAP,
+                      stop=Stop.behind(P.MOT, P.STOP_T, 0, P.POCKET_GAP), slot_gap=P.SHAFT_D / 2 + P.SHAFT_CLEAR - P.MOT.collar_r)
+    battery, esc = P.PACK.at(0, P.BAT_Y, P.FLOOR_Z), P.BOARD.at(P.ESC_X, P.ESC_Y, P.FLOOR_Z)
+    ring = lambda name, body, h: Rails(name, body, P.FENCE_T, h, P.FENCE_GAP, lap=max(body.size) / 2 + P.FENCE_GAP)  # noqa: E731
+    return Chassis(Shell(plan, rib, P.BELLY_Z, P.FLOOR_Z, P.TALL, corner_posts(), corner_r=0, notch_r=0),
+                   Lid(plan, P.TALL, P.TALL + P.DECK_T), (motor,),
+                   bays=(ring("battery", battery, P.FENCE_BAT), ring("receiver", esc, P.FENCE_ESC)),
+                   loose=P.PACK.leads("battery", battery))
+
+
+CHASSIS = _chassis()
+
+
+def brackets():
+    """Rear plate screw brackets, 45 deg underside off the rear wall."""
     r = P.BOSS_D / 2
-    for u in (P.CORNER_U, P.MID_U):      # deck screw bosses, tied into the side walls
-        y = P.slope(u, -P.DECK_T - P.INSERT_L / 2)[0]
-        front = P.NOSE_Y - rib / 2 if u == P.CORNER_U else y + r      # no slit between front boss and nose wall
-        walls += both(box(P.CORNER_X - r, in_x, y - r, front, fl0, P.TALL))
-    # rear plate screw brackets, 45 deg underside off the rear wall
-    y0, y1 = P.BODY_REAR_Y + rib / 2, P.slope(P.COVER_SCREW_U)[0] + r
+    y0, y1 = P.BODY_REAR_Y + P.RIB / 2, P.slope(P.COVER_SCREW_U)[0] + r
     zt = P.deck_z(y1) - P.BRACKET_H
     low = max(zt - (y1 - y0), P.AXLE_Z + P.MOTOR_H / 2 + P.FUSE)
-    walls += both(prism([(y0, low), (y1, zt), (y1, P.TALL), (y0, P.TALL)], P.COVER_SCREW_X - r, P.COVER_SCREW_X + r))
-    return t + under_deck(walls)
+    return both(prism([(y0, low), (y1, zt), (y1, P.TALL), (y0, P.TALL)], P.COVER_SCREW_X - r, P.COVER_SCREW_X + r))
 
 
-def cradles():
-    """Motor cradles: front wall, two saddles, end stop below the solder tabs."""
-    z0, rib, well_in = P.FLOOR_Z - P.FUSE, P.RIB, P.WELL_X - P.RIB
-    mb = P.AXLE_Z - P.MOTOR_H / 2 - P.CRADLE_GAP
-    y0, y1 = P.WHEEL_Y - P.MOTOR_W / 2 - P.GAP, P.WHEEL_Y + P.MOTOR_W / 2 + P.GAP
-    back = P.MOTOR_X - P.MOTOR_BACK - P.GAP
-    c = box(back - rib, well_in + P.FUSE, y1, y1 + rib, z0, P.AXLE_Z - 1)
-    for x in (back + P.CRADLE_SADDLE[0], well_in - P.CRADLE_SADDLE[1]):
-        c += box(x, x + rib, y0 - P.FUSE, y1 + P.FUSE, z0, mb)
-    c += box(back - rib, back, y0 - P.FUSE, y1 + P.FUSE, z0, P.AXLE_Z - P.CRADLE_LOW)
-    return both(c)
+def cradle_wall():
+    """Wall along the front of each motor; the tub's own rear wall stands behind it."""
+    back, y = P.MOTOR_X - P.MOTOR_BACK - P.GAP, P.WHEEL_Y + P.MOTOR_W / 2 + P.POCKET_GAP
+    return both(box(back - P.STOP_T, P.WELL_X - P.RIB + P.FUSE, y, y + P.RIB, P.FLOOR_Z - P.FUSE, P.AXLE_Z - P.CRADLE_WALL))
 
 
 def idler_post():
@@ -168,25 +171,41 @@ def switch_seat():
 
 
 def tub(front=nose_screws):
-    t = shell() + nose_ledge()
-    t += servo_post(P.POST_D[0], P.POST_D[0] + P.POST_T, P.POST_DROP[0]) + servo_post(P.POST_D[1], P.POST_D[1] - P.POST_T_REAR, P.POST_DROP[1])
+    solid_under_deck = under_deck(box(-BIG, BIG, -BIG, BIG, 0, BIG))
+    pad, window = switch_seat()
+    adds = [both(side_wall()), under_deck(brackets()), nose_ledge(), idler_post(), cradle_wall(), pad,
+            servo_post(P.POST_D[0], P.POST_D[0] + P.POST_T, P.POST_DROP[0]), servo_post(P.POST_D[1], P.POST_D[1] - P.POST_T_REAR, P.POST_DROP[1]),
+            Fence(P.FENCE_GAP, P.FENCE_T, P.FUSE).at(P.SW_X, P.SW_Y, P.FLOOR_Z, P.SW_L, P.SW_W, P.FENCE_SW)]
+    t = CHASSIS.tub(adds, [window], CHASSIS.shell.block() & solid_under_deck, solid_under_deck)
     # the square gearbox stands in two of the rear corners: smaller radius there, floor edge left sharp
-    def in_pocket(p):
-        return p.Y < P.WHEEL_Y - P.MOTOR_W / 2 and abs(p.X) > P.MOTOR_X - P.MOTOR_BACK
     t = soften(t, P.POCKET_FIL, at_mid(lambda p: in_pocket(p) and p.Z > P.FLOOR_Z + 1))
-    t = soften(t, P.FIL, at_mid(lambda p: not in_pocket(p))) + cradles() + idler_post()
-    slot_r, well_in = P.SHAFT_D / 2 + P.SHAFT_CLEAR, P.WELL_X - P.RIB
-    t -= both(x_rod(well_in - 1, P.WELL_X + 1, (P.WHEEL_Y, P.AXLE_Z), slot_r)
-              + box(well_in - 1, P.WELL_X + 1, P.WHEEL_Y - slot_r, P.WHEEL_Y + slot_r, P.AXLE_Z, P.TALL))
+    t = soften(t, P.FIL, at_mid(lambda p: not in_pocket(p) and not in_fitting(p)))
     for yz in servo_screws():
         t -= x_rod(P.POST_X - P.POST_BORE, P.POST_X + 1, yz, P.TAP_D / 2)
     for x, yz in front():
         t -= rod(x, yz, P.WEDGE_IN, P.BORE_D / 2, P.TALL)
     for x, u in deck_screws() + cover_screws():
         t -= blind(x, P.slope(u, -P.DECK_T), P.INSERT_L + P.SCREW_ROOM)
-    pad, window = switch_seat()
-    t += fence(0, P.BAT_Y, P.BAT_L, P.BAT_W, P.FENCE_BAT) + fence(P.ESC_X, P.ESC_Y, P.ESC_W, P.ESC_L, P.FENCE_ESC)
-    return t + fence(P.SW_X, P.SW_Y, P.SW_L, P.SW_W, P.FENCE_SW) + pad - window
+    return t
+
+
+def in_pocket(p):
+    """In the rear corners that the gearboxes stand in."""
+    return p.Y < P.WHEEL_Y - P.MOTOR_W / 2 and abs(p.X) > P.MOTOR_X - P.MOTOR_BACK
+
+
+@lru_cache(maxsize=1)
+def seats():
+    """Round every low wall that only locates a part: battery, receiver, switch and motor seats, and the idler's snap seat."""
+    y, x = P.WHEEL_Y + P.MOTOR_W / 2, P.MOTOR_X - P.MOTOR_BACK - P.STOP_T - P.RIB
+    walls = [span(s * x, s * P.WELL_X, y - P.FUSE, y + P.RIB + 1, 0, P.AXLE_Z) for s in (-1, 1)]
+    return [*(b.grown(P.FUSE) for b in CHASSIS.fitted()), *walls,
+            span(P.SW_X - P.SW_L, P.SW_X + P.SW_L, P.SW_Y - P.SW_W, P.SW_Y + P.SW_W, 0, P.FLOOR_Z + P.FENCE_SW),
+            span(-P.IDLER_POST_X0 - P.IDLER_POST_T - P.FUSE, P.FUSE - P.IDLER_POST_X0, P.HINGE_Y - P.SERVO_W, P.HINGE_Y + P.SERVO_W, 0, P.TALL)]
+
+
+def in_fitting(p):
+    return any(all(lo <= c <= hi for lo, c, hi in zip(b.lo, (p.X, p.Y, p.Z), b.hi)) for b in seats())
 
 
 # --------------------------------------------------------------------------------------------------------- deck
