@@ -7,6 +7,8 @@ import numpy as np
 import trimesh
 
 from robot import geom
+from robot.cad.bay import Box3
+from robot.cad.chassis import Chassis, Cradle, Lid, MotorSeat, Plan, Rails, ServoSeat, Shell, Stop
 from robot.cad.parts_lib import (
     both, mirrored, one, plan_profile as outline, rod_x, rod_y, rod_z, side_profile, span, Tyre,
 )
@@ -158,99 +160,83 @@ def side_wall():
     return wall.solids()[0].fillet(P.WALL, rear)
 
 
-def floor():
-    """Floor plate: between the wheels full width, a lip under the front bar, open at the wheels."""
-    body = span(-P.WALL_IN, P.WALL_IN, P.REAR_Y, P.LIP_Y, P.BELLY_Z, P.DECK_Z)
-    for y in (P.AXLE_Y, -P.AXLE_Y):
-        y0 = y - P.WELL_Y if y > 0 else P.REAR_Y - P.EPS
-        body -= both(span(P.BULK_X1, P.WALL_IN, y0, y + P.WELL_Y, 0, P.TOP_Z))
-    return body
-
-
-def motor_pocket(front):
-    """Right-hand pocket: gearbox bulkhead with a shaft slot, inboard rib, end stop."""
-    s = 1 if front else -1
-    end = P.RED_Y1 if front else P.END_Y + P.SKIN
-    out = post(P.BULK_X0, P.BULK_X1, s * (P.AXLE_Y - P.WELL_Y), s * end, P.REST_Z)
-    out += post(P.MOTOR_X, P.BULK_X1, s * (P.AXLE_Y - P.WELL_Y), s * P.RIB_Y, P.REST_Z)
-    # stop under the motor's terminals, run into the switch cradle in front and into the panel post behind
+def seat(front):
+    """Right-hand motor between two full-height cheeks, with a stop under its terminals that runs into the switch cradle in
+    front and into the panel post behind."""
     inner, half = (P.SW_L / 2 + P.POCKET, P.SW_W / 2 + P.POCKET) if front else (P.PANEL_POST[0] - P.EPS, P.REAR_Y + P.PANEL_POST[1] + P.AXLE_Y)
-    return out + post(inner, P.MOTOR_X - P.CAN_END - P.POCKET, s * P.AXLE_Y - half, s * P.AXLE_Y + half, P.DECK_Z + P.STOP_H)
+    stop = Stop(-1, half, P.MOTOR_X + P.MOT.tail - P.POCKET - inner, P.STOP_UP, P.POCKET)
+    return MotorSeat("front motor" if front else "rear motor", P.MOT, P.MOTOR_X, P.AXLE_Y if front else -P.AXLE_Y, P.AXLE_Z,
+                     ribs=(), cheek=P.RIB_Y - P.STEP_F, gap=P.POCKET, slip=P.POCKET, stop=stop,
+                     slot_gap=P.SHAFT_SLOT / 2 - P.MOT.collar_r, grip=P.REST_Z - P.AXLE_Z + P.MOTOR_H / 2, way=0.0,
+                     walls=(P.MOTOR_X, P.BULK_X1))
 
 
-def shaft_slot(y):
-    cut = span(P.BULK_X0 - P.EPS, P.BULK_X1 + P.EPS, y - P.SHAFT_SLOT / 2, y + P.SHAFT_SLOT / 2, P.AXLE_Z, P.PLATE_Z0 + P.EPS)
-    return cut + rod_x(P.SHAFT_SLOT / 2, P.BULK_X0 - P.EPS, P.BULK_X1 + P.EPS, y, P.AXLE_Z)
-
-
-def screw_columns():
-    """Three square columns on the right for the plate screws, run into the nearest wall or rib."""
+def columns():
+    """What stays solid beside the rooms, as (x0, x1, y0, y1): columns for the plate screws, which also hold battery and ESC
+    sideways, and ledges that shade the ESC from the wheel wells."""
     xi, yi = P.SCREW_IN
-    out = post(xi - P.POST_R, P.BULK_X1, yi - P.POST_R, P.RIB_Y, P.REST_Z)
-    side, ahead = P.ESC_X + P.ESC_W / 2 + P.POCKET, P.ESC_Y + P.ESC_L / 2 + P.POCKET + P.SKIN
-    for y0, y1 in ((P.SCREW_F[1] - P.POST_R, ahead), (P.BAY_Y0, P.SCREW_R[1] + P.POST_R)):      # they also hold battery and ESC sideways
-        out += post(side, P.WALL_IN + P.EPS, y0, y1, P.REST_Z)
-    return out
+    side, ahead = P.ESC_X + P.ESC_W / 2 + P.POCKET, P.ESC_Y + P.ESC_L / 2 + P.POCKET
+    right = [(xi - P.POST_R, P.BULK_X1, yi - P.POST_R, P.RIB_Y), (side, P.WALL_OUT, P.SCREW_F[1] - P.POST_R, ahead + P.SKIN),
+             (side, P.WALL_OUT, P.STEP_R, P.SCREW_R[1] + P.POST_R)]
+    ledges = [(side - P.WALL, side + P.EPS, y, y + P.SKIN) for y in (ahead, P.BAY_Y0)]
+    return (*right, *((-x1, -x0, y0, y1) for x0, x1, y0, y1 in right), *ledges)
 
 
-def servo_seat():
-    """Rails under the servo case and a slotted post at each ear."""
+PLAN = Plan(((P.BULK_X1, P.REAR_Y, 0), (P.BULK_X1, P.STEP_R, 0), (P.WALL_OUT, P.STEP_R, 0),
+             (P.WALL_OUT, P.STEP_F, 0), (P.BULK_X1, P.STEP_F, 0), (P.BULK_X1, P.FRONT_Y, 0)))      # narrow between the wheels
+# The servo stands up through the carbon plate, so the strap of the black deck counts as the lid.
+CHASSIS = Chassis(
+    Shell(PLAN, P.SKIN, P.BELLY_Z, P.DECK_Z, P.REST_Z, keep=columns(), corner_r=0.0, notch_r=0.0),
+    Lid(PLAN, P.STRAP_Z, P.STRAP_Z + P.STRAP_T),
+    motors=(seat(True), seat(False)),
+    bays=(Rails("battery", P.BATTERY.at(P.BAT_X, P.BAT_Y, P.DECK_Z + P.LIFT), P.SKIN, P.BAT_Z - P.DECK_Z, P.POCKET, P.RAIL_SHARE, skip=("-x", "+y", "-y")),
+          Rails("ESC", P.ESC.at(P.ESC_X, P.ESC_Y, P.DECK_Z + P.LIFT), P.SKIN, P.LIFT + P.ESC_H, P.POCKET, P.RAIL_SHARE, skip=("+x", "+y", "-y")),
+          Cradle("switch", P.SWITCH.at(P.SW_X, P.SW_Y, P.DECK_Z + P.LIFT), (), P.SKIN, P.SW_H / 2, P.POCKET, walls=(P.SW_X - P.SKIN, P.SW_X + P.SKIN)),
+          ServoSeat("servo", P.SERVO, (P.SERVO_X, P.SERVO_Y, P.SERVO_Z), (P.EAR_POST, P.EAR_POST), P.SERVO_W / 2 + P.STOP_W, P.POCKET, P.FIT)),
+)
+
+
+def front_and_sides():
+    """Red side walls, the floor's lip under the front bar, and the cross pieces ahead of the front wheels."""
+    half = side_wall() + span(P.BULK_X1 - P.EPS, P.WALL_IN + P.EPS, P.RED_Y, P.LIP_Y, P.BELLY_Z, P.DECK_Z)
+    half += span(P.BULK_X0, P.WALL_IN + P.EPS, P.RED_Y, P.RED_Y1, P.BELLY_Z, P.REST_Z) + post(P.BULK_X0, P.BULK_X1, P.END_Y, P.RED_Y1, P.REST_Z)
+    fx, fy = P.FLOOR_SCREW
+    half += post(fx - P.PAD_HW, fx + P.PAD_HW, P.END_Y, P.PAD_Y1, P.LIP_TOP)
+    return both(half) + span(-P.BULK_X1, P.BULK_X1, P.END_Y, P.LIP_Y, P.BELLY_Z, P.DECK_Z)
+
+
+def own_posts():
+    """Pad under the servo case, idler post for the right strip, post that the rear panel's screws bite in."""
     out = post(P.SERVO_X - P.HORN_R, P.SERVO_X + P.HORN_R, P.SERVO_Y - P.HORN_R, P.SERVO_Y + P.HORN_R, P.SERVO_BOTTOM)
-    a, b = P.EAR_X - P.SERVO_EAR_T / 2 - P.POCKET, P.EAR_X + P.SERVO_EAR_T / 2 + P.POCKET
-    for s in (1, -1):
-        y0, y1 = P.SERVO_Y + s * (P.SERVO_CASE / 2 + P.CASE_GAP), P.SERVO_Y + s * (P.SERVO_L / 2 + P.CASE_GAP / 2)
-        out += post(a - P.EAR_POST, a, y0, y1, P.SERVO_Z + P.STOP_W) + post(b, b + P.EAR_POST, y0, y1, P.SERVO_Z + P.STOP_W)
-        out += post(a - P.EPS, b + P.EPS, y0, y1, P.SERVO_BOTTOM - P.FIT)
-    return out
-
-
-def bays():
-    """Low walls round battery (left) and ESC (right), idler post for the right strip, switch cradle."""
-    bx = P.BAT_X + P.BAT_W / 2 + P.POCKET
-    out = bd.Part()                                     # (motor rib and screw column stop the pack at its ends)
-    for y in (P.BAT_Y - P.BAT_L / 4, P.BAT_Y + P.BAT_L / 4):
-        out += post(bx, bx + P.SKIN, y - P.STOP_W, y + P.STOP_W, P.BAT_Z)
-    ex0, ex1 = P.ESC_X - P.ESC_W / 2 - P.POCKET, P.ESC_X + P.ESC_W / 2 + P.POCKET
-    ey1 = P.ESC_Y + P.ESC_L / 2 + P.POCKET
-    clip = P.ESC_Z + P.ESC_H / 2
-    out += post(ex0 - P.SKIN, ex0, P.ESC_Y, P.ESC_Y + P.ESC_L / 2 + P.WALL, clip)
-    out += post(ex1 - P.WALL, ex1 + P.EPS, ey1, ey1 + P.SKIN, P.REST_Z)     # full height: shades the board from the wheel notch
     out += post(P.POST_X0, P.POST_X1 - P.FIT, P.PIVOT_Y - P.POST_HY, P.PIVOT_Y + P.POST_HY, P.REST_Z)
-    sy = P.SW_W / 2 + P.POCKET                          # (the front motors' stops close the switch cradle left and right)
-    for s in (1, -1):
-        out += post(P.SW_X - P.SKIN, P.SW_X + P.SKIN, P.SW_Y + s * sy, P.SW_Y + s * (sy + P.SKIN), P.SW_Z)
-    out += post(ex1 - P.WALL, ex1 + P.EPS, P.BAY_Y0, P.BAY_Y0 + P.SKIN, P.REST_Z)          # and the same behind it
-    # sills between the rear motors' ribs and the rear columns: no way in for a tooth from the wheel wells
-    out += both(span(P.BULK_X1 - P.EPS, ex1 + P.EPS, P.BAY_Y0 - P.FLOOR_T, P.BAY_Y0, P.BELLY_Z, P.DECK_Z + P.WALL))
-    return out
+    hw, deep = P.PANEL_POST
+    return out + post(-hw, hw, P.REAR_Y, P.REAR_Y + deep, P.PLATE_Z0 - P.TONGUE_T - 2 * P.FIT)
+
+
+def openings():
+    """Off the plain walls: room for the wheels beside the bays, for the deck's rounded corner, and for the wedge."""
+    wheels = both(span(P.BULK_X1, P.WALL_IN, P.STEP_R - P.EPS, P.STEP_R + P.SKIN, P.SILL_Z, P.TOP_Z)
+                  + span(P.BULK_X1, P.WALL_IN, P.STEP_F - P.SKIN, P.STEP_F + P.EPS, P.DECK_Z, P.TOP_Z))
+    deck_corner = span(-P.BULK_X0, P.BULK_X0, P.END_Y, P.FRONT_Y + P.EPS, P.REST_Z - P.BLEND_UP, P.TOP_Z)
+    return [wheels, deck_corner, under_wedge_cut()]
 
 
 def pads():
-    """Low pads that carry motors, battery, ESC and switch clear of the floor's rounded corners."""
+    """Low pads that carry motors, battery and ESC clear of the floor's rounded corners; added after the rounding, which such
+    low steps would stop."""
     z = P.DECK_Z + P.LIFT
     out = both(sum((post(P.MOTOR_X, P.BULK_X0 - P.WALL, y - P.STOP_W, y + P.STOP_W, z - P.FIT / 3) for y in (P.AXLE_Y, -P.AXLE_Y)), bd.Part()))
     for y in (P.BAT_Y - P.BAT_L / 4, P.BAT_Y + P.BAT_L / 4):
-        out += post(P.BAT_X - P.STOP_H, P.BAT_X + P.STOP_H, y - P.SKIN, y + P.SKIN, z)
-    out += post(P.ESC_X - P.STOP_H, P.ESC_X + P.STOP_H, P.ESC_Y - P.STOP_H, P.ESC_Y + P.STOP_H, z)
+        out += post(P.BAT_X - P.STOP_W, P.BAT_X + P.STOP_W, y - P.SKIN, y + P.SKIN, z)
+    out += post(P.ESC_X - P.STOP_W, P.ESC_X + P.STOP_W, P.ESC_Y - P.STOP_W, P.ESC_Y + P.STOP_W, z)
+    # under the one corner of the switch that the finger slot leaves on the floor
     return out + post(P.SW_X - P.SW_L / 2 + P.FIT, P.SW_X - P.SW_L / 2 + P.RUN, P.SW_Y - P.RUN, P.SW_Y + P.RUN, z)
 
 
 def tub():
-    """Red print: floor, side walls, motor pockets, screw columns, bays."""
-    half = side_wall() + motor_pocket(True) + motor_pocket(False) + screw_columns()
-    half += span(P.BULK_X0, P.WALL_IN + P.EPS, P.RED_Y, P.RED_Y1, P.BELLY_Z, P.REST_Z)      # cross piece, trimmed under the wedge below
-    body = floor() + both(half) + servo_seat() + bays()
+    """Red print: the chassis generator's tub with this robot's own side walls, front, posts and screw holes."""
+    body = blend(CHASSIS.tub([front_and_sides(), own_posts()], openings()), everywhere=True) + pads()
     fx, fy = P.FLOOR_SCREW
-    body += both(post(fx - P.PAD_HW, fx + P.PAD_HW, P.END_Y, P.PAD_Y1, P.LIP_TOP))
-    body += post(-P.BULK_X1, P.BULK_X1, P.END_Y, P.FRONT_Y, P.REST_Z - P.BLEND_UP)    # clear of the rounded corner under the deck
-    body += post(-P.BULK_X1, P.BULK_X1, -P.END_Y, P.REAR_Y, P.REST_Z)
-    hw, deep = P.PANEL_POST
-    body += post(-hw, hw, P.REAR_Y, P.REAR_Y + deep, P.PLATE_Z0 - P.TONGUE_T - 2 * P.FIT)
-    # the front bar's floor lip ends under the wedge
-    body -= under_wedge_cut()
-    body = blend(body, everywhere=True) + pads()
-    for y in (P.AXLE_Y, -P.AXLE_Y):
-        body -= both(shaft_slot(y))
     for x, y in plate_screws():
         body -= rod_z(P.M3_TAP / 2, P.PLATE_Z0 - P.PLATE_SCREW_L, P.PLATE_Z0 + P.EPS, x, y)
     body -= both(rod_y(P.M3_TAP / 2, P.PANEL_Y, P.PANEL_Y + P.PANEL_SCREW_L + P.EPS, P.PANEL_SCREW_X, P.PANEL_SCREW_Z))

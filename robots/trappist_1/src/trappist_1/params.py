@@ -7,12 +7,15 @@ clearance, a wall or a relation.
 import math
 
 from robot.catalog import find
+from robot.cad.chassis import Gearmotor, Pack, Servo
 from robot.cad.parts_lib import catalog_size as size
 
 # ------------------------------------------------------------------------------------------------ catalogue picks
 MOTOR_ID, SERVO_ID, BATTERY_ID = "bbb_n10_1000rpm", "servo_cs07", "lipo_2s_180"
 ESC_ID, SWITCH_ID = "malenki_nano", "switch_slide_12x4"
-
+MOT = Gearmotor.of(MOTOR_ID)                          # lies flat
+SERVO = Servo.of(SERVO_ID, (-90, 0, 90))              # on its side, output to the left, ear plate upright
+BATTERY, ESC, SWITCH = Pack.of(BATTERY_ID, -90), Pack.of(ESC_ID, 90), Pack.of(SWITCH_ID)
 
 # ------------------------------------------------------------------------------------------------ photo masters
 AXLE_Y = 25.6                                         # front axle; the rear one mirrors it
@@ -52,7 +55,7 @@ MESH_TOL = 0.1
 
 # ------------------------------------------------------------------------------------------------ heights
 AXLE_Z = WHEEL_D / 2
-MOTOR_W, MOTOR_H = size(MOTOR_ID)[1:]                 # lies flat: 12 mm along Y, 10 mm tall
+MOTOR_W, MOTOR_H = MOT.width, MOT.height
 MOTOR_TOP = AXLE_Z + MOTOR_H / 2
 DECK_Z = AXLE_Z - MOTOR_H / 2 - LIFT                  # inside floor
 BELLY_Z = DECK_Z - FLOOR_T
@@ -64,19 +67,17 @@ WALL_IN = WALL_OUT - WALL
 
 # ------------------------------------------------------------------------------------------------ drive
 SHAFT = find(MOTOR_ID).shaft
-FACE = 11.25                                          # CAT: gearbox face, motor frame
 BULK_X0, BULK_X1 = PLATE_IN - SKIN, PLATE_IN          # wall between gearbox and wheel, its open slot under the carbon
-MOTOR_X = BULK_X0 - POCKET - FACE
+MOTOR_X = BULK_X0 - POCKET - MOT.face
 MOTOR_BACK = MOTOR_X + find(MOTOR_ID).ports["terminals"][0]
 SHAFT_SLOT = 4.6
-SHAFT_R = SHAFT["dia"] / 2
+SHAFT_R = MOT.shaft_r
 SHAFT_TIP = MOTOR_X + SHAFT["at"][0] + SHAFT["len"]
-FLAT_Z = 1.0                                          # CAT: D flat height over the shaft axis
+FLAT_Z = MOT.flat                                     # D flat height over the shaft axis
 BORE_FIT = -0.02
 TYRE_T = 2.2
 HUB_R = WHEEL_D / 2 - TYRE_T
-CAN_END = 11.25                                       # CAT: end of the motor can, motor frame
-STOP_W, STOP_H = 3.0, 4.6                             # post behind each motor, below its terminals
+STOP_W, STOP_UP = 3.0, 4.0                            # post behind each motor, this far up the can: below its terminals
 RIB_Y = AXLE_Y - MOTOR_W / 2 - POCKET                 # inboard side of a motor pocket
 END_Y = AXLE_Y + MOTOR_W / 2 + POCKET                 # outboard side of a motor pocket
 WELL_Y = WHEEL_D / 2 + 1.7                            # half length of a wheel opening
@@ -88,14 +89,11 @@ PANEL_Y = REAR_Y - PANEL_T
 PANEL_POST = 7.6, 9.4                                 # half width and depth of the post the panel screws bite in
 
 # ------------------------------------------------------------------------------------------------ servo and arm
-SERVO_L, SERVO_W, SERVO_H = size(SERVO_ID)            # L includes the ears
-SERVO_CASE = 23.0                                     # CAT: case length without ears
-SERVO_EAR, SERVO_EAR_T = 6.9, 2.5                     # CAT: ear plane and thickness, servo frame
+SERVO_H, SERVO_CASE, SERVO_W = SERVO.body.size         # along X, Y (without the ears) and Z
 SERVO_X = 0.6
 SERVO_Y = PIVOT_Y - (SERVO_CASE - SERVO_W) / 2
 SERVO_Z = 10.0
 SERVO_BOTTOM, SERVO_TOP = SERVO_Z - SERVO_W / 2, SERVO_Z + SERVO_W / 2
-EAR_X = SERVO_X - SERVO_EAR
 EAR_POST = 2.4
 CASE_GAP = 0.6
 STRIP_T, STRIP_W = 1.5, 6.6                           # painted aluminium strips
@@ -173,12 +171,15 @@ def slope_z(y):
 
 
 # ------------------------------------------------------------------------------------------------ packing
-BAT_L, BAT_W, BAT_H = size(BATTERY_ID)
-ESC_L, ESC_W, ESC_H = size(ESC_ID)
-SW_L, SW_W, SW_H = size(SWITCH_ID)
+BAT_W, BAT_L, BAT_H = BATTERY.size
+ESC_W, ESC_L, ESC_H = ESC.size
+SW_L, SW_W, SW_H = SWITCH.size
 BAY_Y0 = WELL_Y - AXLE_Y                              # front face of the rear motors' ribs
 BAT_X = -(CUT_HW + GAP + BAT_W / 2)                   # just under the carbon
+STEP_R, STEP_F = BAY_Y0 - SKIN, -BAY_Y0               # where the tub widens between the wheels
+SILL_Z = DECK_Z + 2 * SKIN                            # wall between a rear wheel and the bays, no higher: the wheel turns over it
 BAT_Y = BAY_Y0 + GAP / 2 + BAT_L / 2
+RAIL_SHARE = 0.4                                      # share of a pack's inboard side that has a rail
 PAD_X0, PAD_X1 = -41.8, -(PLATE_IN + GAP)             # soft corner pad over the pack's front corner, in the carbon's wheel notch
 PAD_T = 1.4
 BAT_Z = DECK_Z + LIFT + BAT_H / 2
