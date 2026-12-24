@@ -1,26 +1,53 @@
 """Tub, lid, wheels and arms in world coordinates."""
 import math
+from dataclasses import dataclass
 
 import build123d as bd
 
+from robot.cad import rounding
+from robot.cad.bay import Box3
+from robot.cad.chassis import Bracket, Chassis, Clamp, Lid, MotorSeat, Plan, Rails, Shell
 from robot.cad.parts_lib import rect
 
 from . import params as P
-from .geo import both, cbox, closed, cyl_x, for_side, opened, plan, polygon, side_plate, soften
+from .geo import both, cbox, cyl_x, for_side, opened, plan, polygon, side_plate, soften
 from .screws import drill
 
 
 # ---- plan outlines
-def outline(d=0.0):
-    """Plan outline `d` inside the outer walls. Its front corners run on past the front edge; clip with `behind`."""
+def outside():
+    """Outline of the tub. It runs on past the front edge, where the arms' tongues go in; clip with `behind`."""
     y = P.FRONT[1] + 2 * P.OUTER
-    tip = (P.corner_x(y), y)
-    right = [tip, P.SIDE_F, P.SIDE_R, P.REAR]
-    f = polygon(*right, *((-x, y) for x, y in reversed(right)))
-    f = bd.offset(f, -d, kind=bd.Kind.INTERSECTION) if d else f
-    if P.REAR_ROUND:               # one centre per corner at every depth, so the wall keeps its thickness
-        f = bd.fillet([v for v in f.vertices() if v.Y < P.WHEEL_Y], P.REAR_ROUND - d)
-    return f
+    r = P.REAR_ROUND
+    return Plan(((*P.REAR, r), (*P.SIDE_R, r), (*P.SIDE_F, 0.0), (P.corner_x(y), y, 0.0)))
+
+
+def on_line(a, b, axis, value):
+    """The point on the line through two corners whose x (axis 0) or y (axis 1) is `value`."""
+    t = (value - a[axis]) / (b[axis] - a[axis])
+    return a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])
+
+
+def liner():
+    """Outline one inner wall outside the room: the outer wall is thicker, the wells and the weapon pocket are notches."""
+    rear, side_r, side_f, tip = outside().corners(P.OUTER - P.WALL)[:4]
+    (y0, y1), x = P.WELL_Y, P.ARM_X0 - 2 * P.GAP - P.WALL        # the room runs a little into the pocket: no film between them
+    well = [on_line(rear, side_r, 1, y0), (P.WELL_X, y0), (P.WELL_X, y1)]
+    straight = outside().corners(P.OUTER)[2][1] > y1 + P.WALL + P.UPRIGHT_R          # some straight side is left ahead of the well
+    well += [(side_f[0], y1), side_f[:2]] if straight else [on_line(side_f, tip, 1, y1)]
+    front = [tip[:2], (x, tip[1]), (x, P.POCKET_Y)]
+    if P.DEEP:
+        front += [(P.DEEP[0], P.POCKET_Y), P.DEEP]
+    return Plan((rear, *((*p, 0.0) for p in (*well, *front))))
+
+
+def lid_seat():
+    """Outline of the seat in the rim that the lid drops into. The lid itself also has notches for the wells."""
+    rear, side_r, side_f, tip = outside().corners(P.RIM)[:4]
+    x, y = P.DEEP or (P.POCKET_X, P.POCKET_Y)
+    side, front, r = P.LID_X + P.FIT, P.FRONT[1] - P.LID_BACK + P.FIT, P.UPRIGHT_R
+    ends = on_line(rear, side_r, 0, side), on_line(side_f, tip, 0, side), on_line(side_f, tip, 1, front)
+    return Plan((rear, *((*p, r) for p in ends), (x - P.FIT, front, 0.0), (x - P.FIT, y + P.FIT, 0.0)))
 
 
 def twice(x0, x1, y0, y1):
@@ -36,82 +63,57 @@ def well(d=0.0):
     return twice(P.WELL_X - d, P.FAR, P.WELL_Y[0] - d, P.WELL_Y[1] + d)
 
 
-def deep(d=0.0):
-    x, y = P.DEEP
-    return rect(-x - d, x + d, y - d, P.POCKET_Y if d else P.FAR)
-
-
 def pocket():
     """Plan of the weapon pocket, open to the front."""
     p = rect(-P.ARM_X0 + P.GAP, P.ARM_X0 - P.GAP, P.POCKET_Y, P.FAR)
-    return opened(p + deep() if P.DEEP else p)
+    return opened(p + rect(-P.DEEP[0], P.DEEP[0], P.DEEP[1], P.FAR) if P.DEEP else p)
 
 
-def lid_plan(d=0.0):
-    """Lid outline, grown by d for the seat it drops into."""
-    s = outline(P.RIM + P.FIT - d) & behind(P.FAR if d else P.FRONT[1] - P.LID_BACK)
-    s -= opened(deep()) if P.DEEP else rect(-P.POCKET_X + d, P.POCKET_X - d, P.POCKET_Y, P.FAR)
-    s -= well(-P.FIT - (d + P.UPRIGHT_R if d else 0))      # the seat also clears the rounded corners of the wells
-    return s & rect(-P.LID_X - d, P.LID_X + d, -P.FAR, P.FAR)
+# ---- what goes in
+@dataclass(frozen=True)
+class Berth(MotorSeat):
+    """Motor between two long cheeks on a narrow post. They stand clear of each other and of the bulkhead, so that no
+    rounded foot reaches the motor. `ribs` are the post and the cheeks; `front_x` is where the front cheek starts."""
+
+    post: float = 0.0
+    front_x: float = 0.0
+
+    def blocks(self, floor):
+        (a, b), (c, d) = self.ribs
+        root, body = floor - P.GAP, self.body
+        near, z = self.gap, body.hi[2] + P.GAP
+        return [Box3((a, self.y - self.post / 2, root), (b, self.y + self.post / 2, body.lo[2] - self.slip)),
+                Box3((c, body.lo[1] - near - self.cheek, root), (d, body.lo[1] - near, z)),
+                Box3((self.front_x, body.hi[1] + near, root), (d, body.hi[1] + near + self.cheek, z))]
 
 
-# ---- tub: walls are cut in plan, level by level, so every upright corner is rounded in the sketch
-def ribs():
-    """Plan of the low locators at the ends of the battery and behind the receiver."""
-    (x, y), (l, w, _), t = P.BAT["at"], P.BAT["size"], P.WALL
-    a = l / 2 + P.FIT
-    out = twice(x + a, x + a + t, y - P.RIB_L / 2, y + P.RIB_L / 2)
-    (x, y), (l, w, _) = P.RX["at"], P.RX["size"]
-    a = y - w / 2 - P.FIT
-    return out + rect(x - P.RIB_L, x + P.RIB_L, a - t, a)
+def berth():
+    x, end = P.CRADLE_X, P.IN_X - P.APART
+    front = max(x, P.DEEP[0] + P.WALL + P.APART) if P.DEEP else x
+    return Berth("motor", P.MOT, P.MOTOR_X, P.WHEEL_Y, P.WHEEL_R, ((x, x + P.SILL_T), (x, end)), P.WALL, P.FIT, slip=P.GAP,
+                 slot_gap=P.BUSH_R - P.MOT.collar_r, way=P.GAP, post=P.SILL_W, front_x=front)
 
 
-def cheeks():
-    """Plan of the walls beside both gearmotors. They stand clear of the bulkhead, so the gearbox corners meet no fillet."""
-    w, t = P.MOTOR_SIZE[1] / 2 + P.FIT, P.WALL
-    x0, x1 = P.CRADLE_X, P.IN_X - P.APART
-    x = (max(x0, P.DEEP[0] + P.WALL + P.APART) if P.DEEP else x0, x1)
-    return twice(*x, P.WHEEL_Y + w, P.WHEEL_Y + w + t) + twice(x0, x1, P.WHEEL_Y - w - t, P.WHEEL_Y - w)
+def chassis():
+    """Tub and lid of the current build with everything that goes in."""
+    battery, receiver, esc = P.BAT.at(*P.BAT_AT, P.BAT_Z), P.RX.at(*P.RX_AT, P.RX_Z), P.WESC.at(*P.WESC_AT, P.WESC_Z)
+    screws = [(x, y) for x, y, host in P.LID_SCREWS if host == "body"]
+    solid = [s for s in screws if s[0] > P.IN_X]                       # solid rear corners carry these
+    corners = tuple((*sorted((s * P.IN_X, s * P.FAR)), -P.FAR, P.WELL_Y[0]) for s in (1, -1)) if solid else ()
+    hanging = tuple(Bracket((x - P.BOSS_R, P.IN_X + P.WALL / 2, y - P.BOSS_R, y + P.BOSS_R), P.BODY_TOP - P.BOSS_L, "+x")
+                    for x, y in screws if (x, y) not in solid)
+    return Chassis(
+        Shell(liner(), P.WALL, P.FLOOR_Z, P.IN_Z, P.TOP, keep=corners, corner_r=P.UPRIGHT_R, notch_r=P.WALL_END_R, floor_r=P.CORNER_R),
+        Lid(lid_seat(), P.LID_Z, P.TOP, P.FIT),
+        motors=(berth(),),
+        bays=(Rails("battery", battery, P.WALL, P.RIB, P.FIT, P.RIB_L / P.BAT.size[1], skip=("+y", "-y")),
+              Rails("receiver", receiver, P.WALL, P.RIB, P.FIT, 2 * P.RIB_L / P.RX.size[0], skip=("+x", "-x", "+y"))),
+        clamp=Clamp(P.WALL, P.STOP_W / 2, min_rib=P.TOP, over=P.SHUTTER_GAP),     # the finger alone: no rib over the motor
+        loose=(("weapon ESC", esc),),
+        brackets=hanging)
 
 
-def sills():
-    """Plan of the posts under both motor cans."""
-    return twice(P.CRADLE_X, P.CRADLE_X + P.SILL_T, P.WHEEL_Y - P.SILL_W / 2, P.WHEEL_Y + P.SILL_W / 2)
-
-
-def bosses():
-    """Plan of the lid screw bosses that hang from the bulkheads."""
-    out = bd.Sketch()
-    for x, y, host in P.LID_SCREWS:
-        if host == "body" and x < P.IN_X:
-            out += twice(x - P.BOSS_R, P.IN_X + P.WALL / 2, y - P.BOSS_R, y + P.BOSS_R)
-    return out
-
-
-def boss_ramp():
-    """What lies above a 40 degree slope under the hanging bosses: they print without support."""
-    x0, x1 = min(x for x, _, _ in P.LID_SCREWS) - P.BOSS_R, P.WELL_X
-    z = P.BODY_TOP - P.BOSS_L
-    f = polygon((x0, P.BODY_TOP), (x0, z), (x1, z - (x1 - x0) * P.BOSS_SLOPE), (x1, P.BODY_TOP))
-    return both(bd.extrude(bd.Plane.XZ * f, P.FAR, both=True))
-
-
-def room():
-    """Plan of the inside, with the slots for the arms' tongues open to the front."""
-    front = rect(-P.ARM_X0 + P.GAP, P.ARM_X0 - P.GAP, P.POCKET_Y - P.WALL, P.POCKET_Y)
-    r = outline(P.OUTER) - front - well(P.WALL)
-    if P.DEEP:
-        r -= deep(P.WALL)
-    if any(host == "body" and x > P.IN_X for x, _, host in P.LID_SCREWS):       # solid rear corners carry these screws
-        r -= twice(P.IN_X, P.FAR, -P.FAR, P.WELL_Y[0])
-    return r
-
-
-def smooth(sk):
-    """Plan cutter whose upright corners leave neither sharp notches nor sharp wall ends."""
-    return closed(opened(sk), P.WALL_END_R)
-
-
+# ---- tub
 def on_rim(e):
     """Edge of the lid or its seat that runs beside the tub's outer wall."""
     c = e.center()
@@ -126,58 +128,54 @@ def bottom_rounded(solid, z, r, pick=lambda e: True):
     return s.fillet(r, [e for e in flat if pick(e)])
 
 
+def block():
+    """The tub's outside with the weapon pocket and the wheel wells."""
+    plate = outside().sketch() & behind(P.FRONT[1])
+    b = plan(plate - pocket() - opened(well() & outside().sketch(P.OUTER)), P.FLOOR_Z, P.TOP)
+    x, y = P.DEEP or (P.ARM_X0, P.POCKET_Y)      # around the pocket the lid lies on flat tops, clear of the round corners
+    b -= plan(rect(-x - P.WALL, x + P.WALL, y - P.WALL, max(P.POCKET_Y, y + 2 * P.WALL)), P.LID_Z, P.FAR)
+    seat = outside().sketch(P.RIM) & twice(P.ARM_X0 - P.GAP, P.FAR, P.FRONT[1] - P.OUTER, P.FAR)
+    return b - plan(seat, P.LID_Z, P.FAR)        # the lid's seat runs out to the front over the arms' tongues
+
+
+def tip_cuts():
+    """Blunts the front tips of the slanted corner walls, with round corners where the rest of the wall begins."""
+    x0, x1, y = P.ARM_X0 + 2 * P.CORNER_R, P.corner_x(P.FRONT[1], P.OUTER) + P.TIP_BLUNT, P.FRONT[1] - P.OUTER
+    c = plan(opened(rect(x0, x1, y, P.FAR)), P.IN_Z, P.FAR)
+    return both(bottom_rounded(c, P.IN_Z, P.CORNER_R, lambda e: e.center().X > x0 + P.EPS and e.center().Y < P.FAR - P.UPRIGHT_R))
+
+
+def round_feet(tub):
+    """Round inside corners where the fittings and the lid's seat meet the walls."""
+    return rounding.soften(tub, P.CORNER_R, min_turn=P.CORNER_TURN, order="longest", checks=(rounding.watertight,))
+
+
 def body():
-    z0, top = P.FLOOR_Z, P.BODY_TOP
-    x0 = P.corner_x(P.FRONT[1], P.OUTER) + P.TIP_BLUNT       # blunts the front tips of the corner walls
-    full = outline() & behind(P.FRONT[1])
-    b = plan(full, z0, P.TOP)
-    b -= plan(twice(0, x0, P.FRONT[1] - P.OUTER, P.FAR) - outline(P.OUTER), P.IN_Z, P.FAR)
-    b -= plan(pocket(), 0, P.FAR)
-    b -= plan(rect(-P.ARM_X0 + P.GAP, P.ARM_X0 - P.GAP, P.POCKET_Y, P.FAR), P.IN_Z, P.FAR)
-    b -= plan(opened(well() & outline(P.OUTER)), 0, P.FAR)
-    r, (rib, cheek, sill) = room(), (ribs(), cheeks(), sills())
-    h = P.MOTOR_SIZE[2] / 2 + P.GAP
-    levels = [(P.IN_Z, r - rib - cheek - sill), (P.IN_Z + P.RIB, r - cheek - sill), (P.WHEEL_R - h, r - cheek), (P.WHEEL_R + h, r)]
-    for (z, sk), z1 in zip(levels, [z for z, _ in levels[1:]] + [P.FAR]):
-        for f in smooth(sk).faces():
-            c = plan(f, z, z1)
-            b -= bottom_rounded(c, z, P.CORNER_R) if z == P.IN_Z else c
-    if bosses():
-        held = smooth(r) - smooth(r - bosses())
-        b += plan(held, P.IN_Z, top) & boss_ramp()
-    for f in opened(lid_plan(P.FIT)).faces():
-        b -= bottom_rounded(plan(f, top, P.FAR), top, P.CORNER_R - P.GAP, on_rim)
-    if P.DEEP:                     # the walls beside the narrow pocket carry the lid on their flat tops
-        b -= plan(deep(2 * P.WALL) & behind(P.POCKET_Y), top, P.FAR)
-    for s in (1, -1):              # open slot: gearmotor and wheel drop in together
-        x = (s * (P.IN_X - P.WALL), s * (P.WELL_X + P.WALL))
-        b -= cyl_x(P.BUSH_R, *x, P.WHEEL_Y, P.WHEEL_R)
-        b -= cbox(*x, P.WHEEL_Y - P.BUSH_R, P.WHEEL_Y + P.BUSH_R, P.WHEEL_R, P.FAR)
-        w = P.BUSH_R + P.CORNER_R + P.FIT      # flare for the rounded roots of the lid's tabs
-        b -= side_plate(polygon((P.WHEEL_Y - w, top), (P.WHEEL_Y + w, top), (P.WHEEL_Y, top - w)), *x)
+    top, cuts = P.LID_Z, [tip_cuts()]
+    w = P.BUSH_R + P.CORNER_R + P.FIT          # flare of the motor slots for the rounded roots of the lid's tabs
+    flare = polygon((P.WHEEL_Y - w, top), (P.WHEEL_Y + w, top), (P.WHEEL_Y, top - w))
+    cuts.append(both(side_plate(flare, P.IN_X - P.WALL, P.WELL_X + P.WALL)))
     for x, y, host in P.LID_SCREWS:
         if host == "body":             # the insert's bore runs right through the corner or the boss
             z = 0 if x > P.IN_X else P.IN_Z + P.CORNER_R
-            b -= both(bd.Pos(x, y, z) * bd.Cylinder(P.INSERT_R, top - z, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)))
-    return drill(b, "body")
+            cuts.append(both(bd.Pos(x, y, z) * bd.Cylinder(P.INSERT_R, top - z, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))))
+    return drill(chassis().tub(cuts=cuts, block=block(), finish=round_feet), "body")
 
 
+# ---- lid
 def lid():
-    z = P.BODY_TOP + P.GAP
-    l = bottom_rounded(plan(lid_plan(), z, P.TOP), z, P.CORNER_R, on_rim)
-    w = P.BUSH_R - P.FIT
-    a = P.MOTOR_X - P.MOTOR_SIZE[0] / 2 - P.FIT
-    for s in (1, -1):              # tabs close the motor slots and stop the motors from backing off their shafts
-        l += cbox(s * P.IN_X, s * (P.WELL_X + P.FIT), P.WHEEL_Y - w, P.WHEEL_Y + w, P.SHUTTER_Z, P.TOP)
-        l += plan(bd.Pos(s * (a - P.WALL / 2), P.WHEEL_Y) * bd.RectangleRounded(P.WALL, P.STOP_W, P.WALL / 2 - P.GAP), P.WHEEL_R, P.TOP)
+    x, y = P.SWITCH_AT
+    a, b = (v + 2 * p for v, p in zip(P.SWITCH.size, P.SWITCH_PLAY))
+    holes = [plan(bd.Pos(x, y) * bd.RectangleRounded(a, b, P.CORNER_R), 0, P.FAR)]
     if P.WINDOW:
         x, y, a, b = P.WINDOW
-        l -= plan(bd.Pos(x, y) * bd.RectangleRounded(a, b, P.CORNER_R), 0, P.FAR)
-    x, y = P.SWITCH_AT
-    a, b = (v + 2 * p for v, p in zip(P.SWITCH["size"], P.SWITCH["play"]))
-    l = soften(l)
-    l -= plan(bd.Pos(x, y) * bd.RectangleRounded(a, b, P.CORNER_R), 0, P.FAR)
-    return drill(l, "lid")
+        holes.append(plan(bd.Pos(x, y) * bd.RectangleRounded(a, b, P.CORNER_R), 0, P.FAR))
+
+    def finish(plate):
+        """Notches for the wells, the rim's round seat, and round roots of the tabs under the lid."""
+        plate = plate - plan(well(P.LID_SLOT), 0, P.FAR)              # flush with the tabs
+        return soften(bottom_rounded(plate, P.LID_Z, P.CORNER_R, on_rim))
+    return drill(chassis().lid(cuts=holes, finish=finish), "lid")
 
 
 # ---- arms

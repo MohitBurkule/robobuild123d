@@ -18,7 +18,8 @@ SEEN = "replica: the real Unstoppable Force's weapon motor sits open beside the 
 FILES = {"aws71": "spec.json", "aws69": "spec_aws69.json"}
 
 
-def make(build):
+def spec(build=P.MAIN):
+    """The spec of one build; `robot.cad.chassis.variant` calls it for the main one."""
     P.use(build)
     parts, conns, overlaps = [], [], []
 
@@ -73,7 +74,7 @@ def make(build):
     # ---- drive
     for s, n in SIDES:
         at = (s * P.MOTOR_X, P.WHEEL_Y, P.WHEEL_R)
-        cots(f"drive_{n}", "motor", "bbb_n10_1000rpm", at, (0, 0, 0 if s > 0 else 180), retained="pocket",
+        cots(f"drive_{n}", "motor", P.MOTOR, at, P.MOT.spec_rot(s), retained="pocket",
              retained_reason="lies in a printed cradle; the bulkhead stops it outwards, two tabs under the screwed lid hold it down and stop it inwards" + EXPIRES)
         connect(f"drive_{n}", "body", "interlock", "gearbox sits between the cradle's cheeks with its nose in the bulkhead; the lid's tabs close the slot above it")
         made(f"hub_{n}", "other", "asa", "fdm", HUB, "black disc hub, D-bore", print_orientation="+x", rotates_with=f"hub_{n}", role="hub",
@@ -86,17 +87,16 @@ def make(build):
         overlap(f"drive_{n}", f"hub_{n}", 0.6, "the catalogue draws the motor's D-shaft fixed; it turns with the hub")
 
     # ---- electronics
-    cots("battery", "battery", "c_typical_2s_300mah_lipo_lihv_betafpv_tbs_", (*P.BAT["at"], P.IN_Z + P.PAD + P.BAT["size"][2] / 2), retained="strap",
+    cots("battery", "battery", P.BATTERY, P.BAT.at(*P.BAT_AT, P.BAT_Z).center, retained="strap",
          retained_reason="hook-and-loop strap round the pack through the floor ribs" + EXPIRES)
     connect("battery", "body", "velcro", "hook-and-loop patch under the pack, printed ribs and the rear wall take the side loads", mechanical_key=True)
-    cots("rx", "esc", "bbb_malenki_nano", (*P.RX["at"], P.IN_Z + P.PAD + P.RX["size"][2] / 2), retained="adhesive",
+    cots("rx", "esc", P.RECEIVER, P.RX.at(*P.RX_AT, P.RX_Z).center, retained="adhesive",
          retained_reason="bonded flat to the floor with neutral-cure silicone" + EXPIRES)
     connect("rx", "body", "tape", "foam pad on the floor between the motor cradles; the board weighs 2.3 g", mechanical_key=True)
-    x, y = P.WESC["at"]
-    cots("wesc", "esc", "bbb_ant_esc", (x, y, P.IN_Z + P.PAD + P.RX["size"][2] + P.STACK + P.WESC["size"][2] / 2), retained="tape",
+    cots("wesc", "esc", P.WEAPON_ESC, P.WESC.at(*P.WESC_AT, P.WESC_Z).center, retained="tape",
          retained_reason="double-sided foam tape on the receiver below, between the two motor cradles" + EXPIRES)
     connect("wesc", "rx", "tape", "1 mm foam tape between the two boards; the ESC weighs 3 g", mechanical_key=True)
-    cots("switch", "switch", "switch_slide_12x4", (*P.SWITCH_AT, P.TOP - P.SWITCH["size"][2] / 2 + P.SWITCH["proud"]), tool_free=True, marked=True, off_dir=[1, 0, 0],
+    cots("switch", "switch", P.SLIDER, (*P.SWITCH_AT, P.TOP - P.SWITCH.size[2] / 2 + P.SWITCH_PROUD), tool_free=True, marked=True, off_dir=[1, 0, 0],
          retained="adhesive", label="POWER ON / OFF slide switch, marks beside the lever")
     connect("switch", "lid", "glue", "bonded all round into its slot in the lid; the slot's collar takes the sideways push")
 
@@ -128,7 +128,7 @@ def make(build):
               *(f"ins_arm_{n}{k}" for _, n in SIDES for k in range(len(P.ARM_SCREW_Z)))]
     lifted = ["arm_r", *(p for p in weapon if p.startswith(("arm_", "ins_", "rotor")))]      # the rest hangs on these
     photos = ("aws71", "aws72", "aws69")
-    spec = {
+    return {
         "name": f"unstoppable force {build}", "profile": "aws2025", "robot_type": "drum", "locomotion": "roller", "generator": "make_spec.py",
         "can_run_inverted": True,
         "proven_design": {"robot": "Unstoppable Force (AWS 69, 71, 72)", "source": "AWS wiki photos, reference/"},
@@ -148,10 +148,8 @@ def make(build):
         "module_teardown": [{"parts": ["arm_l", "ins_arm_l0", "ins_arm_l1"], "dir": [-1, 0, 0]}],
         "parts": parts, "fasteners": fasteners, "wires": wires, "connections": conns, "allow_overlap": overlaps,
     }
-    write_spec(HERE, spec, FILES[build], end="\n")
-    print(FILES[build], len(parts), "parts", len(fasteners), "screws")
 
 
 if __name__ == "__main__":
-    for name in FILES:
-        make(name)
+    for name, file in FILES.items():
+        write_spec(HERE, spec(name), file, end="\n")

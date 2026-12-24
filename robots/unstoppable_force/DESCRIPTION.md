@@ -7,6 +7,8 @@ Two builds of one robot share the tub, arms, drive and weapon motor. `make_spec.
 | `spec.json` | AWS 71, AWS 72 | S-shaped aluminium blade with a window round the axle | window and switch, wide pocket |
 | `spec_aws69.json` | AWS 69 | drum with two tangent tails | no window, narrow deep pocket |
 
+Tub and lid come from `robot.cad.chassis`; the catalogue ids and body sizes to change are the first block of `src/unstoppable/params.py`.
+
 Frame: +x robot's right, +y forward (weapon), z = 0 on the floor.
 
 ## Cameras
