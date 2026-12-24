@@ -1,17 +1,43 @@
-"""What stands on a tub's floor or hangs from its lid to hold the bought parts. Each fitting is a few numbers round a part's box."""
+"""What stands on a tub's floor or hangs from its lid to hold the bought parts. Each fitting is a few numbers round a part's box,
+and gives plain boxes (`Box3`), so that one can be tested against, and give way to, another part without the kernel."""
 
 from __future__ import annotations
 
 from dataclasses import dataclass
 
-from robot.cad.bay import Box3
+from robot.cad.bay import Box3, Face
 from robot.shapes import box, rod_x
 
 from .bought import Gearmotor
 from .shell import OPEN, Lid
 
-FAR = 200.0             # mm, past any part
 ROOT = 0.2              # mm a fitting is sunk into the floor, so that it is one print with it
+
+
+def span(x0, x1, y0, y1, z0, z1) -> Box3:
+    """Box from its limits, in either order."""
+    return Box3(*zip(*(sorted(v) for v in ((x0, x1), (y0, y1), (z0, z1)))))
+
+
+def give_way(boxes: list[Box3], parts: list[Box3], least: float) -> list[Box3]:
+    """`boxes` with the room that each of `parts` needs, and the way up out of it, taken off. Of a box that a part cuts into,
+    the thickest slab beside the part stays if it is at least `least` thick: what would be a sliver goes altogether."""
+    for part in parts:
+        kept = []
+        for b in boxes:
+            into = [min(bh, ph) - max(bl, pl) for bl, bh, pl, ph in zip(b.lo[:2], b.hi[:2], part.lo, part.hi)]
+            if min(into) <= 0 or b.hi[2] <= part.lo[2]:
+                kept.append(b)
+                continue
+            beside = [(part.lo[a] - b.lo[a], b.with_coord(Face(a, 1), part.lo[a])) for a in (0, 1)]
+            beside += [(b.hi[a] - part.hi[a], b.with_coord(Face(a, -1), part.hi[a])) for a in (0, 1)]
+            if part.lo[2] > b.lo[2]:
+                kept.append(b.with_coord(Face(2, 1), part.lo[2]))
+            thick, slab = max(beside, key=lambda t: t[0])
+            if thick >= least:
+                kept.append(slab)
+        boxes = kept
+    return boxes
 
 
 def swept_up(body: Box3, top: float, gap=0.0, under=0.0):
@@ -30,10 +56,10 @@ class Stop:
     up: float
     play: float = 0.0
 
-    def solid(self, body: Box3, floor: float):
+    def block(self, body: Box3, floor: float) -> Box3:
         face = (body.hi if self.end > 0 else body.lo)[0] + self.end * self.play
         y = body.center[1]
-        return box(face, face + self.end * self.t, y - self.half, y + self.half, floor - ROOT, body.lo[2] + self.up)
+        return span(face, face + self.end * self.t, y - self.half, y + self.half, floor - ROOT, body.lo[2] + self.up)
 
 
 @dataclass(frozen=True)
@@ -51,15 +77,14 @@ class Cradle:
     under: float = 0.0
     stops: tuple = ()
 
-    def solids(self, floor: float) -> list:
+    def blocks(self, floor: float) -> list[Box3]:
         (_, y0, z0), (_, y1, _) = self.body.lo, self.body.hi
-        side = self.gap + self.cheek if self.cheek else 0.0
-        top = z0 + self.grip if self.cheek else z0 - self.under
-        out = [box(a, b, y0 - side, y1 + side, floor - ROOT, top) for a, b in self.ribs]
+        near, far, root = self.gap, self.gap + self.cheek if self.cheek else 0.0, floor - ROOT
+        out = [span(a, b, y0 - far, y1 + far, root, z0 - self.under) for a, b in self.ribs]
         if self.cheek:
-            way_out = box(-FAR, FAR, y0 - self.gap, y1 + self.gap, z0 - self.under, top + OPEN)
-            out = [rib - way_out for rib in out]
-        return out + [s.solid(self.body, floor) for s in self.stops]
+            out += [span(a, b, *side, root, z0 + self.grip) for a, b in self.ribs
+                    for side in ((y0 - far, y0 - near), (y1 + near, y1 + far))]
+        return out + [s.block(self.body, floor) for s in self.stops]
 
 
 @dataclass(frozen=True)
@@ -74,12 +99,12 @@ class Rails:
     gap: float = 0.0
     share: float = 0.5
 
-    def solids(self, floor: float) -> list:
+    def blocks(self, floor: float) -> list[Box3]:
         (x, y, _), (sx, sy, _) = self.body.center, self.body.size
         hx, hy = sx / 2 + self.gap, sy / 2 + self.gap
         z, lx, ly = (floor - ROOT, floor + self.up), hx * self.share, hy * self.share
-        out = [box(x + s * hx, x + s * (hx + self.t), y - ly, y + ly, *z) for s in (-1, 1)]
-        return out + [box(x - lx, x + lx, y + s * hy, y + s * (hy + self.t), *z) for s in (-1, 1)]
+        out = [span(x + s * hx, x + s * (hx + self.t), y - ly, y + ly, *z) for s in (-1, 1)]
+        return out + [span(x - lx, x + lx, y + s * hy, y + s * (hy + self.t), *z) for s in (-1, 1)]
 
 
 @dataclass(frozen=True)
@@ -120,10 +145,10 @@ class MotorSeat:
     def slot_half(self) -> float:
         return self.motor.collar_r + self.gap
 
-    def solids(self, floor: float) -> list:
+    def blocks(self, floor: float) -> list[Box3]:
         saddle = Cradle(self.name, self.body, self.ribs, self.cheek, self.motor.height / 2, self.gap, self.slip,
                         (self.stop,) if self.stop else ())
-        return saddle.solids(floor)
+        return saddle.blocks(floor)
 
     def cuts(self, outside: float, top: float) -> list:
         """The way out for the motor and, through the wall, for its shaft."""
@@ -143,15 +168,15 @@ class Clamp:
     reach: float = 0.0      # how far below the shaft axis the finger goes, as a share of the motor's height
     min_rib: float = 0.5    # mm: with less room than this over the motor, the lid itself holds it
 
-    def solids(self, seat: MotorSeat, lid: Lid, outside: float) -> list:
+    def blocks(self, seat: MotorSeat, lid: Lid, outside: float) -> list[Box3]:
         m, body, slip = seat.motor, seat.body, max(seat.slip, ROOT / 2)
         half = min(self.half, m.tab_gap / 2 - seat.gap)
         y0, y1, back = seat.y - half, seat.y + half, body.lo[0] - slip
-        out = [box(back - self.t, back, y0, y1, seat.z - self.reach * m.height, lid.root)]
+        out = [span(back - self.t, back, y0, y1, seat.z - self.reach * m.height, lid.root)]
         if lid.bottom - body.hi[2] >= self.min_rib:
-            out.append(box(back - self.t, max(b for _, b in seat.ribs), y0, y1, body.hi[2] + slip, lid.root))
+            out.append(span(back - self.t, max(b for _, b in seat.ribs), y0, y1, body.hi[2] + slip, lid.root))
         w = seat.slot_half - slip
-        tab = box(body.hi[0] + 2 * slip, outside - slip, seat.y - w, seat.y + w, seat.z + m.collar_r + seat.gap, lid.root)
+        tab = span(body.hi[0] + 2 * slip, outside - slip, seat.y - w, seat.y + w, seat.z + m.collar_r + seat.gap, lid.root)
         return [*out, tab]
 
 
@@ -166,9 +191,9 @@ class Press:
     slip: float
     spread: float = 0.25
 
-    def solids(self, lid: Lid) -> list:
+    def blocks(self, lid: Lid) -> list[Box3]:
         x, y, _ = self.body.center
         z, off = self.body.hi[2] + self.slip, self.spread * self.body.size[0]
         if z >= lid.bottom:
             return []
-        return [box(x + s * off - self.t / 2, x + s * off + self.t / 2, y - self.length / 2, y + self.length / 2, z, lid.root) for s in (-1, 1)]
+        return [span(x + s * off - self.t / 2, x + s * off + self.t / 2, y - self.length / 2, y + self.length / 2, z, lid.root) for s in (-1, 1)]

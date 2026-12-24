@@ -10,11 +10,12 @@ from robot.cad.bay import AXIS_NAMES, BayError, Box3
 from robot.cad.parts_lib import rect
 from robot.shapes import one, pair
 
-from .fittings import Clamp, swept_up
+from .fittings import Clamp, give_way, swept_up
 from .shell import OPEN, Lid, Shell
 
 TOUCH = 0.01            # mm of overlap that is only rounding
 MIN_SKIN = 0.8          # mm of wall, two printed lines, that must stay outside a part
+MIN_RIB = 1.0           # mm: what another part leaves of a rib or a cheek stands if it is this thick
 
 
 class ChassisUnfit(BayError):
@@ -73,7 +74,17 @@ class Chassis:
             if min(deep) > TOUCH:
                 axis = deep.index(min(deep))
                 out.append(f"{a} and {b} overlap {deep[axis]:.2f} mm in {AXIS_NAMES[axis]}")
+        for name, finger in self._fingers().items():
+            out += [f"the lid's finger behind the {name} hits the {other}" for other, b in boxes.items()
+                    if other != f"{name} right" and min(_overlap(finger, b)) > TOUCH]
         return out
+
+    def _fingers(self) -> dict[str, Box3]:
+        """The lid's end stop of every right-hand motor: without it the motor could slide in."""
+        return {m.name: self.clamp.blocks(m, self.lid_plate, self._outside(m))[0] for m in self.motors} if self.clamp else {}
+
+    def _outside(self, seat) -> float:
+        return self.shell.plan.half_width(seat.y)
 
     def _post_box(self, post) -> Box3:
         """Box inside a post; of a round one, the square that surely is plastic."""
@@ -90,26 +101,38 @@ class Chassis:
     def _open(self) -> float:
         return max(self.shell.top, self.lid_plate.top) + OPEN
 
+    def fitted(self) -> list[Box3]:
+        """Every rib, cheek, rail and stop on the floor, each less the room of the parts that it does not hold."""
+        rooms = {b.name: [b.body.grown(b.gap)] for b in self.bays} | {n: [b] for n, b in self.loose}
+        rooms |= {m.name: [m.room.grown(m.gap), _mirrored(m.room.grown(m.gap))] for m in self.motors}
+        blocks = [(b.name, b.blocks(self.shell.floor)) for b in self.bays]
+        for m in self.motors:
+            right = m.blocks(self.shell.floor)
+            blocks.append((m.name, right + [_mirrored(b) for b in right]))
+        out = []
+        for name, own in blocks:
+            others = [r for n, rs in rooms.items() if n != name for r in rs]
+            out += give_way(own, others, MIN_RIB)
+        return out
+
     def tub(self, adds=(), cuts=()):
         """The tub. `adds` and `cuts` are the robot's own solids: adds go on before the bought parts' ways out are cut."""
         self.check()
         shell, top = self.shell, self._open
-        solids = [s for bay in self.bays for s in bay.solids(shell.floor)]
-        solids += [s for m in self.motors for half in m.solids(shell.floor) for s in pair(half)]
-        body = shell.block() - shell.hollows(top) + [shell.within(s) for s in solids] + list(adds)
+        body = shell.block() - shell.hollows(top) + [shell.within(b.solid()) for b in self.fitted()] + list(adds)
         if self.lid_plate.bottom < shell.top:
             body = body - self.lid_plate.recess(shell.top)
         out = [swept_up(b.body, top) for b in self.bays]
-        out += [s for m in self.motors for half in m.cuts(shell.plan.half_width(m.y), top) for s in pair(half)]
+        out += [s for m in self.motors for half in m.cuts(self._outside(m), top) for s in pair(half)]
         return one(body - out - list(cuts))
 
     def lid(self, adds=(), cuts=()):
         """The lid with its ribs. `adds` and `cuts` are the robot's own solids."""
         self.check()
         lid = self.lid_plate
-        solids = [s for p in self.presses for s in p.solids(lid)]
+        solids = [b.solid() for p in self.presses for b in p.blocks(lid)]
         if self.clamp:
-            solids += [s for m in self.motors for half in self.clamp.solids(m, lid, self.shell.plan.half_width(m.y)) for s in pair(half)]
+            solids += [s for m in self.motors for half in self.clamp.blocks(m, lid, self._outside(m)) for s in pair(half.solid())]
         body = lid.plate()
         body = body + solids + list(adds) if solids or adds else body
         return one(body - list(cuts) if cuts else body)

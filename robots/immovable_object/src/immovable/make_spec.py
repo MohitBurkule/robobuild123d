@@ -5,6 +5,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from robot.cad.chassis import Pack
+
 from . import chassis, fasteners as F, forks, params as P, plough, wheels
 
 HERE = Path(__file__).resolve()
@@ -162,7 +164,7 @@ def parts():
                     "motor",
                     P.MOTOR,
                     (s * P.MOT_X, y, r),
-                    (0, 0, 180 if m else 0),
+                    P.MOT.spec_rot(s),
                     exposed=True,
                     exposed_reason="only the 3 mm output shaft leaves the tub, and it sits inside the wheel hub",
                 )
@@ -180,7 +182,7 @@ def parts():
             "esc",
             "esc",
             P.ESC_ID,
-            (0, P.ESC_Y, P.ESC_Z + P.ESC[2] / 2 + P.SLIP / 2),
+            (0, P.ESC_Y, P.ESC_Z + P.ESC[2] / 2 + P.ESC_SLIP),
             retained="pocket",
             retained_reason="boxed by the motor saddles and end stops, front motors close above it [expires 2027-12-31]",
         ),
@@ -308,7 +310,7 @@ def wires():
             **({"via": [list(v) for v in via]} if via else {}),
         }
 
-    out = [w("w_bat_sw", "battery.xt30", "switch.in", "power", 22), w("w_sw_esc", "switch.out", "esc.bat", "power", 22)]
+    out = [w("w_bat_sw", f"battery.{Pack.of(P.BATTERY).port}", "switch.in", "power", 22), w("w_sw_esc", "switch.out", "esc.bat", "power", 22)]
     for side, port in (("l", "m1"), ("r", "m2")):
         for a in AXLES:
             out.append(w(f"w_{a}{side}", f"esc.{port}", f"motor_{a}{side}.terminals", "motor", 26))
