@@ -515,7 +515,7 @@
    "at": [
     32.6,
     -9.6,
-    11.95
+    11.85
    ],
    "rot": [
     90,
@@ -531,7 +531,7 @@
    "at": [
     1.1,
     -5.75,
-    14.4
+    14.3
    ],
    "rot": [
     90,
@@ -547,7 +547,7 @@
    "at": [
     -35.8,
     -12.6,
-    16.1
+    16.0
    ],
    "rot": [
     0,
@@ -575,7 +575,7 @@
    "marked": true,
    "label": "POWER ON/OFF",
    "off_dir": [
-    1,
+    -1,
     0,
     0
    ],
@@ -965,9 +965,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 2.8,
+    "grip": 2.7,
     "tap_d": 1.6,
-    "thread_depth": 5.7
+    "thread_depth": 5.8
    },
    "tool": "hex1.3",
    "removable": true
@@ -1003,9 +1003,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 2.8,
+    "grip": 2.7,
     "tap_d": 1.6,
-    "thread_depth": 5.7
+    "thread_depth": 5.8
    },
    "tool": "hex1.3",
    "removable": true
@@ -1043,9 +1043,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 4.3,
+    "grip": 4.2,
     "tap_d": 1.6,
-    "thread_depth": 6.2
+    "thread_depth": 6.3
    },
    "tool": "hex1.3",
    "removable": true,
@@ -1082,9 +1082,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 2.8,
+    "grip": 2.7,
     "tap_d": 1.6,
-    "thread_depth": 5.7
+    "thread_depth": 5.8
    },
    "tool": "hex1.3",
    "removable": true
@@ -1120,9 +1120,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 2.8,
+    "grip": 2.7,
     "tap_d": 1.6,
-    "thread_depth": 5.7
+    "thread_depth": 5.8
    },
    "tool": "hex1.3",
    "removable": true
@@ -1160,9 +1160,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 4.3,
+    "grip": 4.2,
     "tap_d": 1.6,
-    "thread_depth": 6.2
+    "thread_depth": 6.3
    },
    "tool": "hex1.3",
    "removable": true,
@@ -1199,9 +1199,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 2.7,
+    "grip": 2.6,
     "tap_d": 1.6,
-    "thread_depth": 5.8
+    "thread_depth": 5.9
    },
    "tool": "hex1.3",
    "removable": true
@@ -1237,9 +1237,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 2.7,
+    "grip": 2.6,
     "tap_d": 1.6,
-    "thread_depth": 5.8
+    "thread_depth": 5.9
    },
    "tool": "hex1.3",
    "removable": true
@@ -1793,9 +1793,9 @@
    "id": "f_mount_l2",
    "designation": "M2x10",
    "at": [
-    -22.9,
-    15.8362,
-    7.197
+    -22.6,
+    15.1778,
+    8.6552
    ],
    "dir": [
     0.0,
@@ -1830,9 +1830,9 @@
    "id": "f_mount_l3",
    "designation": "M2x10",
    "at": [
-    -35.5,
-    15.8362,
-    7.197
+    -35.8,
+    15.1778,
+    8.6552
    ],
    "dir": [
     0.0,
@@ -1905,8 +1905,8 @@
    "designation": "M2x10",
    "at": [
     -43.2,
-    15.6862,
-    6.8001
+    15.4393,
+    7.3469
    ],
    "dir": [
     0.0,
@@ -2090,7 +2090,7 @@
    "id": "f_guard_l1",
    "designation": "M2x8",
    "at": [
-    -51.5,
+    -51.4,
     -26.6,
     25.4
    ],
@@ -2117,9 +2117,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 2.35,
+    "grip": 2.25,
     "tap_d": 1.6,
-    "thread_depth": 6.15
+    "thread_depth": 6.25
    },
    "tool": "hex1.3",
    "removable": true
@@ -2128,7 +2128,7 @@
    "id": "f_guard_l2",
    "designation": "M2x8",
    "at": [
-    -51.5,
+    -51.4,
     -17.4,
     24.3
    ],
@@ -2155,9 +2155,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 2.35,
+    "grip": 2.25,
     "tap_d": 1.6,
-    "thread_depth": 6.15
+    "thread_depth": 6.25
    },
    "tool": "hex1.3",
    "removable": true
@@ -2166,7 +2166,7 @@
    "id": "f_guard_l3",
    "designation": "M2x8",
    "at": [
-    -51.5,
+    -51.4,
     -17.7,
     8.0
    ],
@@ -2193,9 +2193,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 2.35,
+    "grip": 2.25,
     "tap_d": 1.6,
-    "thread_depth": 6.15
+    "thread_depth": 6.25
    },
    "tool": "hex1.3",
    "removable": true
@@ -2389,9 +2389,9 @@
    "id": "f_mount_r2",
    "designation": "M2x10",
    "at": [
-    22.9,
-    15.8362,
-    7.197
+    22.6,
+    15.1778,
+    8.6552
    ],
    "dir": [
     0.0,
@@ -2426,9 +2426,9 @@
    "id": "f_mount_r3",
    "designation": "M2x10",
    "at": [
-    35.5,
-    15.8362,
-    7.197
+    35.8,
+    15.1778,
+    8.6552
    ],
    "dir": [
     0.0,
@@ -2501,8 +2501,8 @@
    "designation": "M2x10",
    "at": [
     43.2,
-    15.6862,
-    6.8001
+    15.4393,
+    7.3469
    ],
    "dir": [
     0.0,
@@ -2686,7 +2686,7 @@
    "id": "f_guard_r1",
    "designation": "M2x8",
    "at": [
-    51.5,
+    51.4,
     -26.6,
     25.4
    ],
@@ -2713,9 +2713,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 2.35,
+    "grip": 2.25,
     "tap_d": 1.6,
-    "thread_depth": 6.15
+    "thread_depth": 6.25
    },
    "tool": "hex1.3",
    "removable": true
@@ -2724,7 +2724,7 @@
    "id": "f_guard_r2",
    "designation": "M2x8",
    "at": [
-    51.5,
+    51.4,
     -17.4,
     24.3
    ],
@@ -2751,9 +2751,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 2.35,
+    "grip": 2.25,
     "tap_d": 1.6,
-    "thread_depth": 6.15
+    "thread_depth": 6.25
    },
    "tool": "hex1.3",
    "removable": true
@@ -2762,7 +2762,7 @@
    "id": "f_guard_r3",
    "designation": "M2x8",
    "at": [
-    51.5,
+    51.4,
     -17.7,
     8.0
    ],
@@ -2789,9 +2789,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 2.35,
+    "grip": 2.25,
     "tap_d": 1.6,
-    "thread_depth": 6.15
+    "thread_depth": 6.25
    },
    "tool": "hex1.3",
    "removable": true
@@ -2865,12 +2865,12 @@
    "via": [
     [
      -28.0,
-     8.0,
+     -3.0,
      14.0
     ],
     [
-     -12.0,
-     2.0,
+     -9.6,
+     -1.0,
      24.0
     ],
     [

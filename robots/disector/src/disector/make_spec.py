@@ -86,7 +86,7 @@ def _electronics():
         _bought("rx", "esc", "malenki_nano", P.RX_AT, [90, 0, 0], retained="pocket"),
         _bought("wesc", "esc", "bbb_ant_esc", P.ESC_AT, [0, -90, 90], retained="pocket"),
         _bought("switch", "switch", "switch_bbb_ant_rvrn2", P.SWITCH_AT, [0, 0, 0], retained="screws", tool_free=True, marked=True, label="POWER ON/OFF",
-                off_dir=[1, 0, 0], exposed=True, exposed_reason="the lever stands on the deck under the driver's finger, as on the real robot"),
+                off_dir=[-1, 0, 0], exposed=True, exposed_reason="the lever stands on the deck under the driver's finger, as on the real robot"),
     ]
 
 

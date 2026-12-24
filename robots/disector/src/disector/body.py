@@ -287,7 +287,7 @@ def build_deck():
     d, t = P.BATTERY_HALF[0] / 2, P.FENCE_T
     # posts that hold the electronics down
     for px, py, top in ((rx, ry, rz + P.RX_HALF[1]), (bx - d, by, bz + P.BATTERY_HALF[1]), (bx + d, by, bz + P.BATTERY_HALF[1]), (ex, ey, ez + P.ESC_HALF[0])):
-        deck = deck + span((px - 2 * t, px + 2 * t), (py - t, py + t), (top + P.TOUCH, P.Z_TOP - P.EMBED))
+        deck = deck + span((px - 1.5 * t, px + 1.5 * t), (py - t, py + t), (top + P.TOUCH, P.Z_TOP - P.EMBED))
     deck = soften(solid(deck), P.ROOT_R).solids()[0]
     deck = deck - _cover_plan(P.SLIP) - _arm_slot(P.CHANNEL_X[1])
     return solid(deck - _switch_window())
