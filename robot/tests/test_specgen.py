@@ -105,3 +105,24 @@ def test_write_spec(tmp_path, capsys):
     path = S.write_spec(tmp_path, {"name": "X", "parts": [{}]}, end="\n")
     assert path.read_text() == '{\n "name": "X",\n "parts": [\n  {}\n ]\n}\n'
     assert "1 parts, 0 fasteners" in capsys.readouterr().out
+
+
+def test_screwer():
+    screws = []
+    screw = S.screwer(into=screws, head="button", tool="ph1")
+    out = screw("s0", "M2x6", (0, 0, 5), S.DOWN, ["lid"], "ins_0", access_before=["arm"])
+    assert screws == [out]
+    assert list(out) == [*S.FASTENER_ORDER.split()[:-1], "access_before"]
+    assert out["at"] == [0.0, 0.0, 5.0] and out["removable"] is True and out["material"] == "steel"
+
+
+def test_holes_are_measured_and_fixed(tmp_path, monkeypatch):
+    records = {"s0": {"d": 2.0, "into": "nut", "grip": 3.0}, "s1": {"d": 2.0, "into": "insert", "grip": 1.0}}
+    monkeypatch.setattr("robot.fasten_fill.measured", lambda path: records)
+    spec = {"name": "X", "fasteners": [{"id": "s0"}, {"id": "s1"}, {"id": "s2", "hole": {"d": 3.0}}]}
+    path = S.write_spec(tmp_path, spec, holes=True, hole_fixes={"s0": S.surface_nut(2.80001)})
+    holes = [f["hole"] for f in json.loads(path.read_text())["fasteners"]]
+    assert holes == [{"d": 2.0, "into": "nut", "grip": 3.0, "nut_fit": "surface", "nut_z": 2.8}, records["s1"], {"d": 3.0}]
+    assert "hole" not in spec["fasteners"][0]
+    with pytest.raises(ValueError, match="s9"):
+        S.write_spec(tmp_path, spec, holes=True, hole_fixes={"s9": {"grip": 1}})

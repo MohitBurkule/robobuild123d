@@ -34,7 +34,7 @@ DEFAULT_TIMEOUT_S = 1800
 DEFAULT_REL_TOL = 1e-9      # relative, for volume and area
 DEFAULT_ABS_TOL = 1e-6      # mm, for the bounding box
 ERROR_CHARS = 300
-GENERATOR_NAMES = ("make_spec.py", "src/build_*.py", "src/*/make_spec.py", "src/*/spec.py")      # tried in this order
+GENERATOR_NAMES = ("make_spec.py", "src/build*.py", "src/*/make_spec.py", "src/*/spec.py")      # tried in this order
 GENERATED_SUFFIXES = {".json", ".md", ".txt"}      # what a generator may rewrite besides spec.json
 
 
