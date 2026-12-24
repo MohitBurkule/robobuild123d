@@ -237,7 +237,7 @@ class MotorSeat:
         inner, outer = x1 - self.slip, outside + OPEN
         out = [box(x0 - self.slip, x1 + self.slip, y0 - self.gap, y1 + self.gap, z0 - self._under, top)]
         if m.back < m.tail:                             # beside the tabs only: a stop may stand between them
-            tabs = box(self.room.lo[0] - self.slip, x0, self.y + m.tab_gap / 2 - self.gap, y1 + self.gap, z0 - self._under, top)
+            tabs = box(self.room.lo[0] - self.slip, x0, self.y + m.tab_gap / 2 - min(self.gap, TAB_ROOM), y1 + self.gap, z0 - self._under, top)
             out += [tabs, tabs.mirror(bd.Plane.XZ.offset(-self.y))]
         return [*out, rod_x(h, inner, outer, self.y, self.z), box(inner, outer, self.y - h, self.y + h, self.z, top)]
 

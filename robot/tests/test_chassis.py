@@ -143,10 +143,11 @@ def test_servo_seat_needs_an_upright_ear_plate():
         ServoSeat("servo", Servo.of(SERVO), (0, 0, SERVO_Z), (2, 2), 9, 0.2, 0.2).blocks(FLOOR)
 
 
+@pytest.mark.parametrize("gap", [0.25, 0.35])
 @pytest.mark.parametrize("motor", [TABBED, PLAIN])
-def test_stop_behind_a_motor_leaves_its_terminals_free(motor):
+def test_stop_behind_a_motor_leaves_its_terminals_free(motor, gap):
     m = Gearmotor.of(motor)
-    seat = MotorSeat("m", m, 0, 0, WHEEL_R, ((-3, -1),), 1.2, 0.25)
+    seat = MotorSeat("m", m, 0, 0, WHEEL_R, ((-3, -1),), 1.2, gap)
     block = Stop.behind(m, 1.2, 0.0, 0.1).block(seat.body, FLOOR)
     if m.back < m.tail:
         assert block.hi[1] < m.tab_gap / 2 and block.lo[1] > -m.tab_gap / 2
