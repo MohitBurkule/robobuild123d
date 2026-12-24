@@ -1,4 +1,5 @@
-"""Step Up parts, one function per made part, in world coordinates with the arm folded up."""
+"""Step Up parts, one function per made part, in world coordinates with the arm folded up. The tub comes from robot.cad.chassis
+with this robot's arm well, servo posts and short screw posts; the tape skin is its own sloping lid with the chassis's ribs."""
 import json
 import math
 from functools import partial
@@ -6,7 +7,9 @@ from pathlib import Path
 
 import build123d as bd
 
-from robot.cad.parts_lib import both, one, plan_profile as plan, rod_x, rod_y, rod_z, side_profile as side, span
+from robot.cad.bay import Box3, Face
+from robot.cad.chassis import Chassis, Lid, MotorSeat, Plan, Post, Press, Rails, Shell, Stop
+from robot.cad.parts_lib import both, extrude_z, one, plan_profile as plan, rod_x, rod_y, rod_z, side_profile as side, span
 from robot.cad import rounding
 from robot.cad.rounding import closed_mesh, somewhere
 
@@ -23,13 +26,19 @@ def bore(x, y, z0, deep=P.INSERT_L + P.CHIP):
     return rod.fillet(P.INSERT_R / 2, [e for e in rod.edges().filter_by(bd.GeomType.CIRCLE) if abs(e.center().Z - z1) < P.FIT])
 
 
+def _plan():
+    """Body in plan: wide beside the motors, a waist between the wheels. The rear plate cuts off its rear wall."""
+    wide, waist, (a, b), slope = P.BODY_HW, P.WAIST_HW, P.WAIST_Y, 1.15 * (P.BODY_HW - P.WAIST_HW)
+    right = [(wide, P.PLATE_Y - P.WALL), (wide, a), (waist, a + slope), (waist, b - slope), (wide, b), (wide, P.FRONT_Y)]
+    return Plan(tuple((*p, 0.0) for p in right))
+
+
+PLAN = _plan()
+
+
 def outline(inset=0.0, z0=0.0, z1=P.FAR):
-    """Body in plan: wide beside the motors, a waist between the wheels."""
-    wide, waist = P.BODY_HW - inset, P.WAIST_HW - inset
-    (a, b), slope = P.WAIST_Y, 1.15 * (P.BODY_HW - P.WAIST_HW)
-    y0, y1 = P.REAR_Y - P.PLATE_T, P.FRONT_Y - inset
-    right = [(wide, y0), (wide, a), (waist, a + slope), (waist, b - slope), (wide, b), (wide, y1)]
-    return plan(right + [(-x, y) for x, y in reversed(right)], z0, z1)
+    """The body's outline, moved in by `inset`, from z0 to z1."""
+    return extrude_z(PLAN.sketch(inset), z0, z1)
 
 
 def plate_y(z, back=0.0):
@@ -51,16 +60,43 @@ def under_skin(drop=0.0):
 
 
 # ------------------------------------------------------------------------------------------------ tub
-def motor_bed(y):
-    """Right-hand cradle: pads under the motor, ribs on both sides, a stop behind."""
-    half, low = P.MOTOR_W / 2 + P.FIT, P.AXLE_Z + P.RUN
-    base, z0 = P.AXLE_Z - P.MOTOR_H / 2 - P.FIT / 2, P.BELLY_Z
-    x0, x1 = P.MOTOR_BACK - P.FIT - P.WALL, P.GEAR_X + P.EPS
-    out = span(P.BED_X[0], P.BED_X[1], y - P.STOP_W, y + P.STOP_W, z0, base)
-    out += span(x0, x0 + 2 * P.WALL, y - P.STOP_W, y + P.STOP_W, z0, base)
-    for s in (1, -1):
-        out += span(*P.BED_X, y + s * half, y + s * (half + P.WALL), z0, low)
-    return out + span(x0, x0 + P.WALL, y - P.STOP_W, y + P.STOP_W, z0, low)
+def tent(x0, x1, top):
+    """Box over the servo with sides that slope out."""
+    f, drop = P.HOOD_FLARE, P.HOOD_FLARE * math.tan(math.radians(P.SOFT))
+    foot = [(x1 + f, 0), (x1 + f, top - drop), (x1, top), (x0, top), (x0 - f, top - drop), (x0 - f, 0)]
+    long = bd.extrude(bd.Plane.XZ * bd.make_face(bd.Polyline(*foot, close=True)), P.FAR, both=True)
+    y0 = P.LID_LEN[0] + (P.HOOD_TOP - P.LID_REAR) / (P.LID_FRONT - P.LID_REAR) * (P.LID_LEN[1] - P.LID_LEN[0])
+    return long & span(-P.FAR, P.FAR, y0 - P.HOOD_BACK, P.FAR, 0, P.FAR)
+
+
+def hood_room():
+    return tent(P.HOOD_X[0], P.HOOD_X[1] - P.WALL, P.HOOD_TOP - P.LID_T)
+
+
+def _loose():
+    """Servo and switch stand in posts of this robot's own: their room, as far as it lies behind the front wall."""
+    case, ear, _ = P.SERVO_BODY.at(P.SERVO_X, P.SERVO_Y, P.SERVO_Z).values()
+    s, x, y = P.SW_BODY, P.SW_X, P.SW_Y
+    switch = Box3((x + s.lo[0], y + s.lo[1], P.SW_SEAT), (x + s.hi[0], y + s.hi[1], P.SW_Z - s.lo[2]))
+    return ("servo", case.with_coord(Face(1, 1), P.FRONT_Y - P.WALL)), ("servo ear", ear), ("switch", switch)
+
+
+def _seat(name, y):
+    stop = Stop(-1, P.MOT.tab_gap / 2 - 2 * P.FIT, P.WALL, P.MOT.height / 2, P.FIT)
+    return MotorSeat(name, P.MOT, P.MOTOR_X, y, P.AXLE_Z, P.MOTOR_RIBS, P.RIB, P.FIT, stop=stop, slot_gap=P.FIT,
+                     grip=P.MOT.height / 2 + P.RUN, under=P.FIT / 2, way=0.0)
+
+
+SEAM = P.LID_REAR - P.LID_T             # the skin's highest inner face; `inside` has its slope
+CHASSIS = Chassis(
+    # `soften` rounds the loaded inside corners, so the plan leaves them square
+    Shell(PLAN, P.WALL, P.BELLY_Z, P.DECK_Z, SEAM, tuple(Post(x, y, P.BOSS_R) for x, y in P.LID_SCREWS), corner_r=0.0, notch_r=0.0),
+    Lid(PLAN, SEAM, P.LID_REAR),
+    motors=(_seat("front motor", P.AXLE), _seat("rear motor", -P.AXLE)),
+    bays=tuple(Rails(name, body, P.RIB, P.FENCE_UP, P.FIT, lap=P.FENCE_LEG) for name, body in (("battery", P.BATTERY_BOX), ("receiver", P.RECEIVER_BOX))),
+    presses=(Press("battery", P.BATTERY_BOX, P.RIB, 2 * P.BAR_HL, P.FIT),),
+    loose=_loose(),
+)
 
 
 def servo_seat():
@@ -68,7 +104,7 @@ def servo_seat():
     e0, e1 = P.EAR_X - P.SERVO_EAR_T / 2 - P.FIT, P.EAR_X + P.SERVO_EAR_T / 2 + P.FIT
     z0, top = P.BELLY_Z, P.SERVO_Z + P.SERVO_W / 4
     rear, front = (P.SERVO_Y + s * (P.SERVO_CASE / 2 + P.FIT) for s in (-1, 1))
-    y0 = P.SERVO_Y - P.SERVO_L / 2 - P.FIT
+    y0 = P.EAR_BACK - P.FIT
     out = span(e0 - 2, e0, y0, rear, z0, top) + span(e1, e1 + 2, y0, rear, z0, top)
     bed = P.SERVO_Z - P.SERVO_W / 2 - P.FIT / 2
     for y in (rear + P.STOP_W, front - 2 * P.STOP_W):
@@ -82,18 +118,6 @@ def well():
     top = P.FAR
     out = span(x0 - P.WALL, x0, P.WELL_Y0 - P.WALL, P.FRONT_Y - P.EPS, P.BELLY_Z, top)
     return out + span(x0 - P.WALL, x1, P.WELL_Y0 - P.WALL, P.WELL_Y0, P.BELLY_Z, top)
-
-
-def fence(x, y, lx, ly, h):
-    """Four corner posts round a box-shaped part standing on the floor."""
-    out, leg = bd.Part(), 2.4
-    hx, hy = lx / 2 + P.FIT, ly / 2 + P.FIT
-    for sx in (1, -1):
-        for sy in (1, -1):
-            cx, cy = x + sx * hx, y + sy * hy
-            out += span(cx, cx + sx * P.RIB, cy + sy * P.RIB, cy - sy * leg, P.BELLY_Z, P.DECK_Z + h)
-            out += span(cx + sx * P.RIB, cx - sx * leg, cy, cy + sy * P.RIB, P.BELLY_Z, P.DECK_Z + h)
-    return out
 
 
 def switch_block():
@@ -110,11 +134,16 @@ def switch_cut():
     return out
 
 
+FENCED = [b.grown(P.FIT + 2 * P.RIB) for b in (P.BATTERY_BOX, P.RECEIVER_BOX)]
+
+
 def loaded(p):
     """Inside corners worth rounding: near a screw, a motor cradle or the servo's posts, above the belly."""
     spots = P.LID_SCREWS + [(x, P.FRONT_Y) for x in P.SCOOP_SCREWS] + [(P.SW_X + s * P.SW_HOLE, P.SW_Y) for s in (1, -1)]
-    spots += [(s * P.BED_X[0], t * P.AXLE + u * P.MOTOR_W / 2) for s in (1, -1) for t in (1, -1) for u in (1, -1)]
+    spots += [(s * P.MOTOR_RIBS[1][0], t * P.AXLE + u * P.MOT.width / 2) for s in (1, -1) for t in (1, -1) for u in (1, -1)]
     spots += [(P.EAR_X, P.SERVO_Y - P.SERVO_CASE / 2)]
+    if any(all(lo < v < hi for lo, v, hi in zip(b.lo[:2], (p.X, p.Y), b.hi[:2])) for b in FENCED):
+        return False
     return p.Z > P.BELLY_Z + P.FIT and any(math.hypot(p.X - x, p.Y - y) < P.LOAD_R for x, y in spots)
 
 
@@ -124,40 +153,52 @@ def soft_pad(x, y, hx, hy, z0, z1):
     return bd.extrude(face, z0 - z1, taper=-(90 - P.SOFT))
 
 
-def tub():
-    """Green tub: floor, side and front walls, cradles, posts for the skin's screws."""
-    body = outline(0, P.BELLY_Z) - outline(P.WALL, P.DECK_Z)
-    body += both(motor_bed(P.AXLE) + motor_bed(-P.AXLE)) + well() + servo_seat() + switch_block()
-    for x, y in P.LID_SCREWS:
-        body += rod_z(P.BOSS_R, P.BELLY_Z, P.POST_Z, x, y)
-    hw, deep = P.SCOOP_BOSS
-    for x in P.SCOOP_SCREWS:
-        body += span(x - hw, x + hw, P.FRONT_Y - deep, P.FRONT_Y, P.BELLY_Z, P.SCOOP_SCREW_Z + hw)
-    x, y = P.LID_SCREWS[1]                                                  # this post and the block behind it are one
-    body += span(-P.BODY_HW, x + hw, y - hw, P.FRONT_Y, P.BELLY_Z, P.POST_Z)
-    body = body & outline(0)
+def inside():
+    """What the rear plate and the skin leave free for the parts."""
+    return (under_skin(P.LID_T) + hood_room()) & ahead_of_plate()
+
+
+def outside():
+    """The plain tub up to the skin, open at the rear where the plate closes it, with the blocks that back the scoop's ends."""
     (x0, y0), (x1, y1), z1 = P.EAR
-    body += both(plan([(x0 - P.EPS, y0 - P.EPS), (x1, y1), (x1, P.FRONT_Y), (x0 - P.EPS, P.FRONT_Y)], P.BELLY_Z, z1))
-    body = body & ahead_of_plate(-P.KEY) & under_skin(P.LID_T)
+    ear = plan([(x0 - P.EPS, y0 - P.EPS), (x1, y1), (x1, P.FRONT_Y), (x0 - P.EPS, P.FRONT_Y)], P.BELLY_Z, z1)
+    body = (outline(0, P.BELLY_Z) & under_skin(P.LID_T)) + both(ear)
+    return (body - (outline(P.WALL, P.DECK_Z) - ahead_of_plate())) & ahead_of_plate(-P.KEY)
+
+
+def screw_blocks():
+    """Blocks behind the front wall for the scoop's inserts; the left one is one with the skin's post there."""
+    hw, deep = P.SCOOP_BOSS
+    out = bd.Part()
+    for x in P.SCOOP_SCREWS:
+        out += span(x - hw, x + hw, P.FRONT_Y - deep, P.FRONT_Y, P.BELLY_Z, P.SCOOP_SCREW_Z + hw)
+    x, y = P.LID_SCREWS[1]
+    return (out + span(-P.BODY_HW, x + hw, y - hw, P.FRONT_Y, P.BELLY_Z, P.POST_Z)) & outline()
+
+
+def finished(body):
+    """Short screw posts under the skin's bosses, room for case, ear and arm in the front wall, then the loaded corners round."""
+    for x, y in P.LID_SCREWS:
+        body -= rod_z(P.BOSS_R + P.FIT, P.POST_Z, P.FAR, x, y)
     # the case and the front ear reach through the front wall, the arm swings down through it
     x0, x1 = P.SERVO_X - P.SERVO_H / 2 - P.FIT, P.SERVO_X + P.SERVO_H / 2 + P.GAP
     body -= span(x0, x1, P.FRONT_Y - 2 * P.WALL, P.FAR, P.SERVO_Z - P.SERVO_W / 2 - P.RUN, P.FAR)
     body -= span(P.SCOOP_NOTCH[0], P.SERVO_X, P.FRONT_Y - 2 * P.WALL, P.FAR, P.NOTCH_Z, P.FAR)
-    body = soften(body, P.FIL, somewhere(loaded))
-    body += fence(P.BAT_X, P.BAT_Y, P.BAT_L, P.BAT_W, 4.0) + fence(P.ESC_X, P.ESC_Y, P.ESC_L, P.ESC_W, 3.4)
-    body -= switch_cut()
+    return soften(body, P.FIL, somewhere(loaded))
+
+
+def tub():
+    """Green tub: floor, side and front walls, cradles, posts for the skin's screws."""
+    adds = [(well() + servo_seat()) & under_skin(P.LID_T), switch_block(), screw_blocks()]
+    cuts = [switch_cut()]
     for x, y in P.LID_SCREWS:
-        body -= rod_z(P.M2_CLEAR / 2, 0, P.FAR, x, y) + rod_z(P.HEAD_R, 0, P.POST_Z - P.POST_WEB, x, y)
+        cuts += [rod_z(P.M2_CLEAR / 2, 0, P.FAR, x, y), rod_z(P.HEAD_R, 0, P.POST_Z - P.POST_WEB, x, y)]
     for x in P.SCOOP_SCREWS:                                                # a bore from the front: turn the upright one
-        body -= bd.Pos(x, P.FRONT_Y, P.SCOOP_SCREW_Z) * bd.Rot(90, 0, 0) * bore(0, 0, 0, P.SCOOP_TIP)
+        cuts.append(bd.Pos(x, P.FRONT_Y, P.SCOOP_SCREW_Z) * bd.Rot(90, 0, 0) * bore(0, 0, 0, P.SCOOP_TIP))
     # room for the rounded corner inside the scoop's heel
     y1, z0, c = P.FRONT_Y, P.BELLY_Z, P.FIL + P.FIT
-    body -= side([(y1 - c, z0 - P.EPS), (y1 - c, z0), (y1, z0 + c), (y1 + P.EPS, z0 + c), (y1 + P.EPS, z0 - P.EPS)], -P.FAR, P.FAR)
-    slots = bd.Part()
-    for y in (P.AXLE, -P.AXLE):
-        r = P.SHAFT_SLOT
-        slots += rod_x(r, P.GEAR_X - P.EPS, P.FAR, y, P.AXLE_Z) + span(P.GEAR_X - P.EPS, P.FAR, y - r, y + r, P.AXLE_Z, P.FAR)
-    return one(body - both(slots))
+    cuts.append(side([(y1 - c, z0 - P.EPS), (y1 - c, z0), (y1, z0 + c), (y1 + P.EPS, z0 + c), (y1 + P.EPS, z0 - P.EPS)], -P.FAR, P.FAR))
+    return CHASSIS.tub(adds, cuts, outside(), inside(), finished)
 
 
 # ------------------------------------------------------------------------------------------------ white plastic
@@ -194,26 +235,18 @@ def scoop():
 # ------------------------------------------------------------------------------------------------ green skin
 def skin():
     """Green top skin: sloping sheet with a box over the servo, bosses for the screws from below, bars that press on the motors."""
-    (h0, h1), t = P.HOOD_X, P.LID_T
-    hood_y0 = P.LID_LEN[0] + (P.HOOD_TOP - P.LID_REAR) / (P.LID_FRONT - P.LID_REAR) * (P.LID_LEN[1] - P.LID_LEN[0])
+    t = P.LID_T
     solid = outline(0) & ahead_of_plate(P.FIT)
     sheet = solid & (under_skin() - under_skin(t))
-    f, drop = P.HOOD_FLARE, P.HOOD_FLARE * math.tan(math.radians(P.SOFT))
-
-    def tent(x0, x1, top):
-        """Box over the servo with sides that slope out."""
-        foot = [(x1 + f, 0), (x1 + f, top - drop), (x1, top), (x0, top), (x0 - f, top - drop), (x0 - f, 0)]
-        long = bd.extrude(bd.Plane.XZ * bd.make_face(bd.Polyline(*foot, close=True)), P.FAR, both=True)
-        return long & span(-P.FAR, P.FAR, hood_y0 - P.HOOD_BACK, P.FAR, 0, P.FAR)
-    hood = tent(h0, h1, P.HOOD_TOP) & span(-P.FAR, P.FAR, -P.FAR, P.HOOD_Y1, 0, P.FAR)
-    room = tent(h0, h1 - P.WALL, P.HOOD_TOP - t)
+    hood = tent(*P.HOOD_X, P.HOOD_TOP) & span(-P.FAR, P.FAR, -P.FAR, P.HOOD_Y1, 0, P.FAR)
+    room = hood_room()
     walls = (hood - room) - under_skin(t)
     body = sheet - room + walls
     # bosses
     for x, y in P.LID_SCREWS:
         body += rod_z(P.BOSS_R, P.POST_Z, P.FAR, x, y) & under_skin(t / 2) & outline(P.WALL + P.FIT * 2) & ahead_of_plate(P.FIT)
     # bars over the motors
-    bars = (P.MOTOR_X + P.BAR_IN, P.MOTOR_BACK + P.BAR_BACK)
+    bars = (P.MOTOR_X + P.BAR_IN, P.MOTOR_X + P.MOT.back + P.BAR_BACK)
     for x in bars:
         body += both(span(x - P.RIB / 2, x + P.RIB / 2, -P.AXLE - P.BAR_HL, P.BAR_HL - P.AXLE, P.MOTOR_TOP + P.FIT, P.FAR)) & under_skin(t / 2)
     body = one(body)
@@ -222,9 +255,9 @@ def skin():
     body = soften(body, P.FIL)
     for x in bars:
         body += both(soft_pad(x, P.AXLE, P.RIB, P.BAR_HL / 2, P.lid_top(P.AXLE) - t / 2, P.MOTOR_TOP + P.FIT))
-    for dx in (P.BAT_L / 4, -P.BAT_L / 4):
-        x = P.BAT_X + dx
-        body += span(x - P.RIB / 2, x + P.RIB / 2, P.BAT_Y - P.BAR_HL, P.BAT_Y + P.BAR_HL, P.BAT_Z + P.BAT_H / 2 + P.FIT, P.FAR) & under_skin(t / 2)
+    for press in CHASSIS.presses:
+        for rib in press.blocks(CHASSIS.lid_plate):
+            body += rib.solid() & under_skin(t / 2)
     for x, y in P.LID_SCREWS:
         body -= bore(x, y, P.POST_Z)
     return one(body)
