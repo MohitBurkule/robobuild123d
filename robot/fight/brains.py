@@ -69,7 +69,10 @@ class Brain:
         if reverse_ok and abs(err) > 2.2:  # backing in is quicker than turning round
             err = wrap(err + math.pi)
             speed = -speed
-        turn = max(-1.0, min(1.0, 2.0 * err))
+        # gain sized against the delay: a rate plant behind T seconds of delay is stable only for kp < ~1/(K T); K = largest spin rate seen
+        self._khat = min(25.0, max(6.0, getattr(self, "_khat", 10.0) * 0.9995, abs(sim.yaw_rate(self.me))))
+        kp = max(0.15, min(1.5, 0.8 / (self._khat * (T + 0.08))))
+        turn = max(-1.0, min(1.0, kp * err))
         fwd = speed * max(0.0, math.cos(err)) ** 2
         return vmax * (fwd - turn), vmax * (fwd + turn)
 
@@ -103,20 +106,51 @@ class Brain:
             l, r = self._steer(sim, op, 1.0)
         return {"drive": self._edge_guard(sim, t, (l, r))}
 
+    @staticmethod
+    def _drop(ar, x, y, t):
+        """True where a robot would fall: an open pit, or past the arena edge where the wall has a gap (walled edges hold it in)."""
+        if any(abs(x - cx) < hx and abs(y - cy) < hy for cx, cy, hx, hy, _ in ar.open_pits(t)):
+            return True
+        for e, spans in ar.gaps.items():
+            along, out = {"n": (x, y), "s": (x, -y), "e": (y, x), "w": (y, -x)}[e]
+            if out > ar.half and any(a0 < along < a1 for a0, a1 in spans):
+                return True
+        return False
+
     def _edge_guard(self, sim, t, cmd):
-        """If the edge of me I am driving towards would be off the platform, back off instead."""
+        """Speed governor at a drop. A robot keeps accelerating through its reaction delay (7+ m/s^2) and brakes at only ~5 m/s^2
+        (tyre limited), so it must not go faster than it can still stop from, counting both."""
         ar = getattr(sim, "arena", None)
         if ar is None:
             return cmd
         mp, mh, _ = sim.frame(self.me)
         lo, hi = sim.robots[self.me].bounds()
-        reach = 0.5 * float(max(hi[0] - lo[0], hi[1] - lo[1])) + 0.015
-        s = 1.0 if cmd[0] + cmd[1] >= 0 else -1.0
-        f = np.array([math.cos(mh), math.sin(mh)])
-        ahead = mp + s * reach * f
-        if not ar.on_platform(ahead, t):
-            v = 0.6 * sim.profiles[self.me].drive_max
-            return (-s * v, -s * v)
+        half = 0.5 * float(max(hi[0] - lo[0], hi[1] - lo[1]))
+        v = sim.vel_xy(self.me)
+        sp = float(np.hypot(v[0], v[1]))
+        T = getattr(sim, "reaction_s", {}).get(self.me, 0.15) + 0.05
+        AB, AA = 5.0, 7.0
+        hd = np.array([math.cos(mh), math.sin(mh)])
+        cmd_dir = 1.0 if cmd[0] + cmd[1] >= 0 else -1.0
+        dirs = ([v / sp] if sp > 0.15 else []) + [cmd_dir * hd]
+        D, direc = 1.5, dirs[0]
+        for dvec in dirs:
+            d = 0.02
+            while d < D:
+                if any(self._drop(ar, *(mp + dvec * d + side * half * 0.8 * np.array([-dvec[1], dvec[0]])), t) for side in (-1, 0, 1)):
+                    D, direc = d, dvec
+                    break
+                d += 0.02
+        if D >= 1.5:
+            return cmd
+        room = max(0.0, D - half - 0.02)
+        v_ok = max(0.0, AB * (-T + math.sqrt(T * T + 2 * room / AB))) - 0.5 * AA * T
+        vmax = sim.profiles[self.me].drive_max
+        toward = 1.0 if float(direc @ hd) >= 0 else -1.0
+        if sp > v_ok + 0.15:  # too fast to stop: brake against the motion
+            return (-toward * vmax, -toward * vmax)
+        if sp + AA * T > v_ok:  # would pick up too much speed during the delay: coast
+            return (0.0, 0.0)
         return cmd
 
 
