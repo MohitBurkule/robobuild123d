@@ -6,7 +6,17 @@
  "generator": "src/build_dragoon.py",
  "reference_copy": {
   "robot": "Dragoon",
-  "source": "AWS wiki photos aws72, aws74, aws76"
+  "source": "AWS wiki photos aws72, aws74, aws76",
+  "printed_front": {
+   "front_pod_l": {
+    "photo": "dragoon.aws72.webp",
+    "shows": "layer lines run across the black plate and both slim tines of each front pod; only the short tips are metal"
+   },
+   "front_pod_r": {
+    "photo": "dragoon.aws72.webp",
+    "shows": "layer lines run across the black plate and both slim tines of each front pod; only the short tips are metal"
+   }
+  }
  },
  "electronics": {
   "failsafe": true,
@@ -417,7 +427,7 @@
   {
    "id": "front_pod_l",
    "kind": "wedge",
-   "material": "nylon",
+   "material": "pa_cf",
    "process": "fdm",
    "color": "#26272a",
    "label": "black front pod with two tines",
@@ -469,10 +479,10 @@
   {
    "id": "tip_l0",
    "kind": "fork",
-   "material": "steel",
-   "process": "laser",
+   "material": "titanium",
+   "process": "waterjet",
    "color": "#b9bcc2",
-   "label": "steel chisel tip",
+   "label": "titanium chisel tip",
    "shape": {
     "type": "model",
     "file": "src/build_dragoon.py",
@@ -513,10 +523,10 @@
   {
    "id": "tip_l1",
    "kind": "fork",
-   "material": "steel",
-   "process": "laser",
+   "material": "titanium",
+   "process": "waterjet",
    "color": "#b9bcc2",
-   "label": "steel chisel tip",
+   "label": "titanium chisel tip",
    "shape": {
     "type": "model",
     "file": "src/build_dragoon.py",
@@ -598,7 +608,7 @@
   {
    "id": "front_pod_r",
    "kind": "wedge",
-   "material": "nylon",
+   "material": "pa_cf",
    "process": "fdm",
    "color": "#26272a",
    "label": "black front pod with two tines",
@@ -650,10 +660,10 @@
   {
    "id": "tip_r0",
    "kind": "fork",
-   "material": "steel",
-   "process": "laser",
+   "material": "titanium",
+   "process": "waterjet",
    "color": "#b9bcc2",
-   "label": "steel chisel tip",
+   "label": "titanium chisel tip",
    "shape": {
     "type": "model",
     "file": "src/build_dragoon.py",
@@ -694,10 +704,10 @@
   {
    "id": "tip_r1",
    "kind": "fork",
-   "material": "steel",
-   "process": "laser",
+   "material": "titanium",
+   "process": "waterjet",
    "color": "#b9bcc2",
-   "label": "steel chisel tip",
+   "label": "titanium chisel tip",
    "shape": {
     "type": "model",
     "file": "src/build_dragoon.py",

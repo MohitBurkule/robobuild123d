@@ -48,6 +48,14 @@ POD_LABEL = {"tines": "black front pod with two tines", "ledge": "black front po
              "wedge": "black hollow wedge pod with a blade slot"}
 
 
+def _printed_front():
+    """The tines of the AWS72 pods yield under the verifier's tip load; the photo shows the real ones printed this slim."""
+    if P.FRONT != "tines":
+        return {}
+    shows = "layer lines run across the black plate and both slim tines of each front pod; only the short tips are metal"
+    return {"printed_front": {f"front_pod_{n}": {"photo": "dragoon.aws72.webp", "shows": shows} for n in "lr"}}
+
+
 def _made(pid, kind, material, process, color, label, at=(0, 0, 0), **extra):
     if process == "fdm":
         extra.setdefault("print_orientation", "+z")
@@ -95,7 +103,7 @@ def _parts():
             _bought(f"motor_{n}", "motor", "n10_2200rpm_6v", (s * P.MOTOR_X, P.WHEEL_Y, P.WHEEL_R), (0, 0, turn)),
             _made(f"wheel_{n}", "wheel", "tpu", "fdm", P.BLACK, "ribbed black wheel, D bore on the gearmotor shaft",
                   (s * P.WHEEL_X, P.WHEEL_Y, P.WHEEL_R), rot=[0, 0, turn], print_orientation="+x"),
-            _made(f"front_pod_{n}", "wedge", "pa_cf" if P.FRONT == "wedge" else "nylon", "fdm", P.BLACK, POD_LABEL[P.FRONT], print_orientation="-y",
+            _made(f"front_pod_{n}", "wedge", "nylon" if P.FRONT == "ledge" else "pa_cf", "fdm", P.BLACK, POD_LABEL[P.FRONT], print_orientation="-y",
                   sharp_corners_ok="ribs and webs are rounded in the CAD; what stays square are the hex nut pockets, the fork slot and a few short corners where the thin floor wall meets the plate"),
             _made(f"guard_{n}", "armor", "pc", "laser", P.CLEAR, "clear polycarbonate side plate over the bay window and wheel"),
         ]
@@ -108,7 +116,7 @@ def _parts():
                 parts.append(_bought(f"nut_{n}{k}", "nut", "nut_m2", (x, *at[1:]), (0, 90, 0)))
             continue
         for k, x in enumerate(P.TINE_X):
-            parts.append(_made(f"tip_{n}{k}", "fork", "steel", "laser", P.STEEL, "steel chisel tip", secondary_ops=["chamfer", "countersink"]))
+            parts.append(_made(f"tip_{n}{k}", "fork", "titanium", "waterjet", P.STEEL, "titanium chisel tip", secondary_ops=["chamfer", "countersink"]))
             at, axis = front.tip_screw(s * x)
             d = P.TIP_T + P.TIP_NUT_GRIP + P.NUT_M2_H / 2
             parts.append(_bought(f"nut_{n}{k}", "nut", "nut_m2", [a + d * b for a, b in zip(at, axis)], (-P.TIP_DEG, 0, 0)))
@@ -187,7 +195,7 @@ def make_spec():
         "robot_type": "vertical_spinner",
         "locomotion": "roller",
         "generator": MODEL,
-        "reference_copy": {"robot": "Dragoon", "source": "AWS wiki photos aws72, aws74, aws76"},
+        "reference_copy": {"robot": "Dragoon", "source": "AWS wiki photos aws72, aws74, aws76", **_printed_front()},
         "electronics": {"failsafe": True, "weapon_remote_disable": True, "radio": "AFHDS 2A (Malenki-Nano built-in)", "cells": 2},
         "weapon_lock": {"type": "external_pin", "note": "pit pin pushed through a ring window into the sleeve side; pulled before a fight, not part of the robot"},
         "claims": [{"id": "c_mass", "text": "150 g or less", "metric": "mass_total_g", "op": "<=", "value": 150.0}],

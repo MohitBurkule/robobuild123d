@@ -1,5 +1,7 @@
 # Corsac: full rebuild description from reference photos
 
+> First reading of the photos, by eye. Where it differs from BUILD_NOTES.md (robot type, cage, face slope, sizes), the camera solve in BUILD_NOTES.md is right.
+
 Source photos (all three cut out onto white by the AWS wiki):
 - `robots/corsac/reference/corsac.aws72.webp`: AWS 72. **Front-right three-quarter**, camera about 35° above the floor and roughly 50° right of the nose. The fox-face front panel is on the image right; the **right side** (clear green-edged guard plate, right wheel, right "paw" with claws) is on the image left; the black top cage and a **brass wire** at the rear are at the top.
 - `robots/corsac/reference/corsac.aws74.webp`: AWS 74. **Front-left three-quarter**, camera about 25° above the floor, about 35° left of the nose. Shows the fox face almost frontally, the **sawtooth front wedge** below it, and the **left** side with its paw, wheel and green-edged guard plate.

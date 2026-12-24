@@ -18,9 +18,17 @@
   "step_up.aws65.webp": 45
  },
  "view_source": {
-  "step_up.aws72.webp": "user camera pick (azimuth 300, elevation 35); replaces the automatic label"
+  "step_up.aws72.webp": "camera solved over the wheels, plate and paddle (fit/solve.py): azimuth 292, elevation 33. Rear = white plate end; the paddle swings over the scoop at the other end"
  },
  "rear_ok": [
   "step_up.aws72.webp"
- ]
+ ],
+ "pose": {
+  "step_up.aws72.webp": {
+   "paddle": 61.3
+  }
+ },
+ "mask_thr": {
+  "step_up.aws72.webp": 8
+ }
 }

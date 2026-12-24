@@ -6,4 +6,4 @@ Source: AWS (Antweight World Series) fan wiki page `Unstoppable Force` (https://
 - `reference/unstoppable_force.aws71.webp` — wiki file `File:Unstoppable Force.aws71.jpg`
 - `reference/unstoppable_force.aws72.webp` — wiki file `File:Unstoppable Force.aws72.jpg`
 
-TODO for next agent: build `robots/unstoppable_force/` CAD to match these photos (see robots/revron, robots/expandabot for layout).
+The model, its two builds and the camera solve are described in `DESCRIPTION.md`.
