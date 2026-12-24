@@ -43,18 +43,22 @@ def parts():
         made("disc", "weapon", "disc", "steel", "laser", SILVER, secondary_ops=["countersink"], origin=(K.DISC_X, *axis), rotates_with="disc",
              weapon={"kind": "disc", "motor": "weapon_motor_stator", "cells": 2, "reduction": 1.0, "spin_axis": [1, 0, 0], "teeth": 2, "supported_both_ends": True},
              joint={"kind": "revolute", "axis": [1, 0, 0], "pivot": at(K.DISC_X, *axis), "min": 0, "max": 360, "default": 0}, label="2 mm disc, two teeth, two windows"),
-        cots("weapon_motor_stator", "weapon_motor", "repeat_2004_stator", (K.WM_X, *axis), (turn, 0, 0), rotates_with="fixed", scale_mass_g=8.1, mass_source=MOTOR_URL,
+        cots("weapon_motor_stator", "weapon_motor", "repeat_2004_stator", (K.WM_X, *axis), (turn + 120.0, 0, 0), ports={"phases": [-6.9, 0.3798, 16.3556]}, rotates_with="fixed", scale_mass_g=8.1, mass_source=MOTOR_URL,
              exposed=True, exposed_reason=open_air),
         cots("weapon_motor_can", "other", "repeat_2004_can", (0, 0, 0), (turn, 0, 0), role="rotor", drive="motor_is_hub", scale_mass_g=8.1, mass_source=MOTOR_URL,
              exposed=True, exposed_reason=open_air, **turning) | {"at": [round(K.WM_X - K.DISC_X, 4), 0, 0]},
         made("hub", "other", "hub", "aluminium", "turned", SILVER, label="collar between disc and bearing", **turning) | {"at": [0, 0, 0]},
         made("bearing", "bearing", "bearing", "steel", "cots", "#8d9096", stock="F683ZZ", designation="F683ZZ", origin=(K.BRG["x0"], *axis), rotates_with="fixed"),
-        cots("battery", "battery", "lipo_2s_180_turnabot", K.PACK_AT, retained="pocket", retained_reason="tub walls and a rib round it, a blade of the bolted lid on top"),
-        cots("rx", "esc", "bbb_malenki_nano", K.RX_AT, retained="pocket", retained_reason="lies on the floor under the pack, which presses it down"),
-        cots("wesc", "esc", "bbb_brushless_esc_20a", K.ESC_AT, retained="pocket", retained_reason="ribs on all four sides, a blade of the bolted lid on top"),
+        cots("battery", "battery", "lipo_2s_180_turnabot", K.PACK_AT, (0, 0, 180), retained="pocket", retained_reason="tub walls and a rib round it, a blade of the bolted lid on top"),
+        cots("rx", "esc", "bbb_malenki_nano", K.RX_AT, (0, 0, 90), retained="pocket", retained_reason="lies on the floor between wall, ribs and pod, the weapon ESC on a foam pad above it"),
+        cots("wesc", "esc", "bbb_brushless_esc_20a", K.ESC_AT, (0, 0, 90), retained="pocket", retained_reason="cage of ribs under the bolted lid, foam pad and receiver below"),
         cots("switch", "switch", "switch_bbb_ant_rvrn2", (*K.SWITCH_AT, K.DECK_Z - K.LID_T + .3 - 1.75), tool_free=True, marked=True, label="OFF/ON slide switch", off_dir=[-1, 0, 0], retained="screws"),
     ]
+    def insert(pid, x, y, z):
+        return cots(pid, "insert", "heatset_m2", (x, y, z), retained="press_fit")
+    out += [insert(f"ins_{n}_{i}", x, y, K.SEAT + K.INSERT_L / 2) for n, foot in (("arm", K.FOOT_L), ("carrier", K.FOOT_R)) for i, (x, y) in enumerate(foot["screws"])]
     for s, k in ((1, "r"), (-1, "l")):
+        out.append(insert(f"ins_rail_{k}", s * K.RAIL_SCREW[0], K.RAIL_SCREW[1], K.LUG_Z - K.INSERT_L / 2))
         rot = [0, 0, 0 if s > 0 else 180]
         out += [cots(f"drive_{k}", "motor", "bbb_n10_1000rpm", (s * K.MOTOR_X, K.WHEEL_Y, K.WHEEL_R), rot, retained="pocket",
                      retained_reason="printed cradle round it, a blade of the bolted lid on top"),
@@ -77,21 +81,21 @@ def fasteners():
     up, down = [0, 0, 1], [0, 0, -1]
     for s, k in ((1, "r"), (-1, "l")):
         for i, (x, y) in enumerate(K.LID_SCREWS):
-            f.append(screw(f"fs_lid_{k}{i}", "lid", (s * x, y, K.top_at(y)), down, ["lid"], "tub", "the lid drops on along z"))
+            f.append(screw(f"fs_lid_{k}{i}", "lid", (s * x, y, K.seat_at(y)), down, ["lid"], "tub", "the lid drops on along z"))
         for i, (y, z) in enumerate(K.SIDE_SCREWS):
             f.append(screw(f"fs_side_{k}{i}", "side", (s * K.panel_x(y), y, z), [-s, 0, 0], [f"guard_{k}"], "tub", "side screw of the guard, where the photo shows it"))
         x, y = K.RAIL_SCREW
-        f.append(screw(f"fs_rail_{k}", "rail", (s * x, y, K.slope(y) + .05), down, [f"guard_{k}"], "tub", "top screw of the rail, where the photo shows it"))
+        f.append(screw(f"fs_rail_{k}", "rail", (s * x, y, K.LUG_Z + K.RAIL_GRIP), down, [f"guard_{k}"], f"ins_rail_{k}", "top screw of the rail, where the photo shows it"))
         for i, y in enumerate(K.FORK_SCREWS):
             f.append(screw(f"fs_fork_{k}{i}", "fork", (s * K.FORK_X, y, K.BELLY + .9), up, ["tub"], f"fork_{k}", "from below, hidden as on the real robot"))
     for name, foot in (("arm", K.FOOT_L), ("carrier", K.FOOT_R)):
         for i, (x, y) in enumerate(foot["screws"]):
-            f.append(screw(f"fs_{name}_{i}", "foot", (x, y, K.BELLY + K.HEAD_K), up, ["tub"], name, "the upright stands on its foot; screws pull it down from below"))
+            f.append(screw(f"fs_{name}_{i}", "foot", (x, y, K.BELLY + K.HEAD_K), up, ["tub"], f"ins_{name}_{i}", "the upright stands on its foot; screws pull it down from below"))
     for i, (y, z) in enumerate(K.bolt_circle()):
         f.append(screw(f"fs_stator_{i}", "stator", (K.BASE_X - K.ARM_T, K.AXIS_Y + y, K.AXIS_Z + z), [1, 0, 0], ["arm"], "weapon_motor_stator", "the motor's own three taps on a 15 mm circle"))
-        f.append(screw(f"fs_disc_{i}", "disc", (K.DISC_X, K.AXIS_Y + y, K.AXIS_Z + z), [-1, 0, 0], ["disc"], "weapon_motor_can", "the bell's own three taps on a 15 mm circle", access_before=["carrier"]))
+        f.append(screw(f"fs_disc_{i}", "disc", (K.DISC_X, K.AXIS_Y + y, K.AXIS_Z + z), [-1, 0, 0], ["disc"], "weapon_motor_can", "the bell's own three taps on a 15 mm circle", access_before=["hub", "bearing", "carrier"]))
     for i, (x, y) in enumerate(K.BLOCK_SCREWS):
-        f.append(screw(f"fs_block_{i}", "block", (x, y, K.DECK_Z - K.LID_T), up, ["lid"], "block", "from under the lid before it goes on"))
+        f.append(screw(f"fs_block_{i}", "block", (x, y, K.DECK_Z - K.LID_T), up, ["lid"], "block", "from under the lid before it goes on", access_before=["battery", "rx", "tub"]))
     for i, s in enumerate((-1, 1)):
         f.append(screw(f"fs_switch_{i}", "switch", (K.SWITCH_AT[0] + s * K.SWITCH_PITCH / 2, K.SWITCH_AT[1], K.DECK_Z - K.LID_T + .8), down, ["switch"], "lid", "switch ears bolted on the lid"))
     return f
@@ -104,24 +108,24 @@ def con(a, b, method, reason, **kw):
 def connections():
     key = {"mechanical_key": True}
     c = [con("lid", "tub", "screw", "six M2 screws into posts of the tub, spread round the body and both pods"),
-         con("arm", "tub", "screw", "foot of the upright in a fitted pocket of the pod, four M2 screws from below"),
-         con("carrier", "tub", "screw", "foot of the upright in a fitted pocket of the pod, four M2 screws from below"),
+         con("arm", "tub", "interlock", "foot of the upright in a fitted pocket of the pod, four M2 screws from below into its inserts", **key),
+         con("carrier", "tub", "interlock", "foot of the upright in a fitted pocket of the pod, four M2 screws from below into its inserts", **key),
          con("block", "lid", "screw", "two M2 screws from under the lid"),
          con("weapon_motor_stator", "arm", "screw", "three M3 screws clamp the motor base on the upright"),
          con("disc", "weapon_motor_can", "screw", "three countersunk M3 screws clamp the disc on the bell face"),
-         con("hub", "disc", "screw", "collar on the motor shaft held against the disc by its grub screw and the bearing's inner ring"),
          con("hub", "weapon_motor_can", "press_fit", "collar pushed on the 3 mm motor shaft, grub screw locked with threadlock", interference_mm=0.05, **key),
          con("bearing", "carrier", "press_fit", "F683 pressed in from the disc side, its flange on the shoulder", interference_mm=0.05, **key),
          con("bearing", "weapon_motor_can", "shaft", "inner ring on the 3 mm motor shaft: the rotor's support beside the disc"),
          con("battery", "tub", "interlock", "pack lies between body walls and a printed rib", **key),
          con("battery", "lid", "interlock", "a blade under the bolted lid ends 0.1 mm above the pack", **key),
          con("rx", "tub", "interlock", "board lies on the floor between the body walls", **key),
-         con("rx", "battery", "interlock", "the pack lies on the board and keeps it on the floor", **key),
-         con("wesc", "tub", "interlock", "board lies on the floor between four ribs", **key),
-         con("wesc", "lid", "interlock", "a blade under the bolted lid ends just above the board", **key),
+         con("rx", "wesc", "tape", "0.2 mm double sided foam pad between the boards; the lid's cage presses the pair on the floor", **key),
+         con("wesc", "lid", "interlock", "cage of ribs under the bolted lid holds the board on four sides and from above", **key),
          con("switch", "lid", "screw", "two M2 screws through the switch's ears into bosses under the lid")]
+    c += [con(f"ins_{n}_{i}", n, "press_fit", "heat-set insert melted into the foot from below", interference_mm=0.1, **key) for n in ("arm", "carrier") for i in range(4)]
     for k in "rl":
-        c += [con(f"guard_{k}", "tub", "screw", "two side screws and one rail screw"),
+        c += [con(f"ins_rail_{k}", "tub", "press_fit", "heat-set insert melted into the lug from above", interference_mm=0.1, **key),
+              con(f"guard_{k}", "tub", "screw", "two side screws and one rail screw"),
               con(f"fork_{k}", "tub", "screw", "heel in a fitted slot of the pod, two M2 screws from below"),
               con(f"drive_{k}", "tub", "interlock", "gearmotor sits in a printed cradle, open only at the top", **key),
               con(f"drive_{k}", "lid", "interlock", "a blade under the bolted lid closes the cradle", **key),
@@ -130,7 +134,16 @@ def connections():
 
 
 def wires():
-    return []
+    def w(wid, a, b, kind, awg, via=(), **kw):
+        return {"id": wid, "from": a, "to": b, "kind": kind, "awg": awg, "slack_mm": 6.0, "via": [at(*v) for v in via], **kw}
+    over = K.PACK_AT[2] + K.PACK[2] / 2 + 1.8          # lane between pack and deck
+    return [w("w_bat_sw", "battery.jst_rcy", "switch.in", "power", 22, connector="2 mm bullet"),
+            w("w_sw_wesc", "switch.out", "wesc.bat", "power", 22),
+            w("w_sw_rx", "switch.out", "rx.bat", "power", 26),
+            w("w_rx_l", "rx.m2", "drive_l.terminals", "motor", 26, connector="2 mm bullet"),
+            w("w_rx_r", "rx.m1", "drive_r.terminals", "motor", 26, [(11.4, -20, 12), (3, -36, 13)], connector="2 mm bullet"),
+            w("w_rx_wesc", "rx.wpn", "wesc.rx", "signal", 30, [(27.4, -10, 7), (27.4, -27, 7)]),
+            w("w_wesc_wm", "wesc.motor", "weapon_motor_stator.phases", "motor", 22, [(11.6, -19, 11), (4, -23, over), (-13, -23, over), (-15.4, -18, 14.9), (-15.6, -9, 16.5)], connector="2 mm bullet")]
 
 
 def way_out(ids, reason, *moves):
