@@ -236,6 +236,7 @@ export class Sim {
       }
       if (rb.dead) { for (const k in rb.duty) rb.duty[k] = 0; continue; }
       for (const w of r.wheels) rb.duty[w.name] = Math.max(-1, Math.min(1, w.roll * (w.side > 0 ? c.l : c.r)));
+      rb.walkCmd = [Math.max(-1, Math.min(1, +c.l || 0)), Math.max(-1, Math.min(1, +c.r || 0))];
       if (r.weaponJoint && doc.weapon) { const mo = rb.motors[r.weaponGroup]; rb.duty[r.weaponGroup] = Math.max(-1, Math.min(1, Math.max(0, Math.min(1, +c.w || 0)) * doc.weapon.omega * mo.ke / rb.bat.ocv())); for (const x of r.extraW) rb.duty[x.group] = rb.duty[r.weaponGroup]; }  // throttle 0..1 of the declared rpm
       if (r.liftAct && rb.lifter) for (const la of r.liftActs) this.data.ctrl[this.act[la]] = c.w ? doc.lifter.up_rad : doc.lifter.down_rad;
     }
@@ -246,8 +247,24 @@ export class Sim {
       const rb = this.rob[i], r = this.R[i]; let itot = 0;
       for (const w of r.wheels) { const mo = rb.motors[w.name]; ctrl[this.act[w.act]] = mo.torque(rb.duty[w.name], rb.bat.v, qv[w.dof]); itot += Math.abs(rb.duty[w.name] * mo.i); mo.heat(dt); }
       if (r.weaponJoint) { const mo = rb.motors[r.weaponGroup]; ctrl[this.act[r.weaponAct]] = mo.torque(rb.duty[r.weaponGroup], rb.bat.v, qv[r.wdof]); itot += Math.abs(rb.duty[r.weaponGroup] * mo.i); mo.heat(dt); for (const x of r.extraW) { const m2 = rb.motors[x.group]; ctrl[this.act[x.act]] = m2.torque(rb.duty[x.group], rb.bat.v, qv[x.dof]); itot += Math.abs(rb.duty[x.group] * m2.i); m2.heat(dt); } }
+      if (this.isWalker(i) && !rb.dead) this._walk(i, rb);
       rb.bat.update(itot, dt);
     }
+  }
+  // Shufflers/walkers (Mutant, Relativity) have cam-and-foot drives that are not modelled body by body. Stand-in: each side's command sets a
+  // ground thrust and the pair sets a yaw rate, with the speed (0.35 m/s, shuffle scale) and the push (enough to beat the floor friction) of a shuffler,
+  // applied only while the robot is upright on the floor. Stride length x cam rpm sets the real figure; this keeps the same order.
+  isWalker(i) { const d = this.docs[i], w = this.R[i].wheels.length; return (d.locomotion === 'walker' || d.locomotion === 'shuffler') && w < 2; }
+  _walk(i, rb) {
+    const d = this.data, b = this.chId[i] * 6, q = this.quat(i), up = 1 - 2 * (q[1] * q[1] + q[2] * q[2]), p = this.pos(i);
+    const f = d.xfrc_applied; if (!f) return;
+    f[b] = f[b + 1] = f[b + 5] = 0;
+    const [l, r] = rb.walkCmd || [0, 0];
+    if (up < 0.6 || p[2] > 0.05) return;
+    const m = (this.docs[i].mass_g || 150) / 1000, h = this.yaw(i), c = Math.cos(h), s = Math.sin(h), v = this.vel(i), vf = v[0] * c + v[1] * s;
+    const [lo, hi] = this.docs[i].bounds, Iz = m * ((hi[0] - lo[0]) ** 2 + (hi[1] - lo[1]) ** 2) / 12, w = this.yawRate(i);
+    const vt = 0.35 * (l + r) / 2, F = Math.max(-1.6 * 9.81 * m, Math.min(1.6 * 9.81 * m, 60 * m * (vt - vf))), wt = 4 * (r - l) / 2, Tc = 2.5 * 9.81 * m * 0.04, T = Math.max(-Tc, Math.min(Tc, 400 * Iz * (wt - w)));
+    f[b] = F * c; f[b + 1] = F * s; f[b + 5] = T;
   }
   step(n = 1) {
     const mj = this.mj, m = this.model, d = this.data;
