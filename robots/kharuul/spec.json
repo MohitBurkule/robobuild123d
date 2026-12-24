@@ -1,0 +1,1493 @@
+{
+ "name": "Kharuul",
+ "profile": "aws2025",
+ "robot_type": "wedge",
+ "locomotion": "roller",
+ "generator": "src/build_kharuul.py",
+ "proven_design": {
+  "robot": "Kharuul",
+  "source": "AWS 67 competitor photo (reference/), AWS fandom wiki"
+ },
+ "reference_copy": {
+  "robot": "Kharuul",
+  "source": "AWS 67 competitor photo (reference/), AWS fandom wiki"
+ },
+ "parts": [
+  {
+   "id": "tray",
+   "kind": "structure",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#2b2f31",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "shape": {
+    "type": "model",
+    "file": "src/build_kharuul.py",
+    "params": {
+     "part": "tray"
+    }
+   },
+   "print_orientation": "+z",
+   "label": "Printed tray: motor saddles, battery and receiver pockets, ribbed nose"
+  },
+  {
+   "id": "lid",
+   "kind": "structure",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#2b2f31",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "shape": {
+    "type": "model",
+    "file": "src/build_kharuul.py",
+    "params": {
+     "part": "lid"
+    }
+   },
+   "print_orientation": "-z",
+   "label": "Printed lid under the shell; its ribs clamp motors, battery and receiver"
+  },
+  {
+   "id": "shell",
+   "kind": "structure",
+   "material": "cf_plate",
+   "process": "molded",
+   "color": "#1b2724",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "shape": {
+    "type": "model",
+    "file": "src/build_kharuul.py",
+    "params": {
+     "part": "shell"
+    }
+   },
+   "label": "Carbon twill shell, 1.5 mm, one laminate laid up over a mould"
+  },
+  {
+   "id": "plate",
+   "kind": "wedge",
+   "material": "titanium",
+   "process": "laser",
+   "color": "#8d8296",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "shape": {
+    "type": "model",
+    "file": "src/build_kharuul.py",
+    "params": {
+     "part": "plate"
+    }
+   },
+   "label": "0.8 mm titanium wedge plate"
+  },
+  {
+   "id": "lip",
+   "kind": "wedge",
+   "material": "polycarbonate",
+   "process": "laser",
+   "color": "#7fb596",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "shape": {
+    "type": "model",
+    "file": "src/build_kharuul.py",
+    "params": {
+     "part": "lip"
+    }
+   },
+   "label": "0.5 mm clear polycarbonate leading edge (tinted here: the green floor shows through it)"
+  },
+  {
+   "id": "sticker_blue",
+   "kind": "other",
+   "material": "tape",
+   "process": "laser",
+   "color": "#4c86c4",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "shape": {
+    "type": "model",
+    "file": "src/build_kharuul.py",
+    "params": {
+     "part": "sticker_blue"
+    }
+   },
+   "retained": "adhesive",
+   "label": "Team Siberian Warlords sticker, blue area"
+  },
+  {
+   "id": "sticker_gear",
+   "kind": "other",
+   "material": "tape",
+   "process": "laser",
+   "color": "#17191a",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "shape": {
+    "type": "model",
+    "file": "src/build_kharuul.py",
+    "params": {
+     "part": "sticker_gear"
+    }
+   },
+   "retained": "adhesive",
+   "label": "Team Siberian Warlords sticker, gear area"
+  },
+  {
+   "id": "sticker_dot",
+   "kind": "other",
+   "material": "tape",
+   "process": "laser",
+   "color": "#f0f0ee",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "shape": {
+    "type": "model",
+    "file": "src/build_kharuul.py",
+    "params": {
+     "part": "sticker_dot"
+    }
+   },
+   "retained": "adhesive",
+   "label": "Team Siberian Warlords sticker, dot area"
+  },
+  {
+   "id": "sticker_red",
+   "kind": "other",
+   "material": "tape",
+   "process": "laser",
+   "color": "#c8372d",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "shape": {
+    "type": "model",
+    "file": "src/build_kharuul.py",
+    "params": {
+     "part": "sticker_red"
+    }
+   },
+   "retained": "adhesive",
+   "label": "Team Siberian Warlords sticker, red area"
+  },
+  {
+   "id": "sticker_green",
+   "kind": "other",
+   "material": "tape",
+   "process": "laser",
+   "color": "#1f9a45",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "shape": {
+    "type": "model",
+    "file": "src/build_kharuul.py",
+    "params": {
+     "part": "sticker_green"
+    }
+   },
+   "retained": "adhesive",
+   "label": "Team Siberian Warlords sticker, green area"
+  },
+  {
+   "id": "hub_rr",
+   "kind": "other",
+   "material": "abs",
+   "process": "molded",
+   "color": "#17191a",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "shape": {
+    "type": "model",
+    "file": "src/build_kharuul.py",
+    "params": {
+     "part": "hub_r"
+    }
+   },
+   "label": "Black five-spoke hub (Pololu 32 x 7 mm wheel), D-bore on the motor shaft"
+  },
+  {
+   "id": "wheel_rr",
+   "kind": "wheel",
+   "material": "rubber",
+   "process": "molded",
+   "color": "#17191a",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "shape": {
+    "type": "model",
+    "file": "src/build_kharuul.py",
+    "params": {
+     "part": "tyre_r"
+    }
+   },
+   "tyre_of": "hub_rr",
+   "label": "Ribbed rubber tyre, 32 x 7 mm"
+  },
+  {
+   "id": "motor_rr",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    23.25,
+    -32.8,
+    16.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "exposed": true,
+   "exposed_reason": "only the 3 mm output shaft leaves the tray, and it sits inside the wheel hub"
+  },
+  {
+   "id": "hub_rl",
+   "kind": "other",
+   "material": "abs",
+   "process": "molded",
+   "color": "#17191a",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "shape": {
+    "type": "model",
+    "file": "src/build_kharuul.py",
+    "params": {
+     "part": "hub_r",
+     "mirror": true
+    }
+   },
+   "label": "Black five-spoke hub (Pololu 32 x 7 mm wheel), D-bore on the motor shaft"
+  },
+  {
+   "id": "wheel_rl",
+   "kind": "wheel",
+   "material": "rubber",
+   "process": "molded",
+   "color": "#17191a",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "shape": {
+    "type": "model",
+    "file": "src/build_kharuul.py",
+    "params": {
+     "part": "tyre_r",
+     "mirror": true
+    }
+   },
+   "tyre_of": "hub_rl",
+   "label": "Ribbed rubber tyre, 32 x 7 mm"
+  },
+  {
+   "id": "motor_rl",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    -23.25,
+    -32.8,
+    16.0
+   ],
+   "rot": [
+    0,
+    0,
+    180
+   ],
+   "exposed": true,
+   "exposed_reason": "only the 3 mm output shaft leaves the tray, and it sits inside the wheel hub"
+  },
+  {
+   "id": "hub_fr",
+   "kind": "other",
+   "material": "abs",
+   "process": "molded",
+   "color": "#17191a",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "shape": {
+    "type": "model",
+    "file": "src/build_kharuul.py",
+    "params": {
+     "part": "hub_f"
+    }
+   },
+   "label": "Black five-spoke hub (Pololu 32 x 7 mm wheel), D-bore on the motor shaft"
+  },
+  {
+   "id": "wheel_fr",
+   "kind": "wheel",
+   "material": "rubber",
+   "process": "molded",
+   "color": "#17191a",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "shape": {
+    "type": "model",
+    "file": "src/build_kharuul.py",
+    "params": {
+     "part": "tyre_f"
+    }
+   },
+   "tyre_of": "hub_fr",
+   "label": "Ribbed rubber tyre, 32 x 7 mm"
+  },
+  {
+   "id": "motor_fr",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    23.25,
+    32.8,
+    16.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "exposed": true,
+   "exposed_reason": "only the 3 mm output shaft leaves the tray, and it sits inside the wheel hub"
+  },
+  {
+   "id": "hub_fl",
+   "kind": "other",
+   "material": "abs",
+   "process": "molded",
+   "color": "#17191a",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "shape": {
+    "type": "model",
+    "file": "src/build_kharuul.py",
+    "params": {
+     "part": "hub_f",
+     "mirror": true
+    }
+   },
+   "label": "Black five-spoke hub (Pololu 32 x 7 mm wheel), D-bore on the motor shaft"
+  },
+  {
+   "id": "wheel_fl",
+   "kind": "wheel",
+   "material": "rubber",
+   "process": "molded",
+   "color": "#17191a",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "shape": {
+    "type": "model",
+    "file": "src/build_kharuul.py",
+    "params": {
+     "part": "tyre_f",
+     "mirror": true
+    }
+   },
+   "tyre_of": "hub_fl",
+   "label": "Ribbed rubber tyre, 32 x 7 mm"
+  },
+  {
+   "id": "motor_fl",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    -23.25,
+    32.8,
+    16.0
+   ],
+   "rot": [
+    0,
+    0,
+    180
+   ],
+   "exposed": true,
+   "exposed_reason": "only the 3 mm output shaft leaves the tray, and it sits inside the wheel hub"
+  },
+  {
+   "id": "battery",
+   "kind": "battery",
+   "catalog": "lipo_2s_180",
+   "at": [
+    0,
+    -11.0,
+    10.35
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "retained": "pocket",
+   "retained_reason": "rails on four sides, tray floor below, two lid ribs above [expires 2027-12-31]"
+  },
+  {
+   "id": "esc",
+   "kind": "esc",
+   "catalog": "bbb_malenki_nano",
+   "at": [
+    0,
+    9.1,
+    6.6
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "retained": "pocket",
+   "retained_reason": "rails on four sides, tray floor below, two lid ribs above [expires 2027-12-31]"
+  },
+  {
+   "id": "switch",
+   "kind": "switch",
+   "catalog": "switch_bbb_ant_rvrn2",
+   "at": [
+    0,
+    -39.1,
+    13.0
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "tool_free": true,
+   "marked": true,
+   "label": "POWER ON/OFF",
+   "off_dir": [
+    0,
+    -1,
+    0
+   ]
+  },
+  {
+   "id": "ins_lid_0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -31.9,
+    -21.4,
+    19.6
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "parent": "tray"
+  },
+  {
+   "id": "ins_lid_1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -31.9,
+    21.4,
+    19.6
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "parent": "tray"
+  },
+  {
+   "id": "ins_lid_2",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    31.9,
+    -21.4,
+    19.6
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "parent": "tray"
+  },
+  {
+   "id": "ins_lid_3",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    31.9,
+    21.4,
+    19.6
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "parent": "tray"
+  },
+  {
+   "id": "ins_top_0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -32.0,
+    4.0,
+    29.7
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "parent": "tray"
+  },
+  {
+   "id": "ins_top_1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    32.0,
+    4.0,
+    29.7
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "parent": "tray"
+  },
+  {
+   "id": "ins_plate_0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    41.0,
+    67.5886,
+    16.2872
+   ],
+   "rot": [
+    -34.95,
+    0,
+    0
+   ],
+   "parent": "tray"
+  },
+  {
+   "id": "ins_plate_1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -35.0,
+    64.4739,
+    18.4641
+   ],
+   "rot": [
+    -34.95,
+    0,
+    0
+   ],
+   "parent": "tray"
+  }
+ ],
+ "fasteners": [
+  {
+   "id": "f_lid_0",
+   "designation": "M2x6",
+   "at": [
+    -31.9,
+    -21.4,
+    22.4
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid"
+   ],
+   "threads_into": "ins_lid_0",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.3,
+    "insert_d": 3.2,
+    "insert_len": 4.0,
+    "insert_depth": 4.3
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "access_before": [
+    "shell",
+    "sticker_blue",
+    "sticker_gear",
+    "sticker_dot",
+    "sticker_red",
+    "sticker_green"
+   ]
+  },
+  {
+   "id": "f_lid_1",
+   "designation": "M2x6",
+   "at": [
+    -31.9,
+    21.4,
+    22.4
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid"
+   ],
+   "threads_into": "ins_lid_1",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.3,
+    "insert_d": 3.2,
+    "insert_len": 4.0,
+    "insert_depth": 4.3
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "access_before": [
+    "shell",
+    "sticker_blue",
+    "sticker_gear",
+    "sticker_dot",
+    "sticker_red",
+    "sticker_green"
+   ]
+  },
+  {
+   "id": "f_lid_2",
+   "designation": "M2x6",
+   "at": [
+    31.9,
+    -21.4,
+    22.4
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid"
+   ],
+   "threads_into": "ins_lid_2",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.3,
+    "insert_d": 3.2,
+    "insert_len": 4.0,
+    "insert_depth": 4.3
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "access_before": [
+    "shell",
+    "sticker_blue",
+    "sticker_gear",
+    "sticker_dot",
+    "sticker_red",
+    "sticker_green"
+   ]
+  },
+  {
+   "id": "f_lid_3",
+   "designation": "M2x6",
+   "at": [
+    31.9,
+    21.4,
+    22.4
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid"
+   ],
+   "threads_into": "ins_lid_3",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.3,
+    "insert_d": 3.2,
+    "insert_len": 4.0,
+    "insert_depth": 4.3
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "access_before": [
+    "shell",
+    "sticker_blue",
+    "sticker_gear",
+    "sticker_dot",
+    "sticker_red",
+    "sticker_green"
+   ]
+  },
+  {
+   "id": "f_top_0",
+   "designation": "M2x6",
+   "at": [
+    -32.0,
+    4.0,
+    32.7
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "shell"
+   ],
+   "threads_into": "ins_top_0",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.5,
+    "insert_d": 3.2,
+    "insert_len": 4.0,
+    "insert_depth": 4.3
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "reason": "clamps the flat deck square onto its two posts; the sloped front face has its own two plate screws normal to it"
+  },
+  {
+   "id": "f_top_1",
+   "designation": "M2x6",
+   "at": [
+    32.0,
+    4.0,
+    32.7
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "shell"
+   ],
+   "threads_into": "ins_top_1",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.5,
+    "insert_d": 3.2,
+    "insert_len": 4.0,
+    "insert_depth": 4.3
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "reason": "clamps the flat deck square onto its two posts; the sloped front face has its own two plate screws normal to it"
+  },
+  {
+   "id": "f_plate_0",
+   "designation": "M2x8",
+   "at": [
+    41.0,
+    70.0519,
+    19.8117
+   ],
+   "dir": [
+    -0.0,
+    -0.572861,
+    -0.819652
+   ],
+   "through": [
+    "plate",
+    "lip",
+    "shell"
+   ],
+   "threads_into": "ins_plate_0",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 2.8,
+    "insert_d": 3.2,
+    "insert_len": 4.0,
+    "insert_depth": 4.3
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "f_plate_1",
+   "designation": "M2x8",
+   "at": [
+    -35.0,
+    66.9372,
+    21.9886
+   ],
+   "dir": [
+    -0.0,
+    -0.572861,
+    -0.819652
+   ],
+   "through": [
+    "plate",
+    "lip",
+    "shell"
+   ],
+   "threads_into": "ins_plate_1",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 2.8,
+    "insert_d": 3.2,
+    "insert_len": 4.0,
+    "insert_depth": 4.3
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "f_switch_0",
+   "designation": "M2x6",
+   "at": [
+    -7.5,
+    -41.35,
+    13.0
+   ],
+   "dir": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "through": [
+    "switch"
+   ],
+   "threads_into": "tray",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 0.5,
+    "tap_d": 1.6,
+    "thread_depth": 6.0
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "reason": "self-taps across the layers into the rear wall boss; the switch stays in for the robot's life"
+  },
+  {
+   "id": "f_switch_1",
+   "designation": "M2x6",
+   "at": [
+    7.5,
+    -41.35,
+    13.0
+   ],
+   "dir": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "through": [
+    "switch"
+   ],
+   "threads_into": "tray",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 0.5,
+    "tap_d": 1.6,
+    "thread_depth": 6.0
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "reason": "self-taps across the layers into the rear wall boss; the switch stays in for the robot's life"
+  }
+ ],
+ "wires": [
+  {
+   "id": "w_bat_sw",
+   "from": "battery.xt30",
+   "to": "switch.in",
+   "kind": "power",
+   "awg": 22,
+   "slack_mm": 10
+  },
+  {
+   "id": "w_sw_esc",
+   "from": "switch.out",
+   "to": "esc.bat",
+   "kind": "power",
+   "awg": 22,
+   "slack_mm": 10
+  },
+  {
+   "id": "w_rl",
+   "from": "esc.m1",
+   "to": "motor_rl.terminals",
+   "kind": "motor",
+   "awg": 26,
+   "slack_mm": 10
+  },
+  {
+   "id": "w_fl",
+   "from": "esc.m1",
+   "to": "motor_fl.terminals",
+   "kind": "motor",
+   "awg": 26,
+   "slack_mm": 10
+  },
+  {
+   "id": "w_rr",
+   "from": "esc.m2",
+   "to": "motor_rr.terminals",
+   "kind": "motor",
+   "awg": 26,
+   "slack_mm": 10
+  },
+  {
+   "id": "w_fr",
+   "from": "esc.m2",
+   "to": "motor_fr.terminals",
+   "kind": "motor",
+   "awg": 26,
+   "slack_mm": 10
+  }
+ ],
+ "connections": [
+  {
+   "a": "switch",
+   "b": "tray",
+   "method": "screw",
+   "reason": "two M2 screws through the ear holes into bosses on the rear wall"
+  },
+  {
+   "a": "battery",
+   "b": "tray",
+   "method": "interlock",
+   "reason": "pack boxed by floor rails on four sides and held down by two lid ribs"
+  },
+  {
+   "a": "esc",
+   "b": "tray",
+   "method": "interlock",
+   "reason": "2.3 g board boxed by floor rails on four sides and held down by two lid ribs"
+  },
+  {
+   "a": "sticker_blue",
+   "b": "shell",
+   "method": "tape",
+   "reason": "adhesive vinyl on the carbon deck; decoration, carries no load"
+  },
+  {
+   "a": "sticker_gear",
+   "b": "shell",
+   "method": "tape",
+   "reason": "adhesive vinyl on the carbon deck; decoration, carries no load"
+  },
+  {
+   "a": "sticker_dot",
+   "b": "shell",
+   "method": "tape",
+   "reason": "adhesive vinyl on the carbon deck; decoration, carries no load"
+  },
+  {
+   "a": "sticker_red",
+   "b": "shell",
+   "method": "tape",
+   "reason": "adhesive vinyl on the carbon deck; decoration, carries no load"
+  },
+  {
+   "a": "sticker_green",
+   "b": "shell",
+   "method": "tape",
+   "reason": "adhesive vinyl on the carbon deck; decoration, carries no load"
+  },
+  {
+   "a": "motor_rr",
+   "b": "tray",
+   "method": "interlock",
+   "reason": "gearmotor sits in two printed saddles, clamped down and pushed outboard by the lid rib"
+  },
+  {
+   "a": "hub_rr",
+   "b": "motor_rr",
+   "method": "press_fit",
+   "reason": "D-bore pressed on the 3 mm D-shaft; the flat carries drive torque",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "wheel_rr",
+   "b": "hub_rr",
+   "method": "press_fit",
+   "reason": "rubber tyre stretched over the hub rim; the squeeze carries drive torque",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "motor_rl",
+   "b": "tray",
+   "method": "interlock",
+   "reason": "gearmotor sits in two printed saddles, clamped down and pushed outboard by the lid rib"
+  },
+  {
+   "a": "hub_rl",
+   "b": "motor_rl",
+   "method": "press_fit",
+   "reason": "D-bore pressed on the 3 mm D-shaft; the flat carries drive torque",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "wheel_rl",
+   "b": "hub_rl",
+   "method": "press_fit",
+   "reason": "rubber tyre stretched over the hub rim; the squeeze carries drive torque",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "motor_fr",
+   "b": "tray",
+   "method": "interlock",
+   "reason": "gearmotor sits in two printed saddles, clamped down and pushed outboard by the lid rib"
+  },
+  {
+   "a": "hub_fr",
+   "b": "motor_fr",
+   "method": "press_fit",
+   "reason": "D-bore pressed on the 3 mm D-shaft; the flat carries drive torque",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "wheel_fr",
+   "b": "hub_fr",
+   "method": "press_fit",
+   "reason": "rubber tyre stretched over the hub rim; the squeeze carries drive torque",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "motor_fl",
+   "b": "tray",
+   "method": "interlock",
+   "reason": "gearmotor sits in two printed saddles, clamped down and pushed outboard by the lid rib"
+  },
+  {
+   "a": "hub_fl",
+   "b": "motor_fl",
+   "method": "press_fit",
+   "reason": "D-bore pressed on the 3 mm D-shaft; the flat carries drive torque",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "wheel_fl",
+   "b": "hub_fl",
+   "method": "press_fit",
+   "reason": "rubber tyre stretched over the hub rim; the squeeze carries drive torque",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "lid",
+   "b": "ins_lid_0",
+   "method": "screw",
+   "reason": "M2 screw clamps it to the tray; rib tops and walls take the side load"
+  },
+  {
+   "a": "ins_lid_0",
+   "b": "tray",
+   "method": "press_fit",
+   "reason": "brass insert melted into its printed boss, takes the screw tension",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "lid",
+   "b": "ins_lid_1",
+   "method": "screw",
+   "reason": "M2 screw clamps it to the tray; rib tops and walls take the side load"
+  },
+  {
+   "a": "ins_lid_1",
+   "b": "tray",
+   "method": "press_fit",
+   "reason": "brass insert melted into its printed boss, takes the screw tension",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "lid",
+   "b": "ins_lid_2",
+   "method": "screw",
+   "reason": "M2 screw clamps it to the tray; rib tops and walls take the side load"
+  },
+  {
+   "a": "ins_lid_2",
+   "b": "tray",
+   "method": "press_fit",
+   "reason": "brass insert melted into its printed boss, takes the screw tension",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "lid",
+   "b": "ins_lid_3",
+   "method": "screw",
+   "reason": "M2 screw clamps it to the tray; rib tops and walls take the side load"
+  },
+  {
+   "a": "ins_lid_3",
+   "b": "tray",
+   "method": "press_fit",
+   "reason": "brass insert melted into its printed boss, takes the screw tension",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "shell",
+   "b": "ins_top_0",
+   "method": "screw",
+   "reason": "M2 screw clamps it to the tray; rib tops and walls take the side load"
+  },
+  {
+   "a": "ins_top_0",
+   "b": "tray",
+   "method": "press_fit",
+   "reason": "brass insert melted into its printed boss, takes the screw tension",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "shell",
+   "b": "ins_top_1",
+   "method": "screw",
+   "reason": "M2 screw clamps it to the tray; rib tops and walls take the side load"
+  },
+  {
+   "a": "ins_top_1",
+   "b": "tray",
+   "method": "press_fit",
+   "reason": "brass insert melted into its printed boss, takes the screw tension",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "plate",
+   "b": "ins_plate_0",
+   "method": "screw",
+   "reason": "M2 screw clamps it to the tray; rib tops and walls take the side load"
+  },
+  {
+   "a": "lip",
+   "b": "ins_plate_0",
+   "method": "screw",
+   "reason": "M2 screw clamps it to the tray; rib tops and walls take the side load"
+  },
+  {
+   "a": "shell",
+   "b": "ins_plate_0",
+   "method": "screw",
+   "reason": "M2 screw clamps it to the tray; rib tops and walls take the side load"
+  },
+  {
+   "a": "ins_plate_0",
+   "b": "tray",
+   "method": "press_fit",
+   "reason": "brass insert melted into its printed boss, takes the screw tension",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "plate",
+   "b": "ins_plate_1",
+   "method": "screw",
+   "reason": "M2 screw clamps it to the tray; rib tops and walls take the side load"
+  },
+  {
+   "a": "lip",
+   "b": "ins_plate_1",
+   "method": "screw",
+   "reason": "M2 screw clamps it to the tray; rib tops and walls take the side load"
+  },
+  {
+   "a": "shell",
+   "b": "ins_plate_1",
+   "method": "screw",
+   "reason": "M2 screw clamps it to the tray; rib tops and walls take the side load"
+  },
+  {
+   "a": "ins_plate_1",
+   "b": "tray",
+   "method": "press_fit",
+   "reason": "brass insert melted into its printed boss, takes the screw tension",
+   "interference_mm": 0.1
+  }
+ ],
+ "electronics": {
+  "failsafe": true,
+  "weapon_remote_disable": true,
+  "radio": "2.4 GHz AFHDS 2A",
+  "cells": 2
+ },
+ "claims": [
+  {
+   "id": "c_mass",
+   "text": "150 g or less",
+   "metric": "mass_total_g",
+   "op": "<=",
+   "value": 150.0
+  },
+  {
+   "id": "c_foot",
+   "text": "Fits the 150 mm square",
+   "metric": "footprint_mm",
+   "op": "<=",
+   "value": 150.0
+  }
+ ],
+ "reference": [
+  {
+   "image": "reference/kharuul.aws67.webp",
+   "mask": "reference/kharuul.aws67_mask.png",
+   "view": "iso",
+   "approximate": true
+  }
+ ]
+}
