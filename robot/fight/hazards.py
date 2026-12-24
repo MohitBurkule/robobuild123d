@@ -17,10 +17,13 @@ from collections import deque
 import mujoco
 import numpy as np
 
+from .arena import geom_part
+
 DEFAULTS = {"tyre_cut_N": 250.0, "tyre_destroy": 1.0, "switch_N": 60.0, "switch_mm": 8.0, "wire_N": 200.0,
             "wire_mm": 6.0, "debris_clear_mm": 5.0, "jam_s": 0.3, "reaction_s": 0.15, "steer_noise": 0.03}
 POWER_KINDS = ("battery", "switch", "esc", "receiver", "bec")
 DEBRIS_BIT = 1 << 15
+TYRE_DT = 2.5e-4  # s: a 1000 N contact held this long destroys a tyre
 
 
 def params(prof):
@@ -38,13 +41,16 @@ class Hazards:
         # geom id -> (robot, group, part)
         self.owner = {}
         for r, model in sim.robots.items():
-            pre = r + "/"
-            for g in model.groups:
-                for p in g.parts:
-                    for gi in range(m.ngeom):
-                        nm = m.geom(gi).name
-                        if nm.startswith(pre + p.id + "_g") or nm.startswith(pre + p.id + "_s") or nm.startswith(pre + p.id + "_c"):
-                            self.owner[gi] = (r, g.name, p.id)
+            group = {p.id: g.name for g in model.groups for p in g.parts}
+            for gi in range(m.ngeom):
+                own = geom_part(m.geom(gi).name, r, group)
+                if own is not None:
+                    self.owner[gi] = (r, group[own[0]], own[0])
+        self.weapon_groups = {r: {g.name for g in model.weapons} for r, model in sim.robots.items()}
+        # motor part -> the spinner group it turns: a cut lead stops that weapon, not its twin
+        self.spun_by = {r: {p.weapon.motor: g.name for g in sim.robots[r].weapons for q in g.parts for p in [s.part(q.id)]
+                            if p is not None and p.weapon is not None and p.weapon.motor}
+                        for r, s in specs.items() if r in sim.robots and s is not None}
         self.kind = {r: {p.id: p.kind for g in sim.robots[r].groups for p in g.parts} for r in sim.robots}
         self.com = {r: {p.id: p.com for g in sim.robots[r].groups for p in g.parts} for r in sim.robots}
         self.switch = {r: [pid for pid, k in self.kind[r].items() if k == "switch"] for r in sim.robots}
@@ -159,10 +165,10 @@ class Hazards:
                 pr = self.p[r]
                 kind = self.kind[r].get(me[2], "")
                 okind = self.kind[other[0]].get(other[2], "")
-                weapon_hit = other[1] == "weapon" or okind == "weapon"
+                weapon_hit = other[1] in self.weapon_groups[other[0]] or okind == "weapon"
                 if kind in ("wheel", "tyre") and weapon_hit and fn > pr["tyre_cut_N"]:
                     key = (r, me[1])
-                    self.tyre[key] = self.tyre.get(key, 0.0) + fn / 1000.0
+                    self.tyre[key] = self.tyre.get(key, 0.0) + fn / 1000.0 * dt / TYRE_DT  # force x time: the same cut at any step
                     self._set_grip(r, me[1])
                     sim.events.append((t, "tyre", r, me[1], round(self.tyre[key], 2)))
                 pos = self._local(r, c.pos)
@@ -178,7 +184,7 @@ class Hazards:
                             self.cut[r].add(w["id"])
                             eff = self._wire_effect(r, w)
                             sim.events.append((t, "wire_cut", r, w["id"], eff))
-                            self._apply_wire(r, eff, t)
+                            self._apply_wire(r, eff, t, w["ends"])
         # jams: commanded but stalled while debris touches it
         for r, pl in sim.plant.items():
             for gname, mot in pl["motors"].items():
@@ -214,13 +220,14 @@ class Hazards:
         self.dead[r] = why
         self.sim.events.append((t, "dead", r, why, 0))
 
-    def _apply_wire(self, r, eff, t):
+    def _apply_wire(self, r, eff, t, ends=()):
         pl = self.sim.plant.get(r)
         if eff == "all":
             self._kill(r, t, "power wire cut")
         elif pl and eff == "weapon":
+            named = {g for m, g in self.spun_by.get(r, {}).items() if m in ends}
             for g, mot in pl["motors"].items():
-                if g == "weapon":
+                if g in (named or self.weapon_groups[r]):
                     mot.dead = True
         elif pl and eff and eff.startswith("side:"):
             side = eff[-1]
