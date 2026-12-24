@@ -185,7 +185,7 @@ def _key(mid, r):
 
 
 # ---------------------------------------------------------------------------- solids
-def soften(part, r, pick=None, *, upright=UPRIGHT_R, refind=False, passes=1, shrink=0.0, retry=(), longest_first=False,
+def soften(part, r, pick=None, *, upright=UPRIGHT_R, refind=False, passes=1, shrink=0.0, retry=(), order="last",
            min_turn=MIN_TURN, reach=SAME, checks=(closed_mesh(),)):
     """Fillet every picked inside corner of the largest solid, chain by chain; what cannot take the radius stays sharp.
 
@@ -193,7 +193,7 @@ def soften(part, r, pick=None, *, upright=UPRIGHT_R, refind=False, passes=1, shr
     refind         look up the other corners again once the upright ones are round (they got shorter)
     passes         repeat, for corners a neighbour's fillet has moved; each pass `shrink` (a share of r) smaller
     retry          factors on the radius tried at the end of a pass on single edges that refused
-    longest_first  longest chain first, instead of the last one found
+    order          of the chains: "last" found first, "first" found first, or "longest" first
     """
     solid = max(part.solids(), key=lambda s: s.volume)
     if not ROUND:
@@ -211,9 +211,14 @@ def soften(part, r, pick=None, *, upright=UPRIGHT_R, refind=False, passes=1, shr
             for kind, factor in stage:
                 radius = r * factor * (1 - k * shrink)
                 found = chains([e for e in corners if kind(e) and _key(e @ 0.5, radius) not in known])
-                found = sorted(found, key=len, reverse=True) if longest_first else found[::-1]
+                if order == "longest":
+                    found.sort(key=len, reverse=True)
+                elif order == "last":
+                    found.reverse()
+                else:
+                    found = [mids[::-1] for mids in found]
                 groups += [(mids, radius) for mids in found]
-            solid, done, refused = _halving(solid, groups, not longest_first, **how)
+            solid, done, refused = _halving(solid, groups, order == "last", **how)
             made += done
             for mid, radius in reversed(refused):
                 again = (fillet_at(solid, [mid], radius * f, **how) for f in retry)
@@ -229,13 +234,13 @@ def soften(part, r, pick=None, *, upright=UPRIGHT_R, refind=False, passes=1, shr
 
 def soften_chains(solid, r, pick=None, **options):
     """soften() without a pass of its own for the upright corners: every chain in turn, the longest first."""
-    options = {"checks": (), **options}
-    return soften(solid, r, pick, upright=None, longest_first=True, **options)
+    options = {"order": "longest", "checks": (), **options}
+    return soften(solid, r, pick, upright=None, **options)
 
 
 def soften_strict(solid, r, pick=None):
     """soften_chains() that keeps the verifier's mesh closed and looks three times; single edges are also tried rounder."""
-    return _one(soften_chains(solid, r, pick, passes=3, retry=(1.07, 1.2), min_turn=NOTCH_TURN, reach=r,
+    return _one(soften_chains(solid, r, pick, order="first", passes=3, retry=(1.07, 1.2), min_turn=NOTCH_TURN, reach=r,
                               checks=(closed_mesh(*MESH),)))
 
 

@@ -9,7 +9,7 @@ from robot.cad.rounding import at_mid
 
 from . import params as P
 
-soften = partial(rounding.soften, upright=1.0, refind=True, longest_first=True, checks=(rounding.fills,))
+soften = partial(rounding.soften, upright=1.0, refind=True, order="longest", checks=(rounding.fills,))
 
 
 # ------------------------------------------------------------------------------------------------ helpers
