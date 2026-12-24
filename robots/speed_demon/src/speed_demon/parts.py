@@ -1,4 +1,5 @@
-"""Speed Demon's made parts in world coordinates at rest; hubs and tyres in the frame of their own axle."""
+"""Speed Demon's made parts in world coordinates at rest; hubs and tyres in the frame of their own axle.
+The box comes from robot.cad.chassis with this robot's blocks for the side guards and the bar behind the face plate."""
 import math
 from functools import partial
 
@@ -8,6 +9,8 @@ from robot.cad.parts_lib import (
     both, mirrored as flip, rod_along as rod, side_profile as prism, single as one, span as box,
 )
 from robot.cad import rounding
+from robot.cad.chassis import Bracket, Chassis, Lid, MotorFace, Pack, Plan, Shell, Side
+from robot.shapes import pair
 
 from . import decals as D
 from . import params as P
@@ -57,22 +60,12 @@ def posts():
 
 
 # ------------------------------------------------------------------------------------------------------------- tub
-def shell_outline(d=0.0):
-    """(y, z) section of the printed box, shrunk by d: roof, step under the cover's lip, shelf, slope behind the face plate."""
-    n = P.FACE_T + d
-    lean = d * math.tan(math.radians(P.FACE_DEG / 2))
-    top, shelf, k = P.TOP_Z - d, P.SHELF_Z - d, P.S_DIR[0] / -P.S_DIR[1]
-    lip = P.LIP_Y - lean
-    nose = P.NOSE_Y - d
-    zn = P.face(0, n)[1] + (nose - P.face(0, n)[0]) * P.S_DIR[1] / P.S_DIR[0]
-    return [(P.BODY_Y0 + d, P.BELLY + d), (nose, P.BELLY + d), (nose, zn), (P.back_y(shelf, n), shelf),
-            (lip + (top - shelf) * k, shelf), (lip, top), (P.BODY_Y0 + d, top)]
-
-
-def slope_z(y):
-    """Height of the inner face of the front slope at y."""
-    y0, z0 = P.face(0, P.FACE_T + P.WALL)
-    return z0 + (y - y0) * P.S_DIR[1] / P.S_DIR[0]
+def shell_outline():
+    """(y, z) section of the printed box: roof, step under the cover's lip, shelf, slope behind the face plate."""
+    rise = P.S_DIR[1] / P.S_DIR[0]
+    y0, z0 = P.face(0, P.FACE_T)
+    return [(P.BODY_Y0, P.BELLY), (P.NOSE_Y, P.BELLY), (P.NOSE_Y, z0 + (P.NOSE_Y - y0) * rise), (P.back_y(P.SHELF_Z), P.SHELF_Z),
+            (P.LIP_Y + (P.SHELF_Z - P.TOP_Z) / rise, P.SHELF_Z), (P.LIP_Y, P.TOP_Z), (P.BODY_Y0, P.TOP_Z)]
 
 
 def mid_block():
@@ -97,18 +90,6 @@ def screw_land():
     return prism([P.face(s - r, P.FACE_T), P.face(s + r, P.FACE_T), P.face(s + r, deep), P.face(s - r, deep)], -w, w)
 
 
-def cover_boss(x, y):
-    """Boss under the roof at a cover screw, on a 45 degree bracket where no motor is in the way."""
-    r, wall = P.R_BOSS, P.IN_X + P.FUSE
-    low = P.SHELF_Z - P.WALL
-    front = P.LIP_Y - P.ROOF_R if y + r > P.LIP_Y - P.WALL else y + r       # runs into the roof's step
-    b = box(x - r, wall, y - r, front, low, P.TOP_Z)
-    if any(abs(y - wy) < P.GB_W2 + r for wy in P.WHEEL_Y.values()):
-        return b
-    side = bd.make_face(bd.Polyline((x - r, y - r, low), (wall, y - r, low), (wall, y - r, low - (wall - x + r)), close=True))
-    return b + bd.extrude(side, amount=2 * r, dir=(0, 1, 0))
-
-
 def battery_stop():
     """Full-height buttress on the left wall at the battery's end, its sides leaning so far out that they form no notch."""
     tip, half = P.CR_X, P.STUB / 2
@@ -118,42 +99,46 @@ def battery_stop():
     return bd.Pos(0, 0, P.FLOOR_Z - P.FUSE) * bd.extrude(plan, amount=P.TOP_Z - P.FLOOR_Z + P.FUSE)
 
 
+def cover_bracket(x, y):
+    """Block under the roof at a cover screw, on a 45 degree underside where no motor is in the way."""
+    beside = all(abs(y - wy) >= P.MOT.width / 2 + P.R_BOSS for wy in P.WHEEL_Y.values())
+    return Bracket.at_wall(PLAN, P.WALL, x, y, P.R_BOSS, P.SHELF_Z - P.WALL, "+x" if beside else "")
+
+
+PLAN = Plan.rect(P.BODY_X, P.BODY_Y0, P.NOSE_Y)
+BATTERY = P.BAT_PACK.at(P.BAT_X, P.BAY_Y, P.FLOOR_Z)
+RECEIVER = Pack.of(P.RECEIVER).at(P.RX_X, P.BAY_Y, P.FLOOR_Z)
+LINK = Pack.of(P.POWER_LINK, P.LINK_YAW).at(0, P.LINK_Y, P.LINK_BOTTOM)
+CHASSIS = Chassis(
+    # `soften` rounds the inside corners all together, so the plan leaves them square; the toe stays solid
+    Shell(PLAN, P.WALL, P.BELLY, P.FLOOR_Z, P.TOP_Z, keep=((-P.BODY_X, P.BODY_X, P.TOE_IN, P.NOSE_Y),), corner_r=0.0, notch_r=0.0,
+          side=Side(tuple(shell_outline()), P.LIP_Y - P.WALL, P.SHELF_Z - P.WALL)),
+    Lid(PLAN, P.TOP_Z, P.BODY_TOP),
+    motors=tuple(MotorFace(f"motor {e}", P.MOT, P.MOTOR_X, y, P.AXLE_Z, P.BUSH_ROOM, P.M16_CLEAR, (P.M16_CSK_D, P.M16_CSK_DEPTH), P.MOTOR_OUT)
+                 for e, y in P.WHEEL_Y.items()),
+    loose=(("battery", BATTERY), ("receiver", RECEIVER), *P.BAT_PACK.leads("battery", BATTERY)),
+    brackets=tuple(cover_bracket(x, y) for x, y in P.COVER_SCREWS),
+)
+
+
+def outside():
+    """The box with the edge of its roof rounded inside the cover's fold."""
+    b = CHASSIS.shell.block()
+    return b.fillet(P.ROOF_R, [e for e in b.edges().filter_by(bd.Axis.X) if abs(e.center().Y - P.LIP_Y) + abs(e.center().Z - P.TOP_Z) < P.FIT])
+
+
+def rounded_corners(body):
+    """Pockets of the blocks between the wheels, all inside corners round, then the battery's stop, whose sides form no notch."""
+    body = body - both(mid_block()[1])
+    return soften(bd.Part(body.solids()), P.FIL) + battery_stop()
+
+
 def tub():
-    half = P.BODY_X
-    t = prism(shell_outline(), -half, half)
-    t = t.fillet(P.ROOF_R, [e for e in t.edges().filter_by(bd.Axis.X) if abs(e.center().Y - P.LIP_Y) + abs(e.center().Z - P.TOP_Z) < P.FIT])
-    step, ceiling = P.LIP_Y - P.WALL, P.SHELF_Z - P.WALL
-    t -= prism([(P.BODY_Y0 + P.WALL, P.FLOOR_Z), (P.TOE_IN, P.FLOOR_Z), (P.TOE_IN, slope_z(P.TOE_IN)), (P.back_y(ceiling, P.FACE_T + P.WALL), ceiling),
-                (step, ceiling), (step, P.TALL), (P.BODY_Y0 + P.WALL, P.TALL)], -P.IN_X, P.IN_X)
-    block, pocket = mid_block()
-    t += both(block + corner_block()) + screw_land()
-    t -= both(pocket)
-    for x, y in P.COVER_SCREWS:
-        t += both(cover_boss(x, y))
-    t = soften(bd.Part(t.solids()) if not isinstance(t, bd.Part) else t, P.FIL)
-    t += battery_stop()
-    for x, y in P.COVER_SCREWS:
-        t -= both(insert_bore((x, y, P.TOP_Z), DOWN))
-    for at in face_screws(P.FACE_T):
-        t -= insert_bore(at, FACE_IN)
-    for y, z in guard_screws():
-        t -= both(insert_bore((P.BLOCK_X, y, z), (-1, 0, 0)))
-    for x, y in posts():
-        t -= csk((x, y, P.BELLY), UP, P.TALL / 4)
-    for y in P.WHEEL_Y.values():
-        t -= both(motor_holes(y))
-    return one(t)
-
-
-def motor_holes(y):
-    """Shaft bush hole and the two countersunk M1.6 face screws in the right wall."""
-    a, b, d = P.IN_X - 1, P.BODY_X + 1, P.M16_CSK_DEPTH
-    h = rod_x(P.BUSH_R + 2 * P.FIT, a, b, y, P.AXLE_Z)
-    for v in SIDES:
-        at = y + v * P.FACE_SCREW
-        h += rod_x(P.M16_CLEAR / 2, a, b, at, P.AXLE_Z)
-        h += bd.Plane(origin=(P.BODY_X, at, P.AXLE_Z), z_dir=(-1, 0, 0)) * bd.Cone(P.M16_CSK_D / 2, P.M16_CSK_D / 2 - d, d, align=MIN)
-    return h
+    bores = [insert_bore(at, FACE_IN) for at in face_screws(P.FACE_T)]
+    bores += [half for x, y in P.COVER_SCREWS for half in pair(insert_bore((x, y, P.TOP_Z), DOWN))]
+    bores += [half for y, z in guard_screws() for half in pair(insert_bore((P.BLOCK_X, y, z), (-1, 0, 0)))]
+    bores += [csk((x, y, P.BELLY), UP, P.TALL / 4) for x, y in posts()]
+    return CHASSIS.tub([*pair(mid_block()[0] + corner_block()), screw_land()], bores, outside(), rounded_corners)
 
 
 # --------------------------------------------------------------------------------------------------------- sheets
@@ -226,9 +211,7 @@ def hub():
     b = soften(bd.Part(b.solids()), P.FIL)
     nut = bd.extrude(bd.Plane.YZ * bd.RegularPolygon(P.NUT_AF / 2, 6, major_radius=False), P.NUT_H + 1)
     b += bd.Pos(h - 1, 0, 0) * nut
-    r = P.SHAFT_R + P.BORE_FIT
-    end = P.BORE_X - P.WHEEL_X
-    return one(b - (rod_x(r, -h - 1, end) & box(-h - 1, end, -r, r, -r, P.FLAT_Z + P.BORE_FIT)))
+    return one(b - P.MOT.d_bore(-h - 1, P.BORE_X - P.WHEEL_X, 0, 0, P.BORE_FIT))
 
 
 def tyre():
