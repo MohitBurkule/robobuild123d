@@ -71,10 +71,11 @@ CRADLE_YF = 35.0           # [photo]
 SLOT_W = 5.4               # [photo]
 CRADLE_BEVEL = 4.3         # [photo] top front bevel
 HINGE_Y, HINGE_Z = 31.5, 6.0       # [photo] +-0.7; just ahead of the front wheel so the pin slides past it
-PIN_D = 2.0                # one steel pin through all three cradles
+PIN_D = 2.0                # [photo] one short steel pin per cradle, its ends flush in the cheeks
 PIN_BORE = PIN_D - 0.05    # pressed in the cheeks
 PIN_FREE = PIN_D + 0.3     # forks and the entry holes in the right pod
-PIN_X = 33.5               # half length; the solid nose of the left pod is the end stop
+PIN_RECESS = 0.3           # pin ends below the cheek faces
+PIN_X = CRADLE_W / 2 - PIN_RECESS
 FORK_UP, FORK_DOWN = 40.0, -5.0    # degrees; the shoulder on the cheeks stops it going down
 
 # ---- forks (y, z) with the tip on the floor

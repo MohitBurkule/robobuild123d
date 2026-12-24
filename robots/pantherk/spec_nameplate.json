@@ -81,7 +81,7 @@
     0.0
    ],
    "color": "#ece6d6",
-   "label": "white PETG tub: motor cradles, side pods, screw bosses, switch tray, floor tongue under the name plate",
+   "label": "white PETG tub: motor cradles, side pods, screw bosses, switch tray, front screws into the name plate",
    "print_orientation": "+z"
   },
   {
@@ -366,12 +366,12 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -13.0,
-    39.2,
-    -7.5
+    -8.0,
+    36.1,
+    0.0
    ],
    "rot": [
-    180,
+    -90,
     0,
     0
    ],
@@ -384,11 +384,11 @@
    "catalog": "heatset_m2",
    "at": [
     0.0,
-    39.2,
-    -7.5
+    36.1,
+    0.0
    ],
    "rot": [
-    180,
+    -90,
     0,
     0
    ],
@@ -400,12 +400,12 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    13.0,
-    39.2,
-    -7.5
+    8.0,
+    36.1,
+    0.0
    ],
    "rot": [
-    180,
+    -90,
     0,
     0
    ],
@@ -1003,14 +1003,14 @@
    "designation": "M2x5",
    "material": "steel",
    "at": [
-    -13.0,
-    39.2,
-    -11.0
+    -8.0,
+    32.6,
+    0.0
    ],
    "dir": [
     0,
-    0,
-    1
+    1,
+    0
    ],
    "through": [
     "tub"
@@ -1018,26 +1018,21 @@
    "threads_into": "ins_front0",
    "tool": "hex1.3",
    "removable": true,
-   "head": "countersunk",
+   "head": "button",
    "hole": {
     "d": 2.0,
     "clearance_d": 2.4,
     "into": "insert",
     "side": "head",
     "length": 5.0,
-    "head": "csk",
-    "head_std": "ISO 14581",
-    "head_dk": 3.8,
-    "head_k": 1.2,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
     "grip": 2.0,
     "insert_d": 3.0,
-    "insert_len": 3.0,
-    "csk_angle": 90.0,
-    "csk_d": 4.2,
-    "csk_depth": 1.2,
-    "sink": 0.0
-   },
-   "reason": "the photo shows no screws on the name plate, so a tongue of the tub floor holds it from below; a hit from the front presses the plate on the whole front wall, the screws only keep it from sliding off"
+    "insert_len": 3.0
+   }
   },
   {
    "id": "s_front1",
@@ -1045,13 +1040,13 @@
    "material": "steel",
    "at": [
     0.0,
-    39.2,
-    -11.0
+    32.6,
+    0.0
    ],
    "dir": [
     0,
-    0,
-    1
+    1,
+    0
    ],
    "through": [
     "tub"
@@ -1059,40 +1054,35 @@
    "threads_into": "ins_front1",
    "tool": "hex1.3",
    "removable": true,
-   "head": "countersunk",
+   "head": "button",
    "hole": {
     "d": 2.0,
     "clearance_d": 2.4,
     "into": "insert",
     "side": "head",
     "length": 5.0,
-    "head": "csk",
-    "head_std": "ISO 14581",
-    "head_dk": 3.8,
-    "head_k": 1.2,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
     "grip": 2.0,
     "insert_d": 3.0,
-    "insert_len": 3.0,
-    "csk_angle": 90.0,
-    "csk_d": 4.2,
-    "csk_depth": 1.2,
-    "sink": 0.0
-   },
-   "reason": "the photo shows no screws on the name plate, so a tongue of the tub floor holds it from below; a hit from the front presses the plate on the whole front wall, the screws only keep it from sliding off"
+    "insert_len": 3.0
+   }
   },
   {
    "id": "s_front2",
    "designation": "M2x5",
    "material": "steel",
    "at": [
-    13.0,
-    39.2,
-    -11.0
+    8.0,
+    32.6,
+    0.0
    ],
    "dir": [
     0,
-    0,
-    1
+    1,
+    0
    ],
    "through": [
     "tub"
@@ -1100,26 +1090,21 @@
    "threads_into": "ins_front2",
    "tool": "hex1.3",
    "removable": true,
-   "head": "countersunk",
+   "head": "button",
    "hole": {
     "d": 2.0,
     "clearance_d": 2.4,
     "into": "insert",
     "side": "head",
     "length": 5.0,
-    "head": "csk",
-    "head_std": "ISO 14581",
-    "head_dk": 3.8,
-    "head_k": 1.2,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
     "grip": 2.0,
     "insert_d": 3.0,
-    "insert_len": 3.0,
-    "csk_angle": 90.0,
-    "csk_d": 4.2,
-    "csk_depth": 1.2,
-    "sink": 0.0
-   },
-   "reason": "the photo shows no screws on the name plate, so a tongue of the tub floor holds it from below; a hit from the front presses the plate on the whole front wall, the screws only keep it from sliding off"
+    "insert_len": 3.0
+   }
   },
   {
    "id": "s_guard0",

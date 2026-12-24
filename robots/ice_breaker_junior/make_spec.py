@@ -8,10 +8,9 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE / "src"))
+sys.path[:0] = [str(HERE / "src"), str(HERE.parents[1])]
 import build_ibj  # noqa: E402,F401
 from ibj import params as P, screws  # noqa: E402
-sys.path.append(str(HERE.parents[1]))
 from robot.specgen import write_spec  # noqa: E402
 
 A = -math.radians(P.pitch_deg())
@@ -85,7 +84,7 @@ for n, s in (("r", 1), ("l", -1)):
              secondary_ops=["drilled", "tapped"]),
         made(f"guard_{n}", "armor", "nylon", BLUE, f"{side} wheel guard", "+x" if s < 0 else "-x"),
         made(f"horn_{n}", "structure", "nylon", BLACK, f"{side} upright horn: keeps the robot from resting on its back", "+x"),
-        bought(f"motor_{n}", "motor", "bbb_n10_1000rpm", (s * P.MOTOR_X, P.WHEEL_Y, P.WHEEL_Z), 0 if s > 0 else 180, f"{side} drive"),
+        bought(f"motor_{n}", "motor", P.MOTOR, (s * P.MOTOR_X, P.WHEEL_Y, P.WHEEL_Z), 0 if s > 0 else 180, f"{side} drive"),
         made(f"whub_{n}", "other", "nylon", "#2b2b2b", f"{side} wheel hub, D-bore on the gearmotor shaft", "+x" if s > 0 else "-x"),
         made(f"wheel_{n}", "wheel", "tpu", "#c9ccc6", f"{side} knurled TPU tyre", "+x", tyre_of=f"whub_{n}"),
     ]
@@ -106,10 +105,10 @@ parts += [
          stock="3 mm Ti-6Al-4V rod", shaft_of="weapon_motor_stator", rotates_with="weapon", parent="weapon"),
     made("wbearing", "bearing", "steel", "#555555", "MR83ZZ 3x8x3 in the left pod", process="cots", stock="MR83ZZ",
          rotates_with="fixed"),
-    bought("battery", "battery", "lipo_2s_450", P.BATTERY, 180, "2S 450 mAh pack boxed in by floor ribs, well wall and core", retained="pocket"),
-    bought("rxesc", "esc", "malenki_nano", P.RXESC, 90, "receiver + drive ESC", retained="adhesive"),
-    bought("wesc", "esc", "bbb_brushless_esc_20a", P.WESC, 90, "weapon ESC", retained="adhesive"),
-    bought("switch", "switch", "switch_slide_12x4", P.SWITCH, 90, "ON/OFF", marked=True, tool_free=True, retained="adhesive",
+    bought("battery", "battery", P.BATTERY_ID, P.BATTERY, P.BATTERY_YAW, "2S 450 mAh pack boxed in by floor ribs, well wall and core", retained="pocket"),
+    bought("rxesc", "esc", P.RXESC_ID, P.RXESC, P.BOARD_YAW, "receiver + drive ESC", retained="adhesive"),
+    bought("wesc", "esc", P.WESC_ID, P.WESC, P.BOARD_YAW, "weapon ESC", retained="adhesive"),
+    bought("switch", "switch", P.SWITCH_ID, P.SWITCH, P.BOARD_YAW, "ON/OFF", marked=True, tool_free=True, retained="adhesive",
            off_dir=[-1, 0, 0], color="#2a63c8"),
 ]
 
@@ -169,7 +168,7 @@ for n in "rl":
 
 W = "power"
 wires = [
-    {"id": "w_bat_sw", "from": "battery.xt30", "to": "switch.in", "awg": 22, "kind": W, "slack_mm": 8.0},
+    {"id": "w_bat_sw", "from": f"battery.{P.BATTERY_PACK.port}", "to": "switch.in", "awg": 22, "kind": W, "slack_mm": 8.0},
     {"id": "w_sw_rx", "from": "switch.out", "to": "rxesc.bat", "awg": 26, "kind": W, "slack_mm": 8.0},
     {"id": "w_sw_wesc", "from": "switch.out", "to": "wesc.bat", "awg": 22, "kind": W, "slack_mm": 8.0},
     {"id": "w_rx_ml", "from": "rxesc.m1", "to": "motor_l.terminals", "awg": 26, "kind": "motor", "slack_mm": 6.0},
@@ -203,5 +202,6 @@ spec = {
     "modules": [{"root": "core", "parts": MODULE + ["strap", "horn_r", "horn_l"]}],
     "parts": parts, "fasteners": fasteners, "wires": wires, "connections": connections, "allow_overlap": allow,
 }
-write_spec(HERE, spec, end="\n")
-print(f"spec.json: {len(parts)} parts, {len(fasteners)} screws, pitch {P.pitch_deg():.2f} deg")
+if __name__ == "__main__":
+    write_spec(HERE, spec, end="\n")
+    print(f"spec.json: {len(parts)} parts, {len(fasteners)} screws, pitch {P.pitch_deg():.2f} deg")

@@ -145,14 +145,8 @@ def _inside(z):
     return room.fillet(ROUND, room.edges().group_by(bd.Axis.Z)[0])
 
 
-def csk_hole(x):
-    """Countersunk hole up through the floor tongue under the name plate."""
-    cone = bd.Cone(CSK_SEAT_R, SCREW_R, CSK_H, align=UP)
-    return bd.Pos(x, LEDGE_SCREW_Y, TUB_Z0) * cone + rod("z", SCREW_R, (x, LEDGE_SCREW_Y, TUB_Z0 - 1), LEDGE_T + 2)
-
-
 def tub(white=False):
-    """`white` is the AWS 66 build: a guard on both sides and a tongue that holds the name plate from below."""
+    """`white` is the AWS 66 build: a guard on both sides, front screws that run out through the wall into the name plate."""
     sides = (1, -1) if white else (1,)
     shell = span(-TUB_HX, TUB_HX, -TUB_HY, TUB_HY, TUB_Z0, TUB_Z1)
     shell -= _inside(IN_Z)
@@ -165,9 +159,6 @@ def tub(white=False):
     for x, y in LID_SCREWS:
         shell += _lid_boss(x, y)
     boss_in = FRONT_Y0 - INSERT_L - ROUND - 1
-    if white:
-        ledge = span(-LEDGE_HX, LEDGE_HX, IN_Y, LEDGE_Y1, TUB_Z0, LEDGE_Z1)
-        shell += ledge.fillet(LEDGE_EDGE_R, ledge.edges().filter_by(bd.Axis.X).group_by(bd.Axis.Z)[-1].sort_by(bd.Axis.Y)[-1:])
     for x in () if white else FRONT_SCREW_X:
         shell += span(x - BOSS_R, x + BOSS_R, boss_in, IN_Y + 1, FRONT_SCREW_Z - BOSS_R, FRONT_SCREW_Z + BOSS_R)
     # switch tray on the left wall: floor, ends and inner cheek; the lid closes it
@@ -183,8 +174,7 @@ def tub(white=False):
     shell += tray
     shell += _fence(BAT_X, BAT_W, BAT_L, 0) + _fence(ESC_X, ESC_W, ESC_L, ESC_W - ESC_H)
     loads = along([(x, y, TUB_Z1) for x, y in LID_SCREWS], (0, 0, -1))
-    loads += along([(x, LEDGE_SCREW_Y, TUB_Z0) for x in FRONT_SCREW_X], (0, 0, 1)) if white else \
-        along([(x, FRONT_Y1, FRONT_SCREW_Z) for x in FRONT_SCREW_X], (0, -1, 0))
+    loads += along([(x, FRONT_Y1, FRONT_SCREW_Z) for x in FRONT_SCREW_X], (0, -1, 0))
     for s in sides:
         loads += along([(s * (GUARD_X0 + GUARD_T), y, z) for y, z in GUARD_SCREWS[:2]], (-s, 0, 0))
     shell = soften(shell, loads, LOAD_REACH)
@@ -196,8 +186,8 @@ def tub(white=False):
     shell -= slots + bd.mirror(slots, bd.Plane.XZ)
     for x, y in LID_SCREWS:
         shell -= bore((x, y, LID_Z0), (0, 0, -1), INSERT_L + ROUND)
-    for x in FRONT_SCREW_X:
-        shell -= csk_hole(x) if white else bore((x, FRONT_Y0, FRONT_SCREW_Z), (0, -1, 0), INSERT_L + ROUND)
+    for x in W_FRONT_SCREW_X if white else FRONT_SCREW_X:
+        shell -= rod("y", SCREW_R, (x, IN_Y - 1, FRONT_SCREW_Z), WALL + 2) if white else bore((x, FRONT_Y0, FRONT_SCREW_Z), (0, -1, 0), INSERT_L + ROUND)
     for s in sides:
         for y, z in GUARD_SCREWS[:2]:
             shell -= bore((s * POD_R_X, y, z), (-s, 0, 0), INSERT_L + ROUND)
@@ -222,14 +212,18 @@ def _slot(grow=0.0):
 def picture(root=True, white=False):
     """Colour panel printed into the top of the lid, sunk one layer into it so both colours fuse."""
     if white:
-        p = span(-W_PIC_HX, W_PIC_HX, W_PIC_Y0, W_PIC_Y1, TUB_Z1 - PIC_T - (LAYER if root else 0), TUB_Z1)
+        plan = bd.Rectangle(2 * W_PIC_HX, W_PIC_Y1 - W_PIC_Y0).moved(bd.Location((0, (W_PIC_Y0 + W_PIC_Y1) / 2)))
+        r = HEAD_R + W_PIC_CLEAR
         for x, y in LID_SCREWS:                       # open notches, so no thin tongue is left outside a screw
-            r = HEAD_R + W_PIC_CLEAR
-            p -= rod("z", r, (x, y, LID_Z0), LID_T + 1)
-            p -= span(*sorted((x, x + math.copysign(r, x))) if x else (x - r, x + r), y - r, y + r, LID_Z0, TUB_Z1 + 1)
-        p -= _slot(W_PIC_CLEAR)
-        seams = {round(x, 3) for x, _ in LID_SCREWS if x}      # a notch's arc runs smoothly into its straight side there
-        return p.fillet(ROUND - END_STEP, [e for e in p.edges().filter_by(bd.Axis.Z) if round(e.center().X, 3) not in seams])
+            out = (math.copysign(r, x), 0) if x else (0, math.copysign(r, y))
+            plan -= bd.Pos(x, y) * bd.Circle(r)
+            plan -= bd.Pos(x + out[0], y + out[1]) * bd.Rectangle(2 * r, 2 * r)
+        plan -= bd.Pos(sum(SLOT_X) / 2, sum(SLOT_Y) / 2) * bd.Rectangle(SLOT_X[1] - SLOT_X[0] + 2 * W_PIC_CLEAR, SLOT_Y[1] - SLOT_Y[0] + 2 * W_PIC_CLEAR)
+        for step in (-ROUND, 2 * ROUND, -ROUND):      # in, out, in again: rounds every corner of the outline
+            plan = bd.offset(plan, step)
+        depth = W_PIC_T + (LAYER if root else 0)
+        p = bd.Pos(0, 0, TUB_Z1 - depth) * bd.extrude(plan, depth, dir=(0, 0, 1))
+        return p.fillet(W_PIC_R, p.edges().group_by(bd.Axis.Z)[0])
     return span(-PIC_HX, PIC_HX, PIC_Y0, PIC_Y1, TUB_Z1 - PIC_T - (LAYER if root else 0), TUB_Z1)
 
 
@@ -284,17 +278,15 @@ def _front_pocket(ramp_pts):
 
 
 def nameplate_wedgelet():
-    """Front of the AWS 66 build: one full-width wedge with the name on its face, screwed on from below."""
+    """Front of the AWS 66 build: one full-width wedge with the name on its face, screwed on from inside the tub, so its face stays free of screws."""
     half = prism_z([(0, FRONT_Y0), (TUB_HX, FRONT_Y0), (TUB_HX, FRONT_SIDE_Y), (PRONG_OUT, FRONT_SIDE_Y + PRONG_OUT - TUB_HX),
                     (PRONG_OUT, NAME_RAMP[-1][0]), (0, NAME_RAMP[-1][0])], FRONT_Z0, TUB_Z1)
     side = prism_x([(FRONT_Y0 - 1, FRONT_Z0), (FRONT_Y0 - 1, TUB_Z1), *NAME_RAMP, (NAME_RAMP[-1][0], FRONT_Z0)], -1, GUARD_X0)
     half = (half & side) - rounded(_front_pocket(NAME_RAMP))
     half += _lug() & side & span(PRONG_OUT - 1, GUARD_X0, FRONT_Y0, LUG_Y1 + ROUND, FRONT_Z0, TUB_Z1)
     whole = both(half)
-    seat = span(-LEDGE_HX - CLEAR, LEDGE_HX + CLEAR, FRONT_Y0 - 1, LEDGE_Y1 + CLEAR, FRONT_Z0 - 1, LEDGE_Z1)
-    whole -= seat.fillet(ROUND, seat.edges().filter_by(bd.Axis.X).group_by(bd.Axis.Z)[-1].sort_by(bd.Axis.Y)[-1:])
-    for x in FRONT_SCREW_X:
-        whole -= bore((x, LEDGE_SCREW_Y, LEDGE_Z1), (0, 0, 1), INSERT_L + ROUND)
+    for x in W_FRONT_SCREW_X:
+        whole -= bore((x, FRONT_Y0, FRONT_SCREW_Z), (0, 1, 0), INSERT_L + ROUND)
     y, z = GUARD_SCREWS[2]
     for s in (1, -1):
         whole -= bore((s * GUARD_X0, y, z), (-s, 0, 0), INSERT_L + ROUND)
@@ -320,7 +312,7 @@ def name(root=True):
         sheets.append(bd.Pos(0, foot) * bd.Rectangle((len(text) - 1) * pitch + w - t, NAME_SPINE))
     top, low = (-down - h / 2 + NAME_SPINE_AT for _, down, h, _, _ in NAME_ROWS)
     sheets.append(bd.Pos(0, (top + low) / 2) * bd.Rectangle(NAME_SPINE, top - low))
-    letters = bd.extrude(bd.Sketch() + ink, -NAME_T - (LAYER / 2 if root else 0))
+    letters = bd.extrude(bd.Sketch() + ink, -NAME_T - NAME_WEB / 2)       # ends inside the spine: feet flush with its top left the plate's mesh open
     web = bd.Pos(0, 0, -NAME_T) * bd.extrude(bd.Sketch() + sheets, -NAME_WEB - (LAYER if root else 0))
     return face * (letters + web)
 

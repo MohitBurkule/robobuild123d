@@ -1,0 +1,10 @@
+{
+ "robot_type": "vertical_spinner",
+ "wheels": 2,
+ "weapon": {"kind": "bar", "axis": "x", "position": "middle"},
+ "photos": ["slice_and_dice.aws72.webp"],
+ "crop": {"slice_and_dice.aws72.webp": [0.455, 0, 1, 0.86]},
+ "view": {"slice_and_dice.aws72.webp": "iso"},
+ "elevation": {"slice_and_dice.aws72.webp": 40},
+ "view_source": {"slice_and_dice.aws72.webp": "Read from the photo: the crop is the right half (the box with the vertical bar; the left half is the other cluster bot). Its forks point to the lower left of the image and the face of its left wheel is visible, so the camera is in front of it, on its left, about 40 deg up: iso (front-left)."}
+}

@@ -241,6 +241,7 @@
     45.0,
     18.6
    ],
+   "color": "#b3202a",
    "rot": [
     180,
     0,
@@ -256,6 +257,7 @@
    "catalog": "bbb_be1806_2300kv__bell",
    "parent": "weapon",
    "rotates_with": "weapon",
+   "color": "#17191b",
    "at": [
     10.75,
     0,
@@ -468,6 +470,58 @@
    "retained_reason": "bore printed undersize, pressed on the 3 mm gearbox shaft"
   },
   {
+   "id": "washer_r0",
+   "kind": "other",
+   "material": "steel",
+   "process": "laser",
+   "color": "#17191b",
+   "shape": {
+    "type": "model",
+    "file": "vbs72.py",
+    "params": {
+     "part": "washer"
+    }
+   },
+   "at": [
+    45.0,
+    50.2,
+    5.8
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "stock": "0.5 mm sheet",
+   "label": "wide washer under the lid screw, as in every photo"
+  },
+  {
+   "id": "washer_r1",
+   "kind": "other",
+   "material": "steel",
+   "process": "laser",
+   "color": "#17191b",
+   "shape": {
+    "type": "model",
+    "file": "vbs72.py",
+    "params": {
+     "part": "washer"
+    }
+   },
+   "at": [
+    21.4,
+    1.9,
+    5.8
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "stock": "0.5 mm sheet",
+   "label": "wide washer under the lid screw, as in every photo"
+  },
+  {
    "id": "drive_l",
    "kind": "motor",
    "catalog": "bbb_n10_1000rpm",
@@ -510,6 +564,58 @@
    "print_orientation": "+x",
    "retained": "press_fit",
    "retained_reason": "bore printed undersize, pressed on the 3 mm gearbox shaft"
+  },
+  {
+   "id": "washer_l0",
+   "kind": "other",
+   "material": "steel",
+   "process": "laser",
+   "color": "#17191b",
+   "shape": {
+    "type": "model",
+    "file": "vbs72.py",
+    "params": {
+     "part": "washer"
+    }
+   },
+   "at": [
+    -45.0,
+    50.2,
+    5.8
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "stock": "0.5 mm sheet",
+   "label": "wide washer under the lid screw, as in every photo"
+  },
+  {
+   "id": "washer_l1",
+   "kind": "other",
+   "material": "steel",
+   "process": "laser",
+   "color": "#17191b",
+   "shape": {
+    "type": "model",
+    "file": "vbs72.py",
+    "params": {
+     "part": "washer"
+    }
+   },
+   "at": [
+    -21.4,
+    1.9,
+    5.8
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "stock": "0.5 mm sheet",
+   "label": "wide washer under the lid screw, as in every photo"
   },
   {
    "id": "battery",
@@ -645,7 +751,7 @@
    "at": [
     45.0,
     50.2,
-    5.8
+    6.3
    ],
    "dir": [
     0,
@@ -653,6 +759,7 @@
     -1
    ],
    "through": [
+    "washer_r0",
     "lid_r"
    ],
    "threads_into": "tub",
@@ -671,9 +778,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 1.4,
+    "grip": 1.9,
     "tap_d": 1.6,
-    "thread_depth": 7.1
+    "thread_depth": 6.6
    },
    "reason": "lid screw with a wide washer, as on the real robot; the lid drops on along z",
    "washer": true
@@ -684,7 +791,7 @@
    "at": [
     21.4,
     1.9,
-    5.8
+    6.3
    ],
    "dir": [
     0,
@@ -692,6 +799,7 @@
     -1
    ],
    "through": [
+    "washer_r1",
     "lid_r"
    ],
    "threads_into": "tub",
@@ -710,9 +818,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 1.4,
+    "grip": 1.9,
     "tap_d": 1.6,
-    "thread_depth": 7.1
+    "thread_depth": 6.6
    },
    "reason": "lid screw with a wide washer, as on the real robot; the lid drops on along z",
    "washer": true
@@ -883,7 +991,7 @@
    "at": [
     -45.0,
     50.2,
-    5.8
+    6.3
    ],
    "dir": [
     0,
@@ -891,6 +999,7 @@
     -1
    ],
    "through": [
+    "washer_l0",
     "lid_l"
    ],
    "threads_into": "tub",
@@ -909,9 +1018,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 1.4,
+    "grip": 1.9,
     "tap_d": 1.6,
-    "thread_depth": 7.1
+    "thread_depth": 6.6
    },
    "reason": "lid screw with a wide washer, as on the real robot; the lid drops on along z",
    "washer": true
@@ -922,7 +1031,7 @@
    "at": [
     -21.4,
     1.9,
-    5.8
+    6.3
    ],
    "dir": [
     0,
@@ -930,6 +1039,7 @@
     -1
    ],
    "through": [
+    "washer_l1",
     "lid_l"
    ],
    "threads_into": "tub",
@@ -948,9 +1058,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 1.4,
+    "grip": 1.9,
     "tap_d": 1.6,
-    "thread_depth": 7.1
+    "thread_depth": 6.6
    },
    "reason": "lid screw with a wide washer, as on the real robot; the lid drops on along z",
    "washer": true
@@ -1535,11 +1645,6 @@
      -6.4
     ],
     [
-     0.0,
-     17.25,
-     -6.4
-    ],
-    [
      -18.0,
      17.25,
      -6.4
@@ -1841,13 +1946,13 @@
    "a": "battery",
    "b": "tub",
    "method": "interlock",
-   "reason": "pack sits in the centre bay between front, rear and end walls, clamp plate on top"
+   "reason": "pack sits in the centre bay between front, rear and end walls, cover on top"
   },
   {
    "a": "battery_clamp",
    "b": "lid_r",
    "method": "interlock",
-   "reason": "clamp plate is trapped between the pack and the two bolted lids"
+   "reason": "the cover is trapped between the pack and the two bolted lids"
   },
   {
    "a": "rx",
@@ -1874,6 +1979,20 @@
    "reason": "two washer screws on top, two countersunk screws through the skirt"
   },
   {
+   "a": "washer_r0",
+   "b": "lid_r",
+   "method": "screw",
+   "reason": "clamped under the head of the lid screw, spreads its load on the printed lid",
+   "mechanical_key": true
+  },
+  {
+   "a": "washer_r1",
+   "b": "lid_r",
+   "method": "screw",
+   "reason": "clamped under the head of the lid screw, spreads its load on the printed lid",
+   "mechanical_key": true
+  },
+  {
    "a": "fork_r",
    "b": "tub",
    "method": "screw",
@@ -1898,6 +2017,20 @@
    "b": "tub",
    "method": "screw",
    "reason": "two washer screws on top, two countersunk screws through the skirt"
+  },
+  {
+   "a": "washer_l0",
+   "b": "lid_l",
+   "method": "screw",
+   "reason": "clamped under the head of the lid screw, spreads its load on the printed lid",
+   "mechanical_key": true
+  },
+  {
+   "a": "washer_l1",
+   "b": "lid_l",
+   "method": "screw",
+   "reason": "clamped under the head of the lid screw, spreads its load on the printed lid",
+   "mechanical_key": true
   },
   {
    "a": "fork_l",

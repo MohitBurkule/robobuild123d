@@ -109,7 +109,7 @@ class Shell:
     plan: Plan
     wall: float
     bottom: float           # underside
-    floor: float            # top of the floor
+    floor: float            # top of the floor; at or below `bottom` the shell is a frame, open below, for a floor plate that is screwed on
     top: float              # top of the walls
     posts: tuple = ()
     keep: tuple = ()

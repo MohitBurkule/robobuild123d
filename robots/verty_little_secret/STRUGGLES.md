@@ -93,3 +93,14 @@
 - `modules` + `teardown` in the spec are what let the weapon, both uprights and the drive units come out as units.
 - Watch: the 180 mAh 2S pack drops to about 2.85 V per cell at the estimated 17 A peak (warning `thermal.sag`). The next pack that holds
   up better (27 g) puts the robot over 150 g.
+
+## Weapon plate from flattened photos (2026-12-24)
+- The first plate was a symmetric two-claw disc guessed from the edges. Projecting each photo onto the plate's plane with its solved
+  camera (y, z about the axle) shows one shape in all three photos, only turned: 4 teeth and a tail. AWS 74 sees the plate almost square on.
+- The tail sweeps 58 mm, so the battery bay had to move behind it. Verty Big Secret already had that bay; it now lives in `vls.py`
+  (`derive()` recomputes what follows from the masters) and both robots use it.
+- The half hidden windows behind the teeth are sized for balance; the photos do not settle them. AWS 72 and 76 poses are in
+  REFERENCE.json (`pose`).
+- The wire router keeps leads out of the padded box round the weapon, and the lowest tooth brings that box down to 8 mm above the floor.
+  The leads in front of the pack are therefore stacked low, with the thin signal lead beside the thick ones (`LEAD_Z`, `LEAD_DY`), in a
+  gap 0.4 mm wider than Verty Big Secret's. The cover's front lip hides them.

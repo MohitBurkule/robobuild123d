@@ -1077,7 +1077,7 @@
    "material": "steel",
    "at": [
     21.5,
-    37.4,
+    35.6,
     2.65
    ],
    "dir": [
@@ -1257,7 +1257,7 @@
    "material": "steel",
    "at": [
     -21.5,
-    37.4,
+    35.6,
     2.65
    ],
    "dir": [
@@ -1289,12 +1289,12 @@
   },
   {
    "id": "scr_wedge_0",
-   "designation": "M3x10",
+   "designation": "M2.5x8",
    "material": "steel",
    "at": [
     -29.1,
-    42.0493,
-    11.5723
+    40.5852,
+    10.0633
    ],
    "dir": [
     0.0,
@@ -1305,32 +1305,32 @@
     "wedge"
    ],
    "threads_into": "deck",
-   "tool": "hex2",
+   "tool": "hex1.5",
    "removable": true,
    "head": "button",
    "hole": {
-    "d": 3.0,
-    "clearance_d": 3.4,
+    "d": 2.5,
+    "clearance_d": 2.9,
     "into": "through",
     "side": "head",
-    "length": 10.0,
+    "length": 8.0,
     "head": "button",
     "head_std": "ISO 7380-1",
-    "head_dk": 5.7,
-    "head_k": 1.65,
+    "head_dk": 4.7,
+    "head_k": 1.5,
     "grip": 0.8,
-    "pilot_d": 2.5
+    "pilot_d": 2.1
    },
    "reason": "thread-forming screw into the print, as on the real robot; engagement is over 2 diameters"
   },
   {
    "id": "scr_wedge_1",
-   "designation": "M3x10",
+   "designation": "M2.5x8",
    "material": "steel",
    "at": [
     0.0,
-    42.0493,
-    11.5723
+    40.5852,
+    10.0633
    ],
    "dir": [
     0.0,
@@ -1341,32 +1341,32 @@
     "wedge"
    ],
    "threads_into": "deck",
-   "tool": "hex2",
+   "tool": "hex1.5",
    "removable": true,
    "head": "button",
    "hole": {
-    "d": 3.0,
-    "clearance_d": 3.4,
+    "d": 2.5,
+    "clearance_d": 2.9,
     "into": "through",
     "side": "head",
-    "length": 10.0,
+    "length": 8.0,
     "head": "button",
     "head_std": "ISO 7380-1",
-    "head_dk": 5.7,
-    "head_k": 1.65,
+    "head_dk": 4.7,
+    "head_k": 1.5,
     "grip": 0.8,
-    "pilot_d": 2.5
+    "pilot_d": 2.1
    },
    "reason": "thread-forming screw into the print, as on the real robot; engagement is over 2 diameters"
   },
   {
    "id": "scr_wedge_2",
-   "designation": "M3x10",
+   "designation": "M2.5x8",
    "material": "steel",
    "at": [
     29.1,
-    42.0493,
-    11.5723
+    40.5852,
+    10.0633
    ],
    "dir": [
     0.0,
@@ -1377,21 +1377,21 @@
     "wedge"
    ],
    "threads_into": "deck",
-   "tool": "hex2",
+   "tool": "hex1.5",
    "removable": true,
    "head": "button",
    "hole": {
-    "d": 3.0,
-    "clearance_d": 3.4,
+    "d": 2.5,
+    "clearance_d": 2.9,
     "into": "through",
     "side": "head",
-    "length": 10.0,
+    "length": 8.0,
     "head": "button",
     "head_std": "ISO 7380-1",
-    "head_dk": 5.7,
-    "head_k": 1.65,
+    "head_dk": 4.7,
+    "head_k": 1.5,
     "grip": 0.8,
-    "pilot_d": 2.5
+    "pilot_d": 2.1
    },
    "reason": "thread-forming screw into the print, as on the real robot; engagement is over 2 diameters"
   },

@@ -8,3 +8,5 @@
 - Blind bores: a full point cone breaks the mesh; use a truncated cone, a ball end, or drill through.
 - Letters inlaid in the red plate opt out of the thin-wall and sharp-corner checks (`INLAY` in the AWS 72 `make_spec.py`):
   the two colours print as one solid plate.
+- One long hinge pin showed as a bare rod across the notches; the photo has a flush pin end in every cheek. Three short pins now, pushed
+  in from the right one after the other.
