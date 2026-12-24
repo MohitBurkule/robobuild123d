@@ -1,11 +1,10 @@
-"""Writes spec.json from src/ut_params.py. Run: python3 robots/the_undertaker/make_spec.py"""
+"""Writes spec.json from src/the_undertaker/params.py. Run: python3 robots/the_undertaker/make_spec.py"""
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE / "src"), str(HERE.parents[1])]
-import ut_params as P  # noqa: E402
-import ut_parts as G  # noqa: E402
+from the_undertaker import params as P, parts as G  # noqa: E402
 from robot import xform  # noqa: E402
 from robot.cad.holes import hole_plan  # noqa: E402
 from robot.specgen import buyer, connector, maker, tidy, wirer, write_spec  # noqa: E402
@@ -33,7 +32,7 @@ def screw(fid, at, axis, size, through, into, grip, tool="hex1.3", made=(), **kw
         cut(into, face, axis, size, **{**kw, "head": "button", "into": "tapped", "side": "thread", "engage": float(size.split("x")[1]) - grip + past})
 
 
-made = maker("src/ut_parts.py", "part", "material", "color", "orient", "side", "process",
+made = maker("src/build_undertaker.py", "part", "material", "color", "orient", "side", "process",
              order="id kind material process color shape at rot print_orientation solid_fraction *", into=parts,
              param_fields=("side",), when_printed={"solid_fraction": 1.0}, at_as=list, rot_as=tidy, side=1, process="fdm")
 bought = buyer("at", "rot", into=parts, at_as=list, rot_as=tidy)
@@ -64,7 +63,7 @@ screw("s_lid_f", [*P.TAB_AT, P.DECK_Z + P.LID_H], DOWN, "M2x8", ["lid"], "shell"
 for s, n in SIDES:
     made(f"hub_{n}", "wheel_hub", "hub", "petg", BLACK, "-x" if s > 0 else "+x", side=s, rotates_with=f"wheel_{n}", label="printed dished hub, D bore")
     made(f"wheel_{n}", "wheel", "tyre", "tpu", TEAL, "+x", side=s, tyre_of=f"hub_{n}", rotates_with=f"wheel_{n}", label="teal ribbed TPU tyre")
-    bought(f"motor_{n}", "motor", "bbb_n10_1000rpm", (s * P.GM_X, P.AXLE_Y, P.WHEEL_R), (0, 0, 0 if s > 0 else 180), rotates_with="fixed")
+    bought(f"motor_{n}", "motor", P.DRIVE_MOTOR, (s * P.GM_X, P.AXLE_Y, P.WHEEL_R), (0, 0, 0 if s > 0 else 180), rotates_with="fixed")
     join(f"motor_{n}", f"hub_{n}", "press_fit", "hub D bore pressed on the 3 mm gearmotor D shaft: the flat carries the torque, "
          "the interference holds the hub axially", interference_mm=2 * P.BORE_FIT, mechanical_key=True)
     join(f"motor_{n}", "shell", "interlock", "gearmotor sits in a printed pocket closed on all sides; the screwed base plate closes the bottom")
@@ -102,10 +101,10 @@ for i in range(4):
         cut(p, [x, y, -P.BLADE_T / 2], UP, "M2x4", **kw, side="head")
 
 # ---------------------------------------------------------------- electronics
-bought("battery", "battery", "lipo_2s_180_turnabot", (*P.BAT_AT, P.FLOOR + P.BAT[2] / 2 + P.BAT_TOP_GAP / 2), retained="pocket")
-bought("rx_esc", "esc", "malenki_nano", (*P.RX_AT, P.SHELF_Z + P.RX[2] / 2), retained="adhesive", label="Malenki Nano: receiver + 2 drive ESCs")
-bought("weapon_esc", "esc", "bbb_ant_esc", (*P.ESC_AT, P.FLOOR + P.ESC[2] / 2), (0, 0, 180), retained="adhesive")
-bought("switch", "switch", "switch_slide_12x4", (*P.SWITCH_AT, P.DECK_Z - P.SWITCH[2] / 2 - P.SWITCH_SINK), tool_free=True, marked=True,
+bought("battery", "battery", P.BATTERY, (*P.BAT_AT, P.FLOOR + P.BAT[2] / 2 + P.BAT_TOP_GAP / 2), retained="pocket")
+bought("rx_esc", "esc", P.RECEIVER, (*P.RX_AT, P.SHELF_Z + P.RX[2] / 2), retained="adhesive", label="Malenki Nano: receiver + 2 drive ESCs")
+bought("weapon_esc", "esc", P.WEAPON_ESC, (*P.ESC_AT, P.FLOOR + P.ESC[2] / 2), (0, 0, 180), retained="adhesive")
+bought("switch", "switch", P.POWER_SWITCH, (*P.SWITCH_AT, P.DECK_Z - P.SWITCH[2] / 2 - P.SWITCH_SINK), tool_free=True, marked=True,
        retained="adhesive", label="POWER, white ON mark on the deck", off_dir=[-1, 0, 0])
 join("rx_esc", "shell", "glue", "bonded on the shelf over the drive motors with a full-face neoprene glue pad; block walls take the sideways load")
 join("weapon_esc", "base", "glue", "bonded to the base plate with a full-face neoprene glue pad; columns and walls beside it take the sideways load")
@@ -129,7 +128,7 @@ wire = wirer("awg", "kind", "slack", order="id from to awg kind slack_mm *", sla
 
 
 wires = [
-    wire("w_bat_sw", "battery.jst_rcy", "switch.in", 22, "power", 8),
+    wire("w_bat_sw", f"battery.{P.PACK.port}", "switch.in", 22, "power", 8),
     wire("w_sw_rx", "switch.out", "rx_esc.bat", 24, "power", 8),
     wire("w_sw_wesc", "switch.out", "weapon_esc.bat", 22, "power", 8),
     wire("w_m_r", "rx_esc.m1", "motor_r.terminals", 28, "motor"),

@@ -1,14 +1,21 @@
 """Made parts of The Undertaker. `build(part=...)` returns one solid in world coordinates (blade, shaft: own axis frame);
-every size comes from ut_params.py."""
+every size comes from params.py.
+
+The black shell and the base plate that closes it come from robot.cad.chassis. The shell is open below, so it is described the way
+it is printed, deck down: that frame is the robot turned half round about Y (`turned`). There the deck is the floor, the base plate
+the lid, and the gearmotors, the pack and the weapon ESC go in from above."""
 import math
-import sys
-from pathlib import Path
+from dataclasses import replace
+from functools import partial
 
 import build123d as bd
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-import ut_params as P  # noqa: E402
-from robot.cad.parts_lib import both, extrude_z as plate, polar, rect, span as box  # noqa: E402
+from robot.cad.bay import Box3
+from robot.cad.chassis import Chassis, Lid, MotorSeat, Plan, Post, Rails, Shell
+from robot.cad.parts_lib import both, extrude_z as plate, polar, rect, span as box
+from robot.cad.rounding import at_mid, soften
+
+from . import params as P
 
 MIN = (bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)
 BIG = 200.0
@@ -107,18 +114,9 @@ def nose_y(x, r):
     return P.NOSE_TIP - P.NOSE_R + math.sqrt(r * r - x * x)
 
 
-def front():
-    """Body front: one arc round the nose, a concave turn, then a flat facet to the flank."""
-    x0, r = P.NOSE_X, P.NOSE_R
-    arc = bd.ThreePointArc((x0, nose_y(x0, r)), (0, P.NOSE_TIP), (-x0, nose_y(x0, r)))
-    side = [(x0, nose_y(x0, r)), P.FACET, (P.FLANK_X, P.NOTCH_Y)]
-    f = bd.make_face(bd.Wire([arc, *bd.Polyline(*side, *[(-x, y) for x, y in reversed(side)]).edges()]))
-    kinks = [v for v in f.vertices() if abs(abs(v.X) - x0) < EPS]
-    return bd.fillet(kinks, P.KINK_R)
-
-
 def deck_plan():
-    return close_corners(front() + rect(-P.STEP_X, P.STEP_X, P.STEP_Y, P.NOTCH_Y + 1) + block_plan() + rect(-P.BAR_X, P.BAR_X, P.STEP_Y, P.STEP_Y + P.WALL))
+    """The high part of the body: all but the ends of the motor bar."""
+    return close_corners(PLAN.sketch() - rect(-BIG, BIG, -BIG, P.STEP_Y) + block_plan())
 
 
 def block_plan():
@@ -131,18 +129,6 @@ def ears():
     """Round post for each rear lid screw, square at the rear wall."""
     x, y = P.EAR_AT
     return both(disc(P.EAR_R, x, y) + rect(x - P.EAR_R, x + P.EAR_R, P.REAR_Y, y))
-
-
-def bar_plan():
-    return rect(-P.BAR_X, P.BAR_X, P.REAR_Y, P.STEP_Y + P.WALL)
-
-
-def footprint():
-    return close_corners(front() + rect(-P.STEP_X, P.STEP_X, P.STEP_Y, P.NOTCH_Y + 1) + bar_plan())
-
-
-def inset(sketch, d):
-    return bd.offset(sketch, -d, kind=bd.Kind.INTERSECTION)
 
 
 def slope_cut():
@@ -159,37 +145,57 @@ def lead_slot(z0, z1):
     return bd.Pos(0, P.AXIS_Y, 0) * bd.Rot(0, 0, P.LEAD_DEG) * s
 
 
+def turned(shape):
+    """From the robot's frame to the print frame, deck down, and back."""
+    return shape.rotate(bd.Axis.Y, 180)
+
+
+def turned_box(b):
+    (x0, y0, z0), (x1, y1, z1) = b.lo, b.hi
+    return Box3((-x1, y0, -z1), (-x0, y1, -z0))
+
+
+PLAN = Plan(((P.BAR_X, P.REAR_Y, 0), (P.BAR_X, P.BAR_Y1, 0), (P.STEP_X, P.BAR_Y1, P.IN_R), (P.STEP_X, P.NOTCH_Y, P.IN_R), (P.FLANK_X, P.NOTCH_Y, 0),
+             (*P.FACET, 0), *((*at, r) for at, r in zip(P.nose_corners(), (P.KINK_R, P.NOSE_R)))))
+PACK = turned_box(P.PACK.at(*P.BAT_AT, P.FLOOR + P.BAT_TOP_GAP / 2))
+# the solder tabs reach through a slot in the wall behind the can: that slot is the robot's own cut. The pocket's corners are rounded
+# into its clearance (`motor_pocket`), so the seat itself only takes the motor's plain way out and its shaft's
+SEAT = MotorSeat("drive motor", replace(P.GEARMOTOR, back=P.GEARMOTOR.tail), P.GM_X, P.AXLE_Y, -P.WHEEL_R, ribs=(), cheek=0.0, gap=P.GM_GAP,
+                 slip=P.GM_GAP, under=P.GM_TOP_GAP, slot_gap=P.GM_SLOT_GAP, way=0.0)
+
+def solid_blocks():
+    """(x0, x1, y0, y1) of what stands in the front room beside the round posts: thread columns of the side guard screws, and the
+    link from each front post well into the slanted wall."""
+    r, inner = P.BOSS_R, P.FLANK_X - P.WALL - P.GUARD_BOLT_L
+    (rear, _), (front, _) = P.GUARD_BOLTS
+    x, y = P.NOSE_BOSS
+    right = [(inner, P.FLANK_X, rear - r, rear + r), (inner, P.FLANK_X, front - r, front + r + P.FACET_FILL), (x, x + 2 * r, y - r, y + r)]
+    return *right, *((-x1, -x0, y0, y1) for x0, x1, y0, y1 in right)
+
+
+CHASSIS = Chassis(
+    Shell(PLAN, P.WALL, -P.DECK_Z, P.DECK_T - P.DECK_Z, -P.FLOOR,
+          posts=tuple(Post(s * x, y, P.BOSS_R) for x, y in P.BASE_SCREWS for s in (1, -1)),
+          keep=((-BIG, BIG, -BIG, P.BAR_Y1), *solid_blocks()),                             # the motor bar is solid, its pockets are cut
+          corner_r=0.0, notch_r=0.0),                                                      # `main_room` rounds plan and ceiling together
+    Lid(PLAN, -P.FLOOR, -P.BASE_Z),
+    motors=(SEAT,),
+    bays=(Rails("battery", PACK, P.BAT_RIB_W, P.DECK_Z - P.DECK_T - P.FLOOR, P.BAT_GAP,
+                share=tuple(n / (size + 2 * P.BAT_GAP) for n, size in zip(P.BAT_RIB_L, P.BAT)), skip=("-y",)),),
+    loose=(("weapon ESC", turned_box(P.ESC_PACK.at(*P.ESC_AT, P.FLOOR))),),
+)
+
+
 def motor_stop():
     """x of the wall behind the gearmotor's can."""
-    return P.GM_X - P.GM_BACK - P.GM_GAP
-
-
-def front_columns():
-    """Plan of what stands inside the front room, deck to base."""
-    s = disc(P.BAY_R + P.BAY_WALL, 0, P.AXIS_Y)
-    for sx in (1, -1):
-        s += disc(P.BOSS_R, sx * P.FLANK_BOSS[0], P.FLANK_BOSS[1]) + disc(P.BOSS_R, sx * P.NOSE_BOSS[0], P.NOSE_BOSS[1])
-        for y, _z in P.GUARD_BOLTS:
-            x = P.FLANK_X
-            s += rect(sx * (x - P.WALL - P.GUARD_BOLT_L), sx * x, y - P.BOSS_R, y + P.BOSS_R)
-    return s
-
-
-def battery_ribs():
-    """Plan of four ribs hanging from the deck: two in front of the pack, one at each end."""
-    (x, y), (bx, by, _h), g, w = P.BAT_AT, P.BAT, P.BAT_GAP, P.BAT_RIB_W
-    f, e = y + by / 2 + g, x + bx / 2 + g
-    s = bd.Sketch()
-    for sx in (1, -1):
-        s += rect(sx * P.BAT_RIB_X[0], sx * P.BAT_RIB_X[1], f, f + w) + rect(sx * e, sx * (e + w), y - by / 3, y)
-    return s
+    return SEAT.body.lo[0] - SEAT.slip
 
 
 def motor_pocket():
     """Cutter for the right gearmotor: a snug box with every wall and ceiling corner rounded."""
-    hw, z = P.GM_HALF_W + P.GM_GAP, P.FLOOR - 2 * OVER
-    b = box(motor_stop(), P.BAR_X - P.GM_END_WALL, P.AXLE_Y - hw, P.AXLE_Y + hw, z, P.SHELF_Z0)
-    rounded = [b.fillet(P.GM_POCKET_R, [e for e in b.edges().filter_by(ax) if e.center().Z > z + EPS]) for ax in (bd.Axis.X, bd.Axis.Y, bd.Axis.Z)]
+    (_, y0, _), (x1, y1, _) = SEAT.body.lo, SEAT.body.hi
+    b = box(motor_stop(), x1 + SEAT.slip, y0 - SEAT.gap, y1 + SEAT.gap, P.FLOOR - 2 * OVER, P.SHELF_Z0)
+    rounded = [b.fillet(P.GM_POCKET_R, [e for e in b.edges().filter_by(ax) if e.center().Z > b.bounding_box().min.Z + EPS]) for ax in (bd.Axis.X, bd.Axis.Y, bd.Axis.Z)]
     return one(rounded[0] & rounded[1] & rounded[2])
 
 
@@ -205,12 +211,14 @@ def opening():
     return rect(-P.BLOCK_X + P.WALL, P.BLOCK_X - P.WALL, P.BAY_REAR, P.LID_FRONT - P.RIM_IN)
 
 
-def main_room(room):
-    """Cutter of the room under the deck: a level half and a half that falls with the front slope, each with a rounded ceiling edge."""
-    top, y = P.DECK_Z - P.DECK_T, P.CEILING_Y
+def main_room():
+    """The room under the deck, on the plan that the chassis leaves free: a level half and a half that falls with the front slope,
+    each with a rounded ceiling edge, round the column of the weapon motor bay."""
+    top, y, free = P.DECK_Z - P.DECK_T, P.CEILING_Y, CHASSIS.shell.rooms()
+    solid = close_corners(disc(P.BAY_R + P.BAY_WALL, 0, P.AXIS_Y) + (PLAN.sketch() - free))
     slope = bd.Pos(0, y - P.SLOPE_Y, -P.DECK_T - P.CEILING_STEP) * slope_cut()
     boss = plate(disc(P.BOSS_R, *P.TAB_AT), P.FLOOR + P.BAT[2] + P.BAT_TOP_GAP, BIG)       # lid screw boss over the pack
-    room = plate(room - battery_ribs(), P.FLOOR - OVER, top) - boss
+    room = plate(open_corners(bd.Sketch() + (free - solid)), P.FLOOR - 2 * OVER, top) - boss
 
     def ceiling(e):
         q = e.position_at(0.5)
@@ -220,48 +228,49 @@ def main_room(room):
     return bd.Part() + [round_edges(h, ceiling) for h in halves]
 
 
-def shell():
-    z0, zd = P.FLOOR, P.DECK_Z
-    whole = front() + rect(-P.STEP_X, P.STEP_X, P.STEP_Y, P.NOTCH_Y + 1)
-    room = inset(whole, P.WALL) - close_corners(front_columns() + (whole - inset(whole, P.WALL)))
-    room = open_corners(bd.Sketch() + room)
-    body = plate(deck_plan(), z0, zd) + plate(footprint(), z0, P.SHELF_Z)
+def outside():
+    """The body as one block: high deck and low motor bar, falling front, sunk round pad over the weapon motor."""
+    body = plate(deck_plan(), P.FLOOR, P.DECK_Z) + plate(PLAN.sketch(), P.FLOOR, P.SHELF_Z)
 
     def ledge(e):                                                                            # where the deck block stands on the low motor bar
         q = e.position_at(0.5)
         return abs(q.Z - P.SHELF_Z) < EPS and (abs(q.X) > P.BLOCK_X - EPS or q.Y < P.REAR_Y + EPS)
 
     body = round_inside(one(body), ledge) - slope_cut()
-    body -= main_room(room)
-    # motor bar: two pockets and the middle bay
-    body -= both(motor_pocket())
-    body -= round_edges(one(plate(middle_bay(), z0 - OVER, P.SHELF_Z0)), lambda e: e.position_at(0.5).Z > P.SHELF_Z0 - EPS)
+    pad = cyl(P.PAD_R, P.PAD_Z, BIG, 0, P.AXIS_Y) + box(-P.PAD_R, P.PAD_R, P.AXIS_Y, BIG, P.PAD_Z, BIG)
+    return one(body) - round_edges(one(pad.clean()), lambda e: e.position_at(0.5).Z < P.PAD_Z + EPS and abs(e.tangent_at(0.5).Z) < EPS)
+
+
+def shell_cuts():
+    """The robot's own openings: motor pockets with their tab slots, middle bay, electronics room, weapon bay, switch slot."""
+    z0, zd = P.FLOOR, P.DECK_Z
+    out = [*both_of(motor_pocket()), round_edges(one(plate(middle_bay(), z0 - OVER, P.SHELF_Z0)), lambda e: e.position_at(0.5).Z > P.SHELF_Z0 - EPS)]
     mid = motor_stop() - P.GM_STOP_T
     slot = box(mid - OVER, motor_stop() + OVER, P.AXLE_Y - P.GM_SLOT_W / 2, P.AXLE_Y + P.GM_SLOT_W / 2, z0 - OVER, P.WHEEL_R + P.GM_SLOT_H)
-    body -= both(round_edges(slot, lambda e: abs(e.tangent_at(0.5).X) > 0.9 and e.position_at(0.5).Z > P.WHEEL_R))
-    shaft = cylx(P.GM_BOSS_R, P.BAR_X - 2 * P.GM_END_WALL, P.BAR_X + OVER, P.AXLE_Y, P.WHEEL_R)
-    shaft += box(P.BAR_X - 2 * P.GM_END_WALL, P.BAR_X + OVER, P.AXLE_Y - P.GM_BOSS_R, P.AXLE_Y + P.GM_BOSS_R, z0 - OVER, P.WHEEL_R)
-    body -= both(shaft)
+    out += both_of(round_edges(slot, lambda e: abs(e.tangent_at(0.5).X) > 0.9 and e.position_at(0.5).Z > P.WHEEL_R))
     # electronics room above the shelf, open to the lid
-    body -= round_edges(plate(open_corners(opening()), P.SHELF_Z, zd + OVER), lambda e: e.position_at(0.5).Z < P.SHELF_Z + EPS)
-    body -= plate(open_corners(rect(*P.SHELF_HOLE)), P.SHELF_Z0 - OVER, P.SHELF_Z + OVER)
-    # weapon bay, motor pad, lead slot
-    bay = cyl(P.BAY_R, z0 - OVER, P.MOTOR_BASE, 0, P.AXIS_Y)
-    body -= round_edges(bay, lambda e: e.position_at(0).Z > P.MOTOR_BASE - EPS)
-    pad = cyl(P.PAD_R, P.PAD_Z, BIG, 0, P.AXIS_Y) + box(-P.PAD_R, P.PAD_R, P.AXIS_Y, BIG, P.PAD_Z, BIG)
-    body = one(body) - round_edges(one(pad.clean()), lambda e: e.position_at(0.5).Z < P.PAD_Z + EPS and abs(e.tangent_at(0.5).Z) < EPS)
-    body += (cyl(P.BAY_R + P.BAY_WALL, P.MOTOR_BASE, P.PAD_Z, 0, P.AXIS_Y) & plate(front(), 0, BIG)) - slope_cut()
-    body -= cyl(P.PAD_HOLE_R, 0, BIG, 0, P.AXIS_Y)
-    body -= lead_slot(z0 - OVER, z0 + P.LEAD_H)
-    # switch slot
+    out.append(round_edges(plate(open_corners(opening()), P.SHELF_Z, zd + OVER), lambda e: e.position_at(0.5).Z < P.SHELF_Z + EPS))
+    out.append(plate(open_corners(rect(*P.SHELF_HOLE)), P.SHELF_Z0 - OVER, P.SHELF_Z + OVER))
+    # weapon motor bay, opening round its bearing, lead slot
+    out.append(round_edges(cyl(P.BAY_R, z0 - OVER, P.MOTOR_BASE, 0, P.AXIS_Y), lambda e: e.position_at(0).Z > P.MOTOR_BASE - EPS))
+    out += [cyl(P.PAD_HOLE_R, 0, BIG, 0, P.AXIS_Y), lead_slot(z0 - OVER, z0 + P.LEAD_H)]
     (x, y), (sx, sy, _h), g = P.SWITCH_AT, P.SWITCH, P.SWITCH_GAP
-    body -= box(x - sx / 2 - g, x + sx / 2 + g, y - sy / 2 - g, y + sy / 2 + g, zd - P.SWITCH_CUT, BIG)
-    return one(body)
+    return [*out, box(x - sx / 2 - g, x + sx / 2 + g, y - sy / 2 - g, y + sy / 2 + g, zd - P.SWITCH_CUT, BIG)]
+
+
+def both_of(shape):
+    return [shape, shape.mirror(bd.Plane.YZ)]
+
+
+def shell():
+    room = main_room() + plate(rect(-BIG, BIG, -BIG, P.BAR_Y1), P.FLOOR - 2 * OVER, P.SHELF_Z0)       # the motor bar's own pockets
+    ribs = at_mid(lambda q: abs(q.Z - CHASSIS.shell.floor) < EPS and P.BAR_Y1 + P.IN_R < q.Y < P.CEILING_Y - EPS and abs(q.X) < P.BAT[0] / 2 + 2 * P.BAT_RIB_W)
+    return one(turned(CHASSIS.tub(cuts=[turned(c) for c in shell_cuts()], block=one(turned(outside())), room=turned(room),
+                                  finish=partial(soften, r=P.ROOT_R, pick=ribs))))
 
 
 def base():
-    s = plate(footprint(), P.BASE_Z, P.FLOOR) - cyl(P.BAY_R, 0, BIG, 0, P.AXIS_Y)
-    return one(s)
+    return one(turned(CHASSIS.lid(cuts=[turned(cyl(P.BAY_R, 0, BIG, 0, P.AXIS_Y))])))
 
 
 # ---------------------------------------------------------------- lid
@@ -342,7 +351,7 @@ def hub():
     s = cylx(P.RIM_R, P.TYRE_IN, P.TYRE_OUT) + cylx(P.LIP_R, P.TYRE_IN, P.TYRE_IN + P.LIP_W) + cylx(P.LIP_R, P.TYRE_OUT - P.LIP_W, P.TYRE_OUT)
     s -= cylx(P.RIM_R - P.RIM_T, P.TYRE_IN - 1, P.TYRE_OUT - P.WEB_T)
     s += cylx(P.HUB_BOSS_R, P.HUB_IN, P.TYRE_OUT)
-    s -= cylx(P.SHAFT_R - P.BORE_FIT, 0, BIG) - box(0, BIG, -BIG, BIG, P.SHAFT_FLAT, BIG)
+    s -= cylx(P.GEARMOTOR.shaft_r - P.BORE_FIT, 0, BIG) - box(0, BIG, -BIG, BIG, P.GEARMOTOR.flat, BIG)
     return one(axle(s))
 
 

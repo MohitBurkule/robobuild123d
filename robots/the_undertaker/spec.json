@@ -30,7 +30,7 @@
    "color": "#222325",
    "shape": {
     "type": "model",
-    "file": "src/ut_parts.py",
+    "file": "src/build_undertaker.py",
     "params": {
      "part": "shell",
      "side": 1,
@@ -402,7 +402,7 @@
    "color": "#222325",
    "shape": {
     "type": "model",
-    "file": "src/ut_parts.py",
+    "file": "src/build_undertaker.py",
     "params": {
      "part": "base",
      "side": 1,
@@ -527,7 +527,7 @@
    "color": "#222325",
    "shape": {
     "type": "model",
-    "file": "src/ut_parts.py",
+    "file": "src/build_undertaker.py",
     "params": {
      "part": "lid",
      "side": 1,
@@ -615,7 +615,7 @@
    "color": "#39454a",
    "shape": {
     "type": "model",
-    "file": "src/ut_parts.py",
+    "file": "src/build_undertaker.py",
     "params": {
      "part": "guard",
      "side": 1,
@@ -681,7 +681,7 @@
    "color": "#222325",
    "shape": {
     "type": "model",
-    "file": "src/ut_parts.py",
+    "file": "src/build_undertaker.py",
     "params": {
      "part": "side",
      "side": 1,
@@ -749,7 +749,7 @@
    "color": "#222325",
    "shape": {
     "type": "model",
-    "file": "src/ut_parts.py",
+    "file": "src/build_undertaker.py",
     "params": {
      "part": "side",
      "side": -1,
@@ -817,7 +817,7 @@
    "color": "#222325",
    "shape": {
     "type": "model",
-    "file": "src/ut_parts.py",
+    "file": "src/build_undertaker.py",
     "params": {
      "part": "hub",
      "side": 1
@@ -846,7 +846,7 @@
    "color": "#2f9c98",
    "shape": {
     "type": "model",
-    "file": "src/ut_parts.py",
+    "file": "src/build_undertaker.py",
     "params": {
      "part": "tyre",
      "side": 1
@@ -873,7 +873,7 @@
    "kind": "motor",
    "catalog": "bbb_n10_1000rpm",
    "at": [
-    24.649999999999995,
+    24.65,
     -51.6,
     15.0
    ],
@@ -892,7 +892,7 @@
    "color": "#222325",
    "shape": {
     "type": "model",
-    "file": "src/ut_parts.py",
+    "file": "src/build_undertaker.py",
     "params": {
      "part": "hub",
      "side": -1
@@ -921,7 +921,7 @@
    "color": "#2f9c98",
    "shape": {
     "type": "model",
-    "file": "src/ut_parts.py",
+    "file": "src/build_undertaker.py",
     "params": {
      "part": "tyre",
      "side": -1
@@ -948,7 +948,7 @@
    "kind": "motor",
    "catalog": "bbb_n10_1000rpm",
    "at": [
-    -24.649999999999995,
+    -24.65,
     -51.6,
     15.0
    ],
@@ -1014,7 +1014,7 @@
    "color": "#c9beb2",
    "shape": {
     "type": "model",
-    "file": "src/ut_parts.py",
+    "file": "src/build_undertaker.py",
     "params": {
      "part": "blade",
      "side": 1,
@@ -1160,7 +1160,7 @@
    "color": "#c9beb2",
    "shape": {
     "type": "model",
-    "file": "src/ut_parts.py",
+    "file": "src/build_undertaker.py",
     "params": {
      "part": "shaft",
      "side": 1
@@ -1190,7 +1190,7 @@
    "color": "#c9beb2",
    "shape": {
     "type": "model",
-    "file": "src/ut_parts.py",
+    "file": "src/build_undertaker.py",
     "params": {
      "part": "shim",
      "side": 1,
@@ -1303,7 +1303,7 @@
    "at": [
     0.0,
     -34.7,
-    15.424999999999999
+    15.425
    ],
    "rot": [
     0,
@@ -1336,7 +1336,7 @@
    "at": [
     26.5,
     -19.6,
-    11.799999999999999
+    11.8
    ],
    "rot": [
     0,
@@ -1377,7 +1377,7 @@
    "color": "#f2f2f4",
    "shape": {
     "type": "model",
-    "file": "src/ut_parts.py",
+    "file": "src/build_undertaker.py",
     "params": {
      "part": "name",
      "side": 1
@@ -1407,7 +1407,7 @@
    "color": "#33353a",
    "shape": {
     "type": "model",
-    "file": "src/ut_parts.py",
+    "file": "src/build_undertaker.py",
     "params": {
      "part": "name_the",
      "side": 1
@@ -1437,7 +1437,7 @@
    "color": "#f2f2f4",
    "shape": {
     "type": "model",
-    "file": "src/ut_parts.py",
+    "file": "src/build_undertaker.py",
     "params": {
      "part": "motto",
      "side": 1
