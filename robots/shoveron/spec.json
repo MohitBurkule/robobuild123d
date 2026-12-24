@@ -610,11 +610,11 @@
    "retained_reason": "gearbox drops between two ribs; the screwed bracket holds it down"
   },
   {
-   "id": "nut_axle_r",
-   "kind": "nut",
-   "catalog": "nut_m3_thin",
+   "id": "ins_axle_r",
+   "kind": "insert",
+   "catalog": "heatset_m2_4",
    "at": [
-    27.1,
+    28.4,
     -19.5,
     8.3
    ],
@@ -631,7 +631,7 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    35.4,
+    37.4,
     -6.4,
     5.5
    ],
@@ -943,11 +943,11 @@
    "retained_reason": "gearbox drops between two ribs; the screwed bracket holds it down"
   },
   {
-   "id": "nut_axle_l",
-   "kind": "nut",
-   "catalog": "nut_m3_thin",
+   "id": "ins_axle_l",
+   "kind": "insert",
+   "catalog": "heatset_m2_4",
    "at": [
-    -27.1,
+    -28.4,
     -19.5,
     8.3
    ],
@@ -964,7 +964,7 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -35.4,
+    -37.4,
     -6.4,
     5.5
    ],
@@ -1096,7 +1096,7 @@
    "at": [
     22.6,
     -68.5,
-    29.9225
+    31.4865
    ],
    "rot": [
     0.0,
@@ -1130,7 +1130,7 @@
    "at": [
     -22.6,
     -68.5,
-    29.9225
+    31.4865
    ],
    "rot": [
     0.0,
@@ -1212,12 +1212,12 @@
  "fasteners": [
   {
    "id": "scr_clamp_0",
-   "designation": "M2x8",
+   "designation": "M2x10",
    "material": "steel",
    "at": [
     9.4,
     -65.6,
-    45.5393
+    47.1393
    ],
    "dir": [
     0.0,
@@ -1237,23 +1237,23 @@
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 8.0,
+    "length": 10.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
-    "grip": 4.2
+    "grip": 5.8
    },
    "rotates_with": "shovel"
   },
   {
    "id": "scr_clamp_1",
-   "designation": "M2x8",
+   "designation": "M2x10",
    "material": "steel",
    "at": [
     -9.4,
     -65.6,
-    45.5393
+    47.1393
    ],
    "dir": [
     0.0,
@@ -1273,18 +1273,18 @@
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 8.0,
+    "length": 10.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
-    "grip": 4.2
+    "grip": 5.8
    },
    "rotates_with": "shovel"
   },
   {
    "id": "scr_axle_r",
-   "designation": "M3x20",
+   "designation": "M2x20",
    "material": "steel",
    "at": [
     44.0,
@@ -1301,21 +1301,21 @@
     "spacer_r",
     "chassis"
    ],
-   "threads_into": "nut_axle_r",
-   "tool": "hex2",
+   "threads_into": "ins_axle_r",
+   "tool": "hex1.3",
    "removable": true,
    "head": "button",
    "hole": {
-    "d": 3.0,
-    "clearance_d": 3.4,
+    "d": 2.0,
+    "clearance_d": 2.4,
     "into": "through",
     "side": "head",
     "length": 20.0,
     "head": "button",
     "head_std": "ISO 7380-1",
-    "head_dk": 5.7,
-    "head_k": 1.65,
-    "grip": 16.0,
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 13.6,
     "cbore_d": 7.8
    },
    "access_before": [
@@ -1330,7 +1330,7 @@
    "designation": "M2x6",
    "material": "steel",
    "at": [
-    35.4,
+    37.4,
     -6.4,
     2.0
    ],
@@ -1401,10 +1401,10 @@
   },
   {
    "id": "scr_fork_r",
-   "designation": "M2x12",
+   "designation": "M2x16",
    "material": "steel",
    "at": [
-    21.9,
+    19.0,
     -6.3,
     6.1
    ],
@@ -1427,12 +1427,12 @@
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 12.0,
+    "length": 16.0,
     "head": "csk",
     "head_std": "ISO 14581",
     "head_dk": 3.8,
     "head_k": 1.2,
-    "grip": 6.45,
+    "grip": 9.35,
     "pilot_d": 1.6,
     "csk_angle": 90.0,
     "csk_d": 4.4,
@@ -1448,7 +1448,7 @@
   },
   {
    "id": "scr_axle_l",
-   "designation": "M3x20",
+   "designation": "M2x20",
    "material": "steel",
    "at": [
     -44.0,
@@ -1465,21 +1465,21 @@
     "spacer_l",
     "chassis"
    ],
-   "threads_into": "nut_axle_l",
-   "tool": "hex2",
+   "threads_into": "ins_axle_l",
+   "tool": "hex1.3",
    "removable": true,
    "head": "button",
    "hole": {
-    "d": 3.0,
-    "clearance_d": 3.4,
+    "d": 2.0,
+    "clearance_d": 2.4,
     "into": "through",
     "side": "head",
     "length": 20.0,
     "head": "button",
     "head_std": "ISO 7380-1",
-    "head_dk": 5.7,
-    "head_k": 1.65,
-    "grip": 16.0,
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 13.6,
     "cbore_d": 7.8
    },
    "access_before": [
@@ -1494,7 +1494,7 @@
    "designation": "M2x6",
    "material": "steel",
    "at": [
-    -35.4,
+    -37.4,
     -6.4,
     2.0
    ],
@@ -1565,10 +1565,10 @@
   },
   {
    "id": "scr_fork_l",
-   "designation": "M2x12",
+   "designation": "M2x16",
    "material": "steel",
    "at": [
-    -21.9,
+    -19.0,
     -6.3,
     6.1
    ],
@@ -1591,12 +1591,12 @@
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 12.0,
+    "length": 16.0,
     "head": "csk",
     "head_std": "ISO 14581",
     "head_dk": 3.8,
     "head_k": 1.2,
-    "grip": 6.45,
+    "grip": 9.35,
     "pilot_d": 1.6,
     "csk_angle": 90.0,
     "csk_d": 4.4,
@@ -1651,7 +1651,7 @@
    "at": [
     22.6,
     -68.5,
-    33.4225
+    34.9865
    ],
    "dir": [
     0.0,
@@ -1719,7 +1719,7 @@
    "at": [
     -22.6,
     -68.5,
-    33.4225
+    34.9865
    ],
    "dir": [
     0.0,
@@ -2138,14 +2138,14 @@
    "a": "spacer_r",
    "b": "chassis",
    "method": "screw",
-   "reason": "M3 axle screw clamps the spacer between the pod's shell and the side wall"
+   "reason": "M2 axle screw clamps the spacer between the pod's shell and the side wall"
   },
   {
-   "a": "nut_axle_r",
+   "a": "ins_axle_r",
    "b": "chassis",
    "method": "press_fit",
-   "reason": "M3 nut pressed into a hex pocket inside the side wall",
-   "interference_mm": 0.05
+   "reason": "M2 brass heat-set insert in the side wall; the axle spacer sits on it, so tightening cannot pull it out",
+   "interference_mm": 0.15
   },
   {
    "a": "belt_r",
@@ -2229,14 +2229,14 @@
    "a": "spacer_l",
    "b": "chassis",
    "method": "screw",
-   "reason": "M3 axle screw clamps the spacer between the pod's shell and the side wall"
+   "reason": "M2 axle screw clamps the spacer between the pod's shell and the side wall"
   },
   {
-   "a": "nut_axle_l",
+   "a": "ins_axle_l",
    "b": "chassis",
    "method": "press_fit",
-   "reason": "M3 nut pressed into a hex pocket inside the side wall",
-   "interference_mm": 0.05
+   "reason": "M2 brass heat-set insert in the side wall; the axle spacer sits on it, so tightening cannot pull it out",
+   "interference_mm": 0.15
   },
   {
    "a": "belt_l",
@@ -2395,6 +2395,12 @@
    "reason": "3.2 mm insert melted into its 2.9 mm bore"
   },
   {
+   "a": "ins_axle_r",
+   "b": "chassis",
+   "max_depth_mm": 0.2,
+   "reason": "3.5 mm insert melted into its 3.2 mm bore"
+  },
+  {
    "a": "hub_b_r",
    "b": "motor_r",
    "max_depth_mm": 1.0,
@@ -2423,6 +2429,12 @@
    "b": "pod_r",
    "max_depth_mm": 0.2,
    "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "ins_axle_l",
+   "b": "chassis",
+   "max_depth_mm": 0.2,
+   "reason": "3.5 mm insert melted into its 3.2 mm bore"
   },
   {
    "a": "hub_b_l",

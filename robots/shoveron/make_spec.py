@@ -13,7 +13,7 @@ O = [0.0, 0.0, 0.0]
 UP, DOWN, LEFT, RIGHT = [0, 0, 1], [0, 0, -1], [-1, 0, 0], [1, 0, 0]
 PRINT = {"process": "fdm", "material": "petg", "solid_fraction": 1.0}     # thin walls, printed solid
 SIDES = (("r", 1), ("l", -1))
-HEAD = {2.0: (P.M2_HEAD_D, P.M2_HEAD_K, P.M2_CLEAR, "hex1.3"), 3.0: (P.M3_HEAD_D, P.M3_HEAD_K, P.M3_CLEAR, "hex2")}
+HEAD = {2.0: (P.M2_HEAD_D, P.M2_HEAD_K, P.M2_CLEAR, "hex1.3")}
 
 parts, fasteners, connections, overlaps, wires = [], [], [], [], []
 
@@ -83,7 +83,7 @@ for i, (x, y) in enumerate(G.clamp_screws()):
     z = G.arm_top(y)
     insert(f"ins_clamp_{i}", "arm", [x, y, z - P.INSERT_L / 2], **WITH_ARM)
     seat = G.clamp_seat()
-    screw(f"scr_clamp_{i}", 2.0, 8, [x, y, seat], DOWN, ["clamp", "shovel"], f"ins_clamp_{i}", seat - z, rotates_with="shovel")
+    screw(f"scr_clamp_{i}", 2.0, 10, [x, y, seat], DOWN, ["clamp", "shovel"], f"ins_clamp_{i}", seat - z, rotates_with="shovel")
 
 for t, s in SIDES:
     rear, front = [s * P.REAR_X, P.REAR_AXLE_Y, P.REAR_AXLE_Z], [s * P.FRONT_X, P.FRONT_AXLE_Y, P.FRONT_AXLE_Z]
@@ -104,7 +104,8 @@ for t, s in SIDES:
                "length_mm": round(math.pi * P.BELT_ID, 2), "width_mm": P.BELT_CS})
     cots(m, "motor", P.MOTOR_ID, [s * P.MOTOR_X, P.REAR_AXLE_Y, P.REAR_AXLE_Z], [0, 0, 0 if s > 0 else 180], retained="clamp",
          retained_reason="gearbox drops between two ribs; the screwed bracket holds it down")
-    cots(f"nut_axle_{t}", "nut", P.NUT_ID, [s * (P.HALF_W - P.NUT_WALL - P.NUT_T / 2), P.FRONT_AXLE_Y, P.FRONT_AXLE_Z], [0, 90, 0], retained="press_fit")
+    cots(f"ins_axle_{t}", "insert", P.AXLE_INSERT_ID, [s * (P.HALF_W - P.AXLE_INSERT_L / 2), P.FRONT_AXLE_Y, P.FRONT_AXLE_Z], [0, 90, 0], retained="press_fit")
+    overlap(f"ins_axle_{t}", "chassis", 0.2, "3.5 mm insert melted into its 3.2 mm bore")
     connect(hb, m, "press_fit", "D bore pressed on the 3 mm D shaft; the flat carries the drive torque", interference_mm=0.05, mechanical_key=True)
     overlap(hb, m, 1.0, "D bore pressed on the D shaft: the turning hub's flat passes the round side of the shaft in the sweep")
     connect(m, "chassis", "interlock", "gearbox between two ribs, side wall and end stop, so the tub takes the drive torque", mechanical_key=True)
@@ -112,14 +113,15 @@ for t, s in SIDES:
     connect(wb, hb, "press_fit", "rubber tyre stretched over the hub rim and glued", interference_mm=0.2, mechanical_key=True)
     connect(wf, hf, "press_fit", "rubber tyre stretched between the hub's flanges", interference_mm=0.2, mechanical_key=True)
     connect(hf, f"spacer_{t}", "shaft", "front hub turns greased on the 5 mm aluminium spacer", clearance_mm=P.FIT)
-    connect(f"spacer_{t}", "chassis", "screw", "M3 axle screw clamps the spacer between the pod's shell and the side wall")
-    connect(f"nut_axle_{t}", "chassis", "press_fit", "M3 nut pressed into a hex pocket inside the side wall", interference_mm=0.05)
+    connect(f"spacer_{t}", "chassis", "screw", "M2 axle screw clamps the spacer between the pod's shell and the side wall")
+    connect(f"ins_axle_{t}", "chassis", "press_fit", "M2 brass heat-set insert in the side wall; the axle spacer sits on it, so tightening cannot pull it out",
+            interference_mm=0.15)
     for h in (hb, hf):
         connect(f"belt_{t}", h, "interlock", "O-ring stretched into the hub's groove; its tension and the flanks keep it on")
         overlap(f"belt_{t}", h, 0.5, "rubber ring squashed into the groove by its own tension")
     # pod: axle screw from outside, two screws from below through the chassis feet
-    screw(f"scr_axle_{t}", 3.0, P.AXLE_SCREW_L, [s * P.AXLE_HEAD_X, P.FRONT_AXLE_Y, P.FRONT_AXLE_Z], [-s, 0, 0],
-          [pod, f"spacer_{t}", "chassis"], f"nut_axle_{t}", P.AXLE_HEAD_X - P.HALF_W + P.NUT_WALL,
+    screw(f"scr_axle_{t}", P.AXLE_D, P.AXLE_SCREW_L, [s * P.AXLE_HEAD_X, P.FRONT_AXLE_Y, P.FRONT_AXLE_Z], [-s, 0, 0],
+          [pod, f"spacer_{t}", "chassis"], f"ins_axle_{t}", P.AXLE_HEAD_X - P.HALF_W,
           access_before=["cover", "bracket", "arm", "shovel"])
     fasteners[-1]["hole"]["cbore_d"] = P.HOLE_D
     for n, (x, y) in (("block", P.BLOCK_SCREW), ("waist", P.WAIST_SCREW)):
@@ -128,7 +130,7 @@ for t, s in SIDES:
         screw(f"scr_{n}_{t}", 2.0, P.FOOT_SCREW_L, [s * x, y, z], UP, ["chassis"], f"ins_{n}_{t}", P.TONGUE_TOP - z)
         countersunk(fasteners[-1])
     y, z = P.FORK_SCREW
-    screw(f"scr_fork_{t}", 2.0, P.FORK_SCREW_L, [s * P.FORK_HEAD_X, y, z], [s, 0, 0], [pod, fk], pod, P.FORK_X + P.FORK_T / 2 - P.FORK_HEAD_X,
+    screw(f"scr_fork_{t}", 2.0, P.FORK_SCREW_L, [s * P.BLOCK_X[0], y, z], [s, 0, 0], [pod, fk], pod, P.FORK_X + P.FORK_T / 2 - P.BLOCK_X[0],
           FORMING + "; crosses the fork, which sits in its slot", P.M2_TAP, access_before=["cover", "chassis", "shovel", "arm", "bracket"])
     countersunk(fasteners[-1])
     connect(fk, pod, "interlock", "fork stands in a slot of the block that takes the side and lifting loads; the cross screw keeps it in", mechanical_key=True)

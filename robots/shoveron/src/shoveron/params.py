@@ -42,7 +42,7 @@ REAR_X0 = 34.0         # PHOTO: inner face of the tyre
 FRONT_AXLE_Y = -19.5   # PHOTO
 FRONT_D, FRONT_W = 16.6, 6.0    # PHOTO
 FRONT_X0 = 33.9        # PHOTO
-BELT_X = 32.4          # PHOTO: belt runs between chassis and tyre
+BELT_X = 32.85         # PHOTO: belt runs between chassis and tyre
 BELT_CS = 1.0          # STD O-ring
 FRONT_PITCH_R = 4.3    # GUESS: belt centre line on the front hub
 BELT_ID = 50.0         # STD O-ring
@@ -87,7 +87,7 @@ BATTERY_ID = "lipo_2s_180"
 ESC_ID = "malenki_nano"
 SWITCH_ID = "switch_slide_12x4"
 INSERT_ID = "heatset_m2"
-NUT_ID = "nut_m3_thin"
+AXLE_INSERT_ID = "heatset_m2_4"
 ORANGE, WHITE, BLACK, RUBBER, ALU, RED = "#f08a24", "#ece9e2", "#1d1e20", "#26282b", "#b9bec4", "#c8322b"
 
 # ================================================================================================ RELATIONS
@@ -95,13 +95,13 @@ FIT = 0.15             # STD: snug printed gap per side
 RUN = 1.0              # RULE: running clearance
 IN_X = HALF_W - WALL
 FLOOR_Z = BELLY_Z + FLOOR_T
-M2_CLEAR, M3_CLEAR = 2.4, 3.4
+M2_CLEAR = 2.4
 INSERT_D, INSERT_L, INSERT_BORE = 3.2, 3.0, 2.9
 POST_R = 3.2
 M2_HEAD_D, M2_HEAD_K = 3.5, 1.3
-M3_HEAD_D, M3_HEAD_K = 5.7, 1.65
 COVER_T = 1.4          # cover skin
 COVER_WALL = 1.2
+MATE_GAP = 3.0                                  # RULE: faces further apart than this do not bear on each other
 
 REAR_AXLE_Z = REAR_D / 2
 FRONT_AXLE_Z = FRONT_D / 2
@@ -113,7 +113,7 @@ AXLE_DIST = math.hypot(REAR_AXLE_Y - FRONT_AXLE_Y, REAR_AXLE_Z - FRONT_AXLE_Z)
 BELT_LEN = 2 * AXLE_DIST + math.pi * (FRONT_PITCH_R + REAR_PITCH_R) + (REAR_PITCH_R - FRONT_PITCH_R) ** 2 / AXLE_DIST
 GROOVE_R = 1.02                                 # round groove, the ring lies in its bottom
 GROOVE_W = 2 * GROOVE_R
-FLANGE_T = 0.5
+FLANGE_T = 0.9
 FLANGE_H = 1.2                                  # flange over the belt's centre line
 
 _motor = find(MOTOR_ID)
@@ -125,14 +125,14 @@ RIB_ABOVE = 3.0                                 # ribs reach this far over the m
 MOTOR_GAP = 0.9                                 # off the wall, clear of its rounded corner
 MOTOR_X = IN_X - MOTOR_GAP - MOTOR_FACE
 
-SPACER_D, AXLE_D = 5.0, 3.0
+SPACER_D, AXLE_D = 5.0, 2.0
 SHELL_X = 41.5                                  # inner face of the front shell = spacer end
 SHELL_T = 2.5
 AXLE_HEAD_X = SHELL_X + SHELL_T
 AXLE_SCREW_L = 20.0
-NUT_AF, NUT_T = 5.5, 1.8                        # CAT
-NUT_WALL = 2.4                                  # chassis left between nut and spacer
-NUT_BOSS_X = HALF_W - NUT_WALL - NUT_T - 0.2
+AXLE_INSERT_D, AXLE_INSERT_L, AXLE_INSERT_BORE = 3.5, 4.0, 3.2      # CAT; the 5 mm spacer sits on it, so it cannot pull out
+AXLE_BOSS_X = HALF_W - AXLE_INSERT_L
+AXLE_BOSS_R = AXLE_INSERT_D / 2 + WALL
 
 SERVO_L, SERVO_W, SERVO_H = 23.0, 12.0, 22.7    # CAT
 EAR_Z = 5.65                                    # CAT: lower ear face over the case centre
@@ -147,7 +147,7 @@ EAR_X = SERVO_X + EAR_Z
 SERVO_WALL_T = 2.6
 
 HORN_X0, HORN_T = SERVO_FACE + 0.2, 1.7
-HORN_R, HORN_L = 3.2, 11.0                      # moulded single-arm servo horn
+HORN_R, HORN_L = 3.2, 7.0                      # moulded single-arm servo horn
 LEG_X0 = SERVO_FACE + 0.5                       # right leg, on the servo horn
 LEG_X1 = 16.2
 LEFT_LEG = (-15.7, -13.5)                       # left leg, on the pivot pin
@@ -171,12 +171,14 @@ BRACKET_X = IN_X - CORNER_GAP
 BRACKET_Y = (REAR_Y + WALL + CORNER_GAP, -75.8)
 BRIDGE_X, BRIDGE_Y1 = 16.7, -51.0               # tongue under the servo
 BRACKET_SCREWS = ((22.0, -79.0), (-22.0, -79.0), (13.4, -54.2), (-13.4, -54.2))
-RIM_T = 2.2                                     # frame above the servo window
 
 # --- cover
 ROOF_D = ARM_T + RIB_H + RUN                    # roof under the arm's ribs
 ROOF_T = 1.4
 ROOF_REAR_Y = -49.0
+LIP_DROP = 0.9                                  # cheeks end in a flat strip this far under the sharp edge
+BOSS_BACK = 3.2                                 # front screw boss, behind its screw
+ROOF_LEVEL = 0.5
 SEAT_DROP = 3.0                                 # cover screw heads sit this far below the skin's low side
 SEAT_T = 2.0
 CHASSIS_FRONT_Y = -13.4
@@ -184,18 +186,16 @@ FORK_REAR_Y = CHASSIS_FRONT_Y + 0.3             # fork ends butt on the front wa
 CHASSIS_NOSE_H, CHASSIS_FRONT_H = 6.0, 13.0     # under the arm, beside it
 
 # --- feet that carry the pods, and their screws from below
-BLOCK_FOOT_X = (FORK_X + FORK_T / 2 + 0.6, 38.6)
+BLOCK_FOOT_X = (FORK_X + FORK_T / 2 + 0.6, 40.7)
 FOOT_ROOT_Y = -9.6                              # behind the fork's step the foot is as wide as the block
 FOOT_ROOT_X = 32.5                              # inboard of the front tyre
 FOOT_TYRE_Y = FRONT_AXLE_Y + math.sqrt((FRONT_D / 2) ** 2 - (FRONT_AXLE_Z - TONGUE_TOP) ** 2) + RUN
 FORK_STEP_Y = FOOT_ROOT_Y + 2 * FIT + 0.2
 BLOCK_FOOT_Y1 = -2.4
-BLOCK_SCREW = (35.4, -6.4)
+BLOCK_SCREW = (37.4, -6.4)
 WAIST_SCREW = (37.4, -43.0)
 WAIST_BOSS_H = 6.8
 FOOT_SCREW_L, HEAD_SINK = 6.0, 1.4
-FORK_HEAD_X = 21.9
-HEAD_DRAFT = 0.3                                # the head pocket opens outwards this much
 
 # --- electronics
 BATTERY_SIZE = (28.0, 18.0, 10.0)
@@ -214,21 +214,20 @@ M2_TAP = 1.6
 
 # --- inside corners
 SHALLOW = 38.0                                  # RULE: corners turning less than 45 degrees need no fillet
-R_UP, R_FLOOR = 1.2, 1.05                       # RULE: loaded printed inside corners r >= 1
+R_UP, R_FLOOR = 1.25, 1.1                       # RULE: loaded printed inside corners r >= 1
 EAR_BOSS_L = 5.6                                # thread length for the servo's ear screws
 CSK_D = 4.4                                     # flush countersunk heads in the 2 mm feet
 PIN_ACCESS_R = PIN_HEAD_D / 2 + 0.3             # holes in line with the pivot: pin and horn screw go in through them
-COWL_Y, COWL_TOP = -83.6, PIVOT_Z + SERVO_W / 2  # rear wall behind the servo
-FORK_SCREW_L = 12.0
+COWL_Y, COWL_TOP = -85.7, PIVOT_Z + SERVO_W / 2  # rear wall behind the servo
+FORK_SCREW_L = 16.0
 POD_RIM_R = 3.0                                 # PHOTO: soft top edge of the front shell
 BOSS_TIP_H = 4.2                                # cone over the waist boss, prints without support
 FORK_TIP_H = 0.8                                # PHOTO
-HEX_TURN = 0.0
+HOLE2_R = 3.5
 HOLE2_DEPTH = 4.0
 FRONT_TYRE_T, REAR_TYRE_T, TYRE_EDGE_R = 2.8, 3.5, 1.0
 HUB_R = 3.6
 SHAFT_ROOM = 0.4                                # side wall round the turning shaft
-AXLE_FIT = 0.2
 LIP_H = 1.1                                     # hub flange outside the front tyre
 HUB_GAP = 0.3                                   # front hub to pod shell
 HUB_RIM_T, HUB_WEB_T, HUB_NOSE_T = 1.6, 2.0, 1.2
