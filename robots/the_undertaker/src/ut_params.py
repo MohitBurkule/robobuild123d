@@ -130,8 +130,10 @@ SIDE = ((-64.6, 17.5), (-62.4, 24.4), (-57.4, 28.6), (-51.0, 29.7), (-44.0, 28.6
 SIDE_FILLETS = (3.0, 2.0, 1.2, 0.6)
 
 # --- lettering
-TEXT_T, TEXT_TURN = 0.4, 180.0  # read from the front, as in the photos
-LETTERING = (("shell", "name", "UNDERTAKER", (0.0, -27.3), (6.6, 74.0), "white"),        # part, id, text, centre, (height, width), colour
-             ("shell", "name_the", "The", (28.5, -38.6), (4.6, 12.0), "black"),
-             ("lid", "motto_a", "Rest in", (0.0, -52.4), (4.6, 24.0), "white"),
-             ("lid", "motto_b", "pieces", (0.0, -45.6), (4.6, 22.0), "white"))
+INK_T, INK_CRUMB = 0.1, 0.05    # film thickness, shortest edge to leave
+INK_CUT_R = (0.12, 0.14, 0.16, 0.19, 0.11)     # inside corner radii a film cutter leaves, first that fits
+FONT = "DejaVu Sans"
+# part: (carrier, colour, ((text, centre, font size), ...)); read from the front, as in the photos
+LETTERING = {"name": ("shell", "white", (("UNDERTAKER", (0.0, -26.9), 9.0),)),
+             "name_the": ("shell", "black", (("The", (28.5, -38.4), 6.0),)),
+             "motto": ("lid", "white", (("Rest in", (0.0, -52.2), 6.0), ("pieces", (0.0, -45.4), 6.0)))}

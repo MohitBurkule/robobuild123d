@@ -9,7 +9,6 @@ import ut_params as P  # noqa: E402
 import ut_parts as G  # noqa: E402
 from robot import xform  # noqa: E402
 from robot.cad.holes import hole_plan  # noqa: E402
-from robot.look_decal import decal  # noqa: E402
 
 BLACK, TEAL, STEEL, GUARD, WHITE, INK = "#222325", "#2f9c98", "#c9beb2", "#39454a", "#f2f2f4", "#33353a"
 holes, fasteners, parts, connections = {}, [], [], []
@@ -123,6 +122,14 @@ join("weapon_esc", "base", "glue", "bonded to the base plate with a full-face ne
 join("switch", "shell", "glue", "bonded all round into its deck slot; the slot walls take the sideways load of a push")
 join("battery", "shell", "interlock", "pack stands between base plate and deck, printed ribs hold it on all four sides")
 
+# ---------------------------------------------------------------- lettering
+for pid, (host, color, lines) in P.LETTERING.items():
+    text = " ".join(line[0] for line in lines)
+    made(pid, "other", pid, "tape", {"white": WHITE, "black": INK}[color], process="laser", retained="adhesive",
+         at=[0, 0, P.DECK_Z + (P.LID_H if host == "lid" else 0)], rot=[0, 0, 180], label=f"'{text}' in cut film",
+         volume_mm3=round(G.lettering(pid).volume, 1), solids=len(G.lettering(pid).solids()), solids_reason="separate cut letters of one sticker")
+    join(pid, host, "tape", "self-adhesive film letters, where the real robot has paint; decoration, carries no load")
+
 for p in parts:
     if p["id"] in holes and "shape" in p:
         p["shape"]["params"]["holes"] = holes[p["id"]]
@@ -156,10 +163,6 @@ spec = {
     "claims": [{"id": "c_mass", "text": "150 g or less", "metric": "mass_total_g", "op": "<=", "value": 150.0},
                {"id": "c_fit", "text": "fits the 150 mm square", "metric": "footprint_mm", "op": "<=", "value": 150.0}],
 }
-if __name__ == "__main__":       # the lettering step builds parts in worker processes that import this file
-    out = HERE / "spec.json"
-    out.write_text(json.dumps(spec, indent=1))
-    ink = {"white": WHITE, "black": INK}
-    for host, pid, text, at, size, color in P.LETTERING:       # printed into the deck and the lid in a second colour
-        decal(out, host, "+z", "text", size, "%g,%g" % at, text=text, color=ink[color], depth=P.TEXT_T, pid=pid, angle=P.TEXT_TURN)
-    print("wrote spec.json:", len(parts), "parts,", len(P.LETTERING), "texts,", len(fasteners), "screws")
+if __name__ == "__main__":
+    (HERE / "spec.json").write_text(json.dumps(spec, indent=1))
+    print("wrote spec.json:", len(parts), "parts", len(fasteners), "screws")

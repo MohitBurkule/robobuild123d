@@ -374,6 +374,35 @@ def tyre():
     return one(axle(s))
 
 
+# ---------------------------------------------------------------- lettering
+def cuttable(face):
+    """Letter with its inside corners rounded to what a cutter leaves; a radius that leaves a crumb of an edge is skipped."""
+    for q in [(v.X, v.Y) for v in face.vertices()]:
+        for r in P.INK_CUT_R:
+            v = min(face.vertices(), key=lambda v: math.dist((v.X, v.Y), q))
+            try:
+                new = face.fillet_2d(r, [v])
+            except (ValueError, RuntimeError):       # smooth vertex on a curve, nothing to round
+                continue
+            if new.area < face.area:                 # an outside corner stays sharp
+                break
+            if min(e.length for e in new.edges()) > P.INK_CRUMB:
+                face = new
+                break
+    return face
+
+
+def lettering(pid):
+    """Cut film letters, own frame as you read them (turned half round to face the front)."""
+    out = bd.Part()
+    for text, (x, y), size in P.LETTERING[pid][2]:
+        word = bd.Text(text, font_size=size, font=P.FONT, font_style=bd.FontStyle.BOLD)
+        c = word.bounding_box().center()
+        for f in word.faces():
+            out += bd.extrude(bd.Pos(round(-x - c.X, 1), round(-y - c.Y, 1)) * cuttable(f), P.INK_T, dir=(0, 0, 1))
+    return out
+
+
 PARTS = {"shell": shell, "base": base, "lid": lid, "blade": blade, "shim": shim, "shaft": shaft, "guard": guard, "side": side, "hub": hub, "tyre": tyre}
 
 
@@ -381,6 +410,8 @@ def build(part, side=1, holes=()):
     """`side` -1 mirrors a right-hand part; `holes` = fastener hole cutters [(at, axis, screw, kwargs)] from make_spec."""
     from robot.cad.holes import hole_tool
 
+    if part in P.LETTERING:
+        return lettering(part)
     s = PARTS[part]()
     if side < 0:
         s = bd.mirror(s, about=bd.Plane.YZ)
