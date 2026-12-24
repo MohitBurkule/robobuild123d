@@ -6,8 +6,10 @@ CAT: catalogue. Everything else is a relation or a print / fit rule.
 """
 import math
 
-from robot import catalog
 from robot.cad import fastener_catalog as fc
+from robot.cad.chassis import Gearmotor, Pack, Servo
+
+from .seat import SlideIn
 
 MOTOR_ID, SERVO_ID, BATTERY_ID = "bbb_n10_1000rpm", "servo_cs07", "lipo_2s_180"
 ESC_ID, SWITCH_ID, INSERT_ID = "bbb_malenki_nano", "switch_slide_12x4", "heatset_m2"
@@ -71,16 +73,18 @@ AXLE_D, AXLE_L = 3.0, 12                    # front and rear wheels turn on M3 s
 PIVOT_D, PIVOT_L = 2.0, 10                  # idlers on M2 screws
 AXLE_BORE = 0.3                             # running fit on a screw shank
 
-MOTOR = catalog.find(MOTOR_ID)
-MOTOR_FACE, SHAFT_L, SHAFT_D = MOTOR.shaft["at"][0], MOTOR.shaft["len"], MOTOR.shaft["dia"]
-MOTOR_W, MOTOR_H = 12.0, 10.0               # CAT: gearbox
+MOTOR = Gearmotor.of(MOTOR_ID)              # CAT
+MOTOR_FACE, SHAFT_L, SHAFT_D = MOTOR.face, MOTOR.tip - MOTOR.face, 2 * MOTOR.shaft_r
+MOTOR_W, MOTOR_H = MOTOR.width, MOTOR.height
 GEARBOX_L = 9.0                             # CAT
 MOTOR_GAP = 0.4                             # face to wall: the gearbox corner clears the rounded root
-MOTOR_X = IN_X - MOTOR_GAP - MOTOR_FACE
-SHAFT_HOLE_R = 2.5
+MOTOR_X = SlideIn.x_at_wall(MOTOR, SIDE_X, WALL, MOTOR_GAP)
+SHAFT_GAP = 0.5                             # round the motor's collar in the wall
+SLIDE_OUT = 10.0                            # the motor goes this far inwards, then lifts out
+DRIVE = SlideIn("motor", MOTOR, MOTOR_X, AXLE_M, AXLE_Z, SHAFT_GAP)
 STOP_Z = 3.0                                # the plate's corner stops reach down to this height above the axle
 STOP_L = 2.5
-SHAFT_FLAT = 1.0                            # CAT: flat above the shaft axis
+SHAFT_FLAT = MOTOR.flat
 BOSS_X1 = MOTOR_X + MOTOR_FACE + SHAFT_L - 0.4
 HUB_BOSS_R = 3.6
 
@@ -116,15 +120,16 @@ NOSE_CUT = 0.3                              # nose sits this far behind the pods
 TAB_R = (slope_y(PIVOT_Z, NOSE_CUT) - PIVOT_Y) / math.hypot(1.0, SLOPE_RUN)      # round end tangent to the nose
 
 # ---------------------------------------------------------------------------------------- servo and horn
-SERVO_CASE, SERVO_W, SERVO_H = 23.0, 12.0, 22.7         # CAT
-EAR_L, EAR_Z, EAR_T = 32.0, 6.9, 2.5                    # CAT
+SERVO_ROT = (90, 0, 90)                                 # output towards the robot's right, ears front and rear
+SERVO = Servo.of(SERVO_ID, SERVO_ROT)                   # CAT
+SERVO_H, SERVO_CASE, SERVO_W = SERVO.body.size
+EAR = SERVO.ears[1]                                     # the front one
 SERVO_FACE = 5.0                                        # output side
 SERVO_X = SERVO_FACE - SERVO_H / 2
 SERVO_Y = AXLE_M + MOTOR_W / 2 + SNUG + SERVO_CASE / 2
 SERVO_Z = DECK_Z + LIFT + SERVO_W / 2
 SHAFT_Y = SERVO_Y + (SERVO_CASE - SERVO_W) / 2          # CAT: output axis 5.5 off centre, at the front end
-EAR_X = SERVO_X + EAR_Z
-EAR_FRONT = SERVO_Y + EAR_L / 2
+EAR_X, EAR_T = SERVO_X + EAR.center[0], EAR.size[0]
 HORN_X0, HORN_X1 = SERVO_FACE + FIT, SERVO_FACE + FIT + 3.0
 HORN_R, HORN_ROLL, HORN_HUB_R = 18.0, 1.7, 3.2
 HORN_REST = math.degrees(math.asin((LID_Z0 - 0.1 - HORN_ROLL - SERVO_Z) / HORN_R))
@@ -148,25 +153,34 @@ CLAMP_FRONT = (EAR_X - 5.0, FRONT_WALL_Y0 - BOSS_R)
 CLAMP_W = 7.0
 
 # ---------------------------------------------------------------------------------------- electronics
-BAT_L, BAT_W, BAT_H = 28.0, 18.0, 10.0                  # CAT
+PACK = Pack.of(BATTERY_ID)                              # CAT
+BAT_L, BAT_W, BAT_H = PACK.size
 BAT_RIB_Z = 7.0                                         # rib ahead of the pack stays below its leads
 BAT_Y = IN_REAR + SNUG + BAT_W / 2
 BAT_Z = DECK_Z + LIFT + BAT_H / 2
+BATTERY = PACK.at(0, BAT_Y, DECK_Z + LIFT)
+BAT_RIB_SHARE = (1.0, 1.0 + RIB / (BAT_L / 2 + SNUG))    # runs on in front of the blocks beside the pack
 STRAP_T, STRAP_W = 1.5, 7.0
 STRAP_Z0 = BAT_Z + BAT_H / 2 + 0.1
 STRAP_FOOT_Z = 11.0
 STRAP_X = BAT_L / 2 + SNUG + RIB + BOSS_R
 STRAP_Y = BAT_Y - 0.5
-ESC_L, ESC_W, ESC_H = 32.0, 19.0, 2.5                   # CAT
+ESC = Pack.of(ESC_ID, 270)                              # CAT
+ESC_W, ESC_L, ESC_H = ESC.size
 ESC_X = BEAM_X0 - FIT - ESC_W / 2 - 0.3
 ESC_Y = MOTOR_BAY + AXLE_M + 1.0 + ESC_L / 2
 ESC_Z = DECK_Z + EPS + ESC_H / 2
-SW_L, SW_W, SW_H = 11.8, 3.8, 4.0                       # CAT
+BOARD = ESC.at(ESC_X, ESC_Y, DECK_Z + EPS)
+FENCE_SHARE = 0.6                                       # of the board's rear and inner side
+SLIDER = Pack.of(SWITCH_ID)                             # CAT
+SW_L, SW_W, SW_H = SLIDER.size
 SW_LIFT = 0.8
 SW_X, SW_Y = 27.9, 37.4                                 # in the hollow of the right front pod
+SWITCH = SLIDER.at(SW_X, SW_Y, DECK_Z + SW_LIFT)
 SW_RELIEF = (2.4, 0.4)                                  # thumb nail relief at one end: length, margin round the body
 SW_SLOT = (8.0, 2.8)
 SW_FENCE_T, SW_FENCE_H = 1.4, 3.0
+SW_FENCE_SHARE = (1.0, 1.0 + SW_FENCE_T / (SW_L / 2 + FIT))      # the front wall reaches round the ends of the other two
 
 M2_HEAD_D, M2_HEAD_H = fc.head(2.0, "button")
 M3_HEAD_D, M3_HEAD_H = fc.head(3.0, "button")

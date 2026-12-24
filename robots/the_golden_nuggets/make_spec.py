@@ -88,9 +88,9 @@ overlaps.append({"a": "horn", "b": "lid", "max_depth_mm": 14.0,
                  "reason": "the horn lifts the lid: it only turns while the lid rises, but the sweep turns it with the lid held shut [expires 2028-12-31]"})
 
 # ------------------------------------------------------------------------------------------------ bought parts inside
-cots("servo", "servo", P.SERVO_ID, [P.SERVO_X, P.SERVO_Y, P.SERVO_Z], [90, 0, 90], retained="clamp",
-     exposed=True, exposed_reason=UNDER_LID, retained_reason="front ear in a slotted post, case between ribs and under the screwed clamp")
-join("servo", "tub", "interlock", "front ear in a slotted post and the case between ribs on the floor take the push of the horn", mechanical_key=True)
+cots("servo", "servo", P.SERVO_ID, [P.SERVO_X, P.SERVO_Y, P.SERVO_Z], list(P.SERVO.rot), retained="clamp",
+     exposed=True, exposed_reason=UNDER_LID, retained_reason="both ears in slotted posts, case under the screwed clamp")
+join("servo", "tub", "interlock", "both ears in slotted posts on the floor, which take the push of the horn", mechanical_key=True)
 join("servo", "servo_clamp", "interlock", "printed clamp with two M2 screws sits 0.1 mm over the servo case", mechanical_key=True)
 made("servo_clamp", "structure", **PETG, print_orientation="-z", color=P.BLUE, label="clamp over the servo, 2 screws")
 for n, (x, y) in (("side", P.CLAMP_SIDE), ("front", P.CLAMP_FRONT)):
@@ -101,7 +101,7 @@ join("battery", "strap", "interlock", "printed strap with two M2 screws lies 0.1
 made("strap", "structure", **PETG, print_orientation="+y", color=P.BLUE, serviceable=True, label="battery strap, 2 screws")
 for s, sx in SIDES:
     screw(f"scr_strap_{s}", 2, 5, [sx * P.STRAP_X, P.STRAP_Y, P.STRAP_FOOT_Z + P.STRAP_T], DOWN, ["strap"], f"ins_strap_{s}", P.STRAP_T, access_before=["lid", f"plate_{s}"])
-cots("rx_esc", "esc", P.ESC_ID, [P.ESC_X, P.ESC_Y, P.ESC_Z], [0, 0, -90], retained="adhesive")
+cots("rx_esc", "esc", P.ESC_ID, [P.ESC_X, P.ESC_Y, P.ESC_Z], list(P.ESC.spec_rot), retained="adhesive")
 join("rx_esc", "tub", "glue", "receiver / ESC board bonded to the floor with silicone between its printed fence and the side beam, so shocks go into the soft bond")
 cots("switch", "switch", P.SWITCH_ID, [P.SW_X, P.SW_Y, P.DECK_Z + P.SW_LIFT + P.SW_H / 2], [180, 0, 0], tool_free=True, marked=True, label="POWER ON/OFF",
      off_dir=[-1, 0, 0], actuation=[1, 0, 0], retained="adhesive")
@@ -129,7 +129,7 @@ spec = {
                {"id": "c_fit", "text": "fits the 150 mm square", "metric": "footprint_mm", "op": "<=", "value": 150.0}],
     "reference": [{"image": f"reference/{PHOTO}.webp", "mask": f"reference/{PHOTO}_mask.png", "view": "iso", "approximate": True}],
     "gears": gear_pairs,
-    "teardown": [{"parts": [f"motor_{s}"], "path": [[-sx * 10.0, 0, 0], [0, 0, 60.0]],
+    "teardown": [{"parts": [f"motor_{s}"], "path": [[-sx * P.SLIDE_OUT, 0, 0], [0, 0, 60.0]],
                   "reason": "with its wheel and top plate off, the motor slides inwards until the shaft leaves the wall, then lifts out"} for s, sx in SIDES]
     + [{"parts": ["rx_esc"], "path": [[0, 0, 8.0], [0, -6.0, 0], [0, 0, 60.0]], "reason": "the board lifts out of its fence and comes back from under the front pod's roof"},
        {"parts": ["switch"], "path": [[0, -10.1, 0], [0, 0, 60.0]], "reason": "with the board out, the switch slides back out of the pod's hollow, its fence is open there"}],
