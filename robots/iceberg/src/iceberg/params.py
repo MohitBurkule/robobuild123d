@@ -112,9 +112,9 @@ BALANCE_STEPS = 6                        # corrections of the claw outline until
 BEARING_R, BEARING_FL_R, BEARING_T, BEARING_FL_T = 4.0, 4.6, 2.5, 0.6   # MF85ZZ, width with flange
 
 # --- uprights (photo) y, z
-KNOB, KNOB_R = (6.6, 56.4), 3.3
-UPRIGHT = ((7.1, FRAME_Z0), (7.1, 16.0), (10.6, 27.0), (12.6, 36.4), (8.4, 45.4), (4.2, 53.4), (6.6, 60.2), (10.4, 56.8), (25.2, 46.6), (34.6, 40.6),
-           (37.4, 35.0), (37.4, 29.6), (31.6, 15.0), (28.6, FRAME_Z0))
+KNOB, KNOB_R = (8.2, 56.0), 3.3
+UPRIGHT = ((7.1, FRAME_Z0), (7.1, 16.0), (10.6, 27.0), (13.0, 36.4), (9.8, 45.4), (5.6, 53.2), (8.0, 59.4), (11.4, 56.6), (25.2, 46.6), (34.6, 40.6),
+           (37.4, 35.0), (37.4, 29.6), (31.0, 15.0), (25.6, FRAME_Z0))
 UPRIGHT_R = 1.6
 PIN_AT, PIN_R = (13.3, 46.7), 2.0        # (photo) hole of the weapon lock bar
 HUB_WINDOW_R = 3.6
@@ -122,7 +122,7 @@ ROD_R0, ROD_R1 = 1.15, 2.0
 
 # --- pod foot, buttress and the barrel the forks fold on
 FOOT_Y = (CORNER_Y1 + EASE, PLATE_POD_Y1 + 1.2)
-BUTTRESS_Y = (12.7, 26.2)
+BUTTRESS_Y = (12.7, 21.5)
 BUTTRESS_Z = (28.0, 18.0)                # roof height at the upright and at the barrel; low enough for the stator screws
 BUTTRESS_R = 1.5
 BUTTRESS_FALL = 0.9                      # roof slope towards the front (photo)
@@ -139,8 +139,8 @@ NECK_FLAT = 3.5                          # half width of the neck across its two
 HOOK_AXIS = (22.6, 18.0)
 HOOK = ((22.6, 17.0), (24.2, 20.0), (22.8, 22.0), (20.6, 21.6), (19.0, 20.2), (18.2, 21.6), (19.8, 23.6), (22.8, 24.4), (25.8, 23.2), (27.4, 20.4), (28.0, 17.0))
 FORK_BOLTS = ((36.4, 5.2), (38.2, 10.2))   # y, z
-FORK = ((32.8, 2.6), (32.8, 12.2), (36.6, 13.6), (41.0, 12.9), (68.0, 4.9), (69.0, 5.9), (74.6, 3.8), (79.0, 1.2), (79.0, 0.4), (67.0, 0.4))
-FORK_SLOT = ((45.4, 4.2), (45.4, 8.6), (62.0, 3.9), (61.0, 2.7))
+FORK = ((32.8, 2.6), (32.8, 12.2), (36.6, 13.4), (41.0, 12.4), (68.0, 3.5), (69.0, 4.6), (74.6, 2.9), (79.0, 1.2), (79.0, 0.4), (67.0, 0.4))
+FORK_SLOT = ((45.4, 4.2), (45.4, 8.3), (60.0, 3.6), (59.0, 2.6))
 FORK_SLOT_R, FORK_CORNER_R = 0.5, 0.6
 FORK_LIFT = 35.0                         # degrees the forks can fold up
 

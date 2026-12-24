@@ -2,8 +2,12 @@
  "robot_type": "vertical_spinner",
  "wheels": 4,
  "weapon": {"kind": "disc", "axis": "x", "position": "middle", "teeth": 1},
- "photos": ["iceberg.aws74.webp", "iceberg.aws76.webp"],
- "view": {"iceberg.aws74.webp": "front_right_iso", "iceberg.aws76.webp": "front_right_iso"},
+ "photos": ["iceberg.aws74.webp", "iceberg.aws76.webp", "iceberg.aws77.webp"],
+ "view": {"iceberg.aws74.webp": "front_right_iso", "iceberg.aws76.webp": "front_right_iso", "iceberg.aws77.webp": "front_left_iso"},
  "pose": {"iceberg.aws74.webp": {"cup": 162}},
- "view_source": {"iceberg.aws74.webp": "landmark camera solve: azimuth 55, elevation 34 (reference/cameras.json)", "iceberg.aws76.webp": "landmark camera solve: azimuth 26, elevation 23 (reference/cameras.json)"}
+ "view_source": {
+  "iceberg.aws74.webp": "landmark camera solve: azimuth 55, elevation 34 (reference/cameras.json)",
+  "iceberg.aws76.webp": "landmark camera solve: azimuth 26, elevation 23 (reference/cameras.json)",
+  "iceberg.aws77.webp": "motor screws are on the far upright, so the robot's left side faces the camera; silhouette fit: azimuth 123, elevation 45"
+ }
 }
