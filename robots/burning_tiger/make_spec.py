@@ -11,6 +11,8 @@ from tiger import params as P  # noqa: E402
 
 YELLOW, RED, BLACK, STEEL = "#e0a010", "#b5382a", "#1c1d1f", "#b9bec4"
 SIDES = (("r", 1), ("l", -1))
+SCOOP_COLOR = {"fork": "#c0564a", "wedge": "#a98a6c"}              # the scoop sheet was swapped between the two events
+TAPE = "#dcc6b0"
 FILES = {"fork": "spec.json", "wedge": "spec_wedges.json"}       # by nose
 NOSE_LABEL = {"fork": "yellow front bar with the fork lugs (AWS 76)", "wedge": "yellow front bar with two ramps (AWS 74)"}
 ARM_JOINT = revolute([0, *P.PIVOT], high=P.ARM_MAX)
@@ -40,7 +42,11 @@ def build(variant):
     made(nose, "structure", "nylon", YELLOW, NOSE_LABEL[variant] + "; the noses swap on two M3 screws", orient="-y")
     made("arm", "weapon", "nylon", RED, "lifting arm: two rails, legs and scoop base in one print", orient="+x",
          weapon={"kind": "lifter", "motor": "servo"}, joint=ARM_JOINT, rotates_with="arm")
-    made("scoop_plate", "other", "fr4", "#c0564a", "1 mm sheet scoop, backed by the arm almost to its tip", process="laser", **ON_ARM)
+    made("scoop_plate", "other", "fr4", SCOOP_COLOR[variant], "1 mm sheet scoop, backed by the arm almost to its tip", process="laser", **ON_ARM)
+    for t, on in (("scoop", "scoop_plate"), *(((n, nose) for n, _ in SIDES) if variant == "wedge" else ())):
+        made(f"tape_{t}", "other", "tape", TAPE, "clear tape, gone pale where it has lifted", process="laser", orient=None, retained="adhesive",
+             **(ON_ARM if t == "scoop" else {}))
+        join(f"tape_{t}", on, "tape", "self-adhesive film, stuck flat on the slope; it only makes the face slippery, carries no load")
     made("clamp_strip", "other", "nylon", RED, "ribbed strip that clamps the scoop sheet", **ON_ARM)
     for t in ("tube_front", "tube_rear_r", "tube_rear_l"):
         made(t, "other", "nylon", YELLOW, "yellow spacer between the arm rails", orient="+x", **ON_ARM)
@@ -139,6 +145,7 @@ def build(variant):
     }, seats
 
 
-for variant, file in FILES.items():
-    spec, seats = build(variant)
-    write_spec(HERE, spec, file, end="\n", holes=True, hole_fixes=seats)
+if __name__ == "__main__":
+    for variant, file in FILES.items():
+        spec, seats = build(variant)
+        write_spec(HERE, spec, file, end="\n", holes=True, hole_fixes=seats)

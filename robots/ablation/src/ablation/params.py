@@ -126,6 +126,7 @@ FORK_SCREW = (33.6, 4.6)
 FORK_SCREW_L, FORK_BITE = 10.0, 5.05  # M2 screw length, thread in the nylon (2.5 d and a little)
 FORK_SEAT = 0.8                    # inner fork screw: head seat milled this far into the slanted cheek
 EYE_AT, EYE_T = (23.7, 17.3), 0.4  # (x, z) on the sloped face, inlay depth
+EYE_RING, EYE_RIM = 0.95, 1.0      # widths of the black ring and of the white rim round it
 
 
 def face_y(z):
@@ -162,15 +163,16 @@ class Build:
         return self.cheek[0] + FORK_SEAT
 
 
+BLACK, GREY, YELLOW, GREEN, STEEL, WHITE = "#1b1d1c", "#26292a", "#c9cf2e", "#23452f", "#a9aeb0", "#f1f2ee"
 PLATE_FORK, PRINT_FORK, LONG_FORK = 2.0, 4.0, 97.7   # tine thicknesses, y of the long fork tip
 # AWS 72 and 74 show the first; at AWS 76 it had wider wedges, long printed outer forks and a rest foot on the motor plate
 BUILDS = {"main": Build(hw=45.2, cheek=(10.5, 7.1), fork_x=(41.9, 14.5), fork_t=(PLATE_FORK, PLATE_FORK), fork_tip=(81.0, 81.0),
-                        outer_fork=("steel", "laser"), foot=0.0, wrap=0.0, arm_pose=0.0, lead_up=(), photo={}),
-          "aws76": Build(hw=56.7, cheek=(8.9, 5.5), fork_x=(53.2, 12.9), fork_t=(PRINT_FORK, PLATE_FORK), fork_tip=(LONG_FORK, 79.8),
-                         outer_fork=("nylon", "fdm"), foot=15.5, wrap=3.0, arm_pose=-60.0,
-                         lead_up=((-6.5, -10.5, 38.0), (-3.5, 1.0, 46.5)), photo={"arm": -14.7, "pinion": 14.7, "cup": 79.0})}
+                        outer_fork=("steel", "laser", STEEL), foot=0.0, wrap=0.0, arm_pose=0.0, lead_up=(), photo={}),
+          "aws76": Build(hw=55.0, cheek=(8.9, 5.5), fork_x=(51.5, 12.9), fork_t=(PRINT_FORK, PLATE_FORK), fork_tip=(LONG_FORK, 79.8),
+                         outer_fork=("nylon", "fdm", BLACK), foot=18.0, wrap=5.0, arm_pose=-65.0,
+                         lead_up=((-6.5, -10.5, 38.0), (-3.5, 1.0, 46.5)), photo={"arm": -15.5, "pinion": 15.5, "cup": 79.0})}
 # the long forks leave no room for the arm lying back: it starts raised, inside the 150 mm square, and swings out in the fight
-FOOT_W, FOOT_TOE, FOOT_Y = 7.0, 9.0, 2.4        # shank width, toe length, shank forward of the weapon axis
+FOOT_W, FOOT_TOE, FOOT_Y = 7.0, 7.0, 4.0        # shank width, toe length, shank forward of the weapon axis
 
 
 # --- electronics
@@ -187,5 +189,3 @@ SWITCH_AT = (25.4, 1.3, LID_Z - 1.05)
 SWITCH_HW, SWITCH_HL, SWITCH_BODY_HL = 3.1, 10.2, 5.5
 SWITCH_FLANGE_Z, SWITCH_FRAME, SWITCH_BOSS, SWITCH_SCREWS, SWITCH_SEAT = 1.75, 1.3, 3.6, (-7.5, 7.5), 0.5
 LEAD_HOLE, LEAD_HOLE_R = (-6.0, -10.2), 1.8
-
-BLACK, GREY, YELLOW, GREEN, STEEL, WHITE = "#1b1d1c", "#26292a", "#c9cf2e", "#23452f", "#a9aeb0", "#f1f2ee"
