@@ -79,6 +79,7 @@ class _Child:
         finally:
             timer.cancel()
         if not line:
+            self.close()        # reaped here, so that the next call does not take a dying process for a live one
             raise ChildError(f"no answer after {TIMEOUT_S:.0f} s" if late.is_set() else "the model's process ended without an answer")
         return json.loads(line)
 
@@ -113,16 +114,21 @@ def close():
 def solid(path, params=None):
     """The solid `build(**params)` of the model file returns, read back from a B-rep file without the mesh stored in it."""
     import build123d as b
+    from OCP.BinTools import BinTools
     from OCP.BRepTools import BRepTools
+    from OCP.TopoDS import TopoDS_Shape
 
+    shape = TopoDS_Shape()
     with tempfile.TemporaryDirectory(prefix="robot_model_") as tmp:
-        out = Path(tmp) / "part.brep"
+        out = Path(tmp) / "part.bin"
         _ask({"do": "solid", "file": str(path), "params": params or {}, "out": str(out)})
         if not out.is_file():
             raise ChildError("the model gave no solid")
-        got = b.import_brep(str(out))
-    BRepTools.Clean_s(got.wrapped)
-    return got
+        BinTools.Read_s(shape, str(out))
+    if shape.IsNull():
+        raise ChildError("the model gave no solid")
+    BRepTools.Clean_s(shape)
+    return b.Compound.cast(shape)
 
 
 def numbers(files, exprs) -> list:
@@ -139,11 +145,12 @@ def rig_mates(src, module, attr) -> list:
 
 # ------------------------------------------------------------------------------------------------ in the child
 def _do_solid(job):
-    import build123d as b
+    from OCP.BinTools import BinTools
 
     from . import shapes
 
-    b.export_brep(shapes.run_model(Path(job["file"]), job["params"]), job["out"])
+    # Binary: the text format rounds the numbers, which made a valid thin tub invalid.
+    BinTools.Write_s(shapes.run_model(Path(job["file"]), job["params"]).wrapped, job["out"])
     return True
 
 

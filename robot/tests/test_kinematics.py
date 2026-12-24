@@ -487,7 +487,7 @@ def test_belt_wheel_mutation_fails(mut, cid):
     assert cid in bad, [(f.id, f.message) for f in rep.findings if not f.passed]
 
 
-def test_rub_gap_waiver_claims_one_pair_and_place():
+def test_rub_gap_waiver_claims_one_pair_and_place(reference_files):
     d = wheels()
     d["reference_doc"] = "RVRN 2.0 (RV01)"
     w_rub(d)

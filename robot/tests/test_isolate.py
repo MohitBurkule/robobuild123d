@@ -34,6 +34,14 @@ def test_a_model_file_cannot_change_the_verdict(tmp_path):
     assert finding.Report.finish is finish and checks.importlib.import_module("robot.checks.mass").run is run
 
 
+def test_the_solid_comes_back_to_the_last_digit(tmp_path):
+    from robot import isolate, shapes
+
+    robot(tmp_path, "import build123d as b\ndef build():\n    return b.Box(1 / 3, 200 / 7, 9.1)\n")
+    here, there = shapes.run_model(tmp_path / "part.py", {}), isolate.solid(tmp_path / "part.py")
+    assert [tuple(v) for v in there.vertices()] == [tuple(v) for v in here.vertices()]
+
+
 def test_an_honest_model_still_builds(tmp_path):
     r = world.resolve(robot(tmp_path, SLAB, x=10, y=10, z=2), fast=True)
     assert not r.load_errors and r.parts[0].geom.volume == pytest.approx(200)

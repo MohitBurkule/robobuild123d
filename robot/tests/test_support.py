@@ -43,7 +43,7 @@ def test_declared_hold_is_exempt():
     assert not loose(support.run(_ctx(WALLS[:-1] + [esc])))
 
 
-def test_loose_ok_covers_support_loose_same_axis():
+def test_loose_ok_covers_support_loose_same_axis(reference_files):
     # one physical fact, one waiver: retention.loose's `loose_ok` also clears support.loose on that axis (round 52 motor_l/r)
     walls = WALLS[:2] + [box("w2", (10, 0, 0), (2, 30, 10))] + WALLS[3:]
     why = "RVRN STEP: RV12 N10 slides 2.0 mm inboard in RV01 before it touches"
