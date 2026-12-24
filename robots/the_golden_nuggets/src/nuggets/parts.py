@@ -41,15 +41,19 @@ def beams():
     """Blocks along both sides: they carry the axle screws, the plate inserts and box the gearbox in."""
     a, b = P.AXLE_M - P.MOTOR_BAY, P.AXLE_M + P.MOTOR_BAY
     x1, z0 = P.IN_X + P.ROOT, P.DECK_Z - P.ROOT
-    out = both(span(P.BEAM_X0, x1, P.IN_REAR - P.ROOT, a, z0, P.PLATE_Z0) + span(P.BEAM_X0, x1, b, P.EDGE_Y, z0, P.PLATE_Z0))
+    out = both(span(P.BEAM_X0, x1, P.IN_REAR - P.ROOT, a, z0, P.PLATE_Z0) + span(P.BEAM_X0, x1, b, P.BEAM_Y1, z0, P.PLATE_Z0))
     pad = P.AXLE_Z - P.MOTOR_H / 2 - P.LIFT
     return out + both(span(P.BEAM_X0, x1, a - P.ROOT, b + P.ROOT, z0, pad))
 
 
 def cheek_root():
     """Rounded root between the channel floor and the right pod's cheek: runs out through the slope, where a fillet fails."""
-    r, x, z = P.BLEND, P.CHANNEL_X, P.DECK_Z
-    y0, y1 = P.FRONT_WALL_Y0 + P.RIB - P.EPS, P.FOOT_Y
+    return root_y(P.CHANNEL_X, P.DECK_Z, P.FRONT_WALL_Y0 + P.RIB - P.EPS, P.FOOT_Y)
+
+
+def root_y(x, z, y0, y1):
+    """Concave root along Y between a wall at +x and the floor at z."""
+    r = P.BLEND
     block = span(x - r, x + P.ROOT, y0, y1, z - P.ROOT, z + r)
     return block - bd.Pos(x - r, (y0 + y1) / 2, z + r) * bd.Rot(90, 0, 0) * bd.Cylinder(r, y1 - y0 + 1)
 
@@ -131,7 +135,8 @@ def tub():
     body += (beams() + battery_bay() + servo_bay()) & skin
     body = one(body + both(pod()) + knuckles() + (both(cheek_root()) & skin))
     body = round_inside(body, bd.Axis.Z, lambda p: p.Z < P.RIM_Z - P.EPS)
-    body += fence(P.ESC_X, P.ESC_Y, P.ESC_W, P.ESC_L, P.ESC_H, P.SW_FENCE_T) & span(-P.IN_X, P.BEAM_X0 + P.ROOT, P.IN_REAR, P.FOOT_Y, 0, P.RIM_Z)
+    # board fence behind and on the inner side; the beam is the outer guide, the front stays open for the switch
+    body += fence(P.ESC_X, P.ESC_Y, P.ESC_W, P.ESC_L, P.ESC_H, P.SW_FENCE_T) & span(0, P.ESC_X + P.ESC_W / 4, P.IN_REAR, P.BEAM_Y1, 0, P.RIM_Z)
     pad, (l, w), (rl, m), under = bd.Pos(P.SW_X, P.SW_Y, P.DECK_Z), (P.SW_L / 2, P.SW_W / 2), P.SW_RELIEF, -P.FLOOR_T - 1
     body += pad * span(-l - 1, l + 1, -w - 1, w + 1, -P.ROOT, P.SW_LIFT)
     # open to the rear: the switch slides out that way, the slope is close above it

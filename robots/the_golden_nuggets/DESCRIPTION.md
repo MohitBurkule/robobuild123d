@@ -1,5 +1,7 @@
 # The Golden Nuggets: full reference description
 
+> **Older text, partly wrong.** It was written before the camera solve: it calls the visible side "right" (it is the left) and sizes everything from a guessed 24 mm wheel (21.8 mm). See SOLVE.md. Kept for the part list only.
+
 This file is meant to be detailed enough to rebuild the robot from the text alone. It covers every visible part: shape, colour, size ratios, position against every other part, which faces touch, gaps, fastening and likely mechanism.
 
 - Anything marked **(guess)** is inferred, not seen directly. Everything else is read off the photo.

@@ -114,7 +114,7 @@ made("strap", "structure", **PETG, print_orientation="+y", color=P.BLUE, service
 for s, sx in SIDES:
     screw(f"scr_strap_{s}", 2, 5, [sx * P.STRAP_X, P.STRAP_Y, P.STRAP_FOOT_Z + P.STRAP_T], DOWN, ["strap"], f"ins_strap_{s}", P.STRAP_T, access_before=["lid", f"plate_{s}"])
 cots("rx_esc", "esc", P.ESC_ID, [P.ESC_X, P.ESC_Y, P.ESC_Z], [0, 0, -90], retained="adhesive")
-join("rx_esc", "tub", "glue", "receiver / ESC board bonded to the floor with silicone inside its printed fence, so shocks go into the soft bond")
+join("rx_esc", "tub", "glue", "receiver / ESC board bonded to the floor with silicone between its printed fence and the side beam, so shocks go into the soft bond")
 cots("switch", "switch", P.SWITCH_ID, [P.SW_X, P.SW_Y, P.DECK_Z + P.SW_LIFT + P.SW_H / 2], [180, 0, 0], tool_free=True, marked=True, label="POWER ON/OFF",
      off_dir=[-1, 0, 0], actuation=[1, 0, 0], retained="adhesive")
 join("switch", "tub", "glue", "switch body bonded with epoxy inside its printed fence, slider through the belly slot")
@@ -128,7 +128,7 @@ OVER_ESC = P.ESC_X + 6.0
 wire("w_bat_sw", "battery.xt30", "switch.in", "power", 22, [[7.0, P.AXLE_M, 6.6], [OVER_ESC - 6, 3.0, 8.0], [OVER_ESC, 24.0, 9.5]])
 wire("w_sw_esc", "switch.out", "rx_esc.bat", "power", 22)
 LOW, BEHIND = 7.0, P.AXLE_M + P.MOTOR_BAY + 1.6        # lane between motor and board, clear of the horn
-wire("w_m_r", "rx_esc.m2", "motor_r.terminals", "motor", 26, [[OVER_ESC + 2, 24.0, 9.5], [13.0, BEHIND, 9.5]], slack=6.0)
+wire("w_m_r", "rx_esc.m2", "motor_r.terminals", "motor", 26, [[OVER_ESC - 1, 24.0, 9.0], [13.0, BEHIND, 9.5]], slack=6.0)
 wire("w_m_l", "rx_esc.m1", "motor_l.terminals", "motor", 26, [[12.0, BEHIND, LOW], [7.5, P.AXLE_M, LOW]], slack=6.0)
 wire("w_servo", "rx_esc.wpn", "servo.signal", "signal", 26, slack=6.0)
 
@@ -145,7 +145,7 @@ spec = {
     "teardown": [{"parts": [f"motor_{s}"], "path": [[-sx * 10.0, 0, 0], [0, 0, 60.0]],
                   "reason": "with its wheel and top plate off, the motor slides inwards until the shaft leaves the wall, then lifts out"} for s, sx in SIDES]
     + [{"parts": ["rx_esc"], "path": [[0, 0, 8.0], [0, -6.0, 0], [0, 0, 60.0]], "reason": "the board lifts out of its fence and comes back from under the front pod's roof"},
-       {"parts": ["switch"], "path": [[0, -14.0, 0], [0, 0, 60.0]], "reason": "with the board out, the switch slides back out of the pod's hollow, its fence is open there"}],
+       {"parts": ["switch"], "path": [[0, -10.1, 0], [0, 0, 60.0]], "reason": "with the board out, the switch slides back out of the pod's hollow, its fence is open there"}],
     "parts": parts, "fasteners": fasteners, "wires": wires, "connections": connections, "allow_overlap": overlaps,
 }
 with open(os.path.join(HERE, "spec.json"), "w") as f:

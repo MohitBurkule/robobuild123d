@@ -1,6 +1,6 @@
 {
  "spec": "/home/user/robobuild123d/robots/the_golden_nuggets/spec.json",
- "rendered_at": 1798069469.8924046,
+ "rendered_at": 1798070346.2706692,
  "bodies": [
   "tub",
   "ins_plate_r0",
@@ -86,7 +86,7 @@
   "w_m_r": {
    "from": [
     24.6,
-    0.25,
+    32.25,
     5.3
    ],
    "to": [
@@ -98,7 +98,7 @@
   "w_m_l": {
    "from": [
     24.6,
-    32.25,
+    0.25,
     5.3
    ],
    "to": [

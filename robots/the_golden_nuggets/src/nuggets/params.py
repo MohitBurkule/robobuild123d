@@ -49,7 +49,7 @@ def slope_y(z, depth=0.0):
 
 IN_X, IN_REAR = SIDE_X - WALL, REAR_Y + WALL
 SLOPE_WALL = 2.0
-FRONT_WALL_Y0, FRONT_WALL_Z = 33.0, 12.0    # low wall behind the hinge, under the lid's nose
+FRONT_WALL_Y0, FRONT_WALL_Z = 33.0, 11.5    # low wall behind the hinge, under the lid's nose
 
 # ---------------------------------------------------------------------------------------- drive (PHOTO)
 WHEEL_R, AXLE_Z = 10.9, 10.9
@@ -86,13 +86,14 @@ HUB_BOSS_R = 3.6
 
 # ---------------------------------------------------------------------------------------- side beams carry all axles
 BEAM_X0 = 28.6
+BEAM_Y1 = 25.0                              # front end: leaves room to take the switch out past it
 MOTOR_BAY = MOTOR_W / 2 + SNUG              # half length of the gap in the beam
 PLATE_T, PLATE_DROP = 1.6, 0.4              # top plates sit a little below the rim (PHOTO)
 PLATE_Z1 = RIM_Z - PLATE_DROP
 PLATE_Z0 = PLATE_Z1 - PLATE_T
 ROOF_Z = PLATE_Z0 - 1.2                     # underside of the pods' roof
 PLATE_X0, PLATE_X1 = 19.9, IN_X - 0.3       # PHOTO inner edge
-PLATE_Y0, PLATE_Y1 = IN_REAR + FIT, NOTCH_Y - 0.4
+PLATE_Y0, PLATE_Y1 = IN_REAR + FIT, NOTCH_Y - 0.6
 PLATE_RIB_IN = 3.2                          # its rib stays this far off the bevel and the beams
 PLATE_BEVEL = 0.65                          # under the outer edges: clears the rounded root of the rim
 PLATE_SCREW_X, PLATE_SCREW_Y = 31.4, (15.3, -28.3)      # PHOTO

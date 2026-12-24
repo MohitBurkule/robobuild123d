@@ -167,7 +167,7 @@
    "path": [
     [
      0,
-     -14.0,
+     -10.1,
      0
     ],
     [
@@ -309,7 +309,7 @@
    "at": [
     -23.25,
     12.75,
-    10.5
+    10.0
    ],
    "rot": [
     0.0,
@@ -325,7 +325,7 @@
    "at": [
     -4.45,
     29.8,
-    10.5
+    10.0
    ],
    "rot": [
     0.0,
@@ -1732,7 +1732,7 @@
    "at": [
     -23.25,
     12.75,
-    13.2
+    12.7
    ],
    "dir": [
     0.0,
@@ -1770,7 +1770,7 @@
    "at": [
     -4.45,
     29.8,
-    13.2
+    12.7
    ],
    "dir": [
     0.0,
@@ -1921,9 +1921,9 @@
    "slack_mm": 6.0,
    "via": [
     [
-     26.6,
+     23.6,
      24.0,
-     9.5
+     9.0
     ],
     [
      13.0,
@@ -2235,7 +2235,7 @@
    "a": "rx_esc",
    "b": "tub",
    "method": "glue",
-   "reason": "receiver / ESC board bonded to the floor with silicone inside its printed fence, so shocks go into the soft bond"
+   "reason": "receiver / ESC board bonded to the floor with silicone between its printed fence and the side beam, so shocks go into the soft bond"
   },
   {
    "a": "switch",
