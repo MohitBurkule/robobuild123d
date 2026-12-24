@@ -46,7 +46,8 @@ def variant_spec(robot: Path) -> dict:
             module = params_override.load_file(path)
             for call in SPEC_CALLS:
                 if hasattr(module, call):
-                    return getattr(module, call)()
+                    made = getattr(module, call)
+                    return made() if callable(made) else made
     raise SystemExit(f"{robot}: no generator with one of {SPEC_CALLS}")
 
 

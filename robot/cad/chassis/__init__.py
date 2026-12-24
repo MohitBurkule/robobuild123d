@@ -6,8 +6,10 @@ rounded corners follow. A set of numbers that cannot work raises `ChassisUnfit` 
 
   bought.py    what a tub needs to know of a catalogue part, measured from its solid (`Gearmotor`, `Pack`)
   plan.py      the outline seen from above (`Plan`), inset for the inside of the walls
-  shell.py     `Shell` (floor, walls, rounded rooms), `Post` (screw post that grows into a near wall), `Lid`
-  fittings.py  what stands on the floor or hangs from the lid: `Cradle`, `Rails`, `Stop`, `MotorSeat`, `Clamp`, `Press`
+  shell.py     `Shell` (floor, walls, rounded rooms), `Side` (a sloped nose), `Post` (screw post that grows into a near
+               wall), `Bracket` (screw block under the rim, the floor below it free), `Lid`
+  fittings.py  what stands on the floor or hangs from the lid: `Cradle`, `Rails`, `Strap` (cable tie), `Stop`,
+               `MotorSeat` (motor drops in), `MotorFace` (motor bolted to the wall), `Clamp`, `Press`
   chassis.py   `Chassis` puts them together and checks them: `.tub()`, `.lid()`, `.problems()`
   intent.py    `Intent` -> `Chassis` for a new robot: sizes, motor, battery, wheels in; bays placed by search
 
@@ -23,10 +25,10 @@ side only and are mirrored. A robot's odd shapes (plough bosses, plug wells) are
 
 from .bought import Gearmotor, Pack
 from .chassis import Chassis, ChassisUnfit
-from .fittings import Clamp, Cradle, MotorSeat, Press, Rails, Stop
+from .fittings import Clamp, Cradle, MotorFace, MotorSeat, Press, Rails, Stop, Strap
 from .intent import Intent
 from .plan import Plan
-from .shell import Lid, Post, Shell
+from .shell import Bracket, Lid, Post, Shell, Side
 
-__all__ = ["Chassis", "ChassisUnfit", "Clamp", "Cradle", "Gearmotor", "Intent", "Lid", "MotorSeat", "Pack", "Plan", "Post",
-           "Press", "Rails", "Shell", "Stop"]
+__all__ = ["Bracket", "Chassis", "ChassisUnfit", "Clamp", "Cradle", "Gearmotor", "Intent", "Lid", "MotorFace", "MotorSeat", "Pack",
+           "Plan", "Post", "Press", "Rails", "Shell", "Side", "Stop", "Strap"]

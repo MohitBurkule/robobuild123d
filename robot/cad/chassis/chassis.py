@@ -10,7 +10,7 @@ from robot.cad.bay import AXIS_NAMES, BayError, Box3
 from robot.cad.parts_lib import extrude_z, rect
 from robot.shapes import one, pair
 
-from .fittings import Clamp, give_way, swept_up
+from .fittings import Clamp, MotorFace, Strap, give_way, swept_up
 from .shell import OPEN, Lid, Shell
 
 TOUCH = 0.01            # mm of overlap that is only rounding
@@ -37,8 +37,9 @@ def _overlap(a: Box3, b: Box3) -> tuple:
 
 @dataclass(frozen=True)
 class Chassis:
-    """`motors`: right-hand `MotorSeat`s, mirrored. `bays`: `Cradle`s and `Rails` on the floor. `presses`: lid ribs.
-    `loose`: (name, Box3) of what lies in the tub without a fitting of its own, such as a stiff lead: its room stays free."""
+    """`motors`: right-hand `MotorSeat`s or `MotorFace`s, mirrored. `bays`: `Cradle`s, `Rails` and `Strap`s on the floor.
+    `presses`: lid ribs. `loose`: (name, Box3) of what lies in the tub without a fitting of its own, such as a stiff lead:
+    its room stays free. `brackets`: right-hand screw blocks under the rim, mirrored."""
 
     shell: Shell
     lid_plate: Lid
@@ -47,6 +48,7 @@ class Chassis:
     presses: tuple = ()
     clamp: Clamp | None = None
     loose: tuple = ()
+    brackets: tuple = ()
 
     # ------------------------------------------------------------------------------------------------ does it fit
     def boxes(self) -> dict[str, Box3]:
@@ -69,6 +71,15 @@ class Chassis:
             if over is not None and sum(f.area for f in over.faces()) > CORNER:
                 out.append(f"{name} passes the wall")
         posts = {f"post at ({p.x:g}, {p.y:g})": self._post_box(p) for p in shell.posts}
+        bolted = [m for m in self.motors if isinstance(m, MotorFace)]
+        out += [f"{m.name}: `{m.motor.id}` has no screw holes in its face" for m in bolted if not m.motor.mounts]
+        out += [f"{m.name} lacks {m.short:.2f} mm in x to slide out of the wall" for m in bolted if m.short > TOUCH]
+        if shell.side:
+            out += [f"{name} lies {b.hi[1] - shell.side.open_to:.2f} mm under the roof" for name, b in boxes.items()
+                    if b.hi[1] - shell.side.open_to > TOUCH and not any(name.startswith(m.name) for m in self.motors)]
+        for i, b in enumerate(self.brackets):
+            right = b.body(shell.top)
+            posts |= {f"bracket {i} right": right, f"bracket {i} left": _mirrored(right)}
         pairs = [*combinations(boxes.items(), 2), *((a, b) for a in boxes.items() for b in posts.items())]
         for (a, box_a), (b, box_b) in pairs:
             deep = _overlap(box_a, box_b)
@@ -116,20 +127,29 @@ class Chassis:
             out += give_way(own, others, MIN_RIB)
         return out
 
-    def tub(self, adds=(), cuts=(), block=None):
+    def tub(self, adds=(), cuts=(), block=None, finish=None):
         """The tub. `adds` and `cuts` are the robot's own solids: adds go on before the bought parts' ways out are cut.
-        `block` replaces the plain outside, for one with feet or a nose that the rooms are to be cut from as well."""
+        `block` replaces the plain outside, for one with feet or a nose that the rooms are to be cut from as well.
+        `finish(body)` rounds the corners, before anything is cut that a fillet must not grow into."""
         self.check()
         shell, top = self.shell, self._open
-        body = (block or shell.block()) - shell.hollows(top) + [shell.within(b.solid()) for b in self.fitted()] + list(adds)
+        body = (block or shell.block()) - shell.hollows(top) + [shell.within(s) for s in self._grown()] + list(adds)
         if self.lid_plate.bottom < shell.top:
             body = body - self.lid_plate.recess(shell.top)
+        body = finish(body) if finish else body
         core, room = (extrude_z(shell.plan.sketch(d), shell.bottom, top + OPEN) for d in (MIN_SKIN, shell.wall))
         out = [swept_up(b, top) & core for b in (*(bay.body for bay in self.bays), *dict(self.loose).values())]
         for m in self.motors:
             for half in m.cuts(self._outside(m), top):
                 out += pair(half & room if self._only_nicks(half) else half)
+        for b in self.bays:
+            if isinstance(b, Strap):
+                out += b.cuts(shell.bottom, shell.floor)
         return one(body - out - list(cuts))
+
+    def _grown(self) -> list:
+        """What stands on the floor or hangs from the rim."""
+        return [b.solid() for b in self.fitted()] + [s for b in self.brackets for s in pair(b.solid(self.shell.top))]
 
     def _only_nicks(self, cutter) -> bool:
         """True when the cutter would take no more than a crumb off a rounded wall corner: that leaves splinter edges."""
@@ -137,8 +157,8 @@ class Chassis:
         over = rect(b.min.X, b.max.X, b.min.Y, b.max.Y) - self.shell.plan.sketch(self.shell.wall)
         return sum(f.area for f in over.faces()) < CORNER if over is not None else True
 
-    def lid(self, adds=(), cuts=()):
-        """The lid with its ribs. `adds` and `cuts` are the robot's own solids."""
+    def lid(self, adds=(), cuts=(), finish=None):
+        """The lid with its ribs. `adds` and `cuts` are the robot's own solids, `finish(body)` rounds it before the cuts."""
         self.check()
         lid = self.lid_plate
         solids = [b.solid() for p in self.presses for b in p.blocks(lid)]
@@ -146,4 +166,5 @@ class Chassis:
             solids += [s for m in self.motors for half in self.clamp.blocks(m, lid, self._outside(m)) for s in pair(half.solid())]
         body = lid.plate()
         body = body + solids + list(adds) if solids or adds else body
+        body = finish(body) if finish else body
         return one(body - list(cuts) if cuts else body)

@@ -7,9 +7,11 @@ from dataclasses import dataclass
 import build123d as bd
 
 from robot.cad.parts_lib import extrude_z, rect
+from robot.cad.bay import Box3, Face
 from robot.cad.rounding import round_notches
+from robot.shapes import box, prism_x
 
-from .plan import Plan
+from .plan import Plan, inset_ring
 
 OPEN = 1.0              # mm a cutter passes the face that it opens
 MIN_GAP = 1.6           # mm: a narrower gap between a post and a wall is filled (it would print badly and clog)
@@ -53,6 +55,54 @@ class Post:
 
 
 @dataclass(frozen=True)
+class Bracket:
+    """Screw block on the right wall that hangs from the tub's rim and leaves the floor under it free; mirrored.
+    `spans` are (x0, x1, y0, y1), `lean` names the wall ("+x", "-y", ...) that a 45 degree underside runs down to, so that
+    it prints without support; without it the block is flat below."""
+
+    spans: tuple
+    bottom: float
+    lean: str = ""
+
+    @classmethod
+    def at_wall(cls, plan: Plan, wall: float, x: float, y: float, r: float, bottom: float, lean="") -> Bracket:
+        """Round a screw at (x, y), out to the walls it is close to."""
+        return cls(Post(x, y, r, square=True).spans(plan, wall), bottom, lean)
+
+    def body(self, top: float) -> Box3:
+        x0, x1, y0, y1 = self.spans
+        return Box3((x0, y0, self.bottom), (x1, y1, top))
+
+    def solid(self, top: float):
+        b = self.body(top)
+        if not self.lean:
+            return b.solid()
+        wall = Face.parse(self.lean)
+        deep = b.size[wall.axis]
+        far, near = b.coord(wall.opposite), b.coord(wall)
+        low = b.with_coord(Face(2, 1), self.bottom).with_coord(Face(2, -1), self.bottom - deep)
+        side = 1 - wall.axis
+        flat = [(far, self.bottom), (near, self.bottom), (near, self.bottom - deep)]
+        points = [bd.Vector(*((c, low.lo[1]) if wall.axis == 0 else (low.lo[0], c)), z) for c, z in flat]
+        wedge = bd.Solid.extrude(bd.Face(bd.Wire.make_polygon(points, close=True)), bd.Vector(*(b.size[side] * (a == side) for a in range(3))))
+        return b.solid() + wedge
+
+
+@dataclass(frozen=True)
+class Side:
+    """A tub that is no plain box from the side. `outline`: its (y, z) corners, counter-clockwise from the lower rear one.
+    Up to y = `open_to` the rooms are open at the top; ahead of it a roof one wall thick follows the outline, and no room
+    is higher than `ceiling`, so that a step in the roof stays solid."""
+
+    outline: tuple
+    open_to: float
+    ceiling: float
+
+    def prism(self, half: float, inset=0.0):
+        return prism_x([p for p, _ in inset_ring(list(self.outline), inset)], -half, half)
+
+
+@dataclass(frozen=True)
 class Shell:
     """Tub without fittings. Heights are absolute; `keep` are rectangles (x0, x1, y0, y1) that stay solid beside the posts."""
 
@@ -66,9 +116,16 @@ class Shell:
     corner_r: float = 1.0   # upright inside corners of the rooms
     notch_r: float = 1.0    # inside corners where a post meets a wall
     floor_r: float = 0.0    # between the floor and the walls
+    side: Side | None = None
+
+    @property
+    def _reach(self) -> float:
+        """Half width that takes in the whole plan."""
+        return max(x for x, _, _ in self.plan.half) + OPEN
 
     def block(self):
-        return extrude_z(self.plan.sketch(), self.bottom, self.top)
+        b = extrude_z(self.plan.sketch(), self.bottom, self.top)
+        return b & self.side.prism(self._reach) if self.side else b
 
     def rooms(self):
         s = self.plan.sketch(self.wall)
@@ -77,11 +134,17 @@ class Shell:
         for spans in self.keep:
             s = s - rect(*spans)
         s = bd.Sketch() + [f for f in s.faces() if f.area > MIN_ROOM]
-        return round_notches(round_notches(s, self.corner_r, notch=False), self.notch_r)
+        s = round_notches(s, self.corner_r, notch=False) if self.corner_r else s
+        return round_notches(s, self.notch_r) if self.notch_r else s
 
     def hollows(self, top: float) -> list:
         """One cutter per room, from the floor up to `top`."""
         out = [extrude_z(face, self.floor, top) for face in self.rooms().faces()]
+        if self.side:
+            half, ys = self._reach, [y for _, y, _ in self.plan.half]
+            under = self.side.prism(half, self.wall) & box(-half, half, min(ys), max(ys), self.floor, self.side.ceiling)
+            under = under + box(-half, half, min(ys), self.side.open_to, self.floor, top)
+            out = [c & under for c in out]
         if self.floor_r:
             out = [c.fillet(self.floor_r, c.edges().group_by(bd.Axis.Z)[0]) for c in out]
         return out
@@ -89,7 +152,8 @@ class Shell:
     def within(self, solid):
         """What of `solid` lies inside the outline and above the underside."""
         z1 = max(solid.bounding_box().max.Z, self.top) + OPEN
-        return solid & extrude_z(self.plan.sketch(), self.bottom, z1)
+        inside = solid & extrude_z(self.plan.sketch(), self.bottom, z1)
+        return inside & self.side.prism(self._reach) if self.side else inside
 
 
 @dataclass(frozen=True)
