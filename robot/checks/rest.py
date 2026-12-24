@@ -30,6 +30,13 @@ def swept_lowest(body, origin, axis) -> float:
     return float(np.min(cz - perp * tilt)) if len(q) else float("inf")
 
 
+def arm_lowest(arm, body) -> float:
+    """Lowest z a body on a hinged arm reaches over the travel of its joint."""
+    from .combat_ground import ARM_POSES
+
+    return min(float(arm._turn(body.mesh.vertices, d)[:, 2].min()) for d in np.linspace(arm.lo, arm.hi, ARM_POSES))
+
+
 def weapon_bodies(ctx):
     """[(body_index, body, (origin, axis))] of every body whose part is a weapon."""
     out = []
@@ -53,8 +60,11 @@ def run(ctx):
         return out
     floor = ph.floor_z(ctx)
     worst = None
+    from .arm_sweep import arm_sweeps
+
+    arms = arm_sweeps(r.spec, ctx.world)
     for _i, b, (origin, axis) in weapons:
-        z = swept_lowest(b, origin, axis)
+        z = arm_lowest(arms[b.id], b) if b.id in arms else swept_lowest(b, origin, axis)
         if worst is None or z < worst[1]:
             worst = (b, z)
     b, z = worst

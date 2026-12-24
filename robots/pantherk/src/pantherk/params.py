@@ -115,8 +115,6 @@ CAV_Z1 = LID_Z0 - 2 * SHELL + 1.4
 LOAD_REACH = 4.5                   # inside corners this close to a screw are rounded
 NOSE_IN, NOSE_BACK = 4.0, 5.0       # plan chamfer at the outer corner of each tip
 NAME_RAMP = [(FRONT_Y0 + 6.0, TUB_Z1), (53.0, -3.0), (54.0, FRONT_Z0 + TIP_T)]      # AWS 66 build: full-width name-plate wedge
-NAME_WELL_R = HEAD_R + ROUND + HEAD_CLEAR
-NAME_FLARE = 12.0                  # screw wells open outward (deg) so they leave no knife edge in the ramp
 FRONT_SCREW_X = (-13.0, 0.0, 13.0)
 FRONT_SCREW_Z = 0.0
 
@@ -139,3 +137,35 @@ SW_X, SW_Y = -29.4, -6.0
 SW_Z = LID_Z0 - CLEAR / 2 - SW_H / 2
 SLOT_X = (SW_X - 1.2, SW_X + 2.2)          # opening shows the slider and one end of the body, the rim holds the rest
 SLOT_Y = (SW_Y - 3.0, SW_Y + 6.2)
+
+# ---- AWS 66 build (white), from a camera solved on the photo (tools/photo_cal.py) -----------------------------------------
+# PHOTO: lid without tabs, an open slot ahead of the picture, a clear guard on both sides, a clean name plate
+W_PIC_HX, W_PIC_Y0, W_PIC_Y1 = 30.5, -29.3, 23.4
+W_PIC_CLEAR = 0.9                  # picture stops this far from the screw heads and the switch slot
+W_GUARD_T = 2.0                    # clear polycarbonate sheet
+W_VENT_HX, W_VENT_Y = 20.5, (28.0, 30.4)
+W_GUARD_YZ = [(-16.0, -12.8), (68.0, -12.8), (72.0, -9.5), (32.0, 8.5), (-16.0, 8.5)]
+
+# the name plate is held from below: a tongue of the tub floor reaches under it, so its face stays free of screws
+LEDGE_HX, LEDGE_Y1, LEDGE_T = 18.0, 43.4, 2.0
+LEDGE_Z1 = TUB_Z0 + LEDGE_T
+LEDGE_SCREW_Y = 39.2
+LEDGE_EDGE_R = ROUND + 0.3
+CSK_R, CSK_H = 1.9, 1.2            # M2 ISO 14581 countersunk head
+CSK_SEAT_R = CSK_R + 0.2
+
+NAME_ROWS = (("PANTHERK", 6.7, 10.2, 6.7, 8.3), ("II", 14.9, 4.2, 2.6, 3.2))     # PHOTO: text, middle down the ramp, height, width, pitch
+NAME_STROKE, NAME_II_STROKE = 1.9, 1.0
+NAME_T, NAME_WEB = 0.6, 0.6        # letters, and the hidden spine under their feet that joins them into one print body
+NAME_SPINE, NAME_SPINE_AT = 1.6, 1.1
+GLYPHS = {                         # strokes on a unit box, x to the reader's right, y up
+    "P": [((0, 0), (0, 1)), ((0, 1), (1, .8)), ((1, .8), (0, .5))],
+    "A": [((0, 0), (.5, 1)), ((.5, 1), (1, 0)), ((.2, .35), (.8, .35))],
+    "N": [((0, 0), (0, 1)), ((0, 1), (1, .85)), ((1, .85), (1, 0))],
+    "T": [((0, 1), (1, 1)), ((.5, 1), (.5, 0))],
+    "H": [((0, 0), (0, 1)), ((1, 0), (1, 1)), ((0, .5), (1, .5))],
+    "E": [((1, 1), (0, .8)), ((0, .8), (.7, .5)), ((.7, .5), (0, .2)), ((0, .2), (1, 0))],
+    "R": [((0, 0), (0, 1)), ((0, 1), (1, .8)), ((1, .8), (0, .5)), ((0, .5), (1, 0))],
+    "K": [((0, 0), (0, 1)), ((0, .5), (1, 1)), ((0, .5), (1, 0))],
+    "I": [((.5, 0), (.5, 1)), ((0, 0), (1, 0)), ((0, 1), (1, 1))],
+}

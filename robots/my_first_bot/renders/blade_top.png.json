@@ -1,6 +1,6 @@
 {
- "spec": "/home/user/robobuild123d/robots/my_first_bot/spec_blade.json",
- "rendered_at": 1798074582.8340654,
+ "spec": "/home/user/wt-flik-mfb-pantherk/robots/my_first_bot/spec_blade.json",
+ "rendered_at": 1798110602.7040596,
  "bodies": [
   "tub",
   "lid",
@@ -25,9 +25,6 @@
   "insert_nose1",
   "insert_nose2",
   "insert_nose3",
-  "insert_plate0",
-  "insert_plate1",
-  "insert_plate2",
   "bolt_lid0",
   "bolt_lid1",
   "bolt_lid2",

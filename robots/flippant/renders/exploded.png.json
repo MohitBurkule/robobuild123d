@@ -1,0 +1,110 @@
+{
+ "spec": "/home/user/robobuild123d/robots/flippant/spec.json",
+ "rendered_at": 1798104111.3542962,
+ "bodies": [
+  "tub",
+  "lid",
+  "panel",
+  "ins_lid0",
+  "ins_lid1",
+  "ins_lid2",
+  "ins_lid3",
+  "ins_panel_r0",
+  "ins_panel_r1",
+  "ins_panel_r2",
+  "ins_panel_l0",
+  "ins_panel_l1",
+  "ins_panel_l2",
+  "strip",
+  "label",
+  "smiley",
+  "hoops",
+  "pin_r",
+  "pin_l",
+  "horn",
+  "servo",
+  "motor_r",
+  "hub_r",
+  "wheel_r",
+  "motor_l",
+  "hub_l",
+  "wheel_l",
+  "battery",
+  "rx_esc",
+  "switch",
+  "scr_lid0",
+  "scr_lid1",
+  "scr_lid2",
+  "scr_lid3",
+  "scr_panel_r0",
+  "scr_panel_r1",
+  "scr_panel_r2",
+  "scr_panel_l0",
+  "scr_panel_l1",
+  "scr_panel_l2",
+  "scr_switch_r",
+  "scr_switch_l"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    34.4,
+    32.0,
+    9.2
+   ],
+   "to": [
+    16.0,
+    12.0,
+    18.55
+   ]
+  },
+  "w_sw_esc": {
+   "from": [
+    19.0,
+    12.0,
+    18.55
+   ],
+   "to": [
+    -22.8,
+    18.200000000000003,
+    5.45
+   ]
+  },
+  "w_m_r": {
+   "from": [
+    -34.8,
+    50.2,
+    5.45
+   ],
+   "to": [
+    12.7,
+    3.0,
+    14.0
+   ]
+  },
+  "w_m_l": {
+   "from": [
+    -34.800000000000004,
+    18.200000000000003,
+    5.45
+   ],
+   "to": [
+    -12.7,
+    -3.0000000000000018,
+    14.0
+   ]
+  },
+  "w_servo": {
+   "from": [
+    -22.8,
+    50.2,
+    5.45
+   ],
+   "to": [
+    -4.900000000000001,
+    14.5,
+    10.0
+   ]
+  }
+ }
+}

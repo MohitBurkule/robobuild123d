@@ -15,6 +15,7 @@ from __future__ import annotations
 import json
 import os
 import shutil
+import zipfile
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -224,7 +225,7 @@ def geom_for(shape: dict, base_dir: Path | None, tess: Tess = FINE, solid_factor
             _MEM[key] = g
             cache.hits["part_geom"] += 1
             return g
-        except (OSError, ValueError, KeyError):
+        except (OSError, ValueError, KeyError, EOFError, zipfile.BadZipFile):  # cut off by a full disk or a killed copy
             for bad in (npz, js):
                 bad.unlink(missing_ok=True)  # self-heal: rebuild instead of propagating the corruption
     cache.misses["part_geom"] += 1

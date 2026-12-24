@@ -4,11 +4,12 @@ from robot.checks import waiver
 from robot.finding import BLOCKER, WARNING, fail
 from robot.spec import Spec
 
+REVRON = {"reference_bom": {"parts": {"RV14": 1}}}
 GOOD = "RV14 switch screw is a self-tapper per RVRN reference, no hole record"
 
 
-def _run(waive, fid="fs1", group="fastener", check="fastener.hole_record.length"):
-    spec = Spec({"fasteners": [{"id": "fs1", "waive": waive}, {"id": "fs2"}]})
+def _run(waive, fid="fs1", group="fastener", check="fastener.hole_record.length", reference=REVRON):
+    spec = Spec({"fasteners": [{"id": "fs1", "waive": waive}, {"id": "fs2"}], **reference})
     f = fail(check, group, BLOCKER, "t", "m").on(fid)
     return f, waiver.apply(spec, [f])
 
@@ -38,3 +39,20 @@ def test_forbidden_group_unaffected():
     for g in sorted(waiver.FORBIDDEN):
         f, used = _run({g: GOOD}, group=g, check=f"{g}.x")
         assert f.severity == BLOCKER and not used
+
+
+def test_another_robots_reference_proves_nothing():
+    for ref in ({}, {"reference_bom": {"parts": {"BB01": 1}}}):
+        f, used = _run({"fastener.hole_record": "RV14 has a self-tapper with no hole record here"}, reference=ref)
+        assert f.severity == BLOCKER and not used[0]["valid"], ref
+
+
+def test_measured_strength_is_never_waived():
+    for check in waiver.MEASURED:
+        f, used = _run({check: GOOD}, group=check.split(".")[0], check=check)
+        assert f.severity == BLOCKER and not used
+
+
+def test_a_group_name_waives_nothing():
+    f, used = _run({"fastener": GOOD})
+    assert f.severity == BLOCKER and not used

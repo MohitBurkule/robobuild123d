@@ -98,8 +98,15 @@ Applied Haiku list (smaller wheels, narrower body, shallower notch, thin forks).
 ## Rebuild from scratch (Dec 23)
 The kit/patch pipeline (`intent.json`, `patch.py`, `kit.json`) is gone. The robot is now parametric build123d code: `src/pantherk/params.py`, `src/pantherk/parts.py`, `make_spec.py`.
 Result: `spec.json` (blue/purple build) and `spec_nameplate.json` (white AWS 66 build) both have 0 blockers in the full verify. Photo match 0.94 / 0.89 / 0.88.
-- Deviations from the photos: the packing tape lips are bolted 0.5 mm polycarbonate; the side guard is only on the right (as on AWS 67; AWS 66 and 68 have one on each side); the picture is a plain colour panel; AWS 66 shows no lid tabs.
+- Deviations from the photos: the packing tape lips are bolted 0.5 mm polycarbonate; the side guard of `spec.json` is only on the right (as on AWS 67; AWS 68 has one on each side); the picture is a plain colour panel.
 - Masks for AWS 66 and 68 are redone with `robot mask --cut`: the old AWS 66 mask was mostly cardboard box. AWS 66 elevation is 65, the user's own pick; 45 was the old camera grid's limit.
 - Fusing quarter-round fillers into inside corners (`soften`) works where OCC fillets fail. Pockets are made by filleting the cutter. Equal radii meeting at a corner make a ball patch that tessellates with stray faces; use slightly different radii.
 - The catalogue N10 motor body ends 10.55 mm behind its origin; measure the mesh before placing a rear stop.
 - Open warnings: no indicator LED, screw heads stand proud, exposed wheels, no wire clips.
+
+## White AWS 66 build against its photo (Dec 24)
+`tools/photo_cal.py` solves the photo's camera from the tub corners (elevation 50, not the picked 65; the check accepts 15 degrees either way) and reads the rest off it.
+- Fixed in `spec_nameplate.json`: white lid without tabs, picture out to the lid rim, open slot ahead of it, "PANTHERK II" as dark inlay, a clear guard on both sides that runs on 18 mm ahead of the nose, and a clean name plate. Its three screws used to sit in wells on the face; a tongue of the tub floor now holds it from below.
+- The clear guards are in `see_through`: the photo mask drops their front halves against the cardboard.
+- Still different: the photo has no rear corner lid screws and its side screws sit at y -17, over the rear motors. Moving them leaves fewer than 60 % of the parts in common with `spec.json`, which `likeness.build` needs. The real switch is not visible; ours needs a slot at the picture's edge.
+- Letters: enclosed counters (P, A, R) fall out as loose solids if a full sheet lies under the text. A low spine under the feet joins the letters instead.

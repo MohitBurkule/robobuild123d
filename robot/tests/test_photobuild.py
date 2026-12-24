@@ -60,6 +60,7 @@ def test_a_variant_of_the_robot_shows_the_photos_of_spec_json():
     from robot.checks import photobuild
 
     rj = {"build": GOOD}
+    assert photobuild.is_variant(SimpleNamespace(path="spec.variant.json")) and not photobuild.is_variant(SimpleNamespace(path="spec_tall.json"))
     owns = lambda file, photo: photobuild.is_own(SimpleNamespace(path=file), rj, photo)  # noqa: E731
     assert owns("spec.variant.json", "plain.png") and not owns("spec.variant.json", "mast.png")
 
@@ -159,3 +160,19 @@ def test_photo_with_a_joint_moved(robot):
     assert fails(None) == {"likeness.silhouette"}
     assert fails({"mast": 80}) == set()
     assert fails({"mast": 120}) == fails({"base": 10}) == fails(80) == {"likeness.pose"}
+
+
+def test_screws_go_with_the_part_a_photo_turns(robot):
+    from robot import spec as spec_mod, world as world_mod
+    from robot.checks import photobuild
+    raw = json.loads((robot / "spec.json").read_text())
+    raw["parts"].append({"id": "lever", "kind": "structure", "material": "nylon", "shape": {"type": "box", "size": [10, 60, 4]}, "at": [0, 30, 40],
+                         "joint": {"kind": "revolute", "axis": [1, 0, 0], "pivot": [0, 0, 40], "min": 0, "max": 90, "default": 0}})
+    raw["fasteners"] = [{"id": "s_lever", "designation": "M3x8", "at": [0, 50, 42], "dir": [0, 0, -1], "through": ["lever"]}]
+    (robot / "spec.json").write_text(json.dumps(raw))
+    r = world_mod.resolve(spec_mod.load(robot / "spec.json"), fast=True)
+    w = world_mod.World.build(r)
+    up, _, wrong = photobuild.posed(r, w, {"pose": {"x.png": {"lever": 90}}}, "x.png")
+    assert wrong is None
+    assert np.allclose(up.body("s_lever").M[:3, 3], [0, -2, 90], atol=1e-6)
+    assert np.allclose(w.body("s_lever").M[:3, 3], [0, 50, 42])

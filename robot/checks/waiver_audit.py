@@ -27,7 +27,7 @@ Expiry. A record is dated by an ISO date in either form:
     (works for every string-valued waiver today, with no schema change).
 
   waiver.no_expiry         WARNING  a record without a parsable `expires`
-  waiver.expired           BLOCKER  expires < today (`review.waiver_audit.today` when set, else date.today())
+  waiver.expired           BLOCKER  expires < today (date.today(), or `review.waiver_audit.today` when that is later)
   waiver.budget            WARNING  more than `review.waiver_audit.max` (25) records, or more than `max_per_part` (4)
                                     on one owner
   waiver.blanket           BLOCKER  `enabled: false` for a whole group without a reason >= 20 chars;
@@ -305,7 +305,7 @@ def audit(spec, today=None):
     problems = []
     recs = collect(spec, problems)
     cfg, can = config(spec, problems)
-    today = today or cfg["today"] or (date.today() if can["today"] else None)
+    today = today or (max(date.today(), cfg["today"] or date.min) if can["today"] else None)  # a spec cannot turn the clock back
     clean = not problems
     not_checked = [f"waiver_audit: {p}; the waivers there were not audited" for p in problems]
     by_kind = Counter(r["kind"] for r in recs)

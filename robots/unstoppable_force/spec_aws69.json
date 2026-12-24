@@ -286,7 +286,7 @@
    "kind": "weapon",
    "material": "aluminium",
    "process": "cnc",
-   "color": "#b9b9b4",
+   "color": "#b3a681",
    "label": "aluminium drum with two tangent tails, one web on the motor bell",
    "shape": {
     "type": "model",

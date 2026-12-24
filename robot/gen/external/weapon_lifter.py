@@ -87,7 +87,8 @@ class Lifter:
         sig_y = yp - sx / 2
         pk.notches.append((xc - 1.6, xc + 1.6, sig_y - 2.0, sig_y + 0.5, min(zp - 1.6, -1.0), max(zp + 1.6, 1.0)))
         for s in (-1.0, 1.0):  # ear slots: the mounting ears pass through the pocket walls (M2 screws thread them)
-            ya, yb = sorted((yp + s * 10.0, yp + s * (EAR_REACH + 1.0)))
+            # ahead of the front ear the scoop's sweep relief slopes into the wall: every tenth of slot there thins it
+            ya, yb = sorted((yp + s * 10.0, yp + s * (EAR_REACH + (1.0 if s < 0 else GAP))))
             pk.notches.append((xc + EAR_X_BAND[0], xc + EAR_X_BAND[1], ya, yb,
                                zp - sy / 2 - 0.5, zp + sy / 2 + 0.5))
         plan.pocket(pk)
@@ -131,7 +132,15 @@ class Lifter:
                           "half's front lip as it lifts; the lip above the slot still carries wall loads",
                           f"annulus sector r {r_in:.1f}-{r_out:.1f} mm about the pivot, {a0:.0f}-{a1:.0f} deg",
                           threats=["reaction_gyro", "wall_slam"]))
-        cheek = list(MultiPoint(_circle((yp, zp), 5.0) + [top_back, (y_back + 3.0, top_back[1]),
+        # the cheeks also cover the servo's window in the wall behind them; the rear lower corner stays cut off, because
+        # it swings down towards the floor as the scoop lifts
+        hy, hz = sx / 2 + GAP + 0.6, sy / 2 + GAP + 0.2
+        window = [(yp - hy, zp + hz), (yp - hy, zp), (yp - hy * 0.6, zp - hz * 0.85), (yp + hy, zp - hz), (yp + hy, zp + hz)]
+        # the side skirt stands proud of the wall under the pivot: leave the cheeks their whole swing
+        reach = math.hypot(hy, hz) + 0.5
+        plan.extra.setdefault("skirt_clear", []).extend(
+            sh.cyl_axis(reach, *sorted((s * (W + 0.05), s * (xo + 1.0))), "x", yp, zp) for s in (1, -1))
+        cheek = list(MultiPoint(_circle((yp, zp), 5.0) + window + [top_back, (y_back + 3.0, top_back[1]),
                                                           (y_back + 3.0, top_back[1] - SCOOP_T - 2.0),
                                                           (y_back, top_back[1] - SCOOP_T - 2.0)]).convex_hull.exterior.coords)[:-1]
         body = sh.U(sh.side_prism(plate, -xo, xo), sh.side_prism(cheek, W + 0.4, xo), sh.side_prism(cheek, -xo, -W - 0.4))
