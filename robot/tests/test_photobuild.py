@@ -60,6 +60,7 @@ def test_a_variant_of_the_robot_shows_the_photos_of_spec_json():
     from robot.checks import photobuild
 
     rj = {"build": GOOD}
+    assert photobuild.is_variant(SimpleNamespace(path="spec.variant.json")) and not photobuild.is_variant(SimpleNamespace(path="spec_tall.json"))
     owns = lambda file, photo: photobuild.is_own(SimpleNamespace(path=file), rj, photo)  # noqa: E731
     assert owns("spec.variant.json", "plain.png") and not owns("spec.variant.json", "mast.png")
 

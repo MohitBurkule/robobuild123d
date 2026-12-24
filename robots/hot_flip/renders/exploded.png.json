@@ -1,0 +1,95 @@
+{
+ "spec": "/home/user/robobuild123d/robots/hot_flip/spec.json",
+ "rendered_at": 1798106065.0812616,
+ "bodies": [
+  "tub",
+  "lid",
+  "shell",
+  "ins_shell0",
+  "ins_shell1",
+  "ins_shell2",
+  "ins_shell3",
+  "panel",
+  "pin_r",
+  "pin_l",
+  "horn",
+  "servo",
+  "motor_r",
+  "hub_r",
+  "wheel_r",
+  "motor_l",
+  "hub_l",
+  "wheel_l",
+  "battery",
+  "rx_esc",
+  "switch",
+  "scr_shell0",
+  "scr_shell1",
+  "scr_shell2",
+  "scr_shell3",
+  "scr_switch_r",
+  "scr_switch_l"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    0.0,
+    -16.15,
+    9.2
+   ],
+   "to": [
+    -17.0,
+    -14.0,
+    49.75
+   ]
+  },
+  "w_sw_esc": {
+   "from": [
+    -14.0,
+    -14.0,
+    49.75
+   ],
+   "to": [
+    -16.0,
+    -22.0,
+    25.85
+   ]
+  },
+  "w_m_r": {
+   "from": [
+    16.0,
+    -10.0,
+    25.85
+   ],
+   "to": [
+    13.7,
+    3.0,
+    13.0
+   ]
+  },
+  "w_m_l": {
+   "from": [
+    -16.0,
+    -10.0,
+    25.85
+   ],
+   "to": [
+    -13.7,
+    -3.0000000000000018,
+    13.0
+   ]
+  },
+  "w_servo": {
+   "from": [
+    16.0,
+    -22.0,
+    25.85
+   ],
+   "to": [
+    -7.041719095097281e-16,
+    11.0,
+    10.0
+   ]
+  }
+ }
+}

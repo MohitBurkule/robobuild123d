@@ -8,3 +8,5 @@
 - The nose cavity gave sharp corner blockers in every version that filleted the finished tub. Rounding the cutters first and keeping
   the side screw bosses out of the sloped corner fixed all of them.
 - Two holes whose edges touch exactly (switch window and screw hole) leave the mesh open. The message is `integrity.solids`.
+- The tub is a `robot.cad.chassis.Chassis` (`CHASSIS` in `src/flik/parts.py`); the sloped nose goes in as `block` and `room`. Tried:
+  `FRONT_X=46.2 MOTOR=n10_2200rpm_6v`, full verify, 0 blockers.
