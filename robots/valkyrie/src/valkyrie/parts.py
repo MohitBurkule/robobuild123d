@@ -242,11 +242,12 @@ def lead_tunnel(s):
 
 
 def battery_wall(s):
-    """Front wall of the battery bay: open in the middle for the lead; higher where the pad hooks on."""
+    """Front half of the battery bay, clear of the shell's rear chamfer: open in the middle for the lead; higher where the pad hooks on."""
     bx, by = P.BAT["at"]
     hx, hy, top = P.BAT["size"][0] / 2 + P.SLIP, bay_half_y(), ZF + P.BAY_WALL
     x0, x1 = P.PAD_X
     return [cbox(bx + s * P.LEAD_HALF, bx + s * (hx + W), by + hy, by + hy + W, Z0, top),
+            cbox(bx + s * hx, bx + s * (hx + W), by, by + hy, Z0, top),
             cbox(x0 - W, x1 + W, by + hy, by + hy + W, Z0, ZT - 1)]
 
 
@@ -299,8 +300,8 @@ def chassis():
     lid_plate = Lid(P.body_plan(P.SHELL_T + 2 * P.FIT, P.LID_FOLD_Y), P.LID_BOT, P.LID_TOP)
     escs = [Rails(f"weapon esc {n}", on_floor(P.WESC, s), W, P.LOW_WALL, P.SLIP, P.ESC_LOC_SHARE, skip=("+x", "-x"))
             for s, n in ((1, "right"), (-1, "left"))]
-    battery = Rails("battery", on_floor(P.BAT), W, P.BAY_WALL, P.SLIP, share=1.0, skip=("+y", "-y"))
-    return Chassis(shell, lid_plate, motors=(drive_seat(),), bays=(battery, *escs), loose=(("receiver", on_floor(P.RX)),)).check()
+    return Chassis(shell, lid_plate, motors=(drive_seat(),), bays=tuple(escs),
+                   loose=(("battery", on_floor(P.BAT)), ("receiver", on_floor(P.RX)))).check()
 
 
 def tray():
