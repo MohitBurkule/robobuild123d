@@ -17,8 +17,14 @@ def build(part="tub"):
     return {"tub": tub.tub, "lid": tub.lid}[part]()
 
 
+def spec(**builds):
+    """The saw build; `axe=True` the axe build, `swinging=True` the saw build with a moving arm."""
+    from refined import record
+
+    return record.spec(**builds)
+
+
 if __name__ == "__main__":
-    from refined.record import spec
     from robot.specgen import write_spec
 
     swinging = "--swing" in sys.argv

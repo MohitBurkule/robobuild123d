@@ -7,35 +7,56 @@ import math
 from robot.cad.chassis import Gearmotor, Pack, Servo
 
 # ---- bought parts ------------------------------------------------------------------------------------------------------
-MOTOR, BATTERY, RECEIVER = "bbb_n10_600rpm", "lipo_2s_350", "bbb_malenki_nano"
-SAW_ESC, SWITCH, SERVO = "bbb_ant_esc", "switch_slide_12x4", "servo_cs07"
+MOTOR = "bbb_n10_600rpm"
+BATTERY = "lipo_2s_350"
+RECEIVER = "bbb_malenki_nano"
+SAW_ESC = "bbb_ant_esc"
+SWITCH = "switch_slide_12x4"
+SERVO = "servo_cs07"
 DRIVE = Gearmotor.of(MOTOR)
 PACK, BOARD, WESC, SW = Pack.of(BATTERY, 270), Pack.of(RECEIVER, 90), Pack.of(SAW_ESC), Pack.of(SWITCH)
 SWING_SERVO = Servo.of(SERVO, (90, 0, 90))      # on its side, output towards the gear, ear to ear along y
 SERVO_OUT = 5.9                                 # output shaft from the end of the servo's body
 
 # ---- fits --------------------------------------------------------------------------------------------------------------
-CLR, RUN, SLIP = 0.2, 0.4, 0.05         # printed pocket, running clearance, a part that drops in
+# printed pocket, running clearance, a part that drops in
+CLR = 0.2
+RUN = 0.4
+SLIP = 0.05
 FUSE = 0.1                              # one solid sunk into the next, so that they are one print
 LAND = 1.2                              # flat land left where a horizontal cut meets a sloping skin
 SOFT = 1.2                              # radius of an inside corner in plan
 FAR = 60.0                              # past the robot, for cutters
 
 # ---- tub and top plate -------------------------------------------------------------------------------------------------
-WHEEL_R, WHEEL_W, WHEEL_IN, WHEEL_Y = 13.3, 10.5, 40.0, -36.6
+WHEEL_R = 13.3
+WHEEL_W = 10.5
+WHEEL_IN = 40.0
+WHEEL_Y = -36.6
 G = -WHEEL_R
-WALL, SKIN = 1.4, 1.8                   # tub wall, plough skin
-RIB = 1.2                               # what fences a part in
+# tub wall, plough skin
+WALL = 1.4
+SKIN = 1.8
+# what fences a part in, and the least that prints
+RIB = 1.2
+THIN = 0.9
 FLOOR = 2.5                             # underside of the tub above the floor
 BED = FLOOR + WALL                      # top of its floor
 ROOT = BED - FUSE                       # where the ribs on it start
-DECK, DECK_T = 18.9, 2.0                # underside and thickness of the top plate
+GRIP = 3.5                              # how high the ribs hold a motor, and the posts the servo above its middle
+SW_DEEP = 1.0                           # the switch lies this far below the wall round it
+# underside and thickness of the top plate
+DECK = 18.9
+DECK_T = 2.0
 TOP = DECK + DECK_T
-BACK, HW, HW_REAR = -48.7, 34.2, 38.5   # tub rear face, half widths beside the electronics and at the wheels
+# tub rear face, half widths beside the electronics and at the wheels
+BACK = -48.7
+HW = 34.2
+HW_REAR = 38.5
 STEP_Y = -26.0                          # where the tub widens to HW_REAR
 TUB_NOSE = 21.6                         # the tub stops here even where the plough cavity is deeper
 IN_Y = BACK + WALL                      # inside of the rear wall
-FLOOR_R = 1.2                           # between floor and walls
+FLOOR_R = 1.0                           # between floor and walls
 
 # ---- plough: truncated pyramid (half width, y, z) ----------------------------------------------------------------------
 LIP, HIP, RIM = (33.6, 45.5, 0.15), (45.2, 25.2, 10.4), (36.3, 14.8, 25.7)
@@ -60,7 +81,9 @@ def flank_x(z, inset=0.0):
 
 # ---- gear train --------------------------------------------------------------------------------------------------------
 MOD, PA, ZG, ZP, SHIFT, BACKLASH = 1.9, 25.0, 18, 7, 0.3, 0.25
-AX_Y, AX_Z, GEAR_W = -12.0, 23.9, 12.0
+AX_Y = -12.0
+AX_Z = 23.9
+GEAR_W = 12.0
 CD = MOD * (ZG + ZP) / 2
 PIN_Z = 11.7
 PIN_Y = AX_Y + math.sqrt(CD ** 2 - (AX_Z - PIN_Z) ** 2)
@@ -75,8 +98,11 @@ ARM_T, ARM_MAX = 8.0, 85.0
 TOOL_R, M2_CLR = 2.1, 1.2               # way of an M2 head and its driver, screw clearance
 
 # ---- weapon ------------------------------------------------------------------------------------------------------------
-SAW_Y, SAW_Z = -10.3, 104.0
-SAW_T, MOTOR_L, BELL_R = 1.5, 12.0, 9.1
+SAW_Y = -10.3
+SAW_Z = 104.0
+SAW_T = 1.5
+MOTOR_L = 12.0
+BELL_R = 9.1
 SAW_X = -(ARM_T / 2 + MOTOR_L + SAW_T / 2)
 BASE_PCD, BELL_PCD = 9.0, 5.0
 LOCK, LOCK_R = (-0.5, 106.7), 0.75
@@ -85,7 +111,10 @@ LEAD_X = -ARM_T / 2 - LEAD_BAY / 2
 AXE_T, AXE_SWING = 2.0, 32.0
 
 # ---- screws of the top plate -------------------------------------------------------------------------------------------
-INS_R, INS_L, INS_ROOM = 1.6, 3.0, 2.0  # heat-set insert and the bore below it
+# heat-set insert and the bore below it
+INS_R = 1.6
+INS_L = 3.0
+INS_ROOM = 2.0
 BOSS_R = 3.0
 S1, S2, S3 = (34.1, -3.0), (36.0, -20.4), (33.6, -45.7)     # S2 also holds the plough's tab
 S1_DEEP = INS_L + INS_ROOM + 1.3        # height of the boss that hangs outside the wall

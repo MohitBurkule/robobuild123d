@@ -24,7 +24,7 @@ def bay(part, at):
     return part.at(*at[:2], at[2] - part.size[2] / 2)
 
 
-SERVO_SEAT = ServoSeat("servo", P.SWING_SERVO, P.SERVO_AT, (P.WALL, P.RIB), P.SWING_SERVO.body.size[2] / 2 + 4, P.CLR, P.SLIP)
+SERVO_SEAT = ServoSeat("servo", P.SWING_SERVO, P.SERVO_AT, (P.WALL, P.THIN), P.SWING_SERVO.body.size[2] / 2 + P.GRIP, P.CLR, P.SLIP)
 BOARD_BOX = bay(P.BOARD, P.BOARD_AT)
 WESC_BOX = bay(P.WESC, P.WESC_AT)
 CHASSIS = Chassis(
@@ -33,14 +33,14 @@ CHASSIS = Chassis(
     Lid(Plan(((P.HW_REAR, P.BACK, 0), (P.HW_REAR, P.EAR_Y[0] - 1, 0), (P.S2[0] + 4.5, P.EAR_Y[0], 0), (P.S2[0] + 4.5, P.EAR_Y[1] - 3, 0),
               (P.flank_x(P.TOP, P.SKIN + P.CLR), P.EAR_Y[1], P.SOFT), (P.flank_x(P.TOP, P.SKIN + P.CLR), P.PLATE_FRONT, 0))), P.DECK, P.TOP),
     motors=(MotorSeat("drive", P.DRIVE, P.DRIVE_X, P.WHEEL_Y, P.WHEEL_R, ((P.DRIVE_X - 7, P.DRIVE_X + 6),), P.WALL, P.CLR, P.SLIP,
-                      Stop.behind(P.DRIVE, P.WALL, 0, P.CLR), slot_gap=P.RUN),),
+                      Stop.behind(P.DRIVE, P.WALL, 0, P.CLR), slot_gap=P.RUN, grip=P.GRIP),),
     bays=(SERVO_SEAT,
-          Rails("battery", bay(P.PACK, P.BAT_AT), P.RIB, 8.0, P.CLR, (0.6, 0.35), skip=("-y",)),
-          Rails("saw esc", WESC_BOX, P.RIB, P.WESC.size[2], P.CLR, (0.25, 0.8)),
-          Rails("switch", bay(P.SW, P.SW_AT), P.WALL, P.SW.size[2], P.CLR, lap="ring")),
+          Rails("battery", bay(P.PACK, P.BAT_AT), P.RIB, 0.45 * P.PACK.size[2], P.CLR, (0.55, 0.35), skip=("-y",)),
+          Rails("saw esc", WESC_BOX, P.RIB, 0.75 * P.WESC.size[2], P.CLR, (0.25, 0.8)),
+          Rails("switch", bay(P.SW, P.SW_AT), P.WALL, P.SW.size[2] + P.SW_DEEP, P.CLR, lap="ring")),
     presses=(Press("board", BOARD_BOX, 2.0, 26.0, P.SLIP, 0), Press("servo", SERVO_SEAT.body, 2.0, 16.0, P.SLIP, 0),
              Press("saw esc", WESC_BOX, 2.0, 8.0, P.FUSE, 0)),
-    clamp=Clamp(0, 1.0),
+    clamp=Clamp(0, P.THIN),
     loose=(("board", BOARD_BOX),),
 )
 
