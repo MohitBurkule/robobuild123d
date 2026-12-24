@@ -8,6 +8,10 @@
   "robot": "Auger The Top",
   "source": "https://aws.fandom.com/wiki/Auger_The_Top"
  },
+ "reference_copy": {
+  "robot": "Auger The Top",
+  "source": "AWS wiki photos aws69 and aws72: four slim steel forks, one bolt each"
+ },
  "parts": [
   {
    "id": "tub",
@@ -33,7 +37,7 @@
     0
    ],
    "print_orientation": "+z",
-   "solid_fraction": 0.77,
+   "solid_fraction": 0.79,
    "label": "Body, wheel guards and fork bosses in one print"
   },
   {
@@ -60,7 +64,7 @@
     0
    ],
    "print_orientation": "+z",
-   "solid_fraction": 0.9,
+   "solid_fraction": 0.89,
    "label": "Deck with the servo box"
   },
   {
@@ -506,7 +510,7 @@
    "kind": "nut",
    "catalog": "nut_m2",
    "at": [
-    37.1,
+    38.1,
     22.5,
     13.6
    ],
@@ -546,7 +550,7 @@
    "kind": "nut",
    "catalog": "nut_m2",
    "at": [
-    25.05,
+    24.55,
     22.5,
     13.6
    ],
@@ -616,7 +620,7 @@
    "kind": "nut",
    "catalog": "nut_m2",
    "at": [
-    -37.1,
+    -38.1,
     22.5,
     13.6
    ],
@@ -656,7 +660,7 @@
    "kind": "nut",
    "catalog": "nut_m2",
    "at": [
-    -25.05,
+    -24.55,
     22.5,
     13.6
    ],
@@ -773,7 +777,7 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 11.5
+    "grip": 10.5
    },
    "tool": "hex1.3",
    "removable": true
@@ -782,7 +786,7 @@
    "id": "f_fork_r1",
    "designation": "M2x16",
    "at": [
-    12.75,
+    13.25,
     22.5,
     13.6
    ],
@@ -809,7 +813,7 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 11.5
+    "grip": 10.5
    },
    "tool": "hex1.3",
    "removable": true
@@ -1069,7 +1073,7 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 11.5
+    "grip": 10.5
    },
    "tool": "hex1.3",
    "removable": true
@@ -1078,7 +1082,7 @@
    "id": "f_fork_l1",
    "designation": "M2x16",
    "at": [
-    -12.75,
+    -13.25,
     22.5,
     13.6
    ],
@@ -1105,7 +1109,7 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 11.5
+    "grip": 10.5
    },
    "tool": "hex1.3",
    "removable": true
