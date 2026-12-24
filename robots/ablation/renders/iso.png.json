@@ -1,6 +1,6 @@
 {
- "spec": "/home/user/robobuild123d/robots/ablation/spec.json",
- "rendered_at": 1798063891.5858915,
+ "spec": "/home/user/w_ablation/robots/ablation/spec.json",
+ "rendered_at": 1798101371.0457993,
  "bodies": [
   "tub",
   "lid_r",
@@ -46,8 +46,8 @@
   "cup",
   "disc",
   "head_plate",
-  "nut_head0",
-  "nut_head1",
+  "ins_head0",
+  "ins_head1",
   "nut_pivot",
   "nut_disc0",
   "nut_disc1",
