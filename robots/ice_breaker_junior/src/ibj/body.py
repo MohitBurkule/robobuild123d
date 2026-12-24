@@ -3,6 +3,8 @@ import math
 
 import build123d as bd
 
+from robot.cad.chassis import Chassis, Cradle, Lid, MotorSeat, Plan, Shell, Stop
+
 from . import params as P
 from .screws import cut
 from .shapes import MIN, box, hull_yz, side, xcyl, xy, yz, zcyl
@@ -10,20 +12,20 @@ from .shapes import MIN, box, hull_yz, side, xcyl, xy, yz, zcyl
 TOP = P.TUB_TOP
 
 
-def _outline(inset=0.0):
-    """Tub plan: full width in front, relieved beside the wheels, tapered to the rear edge."""
-    f, r, i = P.TUB_HALF_W, P.TUB_REAR_HALF_W, inset
-    c = P.CORNER
-    half = [(f - i - c, P.TUB_FRONT - i), (f - i, P.TUB_FRONT - i - c), (f - i, P.RELIEF_Y[1]), (r - i, P.RELIEF_Y[0]), (r - i, P.TUB_REAR + i)]
-    return half + [(-x, y) for x, y in reversed(half)]
-
-
-def _cavity():
-    return xy(_outline(P.WALL), P.FLOOR, TOP + 1)
-
-
-def _post(x, y, z0=P.FLOOR - P.BITE):
-    return zcyl(P.BOSS_R, z0, TOP, x, y)
+PLAN = Plan(((P.TUB_REAR_HALF_W, P.TUB_REAR, 0), (P.TUB_REAR_HALF_W, P.RELIEF_Y[0], 0), (P.TUB_HALF_W, P.RELIEF_Y[1], 0),
+             (P.TUB_HALF_W, P.TUB_FRONT - P.CORNER, 0), (P.TUB_HALF_W - P.CORNER, P.TUB_FRONT, 0)))      # relieved beside the wheels
+_SADDLE = ((P.MOTOR_WALL_X - P.CRADLE_L, P.MOTOR_WALL_X),)
+_STOPS = tuple(Stop(end, P.BAT_RIB_HW, P.BAT_RIB_T, P.BAT_RIB_H - P.BAT_PAD - P.BAT_GAP, P.BAT_GAP) for end in (1, -1))
+CHASSIS = Chassis(
+    Shell(PLAN, P.WALL, P.TUB_Z0, P.FLOOR, TOP, corner_r=0.0, notch_r=0.0),
+    Lid(PLAN, TOP, P.LID_TOP),
+    motors=(MotorSeat("drive", P.MOT, P.MOTOR_X, P.WHEEL_Y, P.WHEEL_Z, _SADDLE, P.WALL, P.FIT, P.MOTOR_SLIP,
+                      Stop(-1, P.STOP_HW, P.STOP_T, P.STOP_UP, P.MOTOR_TAIL_PLAY), slot_gap=P.RELIEF_HOLE_R - P.MOT.collar_r,
+                      grip=TOP - P.WHEEL_Z + P.MOTOR_HH, walls=(P.LID_RO[0] - P.BOSS_R, P.MOTOR_WALL_X)),),
+    bays=(Cradle("battery", P.BATTERY_BOX, tuple((x, x + P.WALL) for x in (P.BATTERY_BOX.lo[0], P.BATTERY_BOX.hi[0] - P.WALL)),
+                 gap=P.BAT_GAP, under=P.BAT_GAP, stops=_STOPS),),
+    loose=(("receiver", P.RXESC_BOX), ("weapon ESC", P.WESC_BOX)),
+)
 
 
 def _corbel(x, y, wall_x, drop=P.RO_DROP):
@@ -44,84 +46,46 @@ def _hanger(x, y):
 
 
 def tub():
-    shell = xy(_outline(), P.TUB_Z0, TOP) - _cavity()
-    inner = xy(_outline(P.SKIN), P.TUB_Z0, TOP)
-    add = []
-    w, wr = P.WELL_X, P.WELL_REAR
-    add.append(box(-w - P.WALL, w + P.WALL, wr, wr + P.WELL_BACK_T, P.FLOOR - P.BITE, TOP))
+    """The generator's tub with this robot's own: weapon well, screw posts that hang or lean, corner pockets, disc trench and lip."""
+    w, wr, low = P.WELL_X, P.WELL_REAR, P.FLOOR - P.BITE
+    outside = _tub_corner() & side(_tub_corner(), -1)
+    add = [box(-w - P.WALL, w + P.WALL, wr, wr + P.WELL_BACK_T, low, TOP)]
     for s in (1, -1):
-        add.append(box(s * w, s * (w + P.WALL), wr, P.TUB_FRONT, P.FLOOR - P.BITE, TOP))
-        # motor cradle: floor pads and the two cheeks that hold the gearbox fore and aft
-        y0, y1 = P.WHEEL_Y - P.MOTOR_HW - P.FIT, P.WHEEL_Y + P.MOTOR_HW + P.FIT
-        zb = P.WHEEL_Z - P.MOTOR_HH - P.BITE
-        xi = P.MOTOR_WALL_X - P.CRADLE_L
-        add.append(box(s * xi, s * P.MOTOR_WALL_X, y0, y1, P.FLOOR - P.BITE, zb))
-        add.append(box(s * (P.LID_RO[0] - P.BOSS_R), s * P.MOTOR_WALL_X, y1, y1 + P.WALL, P.FLOOR - P.BITE,
-                       TOP))
-        # floor stop behind the can, low enough to clear the solder tabs
-        add.append(box(s * (P.MOTOR_REAR_X - P.STOP_T), s * P.MOTOR_REAR_X, P.WHEEL_Y - P.STOP_HW, P.WHEEL_Y + P.STOP_HW,
-                       P.FLOOR - P.BITE, P.STOP_Z))
+        add.append(box(s * w, s * (w + P.WALL), wr, P.TUB_FRONT, low, TOP))
         x, y = P.LID_RO
         add.append(_corbel(s * x, y, P.TUB_REAR_HALF_W - P.SKIN))
         x, y = P.LID_RI
-        add.append(box(s * P.BOSS_R, s * (x + P.BOSS_R), P.TUB_REAR, y + P.BOSS_R, P.FLOOR - P.BITE, TOP))
+        add.append(box(s * P.BOSS_R, s * (x + P.BOSS_R), P.TUB_REAR, y + P.BOSS_R, low, TOP))
         x, y = P.LID_FI
-        add.append(box(s * (x - P.BOSS_R), s * (x + P.BOSS_R), y - P.BOSS_R, P.TUB_FRONT, P.FLOOR - P.BITE, TOP))
+        add.append(box(s * (x - P.BOSS_R), s * (x + P.BOSS_R), y - P.BOSS_R, P.TUB_FRONT, low, TOP))
         # insert bosses in the walls
         y, z = P.SS_SCREW      # full height: it is the inner wall of the corner pocket too
         xi = P.LID_FO[0] - P.BOSS_R - P.FIT - P.CORNER - P.POCKET_WALL
-        add.append(box(s * (P.TUB_HALF_W - P.WALL + P.BITE), s * xi, y - P.BOSS_R, P.TUB_FRONT, P.FLOOR - P.BITE, TOP))
+        add.append(box(s * (P.TUB_HALF_W - P.WALL + P.BITE), s * xi, y - P.BOSS_R, P.TUB_FRONT, low, TOP))
         x, z = P.FS_SCREW
         add.append(box(s * x - P.BOSS_R, s * x + P.BOSS_R, P.LID_FI[1] - P.BOSS_R, P.TUB_FRONT - P.WALL + P.BITE, z - P.BOSS_R, P.FAR))
-        ys, zs = zip(*P.GUARD_SCREWS)
-        add.append(box(s * (P.TUB_HALF_W - P.SKIN), s * (P.TUB_HALF_W - P.PAD_DEEP), P.PAD_REAR, P.PAD_FRONT,
-                       P.FLOOR - P.BITE, TOP))
-    for x, y in P.CORE_SCREWS[:2]:
-        add.append(_hanger(x, y))
-    add += _battery_stops()
+        add.append(box(s * (P.TUB_HALF_W - P.SKIN), s * (P.TUB_HALF_W - P.PAD_DEEP), P.PAD_REAR, P.PAD_FRONT, low, TOP))
+        # wall the gearboxes bear on (the shell is thinner than that beside the wheels)
+        add.append(box(s * P.MOTOR_WALL_X, s * P.TUB_REAR_HALF_W, P.TUB_REAR + P.SKIN, P.RELIEF_Y[0], low, TOP))
+    add += [_hanger(x, y) for x, y in P.CORE_SCREWS[:2]]
     y1, yw = P.LID_FI[1] - P.BOSS_R + P.BITE, w + P.WALL
-    add.append(box(yw - P.BITE, yw + P.SWITCH_PAD, wr, y1, P.FLOOR - P.BITE, TOP))
-    body = inner
-    solid = shell
-    for a in add:
-        solid = solid + (a & body)
-    room = xy(_outline(), P.TUB_Z0, TOP) - _tub_corner()
-    # wall the gearboxes bear on (the shell is thinner than that beside the wheels)
-    for s in (1, -1):
-        solid = solid + box(s * P.MOTOR_WALL_X, s * P.TUB_REAR_HALF_W, P.TUB_REAR + P.SKIN, P.RELIEF_Y[0], P.TUB_Z0, TOP)
-        solid = solid - xcyl(P.RELIEF_HOLE_R, s * (P.MOTOR_WALL_X - 1), s * P.FAR, P.WHEEL_Y, P.WHEEL_Z)
-        # open to the top: the gearmotor drops in with its shaft on
-        solid = solid - box(s * (P.MOTOR_WALL_X - 1), s * P.FAR, P.WHEEL_Y - P.RELIEF_HOLE_R, P.WHEEL_Y + P.RELIEF_HOLE_R,
-                            P.WHEEL_Z, P.FAR)
-        # the corner under the lid's front screw belongs to the fork module
-        solid = solid - side(room, s)
-    # weapon well: open front, the disc's own trench, the core's front screw post
-    solid = solid - box(-w, w, wr + P.WELL_BACK_T, P.TUB_FRONT + 1, P.WELL_LIP_Z, P.FAR)
-    x, y = P.CORE_SCREWS[2]
-    solid = solid + box(x - P.BOSS_R, x + P.BOSS_R, wr, y + P.BOSS_R, P.FLOOR - P.BITE, TOP)
-    solid = solid - xcyl(P.DISC_R + P.TRENCH_RUN, P.DISC_X0 - P.DISC_RUN, P.DISC_X1 + P.DISC_RUN, P.AXLE_Y, P.AXLE_Z)
-    solid = solid - _wire_ports()
+    add.append(box(yw - P.BITE, yw + P.SWITCH_PAD, wr, y1, low, TOP))
     # lip that runs forward under the disc
-    solid = solid + xy([(-P.LIP_ROOT, P.TUB_FRONT - 1), (P.LIP_ROOT, P.TUB_FRONT - 1), (P.LIP_X, P.LIP_Y), (-P.LIP_X, P.LIP_Y)],
-                       P.TUB_Z0, P.TUB_Z0 + P.LIP_T)
-    keep = None
-    for s in (1, -1):
-        # round relief in the corner by the lid post, where the square gearbox leaves no room for a fillet
-        d = P.SOFT_R / 2
-        solid = solid - zcyl(P.SOFT_R + P.BITE, P.WHEEL_Z - P.MOTOR_HH - P.BITE, P.FAR, s * (P.MOTOR_WALL_X - d), P.WHEEL_Y + P.MOTOR_HW + P.FIT - d)
-        motor = box(s * P.MOTOR_REAR_X, s * P.MOTOR_WALL_X, P.WHEEL_Y - P.MOTOR_HW, P.WHEEL_Y + P.MOTOR_HW,
-                    P.WHEEL_Z - P.MOTOR_HH, P.WHEEL_Z + P.MOTOR_HH)
-        keep = motor if keep is None else keep + motor
+    lip = xy([(-P.LIP_ROOT, P.TUB_FRONT - 1), (P.LIP_ROOT, P.TUB_FRONT - 1), (P.LIP_X, P.LIP_Y), (-P.LIP_X, P.LIP_Y)], P.TUB_Z0, P.TUB_Z0 + P.LIP_T)
+    # weapon well: open front, the disc's own trench, the core's front screw post
+    x, y = P.CORE_SCREWS[2]
+    post = box(x - P.BOSS_R, x + P.BOSS_R, wr, y + P.BOSS_R, low, TOP)
+    cuts = [box(-w, w, wr + P.WELL_BACK_T, P.TUB_FRONT + 1, P.WELL_LIP_Z, P.FAR) - post, _wire_ports(),
+            xcyl(P.DISC_R + P.TRENCH_RUN, P.DISC_X0 - P.DISC_RUN, P.DISC_X1 + P.DISC_RUN, P.AXLE_Y, P.AXLE_Z)]
+    # round relief in the corner by the lid post, where the square gearbox leaves no room for a fillet
+    d = P.SOFT_R / 2
+    under = P.WHEEL_Z - P.MOTOR_HH - P.MOTOR_SLIP
+    cuts += [zcyl(P.SOFT_R + P.BITE, under, P.FAR, s * (P.MOTOR_WALL_X - d), P.WHEEL_Y + P.MOTOR_HW + P.FIT - d) for s in (1, -1)]
+    solid = CHASSIS.tub([*(a & outside for a in [*add, post]), lip], cuts, outside)
+    (x0, y0, z0), (x1, y1, z1) = CHASSIS.motors[0].body.lo, CHASSIS.motors[0].body.hi
+    keep = box(x0, x1, y0, y1, z0, z1) + box(-x1, -x0, y0, y1, z0, z1)
     slot = [(ex, wr + P.SLOT_BACK, z) for ex in (P.DISC_X0 - P.DISC_RUN, P.DISC_X1 + P.DISC_RUN) for z in (TOP, P.SHELF_Z)]
     return cut(solid, "tub", keep, slot)
-
-
-def _battery_stops():
-    """Low ribs that box the pack in sideways; the well wall and the core posts hold it fore and aft and the core closes the top."""
-    x, y, _ = P.BATTERY
-    hl, h, w = P.BATTERY_L / 2 + P.BITE, P.FLOOR + P.BAT_RIB_H, P.BAT_RIB_HW
-    pads = [box(x + s * (hl - P.WALL), x + s * hl, y - w, y + w, P.FLOOR - P.BITE, P.FLOOR + P.BAT_PAD) for s in (1, -1)]
-    return pads + [box(x + s * hl, x + s * (hl + P.BAT_RIB_T), y - w, y + w, P.FLOOR - P.BITE, h) for s in (1, -1)]
 
 
 def _wire_ports():
@@ -164,7 +128,7 @@ def _corner_pocket():
 
 def _tub_corner():
     """The tub's outside with the pocket cut in; the pocket's mouth is chamfered, the fork module's inside corners are filled there."""
-    solid = (xy(_outline(), P.TUB_Z0, TOP) - _corner_pocket()).solids()[0]
+    solid = (CHASSIS.shell.block() - _corner_pocket()).solids()[0]
     x, y = P.LID_FO
     x0, y0, z0 = x - P.BOSS_R - P.FIT, y - P.BOSS_R - P.FIT, TOP - P.INSERT_L - P.INSERT_BACK - P.FIT
     near = lambda a, b: abs(a - b) < P.BITE / 2  # noqa: E731

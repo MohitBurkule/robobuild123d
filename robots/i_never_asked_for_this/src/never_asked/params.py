@@ -4,12 +4,20 @@ y = 0 on the top edge of the wedge plate.
 [photo]: from a camera solve on 26 landmarks of the AWS 71 photo (azimuth 125, elevation 33), wheels and plate foot on the floor, scaled
 to the 101.6 mm cube of its day. The rest follows from bought parts, walls and clearances.
 """
+from robot.cad.chassis import Pack
 from robot.cad.four_wheel import Drive, Gearmotor, SlideSwitch, WedgePlate
+
+# ---- bought parts by catalogue id: swap one here and the tub, its lid and the spec follow (robot/cad/chassis)
+MOTOR = "bbb_n10_1000rpm"
+BATTERY = "lipo_2s_180"
+ESC = "malenki_nano"
 
 # ---- outside
 WHEEL_R = 12.0             # [photo]
 WHEEL_W = 8.0              # [photo]
-AXLES = (-13.6, -45.2)     # [photo]
+AXLE_FRONT = -13.6         # [photo]
+AXLE_REAR = -45.2          # [photo]
+AXLES = (AXLE_FRONT, AXLE_REAR)
 BODY_X = 38.6              # [photo] half width of the box between the wheels
 DECK = 8.9                 # [photo] top of the lid; the wheels stand proud, it also drives inverted
 BOTTOM = -9.0
@@ -28,13 +36,13 @@ FLOOR_Z = BOTTOM + SKIN
 LID_Z = DECK - LID_T
 
 # ---- drive
-MOTOR = Gearmotor()
+MOT = Gearmotor.of(MOTOR)       # stands on its narrow side
 SWITCH = SlideSwitch()
 BAY_X = BODY_X - WALL
 WHEEL_X = 43.9
 DRIVE = Drive(bay_x=BAY_X, wall=WALL, axles=AXLES, floor_z=FLOOR_Z, lid_z=LID_Z, wheel_x=WHEEL_X, wheel_r=WHEEL_R, wheel_w=WHEEL_W, hub_r=9.4,
-              motor=MOTOR, rib=RIB, snug=SNUG, gap=GAP, treads=32, tread_h=0.8)
-REAR_IN = AXLES[1] - MOTOR.half_y - SNUG
+              motor=MOT, rib=RIB, snug=SNUG, gap=GAP, treads=32, tread_h=0.8)
+REAR_IN = AXLES[1] - MOT.half_y - SNUG
 REAR = REAR_IN - WALL
 
 # ---- folded aluminium wedge
@@ -46,17 +54,23 @@ ROOM_TOE = 3.0             # the same of the radio pocket inside it
 LIP = 1.2                  # upright edge of that pocket under the lid
 FLOOR_R = 1.1              # round foot of the bay walls
 CORNER_REAR = 0.5          # the motors stand right in the rear corners of the bay
-NOSE_IN_Y = AXLES[0] + MOTOR.half_y + SNUG       # full bay up to here, radio pocket under the slope ahead of it
+NOSE_IN_Y = AXLES[0] + MOT.half_y + SNUG       # full bay up to here, radio pocket under the slope ahead of it
 
 # ---- battery and radio in a row between the motor tails, switch beside the battery
-BATTERY, BAT, BAT_Y = "lipo_2s_180", (18.0, 28.0, 10.0), -35.2
-ESC, ESC_SIZE, ESC_Y = "malenki_nano", (16.0, 23.0, 5.0), -4.4
-BAT_Z = FLOOR_Z + 0.1 + BAT[2] / 2
-ESC_Z = FLOOR_Z + 0.1 + ESC_SIZE[2] / 2
+BAT_YAW, ESC_YAW = -90, 90
+BAT_PACK, ESC_PACK = Pack.of(BATTERY, BAT_YAW), Pack.of(ESC, ESC_YAW)
+ESC_SIZE = ESC_PACK.size
+LIFT = 0.1                 # air under both
+BAT_REAR = 1.15            # battery to the rear wall
+BAT_Y, ESC_Y = REAR_IN + BAT_REAR + BAT_PACK.size[1] / 2, -4.4
+BAT_BOX, ESC_BOX = BAT_PACK.at(0, BAT_Y, FLOOR_Z + LIFT), ESC_PACK.at(0, ESC_Y, FLOOR_Z + LIFT)
+BAT_Z, ESC_Z = BAT_BOX.center[2], ESC_BOX.center[2]
 FENCE_H = 3.0
+FENCE_LAP = 8.0            # the battery's fence stands round its corners
+FENCE_SHARE = 0.95         # the radio's along its sides, without one at the rear where the leads leave
+PRESS_L = (16.0, 6.0)      # hold-down ribs of the lid, battery and radio
 ESC_OUT = [[0, -3.4, 0], [0, 0, 3.4], [0, -9, 0], [0, 0, 1]]      # radio out by hand from under the slope: back, over the battery fence, up
 ESC_STOP_X = 2.5           # half width of the lid tongue behind the radio
-HOLD_Y = {"battery": (-42.0, -28.0), "esc": (-11.0, -5.0)}      # hold-down ribs of the lid
 SW_X, SW_Y = 24.0, -26.2
 SW_PAD_H = 3.2             # ears stand this far above the belly
 SW_Z = FLOOR_Z + SW_PAD_H + SWITCH.face          # upside down: the lever points through the belly

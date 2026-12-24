@@ -3,8 +3,9 @@ from __future__ import annotations
 
 import build123d as bd
 
+from robot.cad.chassis import Chassis, Lid, Plan, Post, Press, Rails, Shell
 from robot.cad.four_wheel import FAR, by_screws, cut_holes, lever_slot, switch_seat
-from robot.cad.parts_lib import both, mirror_of, one, rod_z, span
+from robot.cad.parts_lib import both, mirror_of, one, span
 from robot.cad.rounding import round_notches, soften, watertight
 
 from . import params as P
@@ -13,14 +14,26 @@ from .fasteners import screws
 D, W = P.DRIVE, P.WEDGE
 
 
-def posts(base):
-    """Rear screw posts, and beside the radio a solid nose that takes the front lid screws and the plate screws."""
+NOSE_X = P.LOBES[1][0] - P.POST_R          # beside the radio the nose is solid from here: it takes the front lid screws and the plate screws
+NOSE = (P.NOSE_IN_Y, W.foot[0])
+PLAN = Plan.rect(P.BODY_X, P.REAR, W.foot[0])
+CHASSIS = Chassis(
+    Shell(PLAN, P.WALL, P.BOTTOM, P.FLOOR_Z, P.LID_Z, tuple(Post(s * P.LOBES[1][0], P.LOBES[1][1], P.POST_R) for s in (1, -1)),
+          ((NOSE_X, P.BODY_X, *NOSE), (-P.BODY_X, -NOSE_X, *NOSE)), corner_r=P.CORNER_REAR, notch_r=0.0),
+    Lid(Plan.rect(P.BODY_X, P.REAR, -P.GAP), P.LID_Z, P.DECK),
+    motors=D.seats(),
+    bays=(Rails("battery", P.BAT_BOX, P.RIB, P.FENCE_H, P.SNUG, lap=P.FENCE_LAP),
+          Rails("radio", P.ESC_BOX, P.RIB, P.FENCE_H, P.SNUG, P.FENCE_SHARE, skip=("-y",), lifts=False)),
+    presses=tuple(Press(n, b, P.RIB, length, P.SNUG) for n, b, length in (("battery", P.BAT_BOX, P.PRESS_L[0]), ("radio", P.ESC_BOX, P.PRESS_L[1]))),
+)
+
+
+def braces(base):
+    """What ties the rear screw posts to the motor seats, and low lanes beside the radio that the motor wires run over."""
     x, y = P.LOBES[1]
-    r = P.POST_R
-    rear = rod_z(r, base, P.LID_Z, x, y) + span(x - r, x + r, y, P.AXLES[1] + P.MOTOR.half_y + P.SNUG, base, P.LID_Z)
-    nose = span(x - r, P.BAY_X, P.NOSE_IN_Y, W.foot[0], base, P.LID_Z)
-    lane = span(P.ESC_SIZE[0] / 2 + P.SNUG, x, P.NOSE_IN_Y, W.foot[0], base, P.FLOOR_Z + P.FENCE_H)       # motor wires run over it
-    return [both(rear), both(nose), both(lane)]
+    rear = span(x - P.POST_R, x + P.POST_R, y, P.AXLES[1] + P.MOT.half_y + P.SNUG, base, P.LID_Z)
+    lane = span(P.ESC_SIZE[0] / 2 + P.SNUG, x, *NOSE, base, P.FLOOR_Z + P.FENCE_H)
+    return both(rear), both(lane)
 
 
 def near_screws():
@@ -31,31 +44,19 @@ def near_screws():
 
 def tub():
     shape = W.nose(P.REAR, P.BOTTOM, P.BODY_X, toe=P.TOE) & span(-FAR, FAR, -FAR, FAR, -FAR, P.LID_Z)
-    s = shape - D.bay(P.NOSE_IN_Y, P.FLOOR_R, P.CORNER_REAR)
-    s -= W.room(P.NOSE_IN_Y - 1, P.FLOOR_Z, P.BAY_X, P.NOSE_WALL, P.ROOM_TOE, P.LID_Z, P.LIP)
+    room = D.bay(P.NOSE_IN_Y, P.FLOOR_R, P.CORNER_REAR) + W.room(P.NOSE_IN_Y - 1, P.FLOOR_Z, P.BAY_X, P.NOSE_WALL, P.ROOM_TOE, P.LID_Z, P.LIP)
     base = P.FLOOR_Z - P.BITE
-    ribs = [*D.cradles(base), *posts(base), *switch_seat(P.SWITCH, P.SW_X, P.SW_Y, P.FLOOR_Z + P.SW_PAD_H, base, turn=0),
-            D.fence((0, P.BAT_Y), P.BAT, base, P.FLOOR_Z + P.FENCE_H, "+x"), D.fence((0, P.ESC_Y), P.ESC_SIZE, base, P.FLOOR_Z + P.FENCE_H, "-y", P.ESC_SIZE[0])]
-    for r in ribs:
-        s += r & shape
-    for c in D.axle_slots(FAR):
-        s -= c
-    s = soften(s, P.POST_FIL, near_screws(), checks=(watertight,))
-    s -= lever_slot(P.SWITCH, P.SW_X, P.SW_Y, P.BOTTOM - 1, P.FLOOR_Z + P.SW_PAD_H, P.CORNER, turn=0)
+    adds = [r & shape for r in (*braces(base), *switch_seat(P.SWITCH, P.SW_X, P.SW_Y, P.FLOOR_Z + P.SW_PAD_H, base, turn=0))]
+    slot = lever_slot(P.SWITCH, P.SW_X, P.SW_Y, P.BOTTOM - 1, P.FLOOR_Z + P.SW_PAD_H, P.CORNER, turn=0)
+    s = CHASSIS.tub(adds, [slot], shape, room, finish=lambda b: soften(b, P.POST_FIL, near_screws(), checks=(watertight,)))
     return one(cut_holes(s, "tub", screws(), host="tub"))
 
 
 def lid():
-    s = span(-P.BODY_X, P.BODY_X, P.REAR, -P.GAP, P.LID_Z, P.DECK)
     root = P.LID_Z + P.BITE
-    for r in D.hold_downs(root):
-        s += r
-    for name, size, low in (("battery", P.BAT, P.BAT_Z), ("esc", P.ESC_SIZE, P.ESC_Z)):
-        for v in P.HOLD_Y[name]:
-            s += span(-size[0] / 3, size[0] / 3, v - P.RIB / 2, v + P.RIB / 2, low + size[2] / 2 + P.SNUG, root)
-    y = P.ESC_Y - P.ESC_SIZE[1] / 2 - P.SNUG         # stop behind the radio, its fence is open there for the leads
-    s += span(-P.ESC_STOP_X, P.ESC_STOP_X, y - P.RIB, y, P.ESC_Z, root)
-    return one(cut_holes(s, "lid", screws()))
+    y = P.ESC_BOX.lo[1] - P.SNUG         # stop behind the radio, its fence is open there for the leads
+    stop = span(-P.ESC_STOP_X, P.ESC_STOP_X, y - P.RIB, y, P.ESC_Z, root)
+    return one(cut_holes(CHASSIS.lid([*D.hold_downs(root), stop]), "lid", screws()))
 
 
 def guard_r():

@@ -669,24 +669,27 @@ master numbers and names both: import `span`, `rod_x`, `side_profile`, `both`, `
 meant redrawing it. Describe the tub instead: `Chassis(Shell(Plan.rect(...) or Plan.tee(...), wall, bottom, floor, top, posts),
 Lid(...), motors=(MotorSeat(...),), bays=(Rails or Cradle, ...), presses=(Press(...),), clamp=Clamp(...))`; `.tub(adds, cuts)`
 and `.lid(adds, cuts)` give the solids, with the robot's own odd shapes added or cut. Pockets, shaft slots, ways out, posts that
-grow into a near wall and rounded corners follow from the parts, which are measured from the catalogue (`Gearmotor.of(id)`,
+grow into a near wall and rounded corners follow from the parts, which are measured from the catalogue (`Gearmotor.of(id)`, with `upright=True` on its narrow side,
 `Pack.of(id, yaw)`, `Servo.of(id, rot)`). `ServoSeat` holds a servo that lies on its side by its ears, `Rails(lap=)` stands round
-the corners of a part (`lap="ring"` closes them), `Plan(half, bow=)` bows the rear edge, `.tub(..., block=, room=)` takes the robot's own outside and a solid that bounds the hollow (a sloped
-nose). `Window(bay, "+x", ...)` lets a part slide out through the side wall instead of lifting out, `MotorSeat(..., sides=(-1,))` seats a motor on one side only, `Gearmotor.of(id, upright=True)` stands
-it on its narrow side, `Clamp(0, ...)` leaves out the lid's finger. Parts that cannot go in raise `ChassisUnfit` with every clash in mm. For a new robot, `Intent(motor=,
+the corners of a part (`lap="ring"` closes them), `Plan(half, bow=)` bows the rear edge, `Rails(lifts=False)` holds one that goes in from beside under a sloped roof, `MotorSeat(walls=)` runs its
+cheeks on as one wall, `.tub(..., block=, room=)` takes the robot's own outside and a solid that bounds the hollow (a sloped
+nose). `Window(bay, "+x", ...)` lets a part slide out through the side wall instead of lifting out, `MotorSeat(..., sides=(-1,))` seats a motor on one side only, `Clamp(0, ...)` leaves out the lid's finger. Parts that cannot go in raise `ChassisUnfit` with every clash in mm. For a new robot, `Intent(motor=,
 battery=, board=, wheels=((y, radius), ...), rear=, front=).chassis()` lays the whole thing out. Keep the ids and the masters
 as plain `NAME = value` lines in params.py; then
 `python3 -m robot.cad.chassis.variant robots/NAME BODY_Y0=-42 MOTOR=... BATTERY=... [--tier full]` verifies a changed robot
 without editing it. The generator's `spec()` may return `(spec, hole_fixes)`; missing hole records are measured.
 Examples: immovable_object (box), elevron_red (wheel wells, servo), do_you_dream_of_being_an_ambul (sunk lid), smashie_tip and
 time_for_crab (stepped plan, `Stop` behind the motors instead of a lid clamp), i_saw_that (packs under cable ties: `Strap`;
-screw blocks that hang from the rim: `Bracket`), speed_demon (sloped nose: `Shell(side=Side(...))`; motors bolted to the wall:
+screw blocks that hang from the rim: `Bracket`), i_never_asked_for_this (four motors, sloped nose: `Drive.seats()` of
+`robot.cad.four_wheel` gives the motor seats), ice_breaker_junior (own well, pockets and hanging posts as adds and cuts), iceberg (a frame
+open below, `Shell(floor=)` at or under its `bottom`, between two bolted carbon plates), speed_demon (sloped nose: `Shell(side=Side(...))`; motors bolted to the wall:
 `MotorFace`), goobers (bowed rear, room under a sloped front band), gnc (two pods with a channel between them: `keep` over the
 channel, the pods as `block`), divebomb (motors at opposite corners), dragoon (bevel and shoulders, pack behind a side window),
 diplomatic_embargo (one chassis for two bodies with wheels in wells).
 `.tub(finish=)` and `.lid(finish=)` take a function that rounds the inside corners before the cuts, usually
 `soften`; give the shell `corner_r=0, notch_r=0` then. A tub that is a sculpture (my_first_bot: tilted lid, wheels in wells
-inside the body) keeps its own code.
+inside the body; infernal: facets on slanted planes round such wells; io: a rounded bumper round a flat floor, no walls; jiggy_sawdust:
+all hangs from a leaning rear wall and goes in from below) keeps its own code.
 
 **Rounded inside corners** (`robot.cad.rounding`). WHY: a sharp inside corner is where a print cracks, and the kernel
 refuses or silently breaks many fillets, so each robot carried its own retry code. `soften(part, r, pick)` rounds every

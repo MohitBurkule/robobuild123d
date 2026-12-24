@@ -49,10 +49,10 @@ def body_parts():
         made("floor", "plate", "cf_plate", "cnc", CARBON, "Carbon floor plate, 1 mm"),
         made("deck", "plate", "cf_plate", "cnc", CARBON, "Carbon deck plate, 1 mm"),
         printed("frame", "structure", "+z", BLACK, "Printed frame between both plates, seats for motors, pack and boards"),
-        bought("battery", "battery", "lipo_2s_350", P.BATT_AT, (0, 0, 180), retained="pocket"),
-        bought("rxesc", "esc", "malenki_nano", P.RX_AT, retained="tape"),
-        bought("wesc", "esc", "bbb_ant_esc", P.ESC_AT, (0, 0, 90), retained="tape"),
-        bought("switch", "switch", "switch_slide_12x4", P.SWITCH_AT, retained="pocket", tool_free=True, marked=True, label="ON/OFF slide switch under the deck slot",
+        bought("battery", "battery", P.BATTERY, P.BATT_AT, P.BATT.spec_rot, retained="pocket"),
+        bought("rxesc", "esc", P.RECEIVER, P.RX_AT, retained="tape"),
+        bought("wesc", "esc", P.WEAPON_ESC, P.ESC_AT, P.ESC.spec_rot, retained="tape"),
+        bought("switch", "switch", P.SWITCH, P.SWITCH_AT, retained="pocket", tool_free=True, marked=True, label="ON/OFF slide switch under the deck slot",
                off_dir=[-1, 0, 0]),
     ]
 
@@ -66,7 +66,7 @@ def side_parts(n, s):
         printed(f"clip_{n}", "structure", up_in, ORANGE, "Orange fork clip, folds on the barrel", parent=f"pod_{n}",
                 joint=spin((s * P.FORK_X, P.FRONT_Y, P.AXLE_Z), max=P.FORK_LIFT)),
         made(f"fork_{n}", "fork", "titanium", "waterjet", STEEL, "Fork, 2 mm titanium", parent=f"clip_{n}"),
-        bought(f"motor_{n}", "motor", "bbb_n10_1000rpm", (s * P.MOTOR_X, P.REAR_Y, P.AXLE_Z), turn),
+        bought(f"motor_{n}", "motor", P.MOTOR, (s * P.MOTOR_X, P.REAR_Y, P.AXLE_Z), P.MOT.spec_rot(s)),
         made(f"belt_{n}", "belt", "rubber", "cots", BLACK, "O-ring from the driven rear wheel to the front wheel",
              belt={"pulleys": [f"pulleyr_{n}", f"pulleyf_{n}"], "kind": "o_ring", "stock": {"id_mm": P.BELT_ID, "cs_mm": P.BELT_CS},
                    "length_mm": round(pi * P.BELT_ID, 1), "width_mm": P.BELT_CS}),
@@ -157,7 +157,7 @@ def wires():
     def w(i, a, c, awg, kind, *via, **kw):
         return {"id": i, "from": a, "to": c, "awg": awg, "kind": kind, "slack_mm": SLACK, "via": [rounded(v) for v in via], **kw}
     return [
-        w("w_bat_sw", "battery.xt30", "switch.in", POWER, "power", (bx, lane, low + 2), (sx - 2 * pin, lane - 1, low + 1), (sx - pin, sy, low + 1)),
+        w("w_bat_sw", f"battery.{P.BATT.port}", "switch.in", POWER, "power", (bx, lane, low + 2), (sx - 2 * pin, lane - 1, low + 1), (sx - pin, sy, low + 1)),
         w("w_sw_rx", "switch.out", "rxesc.bat", POWER, "power", (sx + pin, sy, low), (rx_l - 1.5, lane, low), (rx_l - 2, ry - pin, low)),
         w("w_sw_wesc", "switch.out", "wesc.bat", POWER, "power", (sx + pin + 1, tail, low + 1), (rx_l, lane, over), (ex, lane, over), (ex + 3, lane, over + 1)),
         w("w_rx_mr", "rxesc.m1", "motor_r.terminals", MOTOR, "motor", (rx_r, ry, over), (rx, ry - pin, over), (rx_l, lane, over), (sx + pin + 2, tail, low + 2)),
