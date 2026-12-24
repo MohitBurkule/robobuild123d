@@ -54,8 +54,8 @@
    },
    "at": [
     0.0,
-    -10.8,
-    22.75
+    -17.6,
+    21.25
    ],
    "rot": [
     0.0,
@@ -79,9 +79,9 @@
     }
    },
    "at": [
-    47.0,
-    -12.5,
-    12.0
+    43.0,
+    -15.0,
+    11.95
    ],
    "rot": [
     0.0,
@@ -105,9 +105,9 @@
     }
    },
    "at": [
-    -47.0,
-    -12.5,
-    12.0
+    -43.0,
+    -15.0,
+    11.95
    ],
    "rot": [
     0.0,
@@ -119,8 +119,8 @@
   },
   {
    "id": "wedge",
-   "kind": "other",
-   "material": "pla",
+   "kind": "weapon",
+   "material": "petg",
    "process": "fdm",
    "print_orientation": "+z",
    "color": "#1a1c1e",
@@ -134,10 +134,10 @@
    "at": [
     0.0,
     27.4,
-    8.7
+    9.8
    ],
    "rot": [
-    13.061909715769007,
+    -9.7780562246539,
     0.0,
     0.0
    ],
@@ -157,11 +157,11 @@
     "pivot": [
      0.0,
      27.4,
-     8.7
+     9.8
     ],
     "min": 0.0,
-    "max": 2.0,
-    "default": 0.0
+    "max": 24.0,
+    "default": 22.0
    },
    "actuated_by": "servo",
    "label": "black 3D-printed forked front lifter wedge with central window"
@@ -183,7 +183,7 @@
    "parent": "wedge",
    "at": [
     0.0,
-    7.6934,
+    10.7563,
     0.0
    ],
    "rot": [
@@ -238,13 +238,13 @@
     }
    },
    "at": [
-    31.4,
+    29.5,
     16.8,
-    9.8
+    11.2
    ],
    "rot": [
     0.0,
-    8.1763,
+    31.2484,
     0.0
    ],
    "rotates_with": "horn",
@@ -258,13 +258,13 @@
      0.0
     ],
     "pivot": [
-     31.4,
+     29.5,
      16.8,
-     9.8
+     11.2
     ],
-    "min": -12.678,
-    "max": 1.167,
-    "default": 0.0
+    "min": 0.0,
+    "max": 22.437,
+    "default": 20.604
    },
    "label": "white printed servo horn: its round tip presses the wedge's tail down, which lifts the fork"
   },
@@ -285,7 +285,7 @@
    "at": [
     0.0,
     27.4,
-    8.7
+    9.8
    ],
    "rot": [
     0.0,
@@ -311,14 +311,14 @@
     }
    },
    "at": [
-    49.3,
+    45.3,
     24.0,
     11.0
    ],
    "rot": [
     0.0,
     0.0,
-    -48.0
+    -25.5
    ],
    "rotates_with": "bracket_l",
    "retained": "pin",
@@ -330,11 +330,11 @@
      -1.0
     ],
     "pivot": [
-     49.3,
+     45.3,
      24.0,
      11.0
     ],
-    "min": -65.0,
+    "min": -39.0,
     "max": 0.0,
     "default": 0.0
    },
@@ -382,7 +382,7 @@
     }
    },
    "at": [
-    49.3,
+    45.3,
     24.0,
     11.0
    ],
@@ -409,8 +409,8 @@
     }
    },
    "at": [
-    38.0,
-    -27.9,
+    36.5,
+    -41.8,
     13.5
    ],
    "rot": [
@@ -427,8 +427,8 @@
      0.0
     ],
     "pivot": [
-     38.0,
-     -27.9,
+     36.5,
+     -41.8,
      13.5
     ],
     "min": 0.0,
@@ -443,8 +443,8 @@
    "catalog": "n10_300rpm_6v",
    "retained": "press_fit",
    "at": [
-    20.45,
-    -27.9,
+    19.45,
+    -41.8,
     13.5
    ],
    "rot": [
@@ -470,14 +470,14 @@
     }
    },
    "at": [
-    -49.3,
+    -45.3,
     24.0,
     11.0
    ],
    "rot": [
     0.0,
     0.0,
-    48.0
+    25.5
    ],
    "rotates_with": "bracket_r",
    "retained": "pin",
@@ -489,11 +489,11 @@
      1.0
     ],
     "pivot": [
-     -49.3,
+     -45.3,
      24.0,
      11.0
     ],
-    "min": -65.0,
+    "min": -39.0,
     "max": 0.0,
     "default": 0.0
    },
@@ -541,7 +541,7 @@
     }
    },
    "at": [
-    -49.3,
+    -45.3,
     24.0,
     11.0
    ],
@@ -568,8 +568,8 @@
     }
    },
    "at": [
-    -38.0,
-    -27.9,
+    -36.5,
+    -41.8,
     13.5
    ],
    "rot": [
@@ -586,8 +586,8 @@
      0.0
     ],
     "pivot": [
-     -38.0,
-     -27.9,
+     -36.5,
+     -41.8,
      13.5
     ],
     "min": 0.0,
@@ -602,8 +602,8 @@
    "catalog": "n10_300rpm_6v",
    "retained": "press_fit",
    "at": [
-    -20.45,
-    -27.9,
+    -19.45,
+    -41.8,
     13.5
    ],
    "rot": [
@@ -623,9 +623,9 @@
    "exposed_reason": "Servo sits in the open front-left linkage bay for horn access and visual inspection, matching the classic Expandabot layout.",
    "color": "#1e5cb3",
    "at": [
-    25.9,
+    24.0,
     5.45,
-    9.8
+    11.2
    ],
    "rot": [
     -90.0,
@@ -642,8 +642,8 @@
    "retained": "clamp",
    "at": [
     0.0,
-    -12.0,
-    8.6
+    -21.0,
+    10.0
    ],
    "rot": [
     0.0,
@@ -659,9 +659,9 @@
    "catalog": "malenki_nano",
    "retained": "tape",
    "at": [
-    -10.5,
-    8.5,
-    6.1
+    -1.3,
+    -3.5,
+    7.5
    ],
    "rot": [
     0.0,
@@ -680,7 +680,7 @@
    "at": [
     -22.0,
     -15.0,
-    19.75
+    18.25
    ],
    "rot": [
     0.0,
@@ -695,9 +695,9 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -27.0,
-    -40.0,
-    20.0
+    -18.0,
+    -31.0,
+    18.5
    ],
    "rot": [
     0.0,
@@ -712,9 +712,9 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    27.0,
-    -40.0,
-    20.0
+    18.0,
+    -31.0,
+    18.5
    ],
    "rot": [
     0.0,
@@ -730,8 +730,8 @@
    "catalog": "heatset_m2",
    "at": [
     -28.0,
-    -8.0,
-    20.0
+    -8.5,
+    18.5
    ],
    "rot": [
     0.0,
@@ -746,9 +746,9 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    30.0,
+    31.0,
     -9.5,
-    20.0
+    18.5
    ],
    "rot": [
     0.0,
@@ -763,9 +763,9 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -3.6,
-    19.5,
-    20.0
+    -9.0,
+    7.8,
+    18.5
    ],
    "rot": [
     0.0,
@@ -780,9 +780,9 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    3.6,
-    19.5,
-    20.0
+    9.0,
+    7.8,
+    18.5
    ],
    "rot": [
     0.0,
@@ -797,9 +797,9 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    44.0,
-    -10.0,
-    12.0
+    40.0,
+    -20.0,
+    11.0
    ],
    "rot": [
     0.0,
@@ -814,9 +814,9 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    44.0,
-    -1.5,
-    12.0
+    40.0,
+    -8.0,
+    11.0
    ],
    "rot": [
     0.0,
@@ -831,9 +831,9 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    44.0,
-    7.0,
-    12.0
+    40.0,
+    6.0,
+    11.0
    ],
    "rot": [
     0.0,
@@ -850,7 +850,7 @@
    "parent": "bracket_l",
    "at": [
     1.0,
-    7.5,
+    7.4,
     0.0
    ],
    "rot": [
@@ -868,7 +868,7 @@
    "parent": "bracket_l",
    "at": [
     1.0,
-    13.0,
+    13.6,
     0.0
    ],
    "rot": [
@@ -884,9 +884,9 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -44.0,
-    -10.0,
-    12.0
+    -40.0,
+    -20.0,
+    11.0
    ],
    "rot": [
     0.0,
@@ -901,9 +901,9 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -44.0,
-    -1.5,
-    12.0
+    -40.0,
+    -8.0,
+    11.0
    ],
    "rot": [
     0.0,
@@ -918,9 +918,9 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -44.0,
-    7.0,
-    12.0
+    -40.0,
+    6.0,
+    11.0
    ],
    "rot": [
     0.0,
@@ -937,7 +937,7 @@
    "parent": "bracket_r",
    "at": [
     -1.0,
-    7.5,
+    7.4,
     0.0
    ],
    "rot": [
@@ -955,7 +955,7 @@
    "parent": "bracket_r",
    "at": [
     -1.0,
-    13.0,
+    13.6,
     0.0
    ],
    "rot": [
@@ -973,9 +973,9 @@
    "designation": "M2x6",
    "material": "steel",
    "at": [
-    -27.0,
-    -40.0,
-    23.5
+    -18.0,
+    -31.0,
+    22.0
    ],
    "dir": [
     0.0,
@@ -1007,9 +1007,9 @@
    "designation": "M2x6",
    "material": "steel",
    "at": [
-    27.0,
-    -40.0,
-    23.5
+    18.0,
+    -31.0,
+    22.0
    ],
    "dir": [
     0.0,
@@ -1042,8 +1042,8 @@
    "material": "steel",
    "at": [
     -28.0,
-    -8.0,
-    23.5
+    -8.5,
+    22.0
    ],
    "dir": [
     0.0,
@@ -1075,9 +1075,9 @@
    "designation": "M2x6",
    "material": "steel",
    "at": [
-    30.0,
+    31.0,
     -9.5,
-    23.5
+    22.0
    ],
    "dir": [
     0.0,
@@ -1109,9 +1109,9 @@
    "designation": "M2x6",
    "material": "steel",
    "at": [
-    -3.6,
-    19.5,
-    23.5
+    -9.0,
+    7.8,
+    22.0
    ],
    "dir": [
     0.0,
@@ -1143,9 +1143,9 @@
    "designation": "M2x6",
    "material": "steel",
    "at": [
-    3.6,
-    19.5,
-    23.5
+    9.0,
+    7.8,
+    22.0
    ],
    "dir": [
     0.0,
@@ -1177,9 +1177,9 @@
    "designation": "M2x6",
    "material": "steel",
    "at": [
-    48.0,
-    -10.0,
-    12.0
+    44.0,
+    -20.0,
+    11.0
    ],
    "dir": [
     -1.0,
@@ -1211,9 +1211,9 @@
    "designation": "M2x6",
    "material": "steel",
    "at": [
-    48.0,
-    -1.5,
-    12.0
+    44.0,
+    -8.0,
+    11.0
    ],
    "dir": [
     -1.0,
@@ -1245,9 +1245,9 @@
    "designation": "M2x6",
    "material": "steel",
    "at": [
-    48.0,
-    7.0,
-    12.0
+    44.0,
+    6.0,
+    11.0
    ],
    "dir": [
     -1.0,
@@ -1279,13 +1279,13 @@
    "designation": "M2x6",
    "material": "steel",
    "at": [
-    58.2527,
-    25.2656,
+    53.0438,
+    28.5051,
     11.0
    ],
    "dir": [
-    -0.6691,
-    0.7431,
+    -0.9026,
+    0.4305,
     0.0
    ],
    "through": [
@@ -1313,13 +1313,13 @@
    "designation": "M2x6",
    "material": "steel",
    "at": [
-    62.34,
-    28.9458,
+    55.713,
+    34.1011,
     11.0
    ],
    "dir": [
-    -0.6691,
-    0.7431,
+    -0.9026,
+    0.4305,
     0.0
    ],
    "through": [
@@ -1347,9 +1347,9 @@
    "designation": "M2x6",
    "material": "steel",
    "at": [
-    -48.0,
-    -10.0,
-    12.0
+    -44.0,
+    -20.0,
+    11.0
    ],
    "dir": [
     1.0,
@@ -1381,9 +1381,9 @@
    "designation": "M2x6",
    "material": "steel",
    "at": [
-    -48.0,
-    -1.5,
-    12.0
+    -44.0,
+    -8.0,
+    11.0
    ],
    "dir": [
     1.0,
@@ -1415,9 +1415,9 @@
    "designation": "M2x6",
    "material": "steel",
    "at": [
-    -48.0,
-    7.0,
-    12.0
+    -44.0,
+    6.0,
+    11.0
    ],
    "dir": [
     1.0,
@@ -1449,13 +1449,13 @@
    "designation": "M2x6",
    "material": "steel",
    "at": [
-    -58.2527,
-    25.2656,
+    -53.0438,
+    28.5051,
     11.0
    ],
    "dir": [
-    0.6691,
-    0.7431,
+    0.9026,
+    0.4305,
     0.0
    ],
    "through": [
@@ -1483,13 +1483,13 @@
    "designation": "M2x6",
    "material": "steel",
    "at": [
-    -62.34,
-    28.9458,
+    -55.713,
+    34.1011,
     11.0
    ],
    "dir": [
-    0.6691,
-    0.7431,
+    0.9026,
+    0.4305,
     0.0
    ],
    "through": [
@@ -1522,29 +1522,7 @@
    "kind": "power",
    "slack_mm": 6.0,
    "bundle": "pwr",
-   "rotor_ok": "All internal wires stay inside the chassis tub well behind the front bulkhead (Y <= 20 mm), so they never enter the external wedge or wing hinge sweep sectors [expires 2027-12-31]",
-   "via": [
-    [
-     -4.0,
-     -1.2,
-     9.6
-    ],
-    [
-     -16.3,
-     -1.8,
-     11.0
-    ],
-    [
-     -16.3,
-     -16.5,
-     12.0
-    ],
-    [
-     -18.8,
-     -18.0,
-     12.4
-    ]
-   ]
+   "rotor_ok": "All internal wires stay inside the chassis tub well behind the front bulkhead (Y <= 20 mm), so they never enter the external wedge or wing hinge sweep sectors [expires 2027-12-31]"
   },
   {
    "id": "w_sw_esc",
@@ -1554,34 +1532,7 @@
    "kind": "power",
    "slack_mm": 6.0,
    "bundle": "pwr",
-   "rotor_ok": "All internal wires stay inside the chassis tub well behind the front bulkhead (Y <= 20 mm), so they never enter the external wedge or wing hinge sweep sectors [expires 2027-12-31]",
-   "via": [
-    [
-     -18.8,
-     -15.0,
-     12.4
-    ],
-    [
-     -16.3,
-     -13.0,
-     11.5
-    ],
-    [
-     -16.8,
-     -1.5,
-     9.8
-    ],
-    [
-     -23.0,
-     -1.2,
-     8.6
-    ],
-    [
-     -23.2,
-     3.0,
-     7.0
-    ]
-   ]
+   "rotor_ok": "All internal wires stay inside the chassis tub well behind the front bulkhead (Y <= 20 mm), so they never enter the external wedge or wing hinge sweep sectors [expires 2027-12-31]"
   },
   {
    "id": "w_esc_ml",
@@ -1601,44 +1552,7 @@
    "kind": "power",
    "slack_mm": 6.0,
    "bundle": "drv",
-   "rotor_ok": "All internal wires stay inside the chassis tub well behind the front bulkhead (Y <= 20 mm), so they never enter the external wedge or wing hinge sweep sectors [expires 2027-12-31]",
-   "via": [
-    [
-     -23.2,
-     12.5,
-     7.0
-    ],
-    [
-     -23.0,
-     -1.2,
-     8.6
-    ],
-    [
-     -16.3,
-     -2.0,
-     11.0
-    ],
-    [
-     -16.3,
-     -2.0,
-     14.8
-    ],
-    [
-     -10.0,
-     -8.0,
-     15.0
-    ],
-    [
-     -8.0,
-     -20.0,
-     15.0
-    ],
-    [
-     -8.0,
-     -24.5,
-     13.5
-    ]
-   ]
+   "rotor_ok": "All internal wires stay inside the chassis tub well behind the front bulkhead (Y <= 20 mm), so they never enter the external wedge or wing hinge sweep sectors [expires 2027-12-31]"
   },
   {
    "id": "w_esc_srv",
@@ -1648,34 +1562,7 @@
    "kind": "signal",
    "slack_mm": 6.0,
    "bundle": "sig",
-   "rotor_ok": "All internal wires stay inside the chassis tub well behind the front bulkhead (Y <= 20 mm), so they never enter the external wedge or wing hinge sweep sectors [expires 2027-12-31]",
-   "via": [
-    [
-     -23.2,
-     3.0,
-     7.0
-    ],
-    [
-     -23.0,
-     -1.2,
-     8.6
-    ],
-    [
-     -4.0,
-     -1.2,
-     9.6
-    ],
-    [
-     6.0,
-     3.0,
-     10.0
-    ],
-    [
-     10.5,
-     5.45,
-     9.8
-    ]
-   ]
+   "rotor_ok": "All internal wires stay inside the chassis tub well behind the front bulkhead (Y <= 20 mm), so they never enter the external wedge or wing hinge sweep sectors [expires 2027-12-31]"
   }
  ],
  "connections": [
@@ -1691,7 +1578,7 @@
    "b": "tub",
    "method": "press_fit",
    "interference_mm": 0.075,
-   "reason": "Steel pin pressed through three printed lugs on the front of the bulkhead, one each side of the wedge and one in the middle."
+   "reason": "Steel pin pressed through four printed lugs on the front of the bulkhead, one each side of each arm."
   },
   {
    "a": "insert_top_0",
@@ -2056,6 +1943,14 @@
    "b": "bracket_r",
    "max_depth_mm": 0.15,
    "reason": "heat-set press-fit"
+  }
+ ],
+ "reference": [
+  {
+   "image": "reference/expandabot_classic.png",
+   "mask": "reference/expandabot_classic_mask.png",
+   "view": "iso",
+   "approximate": true
   }
  ]
 }
