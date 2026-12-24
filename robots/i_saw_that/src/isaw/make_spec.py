@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
+
+from robot.specgen import LABEL_FIRST, buyer, connector, maker, revolute, wirer, write_spec
 
 from . import box, drive, fasteners, jaw, params as P, saw
 
@@ -22,11 +23,11 @@ def build(part):
     return fasteners.cut(part, BUILDERS[part]())
 
 
-def _made(pid, kind, material, process, color, label, **kw):
-    d = {"id": pid, "kind": kind, "material": material, "process": process, "color": color, "label": label,
-         "shape": {"type": "model", "file": MODEL, "params": {"part": pid}}, "at": [0, 0, 0], "rot": [0, 0, 0]}
-    d.update(kw)
-    return d
+_made = maker(MODEL, "material", "process", "color", "label", order=LABEL_FIRST, at_as=list, rot_as=list)
+_bought = buyer("at", "rot", order="id kind role catalog parent rotates_with at rot *", at_as=list, rot_as=list)
+PRESS_MM, GRIP_MM = 0.05, 0.1      # interference of a press fit: steel in plastic, printed and rubber hubs
+SOFT = ("hub", "tyre")
+_join = connector(interference_mm=lambda f: (GRIP_MM if f["a"].startswith(SOFT) else PRESS_MM) if f["method"] == "press_fit" else None)
 
 
 LATTICE = {"exposed": True, "exposed_reason": "the real robot's lid is a lattice of open triangles with a window behind the arm; the parts show through it in the photo"}
@@ -42,32 +43,32 @@ def _parts():
         _made("jaw", "structure", "pc", "fdm", P.BLACK, "Black toothed jaw", print_orientation="+z"),
         _made("arm", "structure", "nylon", "fdm", P.BLACK, "Swinging saw arm", print_orientation="-x",
               weapon={"kind": "axe", "motor": "servo"},
-              joint={"kind": "revolute", "axis": [1, 0, 0], "pivot": [0, P.PIVOT_Y, P.PIVOT_Z], "min": -P.SWING, "max": 0, "default": 0}),
+              joint=revolute([0, P.PIVOT_Y, P.PIVOT_Z], low=-P.SWING, high=0, pivot_as=list)),
         _made("pivot_pin", "pin", "steel", "cots", P.STEEL, "3 mm silver steel pivot pin", stock="3 mm silver steel rod"),
-        {"id": "wm_stator", "kind": "weapon_motor", "catalog": "brotherhobby_tc1404_3800kv__fixed", "parent": "arm", "rotates_with": "fixed",
-         "at": [P.WM_X, *head], "rot": [0, 0, 180], "exposed": True, "exposed_reason": bare},
+        _bought("wm_stator", "weapon_motor", "brotherhobby_tc1404_3800kv__fixed", [P.WM_X, *head], [0, 0, 180], parent="arm", rotates_with="fixed",
+                exposed=True, exposed_reason=bare),
         _made("blade", "weapon", "steel", "laser", "#1c211f", "Bosch Carbide Multi Wheel 50 x 10 mm, modelled as a 1 mm steel disc", parent="arm",
               rotates_with="blade", drive="motor_is_hub", at=disc,
               weapon={"kind": "disc", "motor": "wm_stator", "cells": 2, "reduction": 1.0, "spin_axis": [1, 0, 0], "teeth": P.SLOTS, "locking_bar": "blade_lock"},
-              joint={"kind": "revolute", "axis": [1, 0, 0], "pivot": [P.DISC_X1 - P.DISC_T / 2, *head], "min": 0, "max": 360, "default": 0}),
-        {"id": "wm_bell", "kind": "other", "role": "rotor", "catalog": "brotherhobby_tc1404_3800kv__bell", "parent": "blade", "rotates_with": "blade",
-         "at": [P.WM_X - P.DISC_X1, 0, 0], "rot": [0, 0, 180], "exposed": True, "exposed_reason": bare},
+              joint=revolute([P.DISC_X1 - P.DISC_T / 2, *head], pivot_as=list)),
+        _bought("wm_bell", "other", "brotherhobby_tc1404_3800kv__bell", [P.WM_X - P.DISC_X1, 0, 0], [0, 0, 180], role="rotor", parent="blade",
+                rotates_with="blade", exposed=True, exposed_reason=bare),
         _made("clamp", "other", "petg", "fdm", P.SAW_BLUE, "Blue blade clamp with centring spigot", parent="blade", rotates_with="blade", print_orientation="+x"),
         _made("blade_lock", "locking_bar", "petg", "fdm", "#d23a2a", "Blade lock pin, removed before a fight", print_orientation="-x", parent="arm", tethered=True),
-        {"id": "servo", "kind": "servo", "catalog": "servo_cs07", "at": [P.SERVO_X, P.SERVO_Y, P.PIVOT_Z], "rot": [90, 0, 90], "retained": "screws", **LATTICE},
-        {"id": "battery", "kind": "battery", "catalog": "lipo_2s_180", "at": P.BATTERY_AT, "rot": [0, 0, -90], "retained": "strap",
-         "retained_reason": "cable tie through two floor slots, the front wall and a printed fence stop its ends", **LATTICE},
-        {"id": "rx", "kind": "esc", "catalog": "malenki_nano", "at": P.RX_AT, "rot": [0, 0, 90], "retained": "strap", "retained_reason": "cable tie through two floor slots", **LATTICE},
-        {"id": "wesc", "kind": "esc", "catalog": "bbb_ant_esc", "at": P.ESC_AT, "rot": [0, 0, -90], "retained": "strap", "retained_reason": "cable tie through two floor slots", **LATTICE},
-        {"id": "switch", "kind": "switch", "catalog": "switch_bbb_ant_rvrn2", "at": P.SWITCH_AT, "rot": [0, 0, 90], "tool_free": True, "marked": True,
-         "label": "POWER ON/OFF", "off_dir": [0, -1, 0], "exposed": True, "exposed_reason": "the real robot's switch stands on top of the lid"},
+        _bought("servo", "servo", "servo_cs07", [P.SERVO_X, P.SERVO_Y, P.PIVOT_Z], [90, 0, 90], retained="screws", **LATTICE),
+        _bought("battery", "battery", "lipo_2s_180", P.BATTERY_AT, [0, 0, -90], retained="strap",
+                retained_reason="cable tie through two floor slots, the front wall and a printed fence stop its ends", **LATTICE),
+        _bought("rx", "esc", "malenki_nano", P.RX_AT, [0, 0, 90], retained="strap", retained_reason="cable tie through two floor slots", **LATTICE),
+        _bought("wesc", "esc", "bbb_ant_esc", P.ESC_AT, [0, 0, -90], retained="strap", retained_reason="cable tie through two floor slots", **LATTICE),
+        _bought("switch", "switch", "switch_bbb_ant_rvrn2", P.SWITCH_AT, [0, 0, 90], tool_free=True, marked=True, label="POWER ON/OFF",
+                off_dir=[0, -1, 0], exposed=True, exposed_reason="the real robot's switch stands on top of the lid"),
     ]
     for s, v in SIDE.items():
         parts += [
             _made(f"fork_{s}", "fork", "steel", "laser", "#8d9284", "Barbed steel fork, stands on edge"),
-            {"id": f"motor_{s}", "kind": "motor", "catalog": "n10_2200rpm_6v", "at": [v * P.MOTOR_X, P.AXLE_Y, P.WHEEL_R],
-             "rot": [0, 0, 0] if v > 0 else [0, 0, 180], "retained": "pocket",
-             "exposed": True, "exposed_reason": "the bare shaft runs out to the wheel and the lid above is an open lattice, as on the real robot"},
+            _bought(f"motor_{s}", "motor", "n10_2200rpm_6v", [v * P.MOTOR_X, P.AXLE_Y, P.WHEEL_R], [0, 0, 0] if v > 0 else [0, 0, 180],
+                    retained="pocket", exposed=True,
+                    exposed_reason="the bare shaft runs out to the wheel and the lid above is an open lattice, as on the real robot"),
             _made(f"hub_{s}", "other", "nylon", "fdm", P.DARK, "Wheel hub with three swept windows", print_orientation="-x" if v > 0 else "+x"),
             _made(f"tyre_{s}", "wheel", "tpu", "fdm", "#26292a", "Ribbed tyre", tyre_of=f"hub_{s}", print_orientation="+x"),
         ]
@@ -98,8 +99,7 @@ def _connections():
               (f"motor_{s}", "tub", "interlock", "gearmotor drops between the rear wall and a front stop; the lid pads clamp it down"),
               (f"hub_{s}", f"motor_{s}", "press_fit", "D-bore pressed on the 3 mm D-shaft; the flat carries the drive torque"),
               (f"tyre_{s}", f"hub_{s}", "press_fit", "TPU tyre stretched over the hub rim, stopped by the outer lip")]
-    return [{"a": a, "b": b, "method": m, "reason": why, **({"interference_mm": 0.1 if a.startswith(("hub", "tyre")) else 0.05} if m == "press_fit" else {})}
-            for a, b, m, why in c]
+    return [_join(*row) for row in c]
 
 
 AWG = {"power": 22, "motor": 26, "signal": 28}
@@ -107,8 +107,7 @@ SLACK, WEAPON_SLACK = 8, 40        # mm of spare wire; the saw leads need a loop
 
 
 def _wires():
-    def w(wid, a, b, kind, awg, slack=SLACK, **kw):
-        return {"id": wid, "from": a, "to": b, "kind": kind, "awg": awg, "slack_mm": slack, **kw}
+    w = wirer("kind", "awg", "slack", order="id from to kind awg slack_mm *", via_as=list, slack=SLACK)
     return [
         w("w_bat_sw", "battery.xt30", "switch.in", "power", AWG["power"], **P.SWITCH_WIRE),
         w("w_sw_rx", "switch.out", "rx.bat", "power", AWG["power"], **P.SWITCH_WIRE),
@@ -143,6 +142,4 @@ def make_spec():
 
 
 def main():
-    out = Path(__file__).resolve().parents[2] / "spec.json"
-    out.write_text(json.dumps(make_spec(), indent=1) + "\n")
-    print(f"wrote {out}")
+    write_spec(Path(__file__).resolve().parents[2], make_spec(), end="\n")

@@ -1,13 +1,15 @@
 """Antomic (AWS 65-68 lifter) as a buildable spec, shaped from the reference photos: yellow chamfered tub with a 45 deg
 nose, lift-out lid, belly hatch under the motors, and a red lifter (scoop, two rails, screwed rear plate, servo horn) hinged
 at the rear on two steel pins, coaxial with a CS07 servo. 2 x N10 drive, 2S 180 LiPo, Malenki Nano, BBB switch.
-Run: python3 robots/antomic/make_spec.py, then: python3 -m robot fasteners robots/antomic/spec.json --fill"""
-import json
+Run: python3 robots/antomic/make_spec.py (it also measures the hole records on the built parts)"""
 import math
-import os
+import sys
+from pathlib import Path
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-OLD = json.load(open(os.path.join(HERE, "spec.json")))
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[1]))
+from robot.specgen import (  # noqa: E402
+    DOWN, ORIGIN, UP, buyer, connector, recorder, revolute, screwer, tidy, wirer, write_spec)
 
 Y = "#f2dc3a"
 R = "#d8324a"
@@ -267,7 +269,6 @@ horn_shape = {"type": "subtract", "base": rounded({"type": "union", "items": [
 
 wheel_shape = {"type": "subtract", "base": cylx(WR, WW, 0, 0, 0), "cut": [cylx(1.5, WW + 2, 0, 0, 0)]}
 
-J = {"kind": "revolute", "axis": [1, 0, 0], "pivot": PIV, "min": 0, "max": 36, "default": 0}
 hatch_shape = {"type": "subtract", "base": ({"type": "union", "items": [
                    box(2 * HATCH[0], HATCH[2] - HATCH[1], T, 0, (HATCH[1] + HATCH[2]) / 2, ZB + T / 2),
                    *[box(16.0, 1.4, -MH - ZF + 0.4, s * (MX + 0.5), WY + q, (ZF - MH - 0.4) / 2) for s in (1, -1) for q in (-3.4, 3.4)],
@@ -276,88 +277,89 @@ hatch_shape = {"type": "subtract", "base": ({"type": "union", "items": [
                + [{"type": "place", "shape": {"type": "revolve", "profile": [[0, -0.1], [2.15, -0.1], [2.15, 0.05], [1.0, 1.2], [0, 1.2]]}, "at": [hx, hy, ZB], "rot": [0, 0, 0]}
                   for hx, hy in HSCREW]}
 
-MOVES = {"rotates_with": "lifter", "parent": "lifter", "material": "petg", "process": "fdm", "color": R, "at": [0, 0, 0], "rot": [0, 0, 0]}
-parts = [
-    {"id": "tub", "kind": "structure", "material": "petg", "process": "fdm", "print_orientation": "+z", "color": Y,
-     "at": [0, 0, 0], "rot": [0, 0, 0], "shape": tub_shape,
-     "sharp_corners_ok": "the flagged corners are pocket corners that seat square-edged bought parts (LiPo, N10, CS07, switch) with 0.15-0.2 mm clearance, and seams where low locating walls and screw bosses root into the floor and shell; one FDM print, walls loaded in bearing only", "label": "yellow printed tub: chamfered sides, 45 deg nose, wheel wells, hinge bosses, battery cradle, servo saddle"},
-    {"id": "lid", "kind": "armor", "material": "petg", "process": "fdm", "print_orientation": "-z", "color": Y,
-     "at": [0, 0, 0], "rot": [0, 0, 0], "shape": lid_shape, "label": "yellow deck, 4 x M2 into heat-sets, slots for the rails and the servo horn"},
-    {"id": "hatch", "kind": "structure", "material": "petg", "process": "fdm", "print_orientation": "+z", "color": Y,
-     "at": [0, 0, 0], "rot": [0, 0, 0], "shape": hatch_shape,
-     "sharp_corners_ok": "the flagged corners are the feet of the four motor ribs on the 1.6 mm hatch: the ribs only carry the motors in compression, straight down into the plate", "label": "belly hatch: ribs press both N10 up into their pockets, 4 x M2 countersunk"},
-    {"id": "lifter", "kind": "weapon", "rotates_with": "lifter", "material": "petg", "process": "fdm", "print_orientation": "+z", "color": R,
-     "at": [0, 0, 0], "rot": [0, 0, 0], "shape": scoop_shape, "joint": J, "actuated_by": "servo",
-     "weapon": {"kind": "lifter", "motor": "servo"}, "label": "red printed scoop: 45 deg face with two folded cheeks, 4 screws into the rails"},
-    {"id": "rail_l", "kind": "other", "print_orientation": "+x", "shape": rail(1), "label": "left lifter rail, hinge eye to scoop", **MOVES},
-    {"id": "rail_r", "kind": "other", "print_orientation": "+x", "shape": rail(-1), "label": "right lifter rail, hinge eye to scoop", **MOVES},
-    {"id": "rear_plate", "kind": "other", "print_orientation": "-z", "shape": plate_shape, "sharp_corners_ok": "the lip corner seats the square top edge of the rail; the lip bears sideways on the rail flank, a radius there would lift the plate off the rail", "label": "red rear plate, 4 silver screws to the rails, 2 black screws to the servo horn", **MOVES},
-    {"id": "horn", "kind": "other", "print_orientation": "+x", "shape": horn_shape, "label": "red servo horn: hub on the output spline, up through the deck slot to the rear plate", **MOVES},
-] + [
-    {"id": f"pivot_pin_{n}", "kind": "pin", "material": "steel", "process": "cots", "stock": "M3 x 14 dowel", "color": "#9aa3a8",
-     "at": [0, 0, 0], "rot": [0, 0, 0], "shape": cylx(1.5, 14.0, s * (RX0 + 0.5 + 7.0), PIV[1], PIV[2]), "label": "hinge pin"} for n, s in (("l", 1), ("r", -1))
-] + [
-    {"id": "servo", "kind": "servo", "catalog": "servo_cs07", "at": SERVO, "rot": [90, 0, 90], "retained": "pocket",
-     "exposed": True, "exposed_reason": "the lifter servo and its red horn sit in the open deck window on the real robot (AWS 67 and 68 photos)"},
-    {"id": "motor_l", "kind": "motor", "catalog": "n10_2200rpm_6v", "at": [MX, WY, 0], "rot": [0, 0, 0]},
-    {"id": "motor_r", "kind": "motor", "catalog": "n10_2200rpm_6v", "at": [-MX, WY, 0], "rot": [0, 0, 180]},
-    {"id": "wheel_l", "kind": "wheel", "material": "tpu", "process": "fdm", "print_orientation": "+x", "color": Y,
-     "at": [WX, WY, 0], "rot": [0, 0, 0], "shape": wheel_shape,
-     "joint": {"kind": "revolute", "axis": [1, 0, 0], "pivot": [WX, WY, 0], "min": 0, "max": 360, "default": 0}},
-    {"id": "wheel_r", "kind": "wheel", "material": "tpu", "process": "fdm", "print_orientation": "+x", "color": Y,
-     "at": [-WX, WY, 0], "rot": [0, 0, 0], "shape": wheel_shape,
-     "joint": {"kind": "revolute", "axis": [-1, 0, 0], "pivot": [-WX, WY, 0], "min": 0, "max": 360, "default": 0}},
-    {"id": "battery", "kind": "battery", "catalog": "lipo_2s_180", "at": BAT, "rot": [0, 0, 180], "retained": "pocket"},
-    {"id": "esc", "kind": "esc", "catalog": "bbb_malenki_nano", "at": [0.0, -6.75, ZF + 1.3], "rot": [0, 0, 0]},
-    {"id": "switch", "kind": "switch", "catalog": "switch_bbb_ant_rvrn2", "at": SW, "rot": [90, 0, 0], "tool_free": True, "marked": True,
-     "label": "BBB switch, lever out through the rear wall slot, marked ON/OFF"},
-]
-conns = [
-    {"a": "motor_l", "b": "wheel_l", "method": "press_fit", "interference_mm": 0.0, "mechanical_key": True, "reason": "the printed TPU hub has a D-bore matching the flat of the 3 mm N10 D-shaft: the flat carries the drive torque, the snug bore stops it walking off; pushed on by hand"},
-    {"a": "motor_r", "b": "wheel_r", "method": "press_fit", "interference_mm": 0.0, "mechanical_key": True, "reason": "the printed TPU hub has a D-bore matching the flat of the 3 mm N10 D-shaft: the flat carries the drive torque, the snug bore stops it walking off; pushed on by hand"},
-    {"a": "motor_l", "b": "tub", "method": "interlock", "mechanical_key": True, "reason": "the N10 gearbox flats sit in a snug printed pocket (0.2 mm a side, closed top and inner stop); the screwed belly hatch presses it up on two ribs"},
-    {"a": "motor_r", "b": "tub", "method": "interlock", "mechanical_key": True, "reason": "the N10 gearbox flats sit in a snug printed pocket (0.2 mm a side, closed top and inner stop); the screwed belly hatch presses it up on two ribs"},
-    {"a": "servo", "b": "tub", "method": "tape", "reason": "the servo case is bonded (double-sided foam + CA) on its printed saddle; the ears bear on the saddle end so lifting torque reacts into the tub"},
-    {"a": "servo", "b": "horn", "method": "shaft", "mechanical_key": True, "reason": "the horn hub carries the servo spline, is pressed on the output and held by the horn screw; the spline carries the lifting torque into the rear plate"},
-    *[{"a": f"pivot_pin_{n}", "b": "tub", "method": "press_fit", "interference_mm": 0.0, "reason": "steel M3 dowel pressed from the side into the hinge boss over the wheel well; carries the rail's share of the lift load in shear"} for n in "lr"],
-    *[{"a": f"rail_{n}", "b": "rear_plate", "method": "screw", "mechanical_key": True, "reason": "two M2 screws clamp the plate on the rail top and its 3 mm side lip bears on the rail flank, so bending does not lever on the screws"} for n in "lr"],
-    *[{"a": f"rail_{n}", "b": f"pivot_pin_{n}", "method": "none", "reason": "the rail's rear eye turns freely on the pin (0.2 mm clearance) as the lifter hinge"} for n in "lr"],
-    {"a": "battery", "b": "tub", "method": "interlock", "mechanical_key": True, "reason": "the LiPo drops between four printed walls on the floor; two ribs under the lid's nose panel hold it down"},
-    {"a": "esc", "b": "tub", "method": "tape", "reason": "the 2.3 g Malenki board is held by double-sided foam tape on the flat floor; light enough for tape"},
-    {"a": "switch", "b": "tub", "method": "tape", "reason": "the 1 g switch flange is bonded (CA) to the inside of the rear wall with its lever through the slot; the lever pushes it against the wall"},
-]
-inserts, fasteners = [], []
+# ---- records
+SIDES = (("l", 1), ("r", -1))
+LIFT_DEG = 36
+SLACK = 6.0                    # mm of spare wire
+DARK = "#202226"
+PRINT = {"material": "petg", "process": "fdm", "at": ORIGIN, "rot": ORIGIN}
+FORMS = {"at": tidy, "rot": tidy}
+parts, conns, fasteners, wires = [], [], [], []
+printed = recorder("id", "kind", "print_orientation", "shape", "label", formats=FORMS, into=parts, color=Y, **PRINT,
+                   order="id kind rotates_with material process print_orientation color at rot shape joint * label")
+moving = recorder("id", "print_orientation", "shape", "label", formats=FORMS, into=parts, kind="other", color=R, rotates_with="lifter", parent="lifter",
+                  **PRINT, order="id kind print_orientation shape sharp_corners_ok label rotates_with parent material process color at rot")
+pin = recorder("id", "shape", "label", formats=FORMS, into=parts, kind="pin", material="steel", process="cots", stock="M3 x 14 dowel", color="#9aa3a8",
+               at=ORIGIN, rot=ORIGIN, order="id kind material process stock color at rot shape label")
+cots = buyer("at", "rot", into=parts, at_as=list, rot_as=list)
+join = connector(order="a b method interference_mm mechanical_key reason", into=conns)
+bolt = screwer(order="id designation material at dir through threads_into tool removable head color", into=fasteners, at_as=list, dir_as=list,
+               tool="hex1.3", head="button")
+wire = wirer("awg", "kind", "slack", order="id from to awg kind slack_mm", into=wires, slack=SLACK)
+
+printed("tub", "structure", "+z", tub_shape, "yellow printed tub: chamfered sides, 45 deg nose, wheel wells, hinge bosses, battery cradle, servo saddle",
+        sharp_corners_ok="the flagged corners are pocket corners that seat square-edged bought parts (LiPo, N10, CS07, switch) with 0.15-0.2 mm clearance, and seams where low locating walls and screw bosses root into the floor and shell; one FDM print, walls loaded in bearing only")
+printed("lid", "armor", "-z", lid_shape, "yellow deck, 4 x M2 into heat-sets, slots for the rails and the servo horn")
+printed("hatch", "structure", "+z", hatch_shape, "belly hatch: ribs press both N10 up into their pockets, 4 x M2 countersunk",
+        sharp_corners_ok="the flagged corners are the feet of the four motor ribs on the 1.6 mm hatch: the ribs only carry the motors in compression, straight down into the plate")
+printed("lifter", "weapon", "+z", scoop_shape, "red printed scoop: 45 deg face with two folded cheeks, 4 screws into the rails", color=R,
+        rotates_with="lifter", joint=revolute(PIV, high=LIFT_DEG), actuated_by="servo", weapon={"kind": "lifter", "motor": "servo"})
+moving("rail_l", "+x", rail(1), "left lifter rail, hinge eye to scoop")
+moving("rail_r", "+x", rail(-1), "right lifter rail, hinge eye to scoop")
+moving("rear_plate", "-z", plate_shape, "red rear plate, 4 silver screws to the rails, 2 black screws to the servo horn",
+       sharp_corners_ok="the lip corner seats the square top edge of the rail; the lip bears sideways on the rail flank, a radius there would lift the plate off the rail")
+moving("horn", "+x", horn_shape, "red servo horn: hub on the output spline, up through the deck slot to the rear plate")
+for n, s in SIDES:
+    pin(f"pivot_pin_{n}", cylx(1.5, 14.0, s * (RX0 + 0.5 + 7.0), PIV[1], PIV[2]), "hinge pin")
+cots("servo", "servo", "servo_cs07", SERVO, [90, 0, 90], retained="pocket", exposed=True,
+     exposed_reason="the lifter servo and its red horn sit in the open deck window on the real robot (AWS 67 and 68 photos)")
+for n, s in SIDES:
+    cots(f"motor_{n}", "motor", "n10_2200rpm_6v", [s * MX, WY, 0], [0, 0, 0 if s > 0 else 180])
+for n, s in SIDES:
+    hub = [s * WX, WY, 0]
+    printed(f"wheel_{n}", "wheel", "+x", wheel_shape, None, material="tpu", at=hub, joint=revolute(hub, [s, 0, 0], pivot_as=tidy))
+cots("battery", "battery", "lipo_2s_180", BAT, [0, 0, 180], retained="pocket")
+cots("esc", "esc", "bbb_malenki_nano", [0.0, -6.75, ZF + 1.3])
+cots("switch", "switch", "switch_bbb_ant_rvrn2", SW, [90, 0, 0], tool_free=True, marked=True,
+     label="BBB switch, lever out through the rear wall slot, marked ON/OFF")
+
+for n in "lr":
+    join(f"motor_{n}", f"wheel_{n}", "press_fit", "the printed TPU hub has a D-bore matching the flat of the 3 mm N10 D-shaft: the flat carries the drive torque, the snug bore stops it walking off; pushed on by hand", interference_mm=0.0, mechanical_key=True)
+for n in "lr":
+    join(f"motor_{n}", "tub", "interlock", "the N10 gearbox flats sit in a snug printed pocket (0.2 mm a side, closed top and inner stop); the screwed belly hatch presses it up on two ribs", mechanical_key=True)
+join("servo", "tub", "tape", "the servo case is bonded (double-sided foam + CA) on its printed saddle; the ears bear on the saddle end so lifting torque reacts into the tub")
+join("servo", "horn", "shaft", "the horn hub carries the servo spline, is pressed on the output and held by the horn screw; the spline carries the lifting torque into the rear plate", mechanical_key=True)
+for n in "lr":
+    join(f"pivot_pin_{n}", "tub", "press_fit", "steel M3 dowel pressed from the side into the hinge boss over the wheel well; carries the rail's share of the lift load in shear", interference_mm=0.0)
+for n in "lr":
+    join(f"rail_{n}", "rear_plate", "screw", "two M2 screws clamp the plate on the rail top and its 3 mm side lip bears on the rail flank, so bending does not lever on the screws", mechanical_key=True)
+for n in "lr":
+    join(f"rail_{n}", f"pivot_pin_{n}", "none", "the rail's rear eye turns freely on the pin (0.2 mm clearance) as the lifter hinge")
+join("battery", "tub", "interlock", "the LiPo drops between four printed walls on the floor; two ribs under the lid's nose panel hold it down", mechanical_key=True)
+join("esc", "tub", "tape", "the 2.3 g Malenki board is held by double-sided foam tape on the flat floor; light enough for tape")
+join("switch", "tub", "tape", "the 1 g switch flange is bonded (CA) to the inside of the rear wall with its lever through the slot; the lever pushes it against the wall")
+
 for i, (bx, by) in enumerate(BOSS):
-    inserts.append({"id": f"insert_{i}", "kind": "insert", "catalog": "heatset_m2", "at": [bx, by, ZT - 1.5], "rot": [0, 0, 0]})
-    conns.append({"a": f"insert_{i}", "b": "tub", "method": "press_fit", "interference_mm": 0.0, "reason": "M2 brass heat-set insert melted into the printed corner boss bore; carries the lid screw clamp load"})
-    fasteners.append({"id": f"bolt_{i}", "designation": "M2x5", "material": "steel", "at": [bx, by, ZT + T], "dir": [0, 0, -1],
-                      "through": ["lid"], "threads_into": f"insert_{i}", "tool": "hex1.3", "removable": True, "head": "button",
-                      "hole": {"d": 2.0, "length": 5.0, "head": "button", "head_std": "ISO 7380-1", "head_dk": 3.5, "head_k": 1.3, "clearance_d": 2.4, "into": "insert", "side": "both", "cbore_d": 3.9, "cbore_depth": 0.0, "grip": 1.6, "insert_d": 3.2, "insert_len": 3.0, "insert_depth": 3.3}})
-parts += inserts
-
-
-def screw(i, at, d, through, into, length, black=False, head="button"):
-    fasteners.append({"id": i, "designation": f"M2x{length}", "material": "steel", "at": at, "dir": d, "through": [through], "threads_into": into,
-                      "tool": "hex1.3", "removable": True, "head": head, **({"color": "#202226"} if black else {})})
-
-
+    cots(f"insert_{i}", "insert", "heatset_m2", [bx, by, ZT - 1.5])
+    join(f"insert_{i}", "tub", "press_fit", "M2 brass heat-set insert melted into the printed corner boss bore; carries the lid screw clamp load", interference_mm=0.0)
+    bolt(f"bolt_{i}", "M2x5", [bx, by, ZT + T], DOWN, ["lid"], f"insert_{i}")
 for k, (hx, hy) in enumerate(HSCREW):
-    screw(f"hatch_{k}", [hx, hy, ZB], [0, 0, 1], "hatch", "tub", 8, head="countersunk")
+    bolt(f"hatch_{k}", "M2x8", [hx, hy, ZB], UP, ["hatch"], "tub", head="countersunk")
 INTO = [0, -1 / R2, -1 / R2]
-for n, s in (("l", 1), ("r", -1)):
+for n, s in SIDES:
     for k, z in enumerate(SCREW_Z):
-        screw(f"scoop_{n}{k}", [s * XR, CF - z, z], INTO, "lifter", f"rail_{n}", 8)
+        bolt(f"scoop_{n}{k}", "M2x8", [s * XR, CF - z, z], INTO, ["lifter"], f"rail_{n}")
     for k, y in enumerate(PLATE_Y):
-        screw(f"plate_{n}{k}", [s * XR, y, ZP + TP], [0, 0, -1], "rear_plate", f"rail_{n}", 8)
+        bolt(f"plate_{n}{k}", "M2x8", [s * XR, y, ZP + TP], DOWN, ["rear_plate"], f"rail_{n}")
 for k, y in enumerate(PLATE_Y):
-    screw(f"horn_{k}", [XH, y, ZP + TP], [0, 0, -1], "rear_plate", "horn", 8, black=True)
-wires = [
-    {"id": "w_bat_sw", "from": "battery.xt30", "to": "switch.in", "awg": 22, "kind": "power", "slack_mm": 8.0},
-    {"id": "w_sw_esc", "from": "switch.out", "to": "esc.bat", "awg": 26, "kind": "power", "slack_mm": 8.0},
-    {"id": "w_m1", "from": "esc.m1", "to": "motor_l.terminals", "awg": 26, "kind": "motor", "slack_mm": 6.0},
-    {"id": "w_m2", "from": "esc.m2", "to": "motor_r.terminals", "awg": 26, "kind": "motor", "slack_mm": 6.0},
-    {"id": "w_servo", "from": "esc.wpn", "to": "servo.signal", "awg": 28, "kind": "signal", "slack_mm": 6.0},
-]
+    bolt(f"horn_{k}", "M2x8", [XH, y, ZP + TP], DOWN, ["rear_plate"], "horn", color=DARK)
+
+wire("w_bat_sw", "battery.xt30", "switch.in", 22, "power", 8.0)
+wire("w_sw_esc", "switch.out", "esc.bat", 26, "power", 8.0)
+wire("w_m1", "esc.m1", "motor_l.terminals", 26, "motor")
+wire("w_m2", "esc.m2", "motor_r.terminals", 26, "motor")
+wire("w_servo", "esc.wpn", "servo.signal", 28, "signal")
+
 spec = {
     "name": "antomic", "profile": "aws2025",
     "proven_design": {"robot": "Antomic", "evidence": "fought at AWS 65, 67 and 68 (reference photos); servo-driven rear-hinged scoop lifter, 2WD"}, "robot_type": "lifter", "locomotion": "roller",
@@ -365,7 +367,7 @@ spec = {
     "sim": {"forward": [0, 1], "strategy": "lifter", "drive": {"max_rad_s": 150, "torque_Nm": 0.02},
             "lifter": {"group": "lifter", "up_rad": 0.7, "down_rad": 0.0, "torque_Nm": 0.15, "lock": ["lifter"]}},
     "parts": parts, "fasteners": fasteners, "wires": wires, "connections": conns,
-    "reference": OLD.get("reference", []),
+    "reference": [{"image": "reference/antomic.aws67.webp", "mask": "reference/antomic.aws67_mask.png", "view": "iso", "approximate": True}],
 }
-json.dump(spec, open(os.path.join(HERE, "spec.json"), "w"), indent=1)
-print("wrote spec.json", len(parts), "parts")
+if __name__ == "__main__":
+    write_spec(HERE, spec, holes=True)

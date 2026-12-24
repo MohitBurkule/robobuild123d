@@ -112,12 +112,15 @@ def plan(spec, world):
     return out
 
 
-def main(path, fill=False):
+def measured(path) -> dict:
+    """{fastener id: hole record} for every fastener of the spec file that has none, measured on the built parts."""
     from . import spec as spec_mod, world as world_mod
     spec = spec_mod.load(path)
-    r = world_mod.resolve(spec, fast=True)
-    w = world_mod.World.build(r)
-    recs = plan(spec, w)
+    return plan(spec, world_mod.World.build(world_mod.resolve(spec, fast=True)))
+
+
+def main(path, fill=False):
+    recs = measured(path)
     for k, v in recs.items():
         print(k, json.dumps(v))
     if fill and recs:

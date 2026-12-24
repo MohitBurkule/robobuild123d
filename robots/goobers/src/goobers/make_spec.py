@@ -1,12 +1,12 @@
 """Writes spec.json from the masters in params.py and serves the made parts to it."""
 
-import json
-from functools import lru_cache
+from functools import lru_cache, partial
 from pathlib import Path
 
 from build123d import Axis, Cylinder, Plane, fillet
 
 from robot.cad.holes import hole, hole_tool
+from robot.specgen import buyer, connector, maker, overlapper, recorder, tidy, write_spec
 
 from . import lid as ld
 from . import params as P
@@ -17,6 +17,7 @@ from .base import UP
 FOLDER = Path(__file__).resolve().parents[2]
 SLUG = FOLDER.name
 SIDES = {"r": 1, "l": -1}
+SLACK, POWER_AWG, MOTOR_AWG = 8, 24, 28
 RED, GREEN, TYRE, WHITE, BLACK = "#d8283a", "#14553a", "#8c4238", "#f4f6f8", "#1c1c1e"
 
 DECK = {"fastener": "M2x8", "head": "button", "into": "insert", "grip": P.DECK_Z - P.RIM_Z}
@@ -24,7 +25,6 @@ TOE_SEAT = tb.TOE_POST_Z - tb.TOE_GRIP
 TOE = {"fastener": "M2x5", "head": "button", "into": "insert", "grip": tb.TOE_POST_Z - P.CLEAR, "cbore": TOE_SEAT - P.CLEAR}
 INSERT_L = 3.0
 CLUSTER, MASS_LIMIT, FOOTPRINT = 2, 150.0, 150.0
-SLACK, POWER_AWG, MOTOR_AWG = 8, 24, 28
 PRESS_FIT, D_FLAT_DEPTH = 0.1, 0.6
 
 
@@ -65,10 +65,8 @@ def build(part):
     return simple[part]() if part in simple else _screwed()[0][part]
 
 
-def _printed(id_, kind, part, material, color, orient="+z", **kw):
-    return {"id": id_, "kind": kind, "material": material, "process": "fdm", "print_orientation": orient,
-            "shape": {"type": "model", "file": "src/build.py", "params": {"part": part}}, "color": color,
-            "at": kw.pop("at", [0, 0, 0]), "rot": kw.pop("rot", [0, 0, 0]), **kw}
+_printed = maker("src/build.py", "part", "material", "color", "orient", order="id kind material process print_orientation shape color at rot *",
+                 at_as=list, rot_as=list, process="fdm", orient="+z")
 
 
 def _sticker(id_, color, label, **kw):
@@ -78,8 +76,9 @@ def _sticker(id_, color, label, **kw):
     return part
 
 
-def _bought(id_, kind, catalog, at, rot=(0, 0, 0), **kw):
-    return {"id": id_, "kind": kind, "catalog": catalog, "at": [round(v, 3) for v in at], "rot": list(rot), **kw}
+_bought = buyer("at", "rot", at_as=partial(tidy, digits=3), rot_as=list)
+_join = connector(order="a b method * reason")
+_wire = recorder("id", "from", "to", "kind", "awg", "via", order="id from to kind awg slack_mm via", slack=SLACK, via=[])
 
 
 def _insert(name, at, d, grip):
@@ -119,30 +118,31 @@ def _connections():
         ("label_text", "label", "tape", "ink of the paper sticker; decoration, carries no load"),
         ("switch", "lid", "glue", "0.5 g slide switch bonded in a close printed pocket in the deck, as the glued switch in the photos"),
     ]
-    con = [dict(zip(("a", "b", "method", "reason"), c)) for c in con]
+    con = [_join(*row) for row in con]
     overlap = []
+    allow = overlapper(into=overlap)
     for s in SIDES:
         con += [
-            {"a": f"motor_{s}", "b": "tub", "method": "interlock",
-             "reason": "Gearmotor drops into two printed U ribs between the tub wall and an end stop; a peg under the lid keeps it down"},
-            {"a": f"motor_{s}", "b": f"hub_{s}", "method": "press_fit", "interference_mm": PRESS_FIT, "mechanical_key": True,
-             "reason": "Printed D bore on the gearmotor's 3 mm D shaft: the flat carries torque, the interference holds it axially"},
-            {"a": f"hub_{s}", "b": f"tyre_{s}", "method": "press_fit", "interference_mm": PRESS_FIT, "mechanical_key": True,
-             "reason": "TPU tyre stretched over the printed hub rim; grip on the full 8.6 mm width carries the drive torque"},
+            _join(f"motor_{s}", "tub", "interlock",
+                  "Gearmotor drops into two printed U ribs between the tub wall and an end stop; a peg under the lid keeps it down"),
+            _join(f"motor_{s}", f"hub_{s}", "press_fit",
+                  "Printed D bore on the gearmotor's 3 mm D shaft: the flat carries torque, the interference holds it axially",
+                  interference_mm=PRESS_FIT, mechanical_key=True),
+            _join(f"hub_{s}", f"tyre_{s}", "press_fit",
+                  "TPU tyre stretched over the printed hub rim; grip on the full 8.6 mm width carries the drive torque", interference_mm=PRESS_FIT,
+                  mechanical_key=True),
         ]
-        overlap.append({"a": f"motor_{s}", "b": f"hub_{s}", "max_depth_mm": D_FLAT_DEPTH,
-                        "reason": "The catalogue shaft is modelled round; the real shaft has a D flat that the hub's flat keys onto"})
+        allow(f"motor_{s}", f"hub_{s}", D_FLAT_DEPTH,
+                             "The catalogue shaft is modelled round; the real shaft has a D flat that the hub's flat keys onto")
     return con, overlap
 
 
 def _wires():
-    def wire(i, a, b, kind, awg):
-        return {"id": i, "from": a, "to": b, "kind": kind, "awg": awg, "slack_mm": SLACK, "via": []}
     return [
-        wire("w_bat_sw", "battery.xt30", "switch.in", "power", POWER_AWG),
-        wire("w_sw_esc", "switch.out", "esc.bat", "power", POWER_AWG),
-        wire("w_ml", "esc.m2", "motor_l.terminals", "motor", MOTOR_AWG),
-        wire("w_mr", "esc.m1", "motor_r.terminals", "motor", MOTOR_AWG),
+        _wire("w_bat_sw", "battery.xt30", "switch.in", "power", POWER_AWG),
+        _wire("w_sw_esc", "switch.out", "esc.bat", "power", POWER_AWG),
+        _wire("w_ml", "esc.m2", "motor_l.terminals", "motor", MOTOR_AWG),
+        _wire("w_mr", "esc.m1", "motor_r.terminals", "motor", MOTOR_AWG),
     ]
 
 
@@ -170,4 +170,4 @@ def spec():
 
 
 def main():
-    (FOLDER / "spec.json").write_text(json.dumps(spec(), indent=1) + "\n")
+    write_spec(FOLDER, spec(), end="\n")
