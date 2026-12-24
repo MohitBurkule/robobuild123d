@@ -9,10 +9,12 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from pathlib import Path
 
 import numpy as np
 
+from .. import catalog
 from .. import spec as spec_mod
 from ..sim import model as model_mod
 from . import hazards, materials, physics, profile, wobble
@@ -20,12 +22,61 @@ from .arena import _prep, sector_pieces
 
 TOTAL_KG = 0.150
 FAST = False
+N10_GCM_RPM = 150.0 * 2200.0  # stall torque x speed of the catalogue's 1 A-stall N10; same motor, other gearbox -> torque ~ 1/rpm
+
+
+def _shuffle(sp, m):
+    """Cam-and-foot (shuffle) drive: turn each camshaft and its feet into moving groups instead of letting them ride on the chassis.
+
+    By part id: `cam_<side><i>` turns inside `foot_<side><i>`; `guide_<side>` (part or fastener) is the fixed pin in the feet's slots;
+    `drive_<side>` is the gearmotor, optionally geared to the camshaft (spec `gears`, `gear_<side>` on the shaft). Returns
+    [{group, guide, motor, feet: [{group, center}]}] (m) or [] when any piece is missing (the game then uses its stand-in drive).
+    """
+    if sp.locomotion not in ("walker", "shuffler"):
+        return []
+    parts = {p.id: p for g in m.groups for p in g.parts}
+    owner = {p.id: g for g in m.groups for p in g.parts}
+    spec_parts = {p.id: p for p in sp.parts}
+    out = []
+    for side in sorted({i[4] for i in parts if re.fullmatch(r"cam_[a-z]\d+", i)}):
+        ids = sorted(i[4:] for i in parts if re.fullmatch(rf"cam_{side}\d+", i))
+        shaft = owner[f"cam_{ids[0]}"]
+        fast = next((f for f in sp.raw.get("fasteners") or [] if f.get("id") == f"guide_{side}"), None)
+        if f"guide_{side}" in parts:
+            v = parts[f"guide_{side}"].verts
+            guide = (v.min(axis=0) + v.max(axis=0)) / 2
+        elif fast:
+            guide = np.asarray(fast["at"], float) * 1e-3
+        else:
+            return []
+        entry = catalog.find(getattr(spec_parts.get(f"drive_{side}"), "catalog", None) or "")
+        props = (entry.props or {}) if entry else {}
+        if shaft.axis is None or any(f"foot_{i}" not in parts or owner[f"foot_{i}"].axis is None for i in ids) or not props.get("rpm_nominal"):
+            return []
+        v_nom, rpm = float(props.get("nominal_v", 6.0)), float(props["rpm_nominal"])
+        stall = float(props.get("stall_torque_gcm") or N10_GCM_RPM / rpm) * 9.80665e-5
+        for gr in sp.raw.get("gears") or []:
+            if owner.get(gr.get("b")) is shaft:
+                n = gr["teeth_b"] / gr["teeth_a"]
+                rpm, stall = rpm / n, stall * n
+        feet = []
+        for i in ids:
+            v = parts[f"cam_{i}"].verts  # the hull of a cam disc is a cylinder: its centre is the journal centre
+            feet.append({"group": owner[f"foot_{i}"].name, "center": np.round((v.min(axis=0) + v.max(axis=0)) / 2, 6).tolist()})
+        motor = physics.drive_motor({"drive": {"motor": {"no_load_rad_s": rpm * 2 * np.pi / 60, "stall_Nm": stall}}}, shaft.name, v_nom=v_nom)
+        out.append({"group": shaft.name, "guide": np.round(guide, 6).tolist(), "motor": motor, "feet": feet})
+    for c in out:  # only once every side is complete
+        m.group(c["group"]).kind = "cam"
+        for f in c["feet"]:
+            m.group(f["group"]).kind = "foot"
+    return out
 
 
 def export(spec_path, out_dir):
     sp = spec_mod.load(spec_path)
     m = model_mod.load(spec_path, fast=FAST)
     prof = profile.build(sp, m)
+    shuffle = _shuffle(sp, m)
     m = _prep(m, prof)
     if prof.lifter:
         prof.lifter = dict(prof.lifter, lock=list(prof.lifter.get('lock', [])))
@@ -64,6 +115,8 @@ def export(spec_path, out_dir):
     for g in m.groups:
         if g.kind == "wheel":
             mo = physics.drive_motor(raw, g.name)
+        elif g.kind == "cam":
+            mo = next(c["motor"] for c in shuffle if c["group"] == g.name)
         elif g.kind == "weapon":
             mo = physics.weapon_motor(raw, g.name)
         else:
@@ -94,6 +147,8 @@ def export(spec_path, out_dir):
            "switches": {pid: np.round(coms[pid], 5).tolist() for pid, k in kinds.items() if k == "switch"},
            "part_kinds": kinds, "part_coms": {k: np.round(v, 5).tolist() for k, v in coms.items()},
            "mass_g": round(sum(g["mass"] for g in groups) * 1000, 1), "mass_raw_g": round(raw_g, 1), "mass_scale": round(k, 3)}
+    if shuffle:
+        doc["shuffle"] = [{k: v for k, v in c.items() if k != "motor"} for c in shuffle]
     out = Path(out_dir) / f"{name}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(doc, separators=(",", ":")))
