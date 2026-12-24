@@ -1,43 +1,98 @@
-"""Printed nylon tub: a hollow shell with spine ribs, printed bolt columns, skirt pads and the front pivot cheeks.
+"""Printed nylon tub: an open frame between the two carbon plates, from robot.cad.chassis (outline with its four wheel wells, motor
+seats, bolt posts, switch rails). Undertow's own solids are the wall ends ahead of and behind the wheels, the skirt pads, the front
+pivot cheeks and the ESC shelf.
 
-One quadrant's features (wheel notch, motor rib, lead slot, columns, pads, cheek) are built and mirrored. The wheel
-pockets are notched through the side walls so the wheels slide out sideways once a plate is off; the motors and
-electronics lift out the top. The shell + ribs + columns + pads + cheeks print as ONE solid in +z (no supports:
-every feature is a through or top-open cut).
+The motors lift out the top, their shafts through slots in the well walls; pack and receiver stand on the base plate. Frame, posts,
+pads, cheeks and shelf print as ONE solid.
 """
 import build123d as bd
 
+from robot.cad.chassis import Chassis, Lid, MotorSeat, Plan, Post, Rails, Shell, Stop
 from robot.cad.holes import hole_tool
+from robot.cad.parts_lib import extrude_z, rect
+from robot.shapes import pair
 
-from . import drive
-from .params import (HALF_W_TUB, HALF_L_TUB, CORNER_R, Z_TUB0, TUB_H, WALL, WALL_FDM_MIN, BOLT_SITES, COLUMN_R,
-                     TAP_D, TAP_OVERTURN, MOTOR_RIB_X0, MOTOR_RIB_Y0, MOTOR_RIB_Y1, LEAD_SLOT,
-                     RAIL_T, RAIL_Y_IN, RAIL_Z0, RAIL_Z1, BULKHEAD_X0, BULKHEAD_X1, SHAFT_HOLE_R,
+from .params import (HALF_W_TUB, HALF_L_TUB, CORNER_R, WELL_R, Z_BASE, Z_TOP, Z_TUB0, Z_TUB1, TUB_H, WALL, WALL_FDM_MIN, BOLT_SITES,
+                     COLUMN_R, TAP_D, TAP_OVERTURN, MOT, MOTOR_X, MOTOR_EASE, MOTOR_SLIP, MOTOR_STOP_UP, MOTOR_PADS, SHAFT_GAP, WEB_T, LEAD_SLOT,
+                     RAIL_T, RAIL_UP, RAIL_IN, HALF_W_BAY, WELL, PACK_FIT, PACK_WALL_T, LEAD_ROOM, SIDE_RIB_X,
                      SKIRT_PAD_EMBED, SKIRT_PAD_T, SKIRT_PAD_W, SKIRT_PAD_Z0, SKIRT_PAD_Z1, SKIRT_PAD_Y, REAR_PAD_X,
                      CHEEK_T, CHEEK_HALF_X, CHEEK_REACH, PIN_Y, PIN_Z, PIN_CLEAR, EYE_R,
                      NUT_BOSS_R, NUT_BOSS_T, PIN_SCREW, X_MOTOR_BACK, Y_AXLE, Z_AXLE,
-                     WELL, NOTCH_X1, MOTOR_FIT, MOTOR_CAN_W, MOTOR_CAN_H, RAIL_NOTCHES,
-                     ESC, ESC_AT, ESC_Z, SWITCH, SWITCH_AT,
-                     SW_POCKET_FIT, SW_POCKET_T, SW_POCKET_Z1, SW_POCKET_MERGE,
+                     BATTERY_BOX, ESC_BOX, RX_BOX, SWITCH_BOX, ESC, ESC_AT, ESC_Z,
+                     SW_POCKET_FIT, SW_POCKET_T, SW_POCKET_UP, SW_POCKET_SHARE,
                      ESC_SHELF_T, ESC_SHELF_X0, ESC_SHELF_X_OVER, ESC_SHELF_Y_OVER, ESC_SHELF_MERGE,
                      ESC_CAP_SOUTH_X1, SHELF_NOTCH_R,
-                     ESC_CAP_FIT, ESC_CAP_T, ESC_CAP_RISE, ESC_CAP_SINK,
-                     CUT_OVER, NOTCH_GAP, FIN_TIP_BACK)
+                     ESC_CAP_FIT, ESC_CAP_T, ESC_CAP_RISE, ESC_CAP_SINK)
+
+# ------------------------------------------------------------------------------------------------ the shared chassis
+CHEEK_MID = RAIL_IN + RAIL_T / 2
+PACK_WALL_SHARE = CHEEK_MID / (BATTERY_BOX.size[1] / 2 + PACK_FIT)
+PLATE_PLAN = Plan.rect(HALF_W_TUB, -HALF_L_TUB, HALF_L_TUB, CORNER_R)
 
 
-def _switch_pocket():
-    """Capture walls for the switch: it can't be screwed down (base_plate is 1 mm carbon, nothing to tap), so the
-    tub clamps it on +y and +x; the -y inner rail (no notch there any more) and the motor rib close the other sides.
-    Walls rise past the switch top so it stays captured inverted."""
-    z0, z1 = RAIL_Z0, SW_POCKET_Z1
-    y_in = SWITCH_AT[1] + SWITCH["body"][0] / 2 + SW_POCKET_FIT     # wall inner face: body +y face + fit
-    x_in = SWITCH_AT[0] + SWITCH["body"][1] / 2 + SW_POCKET_FIT     # ... body +x face + fit
-    y_hi = RAIL_Y_IN - RAIL_T + SW_POCKET_MERGE                     # +x wall root merges into the +y rail
-    y_wall = bd.Pos((X_MOTOR_BACK + x_in + SW_POCKET_T) / 2, y_in + SW_POCKET_T / 2, (z0 + z1) / 2) * \
-        bd.Box(x_in + SW_POCKET_T - X_MOTOR_BACK, SW_POCKET_T, z1 - z0)
-    x_wall = bd.Pos(x_in + SW_POCKET_T / 2, (y_in + y_hi) / 2, (z0 + z1) / 2) * \
-        bd.Box(SW_POCKET_T, y_hi - y_in, z1 - z0)
-    return y_wall + x_wall
+def _well_plan():
+    """The frame's outline: wide between the wheels, narrow beside them, so its own wall is the inside of every wheel well."""
+    half = [(HALF_W_BAY, HALF_L_TUB, 0.0), (HALF_W_BAY, WELL["y0"], WELL_R), (HALF_W_TUB, WELL["y0"], WELL_R)]
+    return Plan((*((x, -y, r) for x, y, r in half), *reversed(half)))
+
+
+WEB = (X_MOTOR_BACK - MOTOR_SLIP - WEB_T, X_MOTOR_BACK - MOTOR_SLIP)
+
+
+def _seat(name, sy):
+    """Motor between two long cheeks, a pad under its gearbox and a low stop behind its can that stands against the web."""
+    tail = MOTOR_X + MOT.tail - MOTOR_SLIP
+    stop = Stop(-1, MOT.width / 2, tail - WEB[1], MOTOR_STOP_UP, MOTOR_SLIP)
+    return MotorSeat(name, MOT, MOTOR_X, sy * Y_AXLE, Z_AXLE, (MOTOR_PADS,), RAIL_T, MOTOR_EASE, MOTOR_SLIP, stop, slot_gap=SHAFT_GAP,
+                     grip=RAIL_UP, walls=(WEB[0], HALF_W_BAY - WALL / 2))
+
+
+TUB_PLAN = _well_plan()
+CHASSIS = Chassis(
+    # no floor: the bolted carbon plate closes the frame from below
+    Shell(TUB_PLAN, WALL, Z_TUB0, Z_BASE, Z_TUB1, tuple(Post(x, y, COLUMN_R) for x, y in BOLT_SITES)),
+    Lid(PLATE_PLAN, Z_TUB1, Z_TOP),
+    motors=(_seat("front motor", 1), _seat("rear motor", -1)),
+    # the motor's cheek and the stop close the switch pocket on the other two sides
+    bays=(Rails("switch", SWITCH_BOX, SW_POCKET_T, SW_POCKET_UP, SW_POCKET_FIT, SW_POCKET_SHARE, skip=("-x", "-y")),
+          # the pack goes in from below; its walls end in the cheeks of the motors ahead of and behind it
+          Rails("battery", BATTERY_BOX, PACK_WALL_T, Z_TUB1 - Z_BASE, PACK_FIT, PACK_WALL_SHARE, skip=("+y", "-y"), lifts=False)),
+    loose=(("receiver", RX_BOX), ("esc", ESC_BOX)),
+)
+
+
+# ------------------------------------------------------------------------------------------------ Undertow's own solids
+def outline():
+    """Plan outline of both plates, centred: a rounded rectangle over the wheel wells."""
+    return PLATE_PLAN.sketch()
+
+
+def _webs():
+    """Behind each motor's solder tabs, with a window for its leads."""
+    end = HALF_L_TUB - WALL + RAIL_T / 2                    # past the end wall's inner face
+    y, z, w, h = Y_AXLE, Z_AXLE, LEAD_SLOT["w"] / 2, LEAD_SLOT["h"] / 2
+    web = extrude_z(rect(*WEB, CHEEK_MID, end), Z_TUB0, Z_TUB1) - extrude_z(rect(WEB[0] - WEB_T, WEB[1] + WEB_T, y - w, y + w), z - h, z + h)
+    return [half for w in (web, web.mirror(bd.Plane.XZ)) for half in pair(w)]
+
+
+def _side_rib():
+    """Wall right of the wires, from the rear motor's cheek to the front one's."""
+    return extrude_z(rect(SIDE_RIB_X, SIDE_RIB_X + PACK_WALL_T, -CHEEK_MID, CHEEK_MID), Z_TUB0, Z_TUB1)
+
+
+def _lead_window():
+    """Way in from below for the pack's lead, through the wall beside it."""
+    (half, up), x = LEAD_ROOM, BATTERY_BOX.hi[0]
+    return extrude_z(rect(x, x + PACK_FIT + 2 * PACK_WALL_T, -half, half), Z_BASE, BATTERY_BOX.center[2] + up)
+
+
+def _wall_ends():
+    """The front and the rear wall run on past the wheels under the plates' rounded corners, and end where the rounding leaves
+    them WALL_FDM_MIN thick."""
+    tip = (HALF_W_TUB - CORNER_R) + (CORNER_R ** 2 - (CORNER_R - WALL + WALL_FDM_MIN) ** 2) ** 0.5
+    y0, y1 = HALF_L_TUB - WALL, HALF_L_TUB
+    out = [extrude_z(outline() & rect(HALF_W_BAY - WALL, tip, *sorted((sy * y0, sy * y1))), Z_TUB0, Z_TUB1) for sy in (1, -1)]
+    return [half for end in out for half in pair(end)]
 
 
 def _esc_shelf():
@@ -48,7 +103,7 @@ def _esc_shelf():
     z0 = z1 - ESC_SHELF_T
     x1 = ESC_AT[0] + ESC["l"] / 2 + ESC_SHELF_X_OVER
     y_lo = -(ESC_AT[1] + ESC["w"] / 2 + ESC_CAP_FIT + ESC_CAP_T + ESC_SHELF_Y_OVER)
-    y_hi = RAIL_Y_IN - RAIL_T + ESC_SHELF_MERGE
+    y_hi = RAIL_IN + ESC_SHELF_MERGE
     plate = bd.Pos((ESC_SHELF_X0 + x1) / 2, (y_lo + y_hi) / 2, (z0 + z1) / 2) * \
         bd.Box(x1 - ESC_SHELF_X0, y_hi - y_lo, ESC_SHELF_T)
     wz0, wz1 = z1 - ESC_CAP_SINK, ESC_Z + ESC["h"] / 2 + ESC_CAP_RISE
@@ -65,109 +120,6 @@ def _esc_shelf():
     return plate + wy + wy_s
 
 
-def outline(half_w=None, half_l=None, corner=None):
-    """Plan outline, centred: a rounded rectangle."""
-    return bd.RectangleRounded(2 * (half_w or HALF_W_TUB), 2 * (half_l or HALF_L_TUB), corner or CORNER_R)
-
-
-def _shell():
-    """Outer wall ring: outline extruded, inner cavity removed (inset WALL, corner radius reduced)."""
-    outer = bd.Pos(0, 0, Z_TUB0) * bd.extrude(outline(), TUB_H)
-    inner = bd.Pos(0, 0, Z_TUB0 - 0.1) * bd.extrude(
-        outline(HALF_W_TUB - WALL, HALF_L_TUB - WALL, max(CORNER_R - WALL, 0.5)), TUB_H + 0.2)
-    return outer - inner
-
-
-def _ribs():
-    """Motor back ribs: one per quadrant, from the spine out into the front / rear wall (one solid with the shell)."""
-    x0, x1 = MOTOR_RIB_X0, X_MOTOR_BACK
-    r = bd.Pos((x0 + x1) / 2, (MOTOR_RIB_Y0 + MOTOR_RIB_Y1) / 2, Z_TUB0 + TUB_H / 2) * bd.Box(
-        x1 - x0, MOTOR_RIB_Y1 - MOTOR_RIB_Y0, TUB_H)
-    r = r + r.mirror(bd.Plane.YZ)
-    return r + r.mirror(bd.Plane.XZ)
-
-
-def _rails():
-    """Motor side rails: clamp the can from +-y (x rib..bulkhead, z over the motor)."""
-    x0, x1 = MOTOR_RIB_X0, BULKHEAD_X1
-    r = None
-    for y0 in (RAIL_Y_IN - RAIL_T, RAIL_Y_IN + 12.0):
-        blk = bd.Pos((x0 + x1) / 2, y0 + RAIL_T / 2, (RAIL_Z0 + RAIL_Z1) / 2) * bd.Box(
-            x1 - x0, RAIL_T, RAIL_Z1 - RAIL_Z0)
-        r = blk if r is None else r + blk
-    r = r + r.mirror(bd.Plane.YZ)
-    r = r + r.mirror(bd.Plane.XZ)
-    # lane reliefs in the -y inner rail: the pack and the switch cross it, so the rail is interrupted there
-    # (the pack presses the can, the stubs + outer rail + ribs keep the clamp)
-    for cx, w in RAIL_NOTCHES:
-        r = r - bd.Pos(cx, -(RAIL_Y_IN - RAIL_T / 2), (RAIL_Z0 + RAIL_Z1) / 2) * bd.Box(
-            w, RAIL_T + 0.6, RAIL_Z1 - RAIL_Z0 + 2)
-    return r
-
-
-def _bulkhead():
-    """Printed bulkhead outboard of the gearbox face: clamps the motors against the ribs from +x and shields the
-    electronics from the wheels. Shaft clearance holes at each motor axis."""
-    b = bd.Pos((BULKHEAD_X0 + BULKHEAD_X1) / 2, 0, Z_TUB0 + TUB_H / 2) * bd.Box(
-        BULKHEAD_X1 - BULKHEAD_X0, 2 * HALF_L_TUB, TUB_H)
-    b = b + b.mirror(bd.Plane.YZ)
-    for sy in (1, -1):
-        b = b - bd.Pos(0, sy * Y_AXLE, Z_AXLE) * bd.Rot(0, 90, 0) * \
-            bd.Cylinder(SHAFT_HOLE_R, 2 * BULKHEAD_X1 + 2)
-    # motor U-slot per motor, through the whole bulkhead (can footprint + fit, from under the can to past the
-    # top): the motor lifts out the top as the docstring promises, shaft sliding up the slot (scythe's axle_holes
-    # pattern); the rail clamp +-y and the rib clamp -x hold it in place.
-    for sy in (1, -1):
-        for sx in (1, -1):
-            z_lo = Z_AXLE - MOTOR_CAN_H / 2 - MOTOR_FIT
-            z_top = Z_TUB0 + TUB_H + 0.1
-            b = b - bd.Pos(sx * (BULKHEAD_X0 + BULKHEAD_X1) / 2, sy * Y_AXLE, (z_lo + z_top) / 2) * bd.Box(
-                BULKHEAD_X1 - BULKHEAD_X0 + 0.2, MOTOR_CAN_W + 2 * MOTOR_FIT, z_top - z_lo)
-    return b
-
-
-def _notches():
-    """Wheel pockets notched through the side walls (aligned with the plate windows): once a plate is off, the
-    wheels slide out sideways through the notch. The notch ends flush with the front / rear wall inner faces; the
-    corner fin that still connects each wall to the side wall tapers to a knife edge at the outer corner radius, so
-    the tip is cut back to where the fin is WALL_FDM_MIN thick."""
-    x0, x1 = BULKHEAD_X1 + NOTCH_GAP, NOTCH_X1
-    n = bd.Pos((x0 + x1) / 2, (WELL["y0"] + WELL["y1"]) / 2, Z_TUB0 + TUB_H / 2) * bd.Box(
-        x1 - x0, WELL["y1"] - WELL["y0"], TUB_H + CUT_OVER)
-    n = n + n.mirror(bd.Plane.YZ)
-    n = n + n.mirror(bd.Plane.XZ)
-    y_notch = HALF_L_TUB - WALL                                       # notch end face = wall inner face
-    fin_tip = (HALF_W_TUB - CORNER_R) - (CORNER_R ** 2 - (CORNER_R - WALL + WALL_FDM_MIN) ** 2) ** 0.5
-    x_lo = fin_tip - FIN_TIP_BACK
-    x_hi = HALF_W_TUB + CUT_OVER
-    for sx in (1, -1):
-        for sy in (1, -1):
-            n = n + bd.Pos(sx * (x_lo + x_hi) / 2, sy * (y_notch + HALF_L_TUB + CUT_OVER) / 2, Z_TUB0 + TUB_H / 2) * \
-                bd.Box(x_hi - x_lo, HALF_L_TUB + CUT_OVER - y_notch, TUB_H + CUT_OVER)
-    return n
-
-
-def _lead_slots():
-    """Wire slots through the ribs at each motor's terminals port (x = X_MOTOR_BACK, y = +-Y_AXLE, z = Z_AXLE).
-    The slot spans the rib thickness plus a little either side so the wire passes clean into the bay."""
-    w, h = LEAD_SLOT["w"], LEAD_SLOT["h"]
-    x0, x1 = MOTOR_RIB_X0 - 0.2, X_MOTOR_BACK + 0.2
-    s = bd.Pos((x0 + x1) / 2, Y_AXLE, Z_AXLE) * bd.Box(x1 - x0, w, h)
-    s = s + s.mirror(bd.Plane.YZ)
-    return s + s.mirror(bd.Plane.XZ)
-
-
-def _columns():
-    """Printed bolt columns (M2 tap) at the plate-bolt sites; they merge with the wall they sit in."""
-    cols = [bd.Pos(x, y, Z_TUB0 - 0.1) * bd.Cylinder(COLUMN_R, TUB_H + 0.2,
-                                                     align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
-            for x, y in BOLT_SITES]
-    out = cols[0]
-    for c in cols[1:]:
-        out = out + c
-    return out
-
-
 def _column_taps():
     """M2 tap drills through the columns (cut from the tub)."""
     cuts = []
@@ -182,12 +134,10 @@ def _column_taps():
 
 def _pads():
     """Skirt pads: printed shelves on the side flanks (y = +-SKIRT_PAD_Y) and the rear flank (x = +-REAR_PAD_X).
-    The side shelves run from the bulkhead out past the wall (the wheel notch isolates the mid-span wall strip,
-    so the shelf roots on the bulkhead to stay one solid with the shell); the rear pads embed SKIRT_PAD_EMBED
-    into the rear wall."""
+    Both kinds are rooted in the wall behind them."""
     t = SKIRT_PAD_T
     x_out = HALF_W_TUB - SKIRT_PAD_EMBED + t   # pad outer face: the skirt seats flush on it
-    x_in = BULKHEAD_X1 - 0.2                    # pad root, merged into the bulkhead
+    x_in = HALF_W_TUB - SKIRT_PAD_EMBED         # pad root, inside the wall
     side = bd.Pos((x_in + x_out) / 2, SKIRT_PAD_Y, (SKIRT_PAD_Z0 + SKIRT_PAD_Z1) / 2) * bd.Box(
         x_out - x_in, SKIRT_PAD_W, SKIRT_PAD_Z1 - SKIRT_PAD_Z0)
     side = side + side.mirror(bd.Plane.XZ) + side.mirror(bd.Plane.YZ) + side.mirror(bd.Plane.YZ).mirror(bd.Plane.XZ)
@@ -240,5 +190,5 @@ def cheeks():
 
 
 def tub():
-    body = _shell() + _ribs() + _rails() + _bulkhead() + _columns() + _pads() + cheeks() + _esc_shelf() + _switch_pocket()
-    return body - _lead_slots() - _column_taps() - _pad_taps() - _notches()
+    # the shelf hangs over the receiver and the pack's lead, so it goes on after the ways out are cut
+    return CHASSIS.tub([*_wall_ends(), *_webs(), _side_rib(), _pads(), cheeks()], [_lead_window(), _column_taps(), _pad_taps()]) + _esc_shelf()

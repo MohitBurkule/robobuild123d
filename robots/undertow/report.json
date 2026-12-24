@@ -2,15 +2,42 @@
   "name": "Undertow (4WD invertible wedge / control bot)",
   "profile": "aws2025",
   "ok": true,
+  "complete": true,
+  "unjudged": [],
   "summary": {
     "blockers": 0,
-    "warnings": 291,
-    "passed": 367,
-    "total": 661,
+    "warnings": 268,
+    "passed": 375,
+    "total": 646,
     "parity_blockers": 0,
     "root_causes": 0
   },
   "findings": [
+    {
+      "id": "validity.unknown_key",
+      "group": "validity",
+      "severity": "warning",
+      "pass": false,
+      "title": "Key that nothing reads",
+      "message": "`size_rule` in the spec is not a field, so it does nothing.",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": "Remove `size_rule`, or call it `size_rule_note` if it is for people.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [],
+          "why": "Remove `size_rule`, or call it `size_rule_note` if it is for people."
+        }
+      ]
+    },
     {
       "id": "validity.ok",
       "group": "validity",
@@ -47,7 +74,7 @@
       "severity": "info",
       "pass": true,
       "title": "Part volume as expected",
-      "message": "`tub` volume 26151 mm3 vs previous 26151 (+0%)",
+      "message": "`tub` volume 24902 mm3 vs previous 26151 (-5%)",
       "expected": null,
       "actual": null,
       "parts": [
@@ -773,7 +800,7 @@
       "parts": [],
       "at": [
         8.3,
-        -8.69,
+        -8.39,
         6.475
       ],
       "fix": "Widen the channel at the corner or route it in a straighter line.",
@@ -970,9 +997,9 @@
       "severity": "warning",
       "pass": false,
       "title": "May be over the weight limit",
-      "message": "148.8 g (range 138.1 to 159.5 g) against the 150 g limit; 3.3 g of the uncertainty is catalog estimates, weigh the real parts and set `scale_mass_g`.",
+      "message": "147.6 g (range 137.2 to 158.1 g) against the 150 g limit; 3.3 g of the uncertainty is catalog estimates, weigh the real parts and set `scale_mass_g`.",
       "expected": "<= 150 g",
-      "actual": "148.8 g (up to 159.5)",
+      "actual": "147.6 g (up to 158.1)",
       "parts": [],
       "at": null,
       "fix": "Weigh real parts and set `scale_mass_g`, or remove mass until the upper bound fits.",
@@ -982,10 +1009,10 @@
           "kind": "param",
           "target": "mass margin",
           "direction": "decrease",
-          "amount": 1.2,
+          "amount": null,
           "unit": "g",
           "parts": [],
-          "why": "worst-case tolerance exceeds 150 g"
+          "why": "Weigh real parts and set `scale_mass_g`, or remove mass until the upper bound fits."
         }
       ]
     },
@@ -994,8 +1021,8 @@
       "group": "interference",
       "severity": "warning",
       "pass": false,
-      "title": "Blanket overlap allowance hides real collisions",
-      "message": "`allow_overlap` lets `wheel_fr` and `motor_fr` overlap by up to 1000 mm (the wheel is fused to its motor (D-bore press fit on the 3 mm shaft, D-flat keys the drive): coaxial with the revolute axis, so its revolved sweep envelope always contains the shaft - exact overlap 0.26 mm, allowed (probe --joint wheel_fr)); anything up to that depth between them is never reported.",
+      "title": "Overlap allowance deeper than a fit",
+      "message": "`allow_overlap` lets `wheel_fr` and `motor_fr` overlap by up to 1000 mm (the wheel is fused to its motor (D-bore press fit on the 3 mm shaft, D-flat keys the drive): coaxial with the revolute axis, so its revolved sweep envelope always contains the shaft - exact overlap 0.26 mm, allowed (probe --joint wheel_fr)); that depth is never reported while a joint moves, and 2 mm is the limit where the parts stand.",
       "expected": "<= 2 mm",
       "actual": "1000 mm",
       "parts": [
@@ -1025,8 +1052,8 @@
       "group": "interference",
       "severity": "warning",
       "pass": false,
-      "title": "Blanket overlap allowance hides real collisions",
-      "message": "`allow_overlap` lets `wheel_fl` and `motor_fl` overlap by up to 1000 mm (the wheel is fused to its motor (D-bore press fit on the 3 mm shaft, D-flat keys the drive): coaxial with the revolute axis, so its revolved sweep envelope always contains the shaft - exact overlap 0.26 mm, allowed (probe --joint wheel_fr)); anything up to that depth between them is never reported.",
+      "title": "Overlap allowance deeper than a fit",
+      "message": "`allow_overlap` lets `wheel_fl` and `motor_fl` overlap by up to 1000 mm (the wheel is fused to its motor (D-bore press fit on the 3 mm shaft, D-flat keys the drive): coaxial with the revolute axis, so its revolved sweep envelope always contains the shaft - exact overlap 0.26 mm, allowed (probe --joint wheel_fr)); that depth is never reported while a joint moves, and 2 mm is the limit where the parts stand.",
       "expected": "<= 2 mm",
       "actual": "1000 mm",
       "parts": [
@@ -1056,8 +1083,8 @@
       "group": "interference",
       "severity": "warning",
       "pass": false,
-      "title": "Blanket overlap allowance hides real collisions",
-      "message": "`allow_overlap` lets `wheel_rr` and `motor_rr` overlap by up to 1000 mm (the wheel is fused to its motor (D-bore press fit on the 3 mm shaft, D-flat keys the drive): coaxial with the revolute axis, so its revolved sweep envelope always contains the shaft - exact overlap 0.26 mm, allowed (probe --joint wheel_fr)); anything up to that depth between them is never reported.",
+      "title": "Overlap allowance deeper than a fit",
+      "message": "`allow_overlap` lets `wheel_rr` and `motor_rr` overlap by up to 1000 mm (the wheel is fused to its motor (D-bore press fit on the 3 mm shaft, D-flat keys the drive): coaxial with the revolute axis, so its revolved sweep envelope always contains the shaft - exact overlap 0.26 mm, allowed (probe --joint wheel_fr)); that depth is never reported while a joint moves, and 2 mm is the limit where the parts stand.",
       "expected": "<= 2 mm",
       "actual": "1000 mm",
       "parts": [
@@ -1087,8 +1114,8 @@
       "group": "interference",
       "severity": "warning",
       "pass": false,
-      "title": "Blanket overlap allowance hides real collisions",
-      "message": "`allow_overlap` lets `wheel_rl` and `motor_rl` overlap by up to 1000 mm (the wheel is fused to its motor (D-bore press fit on the 3 mm shaft, D-flat keys the drive): coaxial with the revolute axis, so its revolved sweep envelope always contains the shaft - exact overlap 0.26 mm, allowed (probe --joint wheel_fr)); anything up to that depth between them is never reported.",
+      "title": "Overlap allowance deeper than a fit",
+      "message": "`allow_overlap` lets `wheel_rl` and `motor_rl` overlap by up to 1000 mm (the wheel is fused to its motor (D-bore press fit on the 3 mm shaft, D-flat keys the drive): coaxial with the revolute axis, so its revolved sweep envelope always contains the shaft - exact overlap 0.26 mm, allowed (probe --joint wheel_fr)); that depth is never reported while a joint moves, and 2 mm is the limit where the parts stand.",
       "expected": "<= 2 mm",
       "actual": "1000 mm",
       "parts": [
@@ -1118,8 +1145,8 @@
       "group": "interference",
       "severity": "warning",
       "pass": false,
-      "title": "Blanket overlap allowance hides real collisions",
-      "message": "`allow_overlap` lets `fork_0` and `pivot_pin` overlap by up to 1000 mm (the eye bore rides the pivot pin, coaxial with the revolute axis (PIN_CLEAR 3.8 on the M3 pin, 0.4 mm swing clearance); a revolved envelope always contains its own axle); anything up to that depth between them is never reported.",
+      "title": "Overlap allowance deeper than a fit",
+      "message": "`allow_overlap` lets `fork_0` and `pivot_pin` overlap by up to 1000 mm (the eye bore rides the pivot pin, coaxial with the revolute axis (PIN_CLEAR 3.8 on the M3 pin, 0.4 mm swing clearance); a revolved envelope always contains its own axle); that depth is never reported while a joint moves, and 2 mm is the limit where the parts stand.",
       "expected": "<= 2 mm",
       "actual": "1000 mm",
       "parts": [
@@ -1149,8 +1176,8 @@
       "group": "interference",
       "severity": "warning",
       "pass": false,
-      "title": "Blanket overlap allowance hides real collisions",
-      "message": "`allow_overlap` lets `fork_1` and `pivot_pin` overlap by up to 1000 mm (the eye bore rides the pivot pin, coaxial with the revolute axis (PIN_CLEAR 3.8 on the M3 pin, 0.4 mm swing clearance); a revolved envelope always contains its own axle); anything up to that depth between them is never reported.",
+      "title": "Overlap allowance deeper than a fit",
+      "message": "`allow_overlap` lets `fork_1` and `pivot_pin` overlap by up to 1000 mm (the eye bore rides the pivot pin, coaxial with the revolute axis (PIN_CLEAR 3.8 on the M3 pin, 0.4 mm swing clearance); a revolved envelope always contains its own axle); that depth is never reported while a joint moves, and 2 mm is the limit where the parts stand.",
       "expected": "<= 2 mm",
       "actual": "1000 mm",
       "parts": [
@@ -1180,8 +1207,8 @@
       "group": "interference",
       "severity": "warning",
       "pass": false,
-      "title": "Blanket overlap allowance hides real collisions",
-      "message": "`allow_overlap` lets `fork_2` and `pivot_pin` overlap by up to 1000 mm (the eye bore rides the pivot pin, coaxial with the revolute axis (PIN_CLEAR 3.8 on the M3 pin, 0.4 mm swing clearance); a revolved envelope always contains its own axle); anything up to that depth between them is never reported.",
+      "title": "Overlap allowance deeper than a fit",
+      "message": "`allow_overlap` lets `fork_2` and `pivot_pin` overlap by up to 1000 mm (the eye bore rides the pivot pin, coaxial with the revolute axis (PIN_CLEAR 3.8 on the M3 pin, 0.4 mm swing clearance); a revolved envelope always contains its own axle); that depth is never reported while a joint moves, and 2 mm is the limit where the parts stand.",
       "expected": "<= 2 mm",
       "actual": "1000 mm",
       "parts": [
@@ -1211,8 +1238,8 @@
       "group": "interference",
       "severity": "warning",
       "pass": false,
-      "title": "Blanket overlap allowance hides real collisions",
-      "message": "`allow_overlap` lets `fork_0` and `tub` overlap by up to 2.5 mm (the fork blade (0.8 thick) swings through the arc slots cut for it; exact closest approach 0.60 mm (probe --joint fork_0) and the deepest tub member inside the sweep arc is the 2.0 mm rail (grid depth 2.0) - overlap depth is capped at 0.4 by the blade thickness); anything up to that depth between them is never reported.",
+      "title": "Overlap allowance deeper than a fit",
+      "message": "`allow_overlap` lets `fork_0` and `tub` overlap by up to 2.5 mm (the fork blade (0.8 thick) swings through the arc slots cut for it; exact closest approach 0.60 mm (probe --joint fork_0) and the deepest tub member inside the sweep arc is the 2.0 mm rail (grid depth 2.0) - overlap depth is capped at 0.4 by the blade thickness); that depth is never reported while a joint moves, and 2 mm is the limit where the parts stand.",
       "expected": "<= 2 mm",
       "actual": "2.5 mm",
       "parts": [
@@ -1242,8 +1269,8 @@
       "group": "interference",
       "severity": "warning",
       "pass": false,
-      "title": "Blanket overlap allowance hides real collisions",
-      "message": "`allow_overlap` lets `fork_1` and `tub` overlap by up to 2.5 mm (the fork blade (0.8 thick) swings through the arc slots cut for it; exact closest approach 0.60 mm (probe --joint fork_0) and the deepest tub member inside the sweep arc is the 2.0 mm rail (grid depth 2.0) - overlap depth is capped at 0.4 by the blade thickness); anything up to that depth between them is never reported.",
+      "title": "Overlap allowance deeper than a fit",
+      "message": "`allow_overlap` lets `fork_1` and `tub` overlap by up to 2.5 mm (the fork blade (0.8 thick) swings through the arc slots cut for it; exact closest approach 0.60 mm (probe --joint fork_0) and the deepest tub member inside the sweep arc is the 2.0 mm rail (grid depth 2.0) - overlap depth is capped at 0.4 by the blade thickness); that depth is never reported while a joint moves, and 2 mm is the limit where the parts stand.",
       "expected": "<= 2 mm",
       "actual": "2.5 mm",
       "parts": [
@@ -1273,8 +1300,8 @@
       "group": "interference",
       "severity": "warning",
       "pass": false,
-      "title": "Blanket overlap allowance hides real collisions",
-      "message": "`allow_overlap` lets `fork_2` and `tub` overlap by up to 2.5 mm (the fork blade (0.8 thick) swings through the arc slots cut for it; exact closest approach 0.60 mm (probe --joint fork_0) and the deepest tub member inside the sweep arc is the 2.0 mm rail (grid depth 2.0) - overlap depth is capped at 0.4 by the blade thickness); anything up to that depth between them is never reported.",
+      "title": "Overlap allowance deeper than a fit",
+      "message": "`allow_overlap` lets `fork_2` and `tub` overlap by up to 2.5 mm (the fork blade (0.8 thick) swings through the arc slots cut for it; exact closest approach 0.60 mm (probe --joint fork_0) and the deepest tub member inside the sweep arc is the 2.0 mm rail (grid depth 2.0) - overlap depth is capped at 0.4 by the blade thickness); that depth is never reported while a joint moves, and 2 mm is the limit where the parts stand.",
       "expected": "<= 2 mm",
       "actual": "2.5 mm",
       "parts": [
@@ -1304,8 +1331,8 @@
       "group": "interference",
       "severity": "warning",
       "pass": false,
-      "title": "Blanket overlap allowance hides real collisions",
-      "message": "`allow_overlap` lets `fork_0` and `motor_fr` overlap by up to 6.5 mm (the fork swings in its own x-plane (0.8 mm thick at x -17/0/+17) while the motors sit 17.7 mm outboard in x; the proxy sweep sphere covers the motor box but exact geometry never meets (motor can half-width 6.0)); anything up to that depth between them is never reported.",
+      "title": "Overlap allowance deeper than a fit",
+      "message": "`allow_overlap` lets `fork_0` and `motor_fr` overlap by up to 6.5 mm (the fork swings in its own x-plane (0.8 mm thick at x -17/0/+17) while the motors sit 17.7 mm outboard in x; the proxy sweep sphere covers the motor box but exact geometry never meets (motor can half-width 6.0)); that depth is never reported while a joint moves, and 2 mm is the limit where the parts stand.",
       "expected": "<= 2 mm",
       "actual": "6.5 mm",
       "parts": [
@@ -1335,8 +1362,8 @@
       "group": "interference",
       "severity": "warning",
       "pass": false,
-      "title": "Blanket overlap allowance hides real collisions",
-      "message": "`allow_overlap` lets `fork_0` and `motor_fl` overlap by up to 6.5 mm (the fork swings in its own x-plane (0.8 mm thick at x -17/0/+17) while the motors sit 17.7 mm outboard in x; the proxy sweep sphere covers the motor box but exact geometry never meets (motor can half-width 6.0)); anything up to that depth between them is never reported.",
+      "title": "Overlap allowance deeper than a fit",
+      "message": "`allow_overlap` lets `fork_0` and `motor_fl` overlap by up to 6.5 mm (the fork swings in its own x-plane (0.8 mm thick at x -17/0/+17) while the motors sit 17.7 mm outboard in x; the proxy sweep sphere covers the motor box but exact geometry never meets (motor can half-width 6.0)); that depth is never reported while a joint moves, and 2 mm is the limit where the parts stand.",
       "expected": "<= 2 mm",
       "actual": "6.5 mm",
       "parts": [
@@ -1366,8 +1393,8 @@
       "group": "interference",
       "severity": "warning",
       "pass": false,
-      "title": "Blanket overlap allowance hides real collisions",
-      "message": "`allow_overlap` lets `fork_0` and `motor_rr` overlap by up to 6.5 mm (the fork swings in its own x-plane (0.8 mm thick at x -17/0/+17) while the motors sit 17.7 mm outboard in x; the proxy sweep sphere covers the motor box but exact geometry never meets (motor can half-width 6.0)); anything up to that depth between them is never reported.",
+      "title": "Overlap allowance deeper than a fit",
+      "message": "`allow_overlap` lets `fork_0` and `motor_rr` overlap by up to 6.5 mm (the fork swings in its own x-plane (0.8 mm thick at x -17/0/+17) while the motors sit 17.7 mm outboard in x; the proxy sweep sphere covers the motor box but exact geometry never meets (motor can half-width 6.0)); that depth is never reported while a joint moves, and 2 mm is the limit where the parts stand.",
       "expected": "<= 2 mm",
       "actual": "6.5 mm",
       "parts": [
@@ -1397,8 +1424,8 @@
       "group": "interference",
       "severity": "warning",
       "pass": false,
-      "title": "Blanket overlap allowance hides real collisions",
-      "message": "`allow_overlap` lets `fork_0` and `motor_rl` overlap by up to 6.5 mm (the fork swings in its own x-plane (0.8 mm thick at x -17/0/+17) while the motors sit 17.7 mm outboard in x; the proxy sweep sphere covers the motor box but exact geometry never meets (motor can half-width 6.0)); anything up to that depth between them is never reported.",
+      "title": "Overlap allowance deeper than a fit",
+      "message": "`allow_overlap` lets `fork_0` and `motor_rl` overlap by up to 6.5 mm (the fork swings in its own x-plane (0.8 mm thick at x -17/0/+17) while the motors sit 17.7 mm outboard in x; the proxy sweep sphere covers the motor box but exact geometry never meets (motor can half-width 6.0)); that depth is never reported while a joint moves, and 2 mm is the limit where the parts stand.",
       "expected": "<= 2 mm",
       "actual": "6.5 mm",
       "parts": [
@@ -1428,8 +1455,8 @@
       "group": "interference",
       "severity": "warning",
       "pass": false,
-      "title": "Blanket overlap allowance hides real collisions",
-      "message": "`allow_overlap` lets `fork_1` and `motor_fr` overlap by up to 6.5 mm (the fork swings in its own x-plane (0.8 mm thick at x -17/0/+17) while the motors sit 17.7 mm outboard in x; the proxy sweep sphere covers the motor box but exact geometry never meets (motor can half-width 6.0)); anything up to that depth between them is never reported.",
+      "title": "Overlap allowance deeper than a fit",
+      "message": "`allow_overlap` lets `fork_1` and `motor_fr` overlap by up to 6.5 mm (the fork swings in its own x-plane (0.8 mm thick at x -17/0/+17) while the motors sit 17.7 mm outboard in x; the proxy sweep sphere covers the motor box but exact geometry never meets (motor can half-width 6.0)); that depth is never reported while a joint moves, and 2 mm is the limit where the parts stand.",
       "expected": "<= 2 mm",
       "actual": "6.5 mm",
       "parts": [
@@ -1459,8 +1486,8 @@
       "group": "interference",
       "severity": "warning",
       "pass": false,
-      "title": "Blanket overlap allowance hides real collisions",
-      "message": "`allow_overlap` lets `fork_1` and `motor_fl` overlap by up to 6.5 mm (the fork swings in its own x-plane (0.8 mm thick at x -17/0/+17) while the motors sit 17.7 mm outboard in x; the proxy sweep sphere covers the motor box but exact geometry never meets (motor can half-width 6.0)); anything up to that depth between them is never reported.",
+      "title": "Overlap allowance deeper than a fit",
+      "message": "`allow_overlap` lets `fork_1` and `motor_fl` overlap by up to 6.5 mm (the fork swings in its own x-plane (0.8 mm thick at x -17/0/+17) while the motors sit 17.7 mm outboard in x; the proxy sweep sphere covers the motor box but exact geometry never meets (motor can half-width 6.0)); that depth is never reported while a joint moves, and 2 mm is the limit where the parts stand.",
       "expected": "<= 2 mm",
       "actual": "6.5 mm",
       "parts": [
@@ -1490,8 +1517,8 @@
       "group": "interference",
       "severity": "warning",
       "pass": false,
-      "title": "Blanket overlap allowance hides real collisions",
-      "message": "`allow_overlap` lets `fork_1` and `motor_rr` overlap by up to 6.5 mm (the fork swings in its own x-plane (0.8 mm thick at x -17/0/+17) while the motors sit 17.7 mm outboard in x; the proxy sweep sphere covers the motor box but exact geometry never meets (motor can half-width 6.0)); anything up to that depth between them is never reported.",
+      "title": "Overlap allowance deeper than a fit",
+      "message": "`allow_overlap` lets `fork_1` and `motor_rr` overlap by up to 6.5 mm (the fork swings in its own x-plane (0.8 mm thick at x -17/0/+17) while the motors sit 17.7 mm outboard in x; the proxy sweep sphere covers the motor box but exact geometry never meets (motor can half-width 6.0)); that depth is never reported while a joint moves, and 2 mm is the limit where the parts stand.",
       "expected": "<= 2 mm",
       "actual": "6.5 mm",
       "parts": [
@@ -1521,8 +1548,8 @@
       "group": "interference",
       "severity": "warning",
       "pass": false,
-      "title": "Blanket overlap allowance hides real collisions",
-      "message": "`allow_overlap` lets `fork_1` and `motor_rl` overlap by up to 6.5 mm (the fork swings in its own x-plane (0.8 mm thick at x -17/0/+17) while the motors sit 17.7 mm outboard in x; the proxy sweep sphere covers the motor box but exact geometry never meets (motor can half-width 6.0)); anything up to that depth between them is never reported.",
+      "title": "Overlap allowance deeper than a fit",
+      "message": "`allow_overlap` lets `fork_1` and `motor_rl` overlap by up to 6.5 mm (the fork swings in its own x-plane (0.8 mm thick at x -17/0/+17) while the motors sit 17.7 mm outboard in x; the proxy sweep sphere covers the motor box but exact geometry never meets (motor can half-width 6.0)); that depth is never reported while a joint moves, and 2 mm is the limit where the parts stand.",
       "expected": "<= 2 mm",
       "actual": "6.5 mm",
       "parts": [
@@ -1552,8 +1579,8 @@
       "group": "interference",
       "severity": "warning",
       "pass": false,
-      "title": "Blanket overlap allowance hides real collisions",
-      "message": "`allow_overlap` lets `fork_2` and `motor_fr` overlap by up to 6.5 mm (the fork swings in its own x-plane (0.8 mm thick at x -17/0/+17) while the motors sit 17.7 mm outboard in x; the proxy sweep sphere covers the motor box but exact geometry never meets (motor can half-width 6.0)); anything up to that depth between them is never reported.",
+      "title": "Overlap allowance deeper than a fit",
+      "message": "`allow_overlap` lets `fork_2` and `motor_fr` overlap by up to 6.5 mm (the fork swings in its own x-plane (0.8 mm thick at x -17/0/+17) while the motors sit 17.7 mm outboard in x; the proxy sweep sphere covers the motor box but exact geometry never meets (motor can half-width 6.0)); that depth is never reported while a joint moves, and 2 mm is the limit where the parts stand.",
       "expected": "<= 2 mm",
       "actual": "6.5 mm",
       "parts": [
@@ -1583,8 +1610,8 @@
       "group": "interference",
       "severity": "warning",
       "pass": false,
-      "title": "Blanket overlap allowance hides real collisions",
-      "message": "`allow_overlap` lets `fork_2` and `motor_fl` overlap by up to 6.5 mm (the fork swings in its own x-plane (0.8 mm thick at x -17/0/+17) while the motors sit 17.7 mm outboard in x; the proxy sweep sphere covers the motor box but exact geometry never meets (motor can half-width 6.0)); anything up to that depth between them is never reported.",
+      "title": "Overlap allowance deeper than a fit",
+      "message": "`allow_overlap` lets `fork_2` and `motor_fl` overlap by up to 6.5 mm (the fork swings in its own x-plane (0.8 mm thick at x -17/0/+17) while the motors sit 17.7 mm outboard in x; the proxy sweep sphere covers the motor box but exact geometry never meets (motor can half-width 6.0)); that depth is never reported while a joint moves, and 2 mm is the limit where the parts stand.",
       "expected": "<= 2 mm",
       "actual": "6.5 mm",
       "parts": [
@@ -1614,8 +1641,8 @@
       "group": "interference",
       "severity": "warning",
       "pass": false,
-      "title": "Blanket overlap allowance hides real collisions",
-      "message": "`allow_overlap` lets `fork_2` and `motor_rr` overlap by up to 6.5 mm (the fork swings in its own x-plane (0.8 mm thick at x -17/0/+17) while the motors sit 17.7 mm outboard in x; the proxy sweep sphere covers the motor box but exact geometry never meets (motor can half-width 6.0)); anything up to that depth between them is never reported.",
+      "title": "Overlap allowance deeper than a fit",
+      "message": "`allow_overlap` lets `fork_2` and `motor_rr` overlap by up to 6.5 mm (the fork swings in its own x-plane (0.8 mm thick at x -17/0/+17) while the motors sit 17.7 mm outboard in x; the proxy sweep sphere covers the motor box but exact geometry never meets (motor can half-width 6.0)); that depth is never reported while a joint moves, and 2 mm is the limit where the parts stand.",
       "expected": "<= 2 mm",
       "actual": "6.5 mm",
       "parts": [
@@ -1645,8 +1672,8 @@
       "group": "interference",
       "severity": "warning",
       "pass": false,
-      "title": "Blanket overlap allowance hides real collisions",
-      "message": "`allow_overlap` lets `fork_2` and `motor_rl` overlap by up to 6.5 mm (the fork swings in its own x-plane (0.8 mm thick at x -17/0/+17) while the motors sit 17.7 mm outboard in x; the proxy sweep sphere covers the motor box but exact geometry never meets (motor can half-width 6.0)); anything up to that depth between them is never reported.",
+      "title": "Overlap allowance deeper than a fit",
+      "message": "`allow_overlap` lets `fork_2` and `motor_rl` overlap by up to 6.5 mm (the fork swings in its own x-plane (0.8 mm thick at x -17/0/+17) while the motors sit 17.7 mm outboard in x; the proxy sweep sphere covers the motor box but exact geometry never meets (motor can half-width 6.0)); that depth is never reported while a joint moves, and 2 mm is the limit where the parts stand.",
       "expected": "<= 2 mm",
       "actual": "6.5 mm",
       "parts": [
@@ -1677,7 +1704,7 @@
       "severity": "info",
       "pass": true,
       "title": "No parts collide",
-      "message": "61 touching or overlapping pairs checked; touching is allowed, overlap deeper than 0.08 mm is not.",
+      "message": "59 touching or overlapping pairs checked; touching is allowed, overlap deeper than 0.08 mm is not.",
       "expected": null,
       "actual": null,
       "parts": [],
@@ -2143,7 +2170,21 @@
       "severity": "info",
       "pass": true,
       "title": "Stable on the floor",
-      "message": "Centre of mass is 25.3 mm inside the support polygon of wheels and wedge.",
+      "message": "Centre of mass is 25.1 mm inside the support polygon of wheels and wedge.",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "ground.pitch_rest",
+      "group": "ground",
+      "severity": "info",
+      "pass": true,
+      "title": "Pitch test not needed",
+      "message": "The robot stands on 4 support points with the centre of mass 25.1 mm inside them, so it does not pitch at rest (no extra skid or caster needed for that).",
       "expected": null,
       "actual": null,
       "parts": [],
@@ -2157,7 +2198,7 @@
       "severity": "warning",
       "pass": false,
       "title": "Wheel sticks out of the body",
-      "message": "`wheel_fr` reaches open air from 27% of its side and upward rays above the belly line (allowed 5%); a spinner or a wall hits the tyre first.",
+      "message": "`wheel_fr` reaches open air from 22% of its side and upward rays above the belly line (allowed 5%); a spinner or a wall hits the tyre first.",
       "expected": null,
       "actual": null,
       "parts": [
@@ -2190,7 +2231,7 @@
       "severity": "warning",
       "pass": false,
       "title": "Wheel sticks out of the body",
-      "message": "`wheel_fl` reaches open air from 29% of its side and upward rays above the belly line (allowed 5%); a spinner or a wall hits the tyre first.",
+      "message": "`wheel_fl` reaches open air from 23% of its side and upward rays above the belly line (allowed 5%); a spinner or a wall hits the tyre first.",
       "expected": null,
       "actual": null,
       "parts": [
@@ -2223,7 +2264,7 @@
       "severity": "warning",
       "pass": false,
       "title": "Wheel sticks out of the body",
-      "message": "`wheel_rr` reaches open air from 29% of its side and upward rays above the belly line (allowed 5%); a spinner or a wall hits the tyre first.",
+      "message": "`wheel_rr` reaches open air from 23% of its side and upward rays above the belly line (allowed 5%); a spinner or a wall hits the tyre first.",
       "expected": null,
       "actual": null,
       "parts": [
@@ -2256,7 +2297,7 @@
       "severity": "warning",
       "pass": false,
       "title": "Wheel sticks out of the body",
-      "message": "`wheel_rl` reaches open air from 26% of its side and upward rays above the belly line (allowed 5%); a spinner or a wall hits the tyre first.",
+      "message": "`wheel_rl` reaches open air from 22% of its side and upward rays above the belly line (allowed 5%); a spinner or a wall hits the tyre first.",
       "expected": null,
       "actual": null,
       "parts": [
@@ -2355,400 +2396,18 @@
       "kind": "design"
     },
     {
-      "id": "fastener.head_seat",
+      "id": "fastener.ok",
       "group": "fasteners",
-      "severity": "warning",
-      "pass": false,
-      "title": "Screw head sits on nothing",
-      "message": "Nothing is under the head of `bolt_t0`; it cannot clamp the parts.",
+      "severity": "info",
+      "pass": true,
+      "title": "Screws are reachable and bite",
+      "message": "18 screws: driver path clear, thread engagement enough, heads seated.",
       "expected": null,
       "actual": null,
-      "parts": [
-        "bolt_t0"
-      ],
-      "at": [
-        8.0,
-        36.5,
-        20.5
-      ],
-      "fix": "Move `at` to the surface the head presses on, or cut a counterbore whose floor is at `at`.",
-      "kind": "design",
-      "repair": [
-        {
-          "kind": "param",
-          "target": "counterbore/countersink depth or \u00d8",
-          "direction": "increase",
-          "amount": null,
-          "unit": "mm",
-          "parts": [
-            "bolt_t0"
-          ],
-          "why": "head does not seat"
-        }
-      ]
-    },
-    {
-      "id": "fastener.head_seat",
-      "group": "fasteners",
-      "severity": "warning",
-      "pass": false,
-      "title": "Screw head sits on nothing",
-      "message": "Nothing is under the head of `bolt_b0`; it cannot clamp the parts.",
-      "expected": null,
-      "actual": null,
-      "parts": [
-        "bolt_b0"
-      ],
-      "at": [
-        8.0,
-        36.5,
-        1.5
-      ],
-      "fix": "Move `at` to the surface the head presses on, or cut a counterbore whose floor is at `at`.",
-      "kind": "design",
-      "repair": [
-        {
-          "kind": "param",
-          "target": "counterbore/countersink depth or \u00d8",
-          "direction": "increase",
-          "amount": null,
-          "unit": "mm",
-          "parts": [
-            "bolt_b0"
-          ],
-          "why": "head does not seat"
-        }
-      ]
-    },
-    {
-      "id": "fastener.head_seat",
-      "group": "fasteners",
-      "severity": "warning",
-      "pass": false,
-      "title": "Screw head sits on nothing",
-      "message": "Nothing is under the head of `bolt_t1`; it cannot clamp the parts.",
-      "expected": null,
-      "actual": null,
-      "parts": [
-        "bolt_t1"
-      ],
-      "at": [
-        8.0,
-        -36.5,
-        20.5
-      ],
-      "fix": "Move `at` to the surface the head presses on, or cut a counterbore whose floor is at `at`.",
-      "kind": "design",
-      "repair": [
-        {
-          "kind": "param",
-          "target": "counterbore/countersink depth or \u00d8",
-          "direction": "increase",
-          "amount": null,
-          "unit": "mm",
-          "parts": [
-            "bolt_t1"
-          ],
-          "why": "head does not seat"
-        }
-      ]
-    },
-    {
-      "id": "fastener.head_seat",
-      "group": "fasteners",
-      "severity": "warning",
-      "pass": false,
-      "title": "Screw head sits on nothing",
-      "message": "Nothing is under the head of `bolt_b1`; it cannot clamp the parts.",
-      "expected": null,
-      "actual": null,
-      "parts": [
-        "bolt_b1"
-      ],
-      "at": [
-        8.0,
-        -36.5,
-        1.5
-      ],
-      "fix": "Move `at` to the surface the head presses on, or cut a counterbore whose floor is at `at`.",
-      "kind": "design",
-      "repair": [
-        {
-          "kind": "param",
-          "target": "counterbore/countersink depth or \u00d8",
-          "direction": "increase",
-          "amount": null,
-          "unit": "mm",
-          "parts": [
-            "bolt_b1"
-          ],
-          "why": "head does not seat"
-        }
-      ]
-    },
-    {
-      "id": "fastener.head_seat",
-      "group": "fasteners",
-      "severity": "warning",
-      "pass": false,
-      "title": "Screw head sits on nothing",
-      "message": "Nothing is under the head of `bolt_t2`; it cannot clamp the parts.",
-      "expected": null,
-      "actual": null,
-      "parts": [
-        "bolt_t2"
-      ],
-      "at": [
-        -8.0,
-        36.5,
-        20.5
-      ],
-      "fix": "Move `at` to the surface the head presses on, or cut a counterbore whose floor is at `at`.",
-      "kind": "design",
-      "repair": [
-        {
-          "kind": "param",
-          "target": "counterbore/countersink depth or \u00d8",
-          "direction": "increase",
-          "amount": null,
-          "unit": "mm",
-          "parts": [
-            "bolt_t2"
-          ],
-          "why": "head does not seat"
-        }
-      ]
-    },
-    {
-      "id": "fastener.head_seat",
-      "group": "fasteners",
-      "severity": "warning",
-      "pass": false,
-      "title": "Screw head sits on nothing",
-      "message": "Nothing is under the head of `bolt_b2`; it cannot clamp the parts.",
-      "expected": null,
-      "actual": null,
-      "parts": [
-        "bolt_b2"
-      ],
-      "at": [
-        -8.0,
-        36.5,
-        1.5
-      ],
-      "fix": "Move `at` to the surface the head presses on, or cut a counterbore whose floor is at `at`.",
-      "kind": "design",
-      "repair": [
-        {
-          "kind": "param",
-          "target": "counterbore/countersink depth or \u00d8",
-          "direction": "increase",
-          "amount": null,
-          "unit": "mm",
-          "parts": [
-            "bolt_b2"
-          ],
-          "why": "head does not seat"
-        }
-      ]
-    },
-    {
-      "id": "fastener.head_seat",
-      "group": "fasteners",
-      "severity": "warning",
-      "pass": false,
-      "title": "Screw head sits on nothing",
-      "message": "Nothing is under the head of `bolt_t3`; it cannot clamp the parts.",
-      "expected": null,
-      "actual": null,
-      "parts": [
-        "bolt_t3"
-      ],
-      "at": [
-        -8.0,
-        -36.5,
-        20.5
-      ],
-      "fix": "Move `at` to the surface the head presses on, or cut a counterbore whose floor is at `at`.",
-      "kind": "design",
-      "repair": [
-        {
-          "kind": "param",
-          "target": "counterbore/countersink depth or \u00d8",
-          "direction": "increase",
-          "amount": null,
-          "unit": "mm",
-          "parts": [
-            "bolt_t3"
-          ],
-          "why": "head does not seat"
-        }
-      ]
-    },
-    {
-      "id": "fastener.head_seat",
-      "group": "fasteners",
-      "severity": "warning",
-      "pass": false,
-      "title": "Screw head sits on nothing",
-      "message": "Nothing is under the head of `bolt_b3`; it cannot clamp the parts.",
-      "expected": null,
-      "actual": null,
-      "parts": [
-        "bolt_b3"
-      ],
-      "at": [
-        -8.0,
-        -36.5,
-        1.5
-      ],
-      "fix": "Move `at` to the surface the head presses on, or cut a counterbore whose floor is at `at`.",
-      "kind": "design",
-      "repair": [
-        {
-          "kind": "param",
-          "target": "counterbore/countersink depth or \u00d8",
-          "direction": "increase",
-          "amount": null,
-          "unit": "mm",
-          "parts": [
-            "bolt_b3"
-          ],
-          "why": "head does not seat"
-        }
-      ]
-    },
-    {
-      "id": "fastener.head_seat",
-      "group": "fasteners",
-      "severity": "warning",
-      "pass": false,
-      "title": "Screw head sits on nothing",
-      "message": "Nothing is under the head of `bolt_t4`; it cannot clamp the parts.",
-      "expected": null,
-      "actual": null,
-      "parts": [
-        "bolt_t4"
-      ],
-      "at": [
-        45.4,
-        0.0,
-        20.5
-      ],
-      "fix": "Move `at` to the surface the head presses on, or cut a counterbore whose floor is at `at`.",
-      "kind": "design",
-      "repair": [
-        {
-          "kind": "param",
-          "target": "counterbore/countersink depth or \u00d8",
-          "direction": "increase",
-          "amount": null,
-          "unit": "mm",
-          "parts": [
-            "bolt_t4"
-          ],
-          "why": "head does not seat"
-        }
-      ]
-    },
-    {
-      "id": "fastener.head_seat",
-      "group": "fasteners",
-      "severity": "warning",
-      "pass": false,
-      "title": "Screw head sits on nothing",
-      "message": "Nothing is under the head of `bolt_b4`; it cannot clamp the parts.",
-      "expected": null,
-      "actual": null,
-      "parts": [
-        "bolt_b4"
-      ],
-      "at": [
-        45.4,
-        0.0,
-        1.5
-      ],
-      "fix": "Move `at` to the surface the head presses on, or cut a counterbore whose floor is at `at`.",
-      "kind": "design",
-      "repair": [
-        {
-          "kind": "param",
-          "target": "counterbore/countersink depth or \u00d8",
-          "direction": "increase",
-          "amount": null,
-          "unit": "mm",
-          "parts": [
-            "bolt_b4"
-          ],
-          "why": "head does not seat"
-        }
-      ]
-    },
-    {
-      "id": "fastener.head_seat",
-      "group": "fasteners",
-      "severity": "warning",
-      "pass": false,
-      "title": "Screw head sits on nothing",
-      "message": "Nothing is under the head of `bolt_t5`; it cannot clamp the parts.",
-      "expected": null,
-      "actual": null,
-      "parts": [
-        "bolt_t5"
-      ],
-      "at": [
-        -45.4,
-        0.0,
-        20.5
-      ],
-      "fix": "Move `at` to the surface the head presses on, or cut a counterbore whose floor is at `at`.",
-      "kind": "design",
-      "repair": [
-        {
-          "kind": "param",
-          "target": "counterbore/countersink depth or \u00d8",
-          "direction": "increase",
-          "amount": null,
-          "unit": "mm",
-          "parts": [
-            "bolt_t5"
-          ],
-          "why": "head does not seat"
-        }
-      ]
-    },
-    {
-      "id": "fastener.head_seat",
-      "group": "fasteners",
-      "severity": "warning",
-      "pass": false,
-      "title": "Screw head sits on nothing",
-      "message": "Nothing is under the head of `bolt_b5`; it cannot clamp the parts.",
-      "expected": null,
-      "actual": null,
-      "parts": [
-        "bolt_b5"
-      ],
-      "at": [
-        -45.4,
-        0.0,
-        1.5
-      ],
-      "fix": "Move `at` to the surface the head presses on, or cut a counterbore whose floor is at `at`.",
-      "kind": "design",
-      "repair": [
-        {
-          "kind": "param",
-          "target": "counterbore/countersink depth or \u00d8",
-          "direction": "increase",
-          "amount": null,
-          "unit": "mm",
-          "parts": [
-            "bolt_b5"
-          ],
-          "why": "head does not seat"
-        }
-      ]
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
     },
     {
       "id": "fastener.drive",
@@ -2793,18 +2452,70 @@
       "kind": "design"
     },
     {
-      "id": "mfg.walls",
+      "id": "mfg.thin_wall",
       "group": "mfg",
-      "severity": "info",
-      "pass": true,
-      "title": "Walls are thick enough to make",
-      "message": "10 made parts checked for minimum wall and bed size.",
+      "severity": "warning",
+      "pass": false,
+      "title": "Wall too thin to make",
+      "message": "`tub` has walls down to 0.51 mm near (17.9, -11.7, 10.0); fdm nylon needs at least 0.9 mm (2 mm\u00b2 in one place).",
+      "expected": ">= 0.9 mm",
+      "actual": "0.51 mm",
+      "parts": [
+        "tub"
+      ],
+      "at": [
+        17.869348545573498,
+        -11.700000000000003,
+        10.043043259742472
+      ],
+      "fix": "Thicken that wall to a multiple of the nozzle width (0.8, 1.2, 1.6 mm) or merge it into a thicker feature.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [
+            "tub"
+          ],
+          "why": "Thicken that wall to a multiple of the nozzle width (0.8, 1.2, 1.6 mm) or merge it into a thicker feature."
+        }
+      ]
+    },
+    {
+      "id": "spinner.wire_exposed",
+      "group": "spinner",
+      "severity": "warning",
+      "pass": false,
+      "title": "Wire runs outside the armour",
+      "message": "Wire `w_bat_sw` has a clear line to open air at this point; a hit or the weapon can cut it.",
       "expected": null,
       "actual": null,
-      "parts": [],
-      "at": null,
-      "fix": null,
-      "kind": "design"
+      "parts": [
+        "w_bat_sw"
+      ],
+      "at": [
+        21.175,
+        2.4416395558000356e-15,
+        8.45
+      ],
+      "fix": "Route it through the chassis interior or add a wall on the open side.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [
+            "w_bat_sw"
+          ],
+          "why": "Route it through the chassis interior or add a wall on the open side."
+        }
+      ]
     },
     {
       "id": "spinner.wire_exposed",
@@ -2820,7 +2531,7 @@
       ],
       "at": [
         8.3,
-        -16.310000000000002,
+        -16.01,
         6.475
       ],
       "fix": "Route it through the chassis interior or add a wall on the open side.",
@@ -2873,12 +2584,45 @@
       ]
     },
     {
+      "id": "spinner.wire_exposed",
+      "group": "spinner",
+      "severity": "warning",
+      "pass": false,
+      "title": "Wire runs outside the armour",
+      "message": "Wire `w_m2_rr` has a clear line to open air at this point; a hit or the weapon can cut it.",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "w_m2_rr"
+      ],
+      "at": [
+        26.5,
+        -8.0,
+        18.0
+      ],
+      "fix": "Route it through the chassis interior or add a wall on the open side.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [
+            "w_m2_rr"
+          ],
+          "why": "Route it through the chassis interior or add a wall on the open side."
+        }
+      ]
+    },
+    {
       "id": "kin.motion_inferred",
       "group": "kinematics",
       "severity": "info",
       "pass": true,
       "title": "Motion groups",
-      "message": "wheel_fr about joint of `wheel_fr`; wheel_fl about joint of `wheel_fl`; wheel_rr about joint of `wheel_rr`; wheel_rl about joint of `wheel_rl`; fork_0+fork_1+fork_2 about joint of `fork_2` (19 parts declare motion explicitly, the rest is inferred).",
+      "message": "wheel_fr about joint of `wheel_fr`; wheel_fl about joint of `wheel_fl`; wheel_rr about joint of `wheel_rr`; wheel_rl about joint of `wheel_rl`; fork_0+fork_1+fork_2 about joint of `fork_1` (19 parts declare motion explicitly, the rest is inferred).",
       "expected": null,
       "actual": null,
       "parts": [],
@@ -3218,7 +2962,7 @@
       "severity": "info",
       "pass": true,
       "title": "Every weapon is driven",
-      "message": "A motor rotor reaches every weapon group directly or through a belt.",
+      "message": "A motor rotor reaches every weapon group directly, through a belt or a declared gear pair.",
       "expected": null,
       "actual": null,
       "parts": [],
@@ -3549,6 +3293,163 @@
       "kind": "design"
     },
     {
+      "id": "craft.stray_part",
+      "group": "craft",
+      "severity": "warning",
+      "pass": false,
+      "title": "Part hangs out of the robot",
+      "message": "`fork_0` (other) reaches 24.2 mm outside the body: a misplaced or wrong-length part (it reads as a CAD error in every render).",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "fork_0"
+      ],
+      "at": [
+        -17.0,
+        60.597827409645724,
+        7.399942203606016
+      ],
+      "fix": "Check its `at`/`rot` and length; it must sit inside the body or on the floor.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [
+            "fork_0"
+          ],
+          "why": "Check its `at`/`rot` and length; it must sit inside the body or on the floor."
+        }
+      ]
+    },
+    {
+      "id": "craft.stray_part",
+      "group": "craft",
+      "severity": "warning",
+      "pass": false,
+      "title": "Part hangs out of the robot",
+      "message": "`fork_1` (other) reaches 24.2 mm outside the body: a misplaced or wrong-length part (it reads as a CAD error in every render).",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "fork_1"
+      ],
+      "at": [
+        0.0,
+        60.597827409645724,
+        7.399942203606016
+      ],
+      "fix": "Check its `at`/`rot` and length; it must sit inside the body or on the floor.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [
+            "fork_1"
+          ],
+          "why": "Check its `at`/`rot` and length; it must sit inside the body or on the floor."
+        }
+      ]
+    },
+    {
+      "id": "craft.stray_part",
+      "group": "craft",
+      "severity": "warning",
+      "pass": false,
+      "title": "Part hangs out of the robot",
+      "message": "`fork_2` (other) reaches 24.2 mm outside the body: a misplaced or wrong-length part (it reads as a CAD error in every render).",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "fork_2"
+      ],
+      "at": [
+        17.0,
+        60.597827409645724,
+        7.399942203606016
+      ],
+      "fix": "Check its `at`/`rot` and length; it must sit inside the body or on the floor.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [
+            "fork_2"
+          ],
+          "why": "Check its `at`/`rot` and length; it must sit inside the body or on the floor."
+        }
+      ]
+    },
+    {
+      "id": "craft.sharp_edges",
+      "group": "craft",
+      "severity": "warning",
+      "pass": false,
+      "title": "Box corners everywhere",
+      "message": "90% of `tub`'s outside edge length is a sharp corner: it looks like a block out, and sharp corners crack and catch opponents' teeth.",
+      "expected": "<= 60%",
+      "actual": "90%",
+      "parts": [
+        "tub"
+      ],
+      "at": null,
+      "fix": "Fillet vertical outside corners (R >= 3 mm) and chamfer/fillet top edges (>= 1 mm).",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [
+            "tub"
+          ],
+          "why": "Fillet vertical outside corners (R >= 3 mm) and chamfer/fillet top edges (>= 1 mm)."
+        }
+      ]
+    },
+    {
+      "id": "fight.sim_block",
+      "group": "fight",
+      "severity": "warning",
+      "pass": false,
+      "title": "No fight-sim description",
+      "message": "no `sim` block: forward, drive, weapon/lifter and danger arcs are all guessed. Add a `sim` block (robot/docs/FIGHT.md).",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design",
+      "repair": []
+    },
+    {
+      "id": "fight.welds",
+      "group": "fight",
+      "severity": "info",
+      "pass": true,
+      "title": "Breakable parts and break forces",
+      "message": "skirt_r 440 N, skirt_l 440 N, skirt_rear 440 N (from fasteners; calibrate with robot/fight/radioss.py)",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
       "id": "shape.tall",
       "group": "shape",
       "severity": "info",
@@ -3648,6 +3549,20 @@
       "kind": "design"
     },
     {
+      "id": "dynamics.brake_dive",
+      "group": "dynamics",
+      "severity": "info",
+      "pass": true,
+      "title": "Weapon stays off the floor when braking",
+      "message": "Full braking and acceleration pitch the robot onto a skid, wedge or wheel, not the weapon.",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
       "id": "strength.shaft",
       "group": "strength",
       "severity": "info",
@@ -3664,632 +3579,16 @@
     {
       "id": "strength.bolt_pullout",
       "group": "strength",
-      "severity": "warning",
-      "pass": false,
-      "title": "Bolt can pull out of the plastic",
-      "message": "`bolt_t0` (M2x8) holds by 0.0 mm of thread in `tub` in nylon: 0 mm\u00b2 x 15 MPa = 0 N, against 24 N (design impact 146 N (100 g on 149 g) over 6 bolts) with 1.5x margin.",
-      "expected": ">= 37 N",
-      "actual": "0 N",
-      "parts": [
-        "bolt_t0",
-        "tub"
-      ],
-      "at": [
-        8.0,
-        36.5,
-        20.5
-      ],
-      "fix": "Use a longer insert or bolt, more bolts, or a through-bolt with a nut.",
-      "kind": "design",
-      "repair": [
-        {
-          "kind": "text",
-          "target": "",
-          "direction": "set",
-          "amount": null,
-          "unit": "",
-          "parts": [
-            "bolt_t0",
-            "tub"
-          ],
-          "why": "Use a longer insert or bolt, more bolts, or a through-bolt with a nut."
-        }
-      ]
-    },
-    {
-      "id": "strength.bolt_pullout",
-      "group": "strength",
-      "severity": "warning",
-      "pass": false,
-      "title": "Bolt can pull out of the plastic",
-      "message": "`bolt_t1` (M2x8) holds by 0.0 mm of thread in `tub` in nylon: 0 mm\u00b2 x 15 MPa = 0 N, against 24 N (design impact 146 N (100 g on 149 g) over 6 bolts) with 1.5x margin.",
-      "expected": ">= 37 N",
-      "actual": "0 N",
-      "parts": [
-        "bolt_t1",
-        "tub"
-      ],
-      "at": [
-        8.0,
-        -36.5,
-        20.5
-      ],
-      "fix": "Use a longer insert or bolt, more bolts, or a through-bolt with a nut.",
-      "kind": "design",
-      "repair": [
-        {
-          "kind": "text",
-          "target": "",
-          "direction": "set",
-          "amount": null,
-          "unit": "",
-          "parts": [
-            "bolt_t1",
-            "tub"
-          ],
-          "why": "Use a longer insert or bolt, more bolts, or a through-bolt with a nut."
-        }
-      ]
-    },
-    {
-      "id": "strength.bolt_pullout",
-      "group": "strength",
-      "severity": "warning",
-      "pass": false,
-      "title": "Bolt can pull out of the plastic",
-      "message": "`bolt_t2` (M2x8) holds by 0.0 mm of thread in `tub` in nylon: 0 mm\u00b2 x 15 MPa = 0 N, against 24 N (design impact 146 N (100 g on 149 g) over 6 bolts) with 1.5x margin.",
-      "expected": ">= 37 N",
-      "actual": "0 N",
-      "parts": [
-        "bolt_t2",
-        "tub"
-      ],
-      "at": [
-        -8.0,
-        36.5,
-        20.5
-      ],
-      "fix": "Use a longer insert or bolt, more bolts, or a through-bolt with a nut.",
-      "kind": "design",
-      "repair": [
-        {
-          "kind": "text",
-          "target": "",
-          "direction": "set",
-          "amount": null,
-          "unit": "",
-          "parts": [
-            "bolt_t2",
-            "tub"
-          ],
-          "why": "Use a longer insert or bolt, more bolts, or a through-bolt with a nut."
-        }
-      ]
-    },
-    {
-      "id": "strength.bolt_pullout",
-      "group": "strength",
-      "severity": "warning",
-      "pass": false,
-      "title": "Bolt can pull out of the plastic",
-      "message": "`bolt_t3` (M2x8) holds by 0.0 mm of thread in `tub` in nylon: 0 mm\u00b2 x 15 MPa = 0 N, against 24 N (design impact 146 N (100 g on 149 g) over 6 bolts) with 1.5x margin.",
-      "expected": ">= 37 N",
-      "actual": "0 N",
-      "parts": [
-        "bolt_t3",
-        "tub"
-      ],
-      "at": [
-        -8.0,
-        -36.5,
-        20.5
-      ],
-      "fix": "Use a longer insert or bolt, more bolts, or a through-bolt with a nut.",
-      "kind": "design",
-      "repair": [
-        {
-          "kind": "text",
-          "target": "",
-          "direction": "set",
-          "amount": null,
-          "unit": "",
-          "parts": [
-            "bolt_t3",
-            "tub"
-          ],
-          "why": "Use a longer insert or bolt, more bolts, or a through-bolt with a nut."
-        }
-      ]
-    },
-    {
-      "id": "strength.bolt_pullout",
-      "group": "strength",
-      "severity": "warning",
-      "pass": false,
-      "title": "Bolt can pull out of the plastic",
-      "message": "`bolt_t4` (M2x8) holds by 0.0 mm of thread in `tub` in nylon: 0 mm\u00b2 x 15 MPa = 0 N, against 24 N (design impact 146 N (100 g on 149 g) over 6 bolts) with 1.5x margin.",
-      "expected": ">= 37 N",
-      "actual": "0 N",
-      "parts": [
-        "bolt_t4",
-        "tub"
-      ],
-      "at": [
-        45.4,
-        0.0,
-        20.5
-      ],
-      "fix": "Use a longer insert or bolt, more bolts, or a through-bolt with a nut.",
-      "kind": "design",
-      "repair": [
-        {
-          "kind": "text",
-          "target": "",
-          "direction": "set",
-          "amount": null,
-          "unit": "",
-          "parts": [
-            "bolt_t4",
-            "tub"
-          ],
-          "why": "Use a longer insert or bolt, more bolts, or a through-bolt with a nut."
-        }
-      ]
-    },
-    {
-      "id": "strength.bolt_pullout",
-      "group": "strength",
-      "severity": "warning",
-      "pass": false,
-      "title": "Bolt can pull out of the plastic",
-      "message": "`bolt_t5` (M2x8) holds by 0.0 mm of thread in `tub` in nylon: 0 mm\u00b2 x 15 MPa = 0 N, against 24 N (design impact 146 N (100 g on 149 g) over 6 bolts) with 1.5x margin.",
-      "expected": ">= 37 N",
-      "actual": "0 N",
-      "parts": [
-        "bolt_t5",
-        "tub"
-      ],
-      "at": [
-        -45.4,
-        0.0,
-        20.5
-      ],
-      "fix": "Use a longer insert or bolt, more bolts, or a through-bolt with a nut.",
-      "kind": "design",
-      "repair": [
-        {
-          "kind": "text",
-          "target": "",
-          "direction": "set",
-          "amount": null,
-          "unit": "",
-          "parts": [
-            "bolt_t5",
-            "tub"
-          ],
-          "why": "Use a longer insert or bolt, more bolts, or a through-bolt with a nut."
-        }
-      ]
-    },
-    {
-      "id": "strength.bolt_pullout",
-      "group": "strength",
-      "severity": "warning",
-      "pass": false,
-      "title": "Bolt can pull out of the plastic",
-      "message": "`bolt_b0` (M2x8) holds by 0.0 mm of thread in `tub` in nylon: 0 mm\u00b2 x 15 MPa = 0 N, against 24 N (design impact 146 N (100 g on 149 g) over 6 bolts) with 1.5x margin.",
-      "expected": ">= 37 N",
-      "actual": "0 N",
-      "parts": [
-        "bolt_b0",
-        "tub"
-      ],
-      "at": [
-        8.0,
-        36.5,
-        1.5
-      ],
-      "fix": "Use a longer insert or bolt, more bolts, or a through-bolt with a nut.",
-      "kind": "design",
-      "repair": [
-        {
-          "kind": "text",
-          "target": "",
-          "direction": "set",
-          "amount": null,
-          "unit": "",
-          "parts": [
-            "bolt_b0",
-            "tub"
-          ],
-          "why": "Use a longer insert or bolt, more bolts, or a through-bolt with a nut."
-        }
-      ]
-    },
-    {
-      "id": "strength.bolt_pullout",
-      "group": "strength",
-      "severity": "warning",
-      "pass": false,
-      "title": "Bolt can pull out of the plastic",
-      "message": "`bolt_b1` (M2x8) holds by 0.0 mm of thread in `tub` in nylon: 0 mm\u00b2 x 15 MPa = 0 N, against 24 N (design impact 146 N (100 g on 149 g) over 6 bolts) with 1.5x margin.",
-      "expected": ">= 37 N",
-      "actual": "0 N",
-      "parts": [
-        "bolt_b1",
-        "tub"
-      ],
-      "at": [
-        8.0,
-        -36.5,
-        1.5
-      ],
-      "fix": "Use a longer insert or bolt, more bolts, or a through-bolt with a nut.",
-      "kind": "design",
-      "repair": [
-        {
-          "kind": "text",
-          "target": "",
-          "direction": "set",
-          "amount": null,
-          "unit": "",
-          "parts": [
-            "bolt_b1",
-            "tub"
-          ],
-          "why": "Use a longer insert or bolt, more bolts, or a through-bolt with a nut."
-        }
-      ]
-    },
-    {
-      "id": "strength.bolt_pullout",
-      "group": "strength",
-      "severity": "warning",
-      "pass": false,
-      "title": "Bolt can pull out of the plastic",
-      "message": "`bolt_b2` (M2x8) holds by 0.0 mm of thread in `tub` in nylon: 0 mm\u00b2 x 15 MPa = 0 N, against 24 N (design impact 146 N (100 g on 149 g) over 6 bolts) with 1.5x margin.",
-      "expected": ">= 37 N",
-      "actual": "0 N",
-      "parts": [
-        "bolt_b2",
-        "tub"
-      ],
-      "at": [
-        -8.0,
-        36.5,
-        1.5
-      ],
-      "fix": "Use a longer insert or bolt, more bolts, or a through-bolt with a nut.",
-      "kind": "design",
-      "repair": [
-        {
-          "kind": "text",
-          "target": "",
-          "direction": "set",
-          "amount": null,
-          "unit": "",
-          "parts": [
-            "bolt_b2",
-            "tub"
-          ],
-          "why": "Use a longer insert or bolt, more bolts, or a through-bolt with a nut."
-        }
-      ]
-    },
-    {
-      "id": "strength.bolt_pullout",
-      "group": "strength",
-      "severity": "warning",
-      "pass": false,
-      "title": "Bolt can pull out of the plastic",
-      "message": "`bolt_b3` (M2x8) holds by 0.0 mm of thread in `tub` in nylon: 0 mm\u00b2 x 15 MPa = 0 N, against 24 N (design impact 146 N (100 g on 149 g) over 6 bolts) with 1.5x margin.",
-      "expected": ">= 37 N",
-      "actual": "0 N",
-      "parts": [
-        "bolt_b3",
-        "tub"
-      ],
-      "at": [
-        -8.0,
-        -36.5,
-        1.5
-      ],
-      "fix": "Use a longer insert or bolt, more bolts, or a through-bolt with a nut.",
-      "kind": "design",
-      "repair": [
-        {
-          "kind": "text",
-          "target": "",
-          "direction": "set",
-          "amount": null,
-          "unit": "",
-          "parts": [
-            "bolt_b3",
-            "tub"
-          ],
-          "why": "Use a longer insert or bolt, more bolts, or a through-bolt with a nut."
-        }
-      ]
-    },
-    {
-      "id": "strength.bolt_pullout",
-      "group": "strength",
-      "severity": "warning",
-      "pass": false,
-      "title": "Bolt can pull out of the plastic",
-      "message": "`bolt_b4` (M2x8) holds by 0.0 mm of thread in `tub` in nylon: 0 mm\u00b2 x 15 MPa = 0 N, against 24 N (design impact 146 N (100 g on 149 g) over 6 bolts) with 1.5x margin.",
-      "expected": ">= 37 N",
-      "actual": "0 N",
-      "parts": [
-        "bolt_b4",
-        "tub"
-      ],
-      "at": [
-        45.4,
-        0.0,
-        1.5
-      ],
-      "fix": "Use a longer insert or bolt, more bolts, or a through-bolt with a nut.",
-      "kind": "design",
-      "repair": [
-        {
-          "kind": "text",
-          "target": "",
-          "direction": "set",
-          "amount": null,
-          "unit": "",
-          "parts": [
-            "bolt_b4",
-            "tub"
-          ],
-          "why": "Use a longer insert or bolt, more bolts, or a through-bolt with a nut."
-        }
-      ]
-    },
-    {
-      "id": "strength.bolt_pullout",
-      "group": "strength",
-      "severity": "warning",
-      "pass": false,
-      "title": "Bolt can pull out of the plastic",
-      "message": "`bolt_b5` (M2x8) holds by 0.0 mm of thread in `tub` in nylon: 0 mm\u00b2 x 15 MPa = 0 N, against 24 N (design impact 146 N (100 g on 149 g) over 6 bolts) with 1.5x margin.",
-      "expected": ">= 37 N",
-      "actual": "0 N",
-      "parts": [
-        "bolt_b5",
-        "tub"
-      ],
-      "at": [
-        -45.4,
-        0.0,
-        1.5
-      ],
-      "fix": "Use a longer insert or bolt, more bolts, or a through-bolt with a nut.",
-      "kind": "design",
-      "repair": [
-        {
-          "kind": "text",
-          "target": "",
-          "direction": "set",
-          "amount": null,
-          "unit": "",
-          "parts": [
-            "bolt_b5",
-            "tub"
-          ],
-          "why": "Use a longer insert or bolt, more bolts, or a through-bolt with a nut."
-        }
-      ]
-    },
-    {
-      "id": "strength.bolt_pullout",
-      "group": "strength",
-      "severity": "warning",
-      "pass": false,
-      "title": "Bolt can pull out of the plastic",
-      "message": "`skirt_r0` (M2x6) holds by 0.0 mm of thread in `tub` in nylon: 0 mm\u00b2 x 15 MPa = 0 N, against 73 N (design impact 146 N (100 g on 149 g) over 2 bolts) with 1.5x margin.",
-      "expected": ">= 110 N",
-      "actual": "0 N",
-      "parts": [
-        "skirt_r0",
-        "tub"
-      ],
-      "at": [
-        54.4,
-        8.0,
-        11.0
-      ],
-      "fix": "Use a longer insert or bolt, more bolts, or a through-bolt with a nut.",
-      "kind": "design",
-      "repair": [
-        {
-          "kind": "text",
-          "target": "",
-          "direction": "set",
-          "amount": null,
-          "unit": "",
-          "parts": [
-            "skirt_r0",
-            "tub"
-          ],
-          "why": "Use a longer insert or bolt, more bolts, or a through-bolt with a nut."
-        }
-      ]
-    },
-    {
-      "id": "strength.bolt_pullout",
-      "group": "strength",
-      "severity": "warning",
-      "pass": false,
-      "title": "Bolt can pull out of the plastic",
-      "message": "`skirt_r1` (M2x6) holds by 0.0 mm of thread in `tub` in nylon: 0 mm\u00b2 x 15 MPa = 0 N, against 73 N (design impact 146 N (100 g on 149 g) over 2 bolts) with 1.5x margin.",
-      "expected": ">= 110 N",
-      "actual": "0 N",
-      "parts": [
-        "skirt_r1",
-        "tub"
-      ],
-      "at": [
-        54.4,
-        -8.0,
-        11.0
-      ],
-      "fix": "Use a longer insert or bolt, more bolts, or a through-bolt with a nut.",
-      "kind": "design",
-      "repair": [
-        {
-          "kind": "text",
-          "target": "",
-          "direction": "set",
-          "amount": null,
-          "unit": "",
-          "parts": [
-            "skirt_r1",
-            "tub"
-          ],
-          "why": "Use a longer insert or bolt, more bolts, or a through-bolt with a nut."
-        }
-      ]
-    },
-    {
-      "id": "strength.bolt_pullout",
-      "group": "strength",
-      "severity": "warning",
-      "pass": false,
-      "title": "Bolt can pull out of the plastic",
-      "message": "`skirt_l0` (M2x6) holds by 0.0 mm of thread in `tub` in nylon: 0 mm\u00b2 x 15 MPa = 0 N, against 73 N (design impact 146 N (100 g on 149 g) over 2 bolts) with 1.5x margin.",
-      "expected": ">= 110 N",
-      "actual": "0 N",
-      "parts": [
-        "skirt_l0",
-        "tub"
-      ],
-      "at": [
-        -54.4,
-        8.0,
-        11.0
-      ],
-      "fix": "Use a longer insert or bolt, more bolts, or a through-bolt with a nut.",
-      "kind": "design",
-      "repair": [
-        {
-          "kind": "text",
-          "target": "",
-          "direction": "set",
-          "amount": null,
-          "unit": "",
-          "parts": [
-            "skirt_l0",
-            "tub"
-          ],
-          "why": "Use a longer insert or bolt, more bolts, or a through-bolt with a nut."
-        }
-      ]
-    },
-    {
-      "id": "strength.bolt_pullout",
-      "group": "strength",
-      "severity": "warning",
-      "pass": false,
-      "title": "Bolt can pull out of the plastic",
-      "message": "`skirt_l1` (M2x6) holds by 0.0 mm of thread in `tub` in nylon: 0 mm\u00b2 x 15 MPa = 0 N, against 73 N (design impact 146 N (100 g on 149 g) over 2 bolts) with 1.5x margin.",
-      "expected": ">= 110 N",
-      "actual": "0 N",
-      "parts": [
-        "skirt_l1",
-        "tub"
-      ],
-      "at": [
-        -54.4,
-        -8.0,
-        11.0
-      ],
-      "fix": "Use a longer insert or bolt, more bolts, or a through-bolt with a nut.",
-      "kind": "design",
-      "repair": [
-        {
-          "kind": "text",
-          "target": "",
-          "direction": "set",
-          "amount": null,
-          "unit": "",
-          "parts": [
-            "skirt_l1",
-            "tub"
-          ],
-          "why": "Use a longer insert or bolt, more bolts, or a through-bolt with a nut."
-        }
-      ]
-    },
-    {
-      "id": "strength.bolt_pullout",
-      "group": "strength",
-      "severity": "warning",
-      "pass": false,
-      "title": "Bolt can pull out of the plastic",
-      "message": "`skirt_rear0` (M2x6) holds by 0.0 mm of thread in `tub` in nylon: 0 mm\u00b2 x 15 MPa = 0 N, against 73 N (design impact 146 N (100 g on 149 g) over 2 bolts) with 1.5x margin.",
-      "expected": ">= 110 N",
-      "actual": "0 N",
-      "parts": [
-        "skirt_rear0",
-        "tub"
-      ],
-      "at": [
-        14.0,
-        -45.5,
-        11.0
-      ],
-      "fix": "Use a longer insert or bolt, more bolts, or a through-bolt with a nut.",
-      "kind": "design",
-      "repair": [
-        {
-          "kind": "text",
-          "target": "",
-          "direction": "set",
-          "amount": null,
-          "unit": "",
-          "parts": [
-            "skirt_rear0",
-            "tub"
-          ],
-          "why": "Use a longer insert or bolt, more bolts, or a through-bolt with a nut."
-        }
-      ]
-    },
-    {
-      "id": "strength.bolt_pullout",
-      "group": "strength",
-      "severity": "warning",
-      "pass": false,
-      "title": "Bolt can pull out of the plastic",
-      "message": "`skirt_rear1` (M2x6) holds by 0.0 mm of thread in `tub` in nylon: 0 mm\u00b2 x 15 MPa = 0 N, against 73 N (design impact 146 N (100 g on 149 g) over 2 bolts) with 1.5x margin.",
-      "expected": ">= 110 N",
-      "actual": "0 N",
-      "parts": [
-        "skirt_rear1",
-        "tub"
-      ],
-      "at": [
-        -14.0,
-        -45.5,
-        11.0
-      ],
-      "fix": "Use a longer insert or bolt, more bolts, or a through-bolt with a nut.",
-      "kind": "design",
-      "repair": [
-        {
-          "kind": "text",
-          "target": "",
-          "direction": "set",
-          "amount": null,
-          "unit": "",
-          "parts": [
-            "skirt_rear1",
-            "tub"
-          ],
-          "why": "Use a longer insert or bolt, more bolts, or a through-bolt with a nut."
-        }
-      ]
+      "severity": "info",
+      "pass": true,
+      "title": "Bolts hold in the plastic",
+      "message": "18 threaded joints each hold their share of the static load of 145 N (100 g on 148 g) with 1.5x margin.",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
     },
     {
       "id": "printability.overhang",
@@ -4297,15 +3596,15 @@
       "severity": "warning",
       "pass": false,
       "title": "Needs support to print",
-      "message": "`tub`: best print orientation is build-up -z, which still leaves 694 mm\u00b2 of overhang steeper than 45\u00b0 or bridge longer than 15 mm.",
+      "message": "`tub`: best print orientation is build-up +z, which still leaves 435 mm\u00b2 of overhang steeper than 45\u00b0 or bridge longer than 15 mm.",
       "expected": "<= 60 mm\u00b2",
-      "actual": "694 mm\u00b2",
+      "actual": "435 mm\u00b2",
       "parts": [
         "tub"
       ],
       "at": [
-        28.55,
-        5.399999999999999,
+        8.197500000000002,
+        7.250000000000012,
         10.0
       ],
       "fix": "Chamfer overhangs to 45\u00b0, split the part, or accept support material.",
@@ -4320,7 +3619,7 @@
           "parts": [
             "tub"
           ],
-          "why": "unsupported overhang; chamfer 45 or reorient"
+          "why": "Chamfer overhangs to 45\u00b0, split the part, or accept support material."
         }
       ]
     },
@@ -4330,15 +3629,15 @@
       "severity": "warning",
       "pass": false,
       "title": "Bridge too long",
-      "message": "`tub` printed build-up -z has a 27.1 mm bridge (limit 15 mm); it sags.",
+      "message": "`tub` printed build-up +z has a 23.3 mm bridge (limit 15 mm); it sags.",
       "expected": "<= 15 mm",
-      "actual": "27.1 mm",
+      "actual": "23.3 mm",
       "parts": [
         "tub"
       ],
       "at": [
-        28.55,
-        5.399999999999999,
+        8.197500000000002,
+        7.250000000000012,
         10.0
       ],
       "fix": null,
@@ -4348,7 +3647,7 @@
           "kind": "param",
           "target": "bridge span",
           "direction": "decrease",
-          "amount": 12.1,
+          "amount": 8.3,
           "unit": "mm",
           "parts": [
             "tub"
@@ -4370,8 +3669,8 @@
         "tub"
       ],
       "at": [
-        -50.300000000000004,
-        -8.0,
+        -50.399999999999984,
+        -7.999999999999998,
         11.799999999999999
       ],
       "fix": "Print a pilot and drill it, or enlarge the hole.",
@@ -4381,12 +3680,12 @@
           "kind": "param",
           "target": "hole diameter",
           "direction": "increase",
-          "amount": 0.2,
+          "amount": null,
           "unit": "mm",
           "parts": [
             "tub"
           ],
-          "why": "hole below printable minimum"
+          "why": "Print a pilot and drill it, or enlarge the hole."
         }
       ]
     },
@@ -4784,31 +4083,16 @@
     {
       "id": "arch.motor_clamp",
       "group": "architecture",
-      "severity": "warning",
-      "pass": false,
-      "title": "Motor not captured",
-      "message": "`motor_fr`: structure on both sides along ['Y']; 0 screws in its face. Sides: +x face x=41.00: open (needs structure at x=41.80, within 0.8 mm); -x face x=8.00: open (needs structure at x=7.20, within 0.8 mm); +y face y=32.00: held by `tub`; -y face y=20.00: held by `tub`; +z face z=16.00: open (needs structure at z=16.80, within 0.8 mm); -z face z=6.00: open (needs structure at z=5.20, within 0.8 mm). Rule: structure on both sides along 2 axes, or 1 axis + 2 screws into it, or 2 screws. Cheapest: or 2 more screw(s) threading into the motor (catalogue mount holes) with >= 1 axis held.",
+      "severity": "info",
+      "pass": true,
+      "title": "Motor is captured",
+      "message": "`motor_fr`: structure on both sides along ['X', 'Y']; 0 screws in its face.",
       "expected": null,
       "actual": null,
-      "parts": [
-        "motor_fr"
-      ],
+      "parts": [],
       "at": null,
-      "fix": "Box the motor between walls on two axes, or screw its face.",
-      "kind": "design",
-      "repair": [
-        {
-          "kind": "text",
-          "target": "",
-          "direction": "set",
-          "amount": null,
-          "unit": "",
-          "parts": [
-            "motor_fr"
-          ],
-          "why": "Box the motor between walls on two axes, or screw its face."
-        }
-      ]
+      "fix": null,
+      "kind": "design"
     },
     {
       "id": "arch.motor_antirotation",
@@ -4841,31 +4125,16 @@
     {
       "id": "arch.motor_clamp",
       "group": "architecture",
-      "severity": "warning",
-      "pass": false,
-      "title": "Motor not captured",
-      "message": "`motor_fl`: structure on both sides along ['Y']; 0 screws in its face. Sides: +x face x=-8.00: open (needs structure at x=-7.20, within 0.8 mm); -x face x=-41.00: open (needs structure at x=-41.80, within 0.8 mm); +y face y=32.00: held by `tub`; -y face y=20.00: held by `tub`; +z face z=16.00: open (needs structure at z=16.80, within 0.8 mm); -z face z=6.00: open (needs structure at z=5.20, within 0.8 mm). Rule: structure on both sides along 2 axes, or 1 axis + 2 screws into it, or 2 screws. Cheapest: or 2 more screw(s) threading into the motor (catalogue mount holes) with >= 1 axis held.",
+      "severity": "info",
+      "pass": true,
+      "title": "Motor is captured",
+      "message": "`motor_fl`: structure on both sides along ['X', 'Y']; 0 screws in its face.",
       "expected": null,
       "actual": null,
-      "parts": [
-        "motor_fl"
-      ],
+      "parts": [],
       "at": null,
-      "fix": "Box the motor between walls on two axes, or screw its face.",
-      "kind": "design",
-      "repair": [
-        {
-          "kind": "text",
-          "target": "",
-          "direction": "set",
-          "amount": null,
-          "unit": "",
-          "parts": [
-            "motor_fl"
-          ],
-          "why": "Box the motor between walls on two axes, or screw its face."
-        }
-      ]
+      "fix": null,
+      "kind": "design"
     },
     {
       "id": "arch.motor_antirotation",
@@ -4898,31 +4167,16 @@
     {
       "id": "arch.motor_clamp",
       "group": "architecture",
-      "severity": "warning",
-      "pass": false,
-      "title": "Motor not captured",
-      "message": "`motor_rr`: structure on both sides along ['Y']; 0 screws in its face. Sides: +x face x=41.00: open (needs structure at x=41.80, within 0.8 mm); -x face x=8.00: open (needs structure at x=7.20, within 0.8 mm); +y face y=-20.00: held by `tub`; -y face y=-32.00: held by `tub`; +z face z=16.00: open (needs structure at z=16.80, within 0.8 mm); -z face z=6.00: open (needs structure at z=5.20, within 0.8 mm). Rule: structure on both sides along 2 axes, or 1 axis + 2 screws into it, or 2 screws. Cheapest: or 2 more screw(s) threading into the motor (catalogue mount holes) with >= 1 axis held.",
+      "severity": "info",
+      "pass": true,
+      "title": "Motor is captured",
+      "message": "`motor_rr`: structure on both sides along ['X', 'Y']; 0 screws in its face.",
       "expected": null,
       "actual": null,
-      "parts": [
-        "motor_rr"
-      ],
+      "parts": [],
       "at": null,
-      "fix": "Box the motor between walls on two axes, or screw its face.",
-      "kind": "design",
-      "repair": [
-        {
-          "kind": "text",
-          "target": "",
-          "direction": "set",
-          "amount": null,
-          "unit": "",
-          "parts": [
-            "motor_rr"
-          ],
-          "why": "Box the motor between walls on two axes, or screw its face."
-        }
-      ]
+      "fix": null,
+      "kind": "design"
     },
     {
       "id": "arch.motor_antirotation",
@@ -4955,31 +4209,16 @@
     {
       "id": "arch.motor_clamp",
       "group": "architecture",
-      "severity": "warning",
-      "pass": false,
-      "title": "Motor not captured",
-      "message": "`motor_rl`: structure on both sides along ['Y']; 0 screws in its face. Sides: +x face x=-8.00: open (needs structure at x=-7.20, within 0.8 mm); -x face x=-41.00: open (needs structure at x=-41.80, within 0.8 mm); +y face y=-20.00: held by `tub`; -y face y=-32.00: held by `tub`; +z face z=16.00: open (needs structure at z=16.80, within 0.8 mm); -z face z=6.00: open (needs structure at z=5.20, within 0.8 mm). Rule: structure on both sides along 2 axes, or 1 axis + 2 screws into it, or 2 screws. Cheapest: or 2 more screw(s) threading into the motor (catalogue mount holes) with >= 1 axis held.",
+      "severity": "info",
+      "pass": true,
+      "title": "Motor is captured",
+      "message": "`motor_rl`: structure on both sides along ['X', 'Y']; 0 screws in its face.",
       "expected": null,
       "actual": null,
-      "parts": [
-        "motor_rl"
-      ],
+      "parts": [],
       "at": null,
-      "fix": "Box the motor between walls on two axes, or screw its face.",
-      "kind": "design",
-      "repair": [
-        {
-          "kind": "text",
-          "target": "",
-          "direction": "set",
-          "amount": null,
-          "unit": "",
-          "parts": [
-            "motor_rl"
-          ],
-          "why": "Box the motor between walls on two axes, or screw its face."
-        }
-      ]
+      "fix": null,
+      "kind": "design"
     },
     {
       "id": "arch.motor_antirotation",
@@ -5141,7 +4380,7 @@
       "severity": "info",
       "pass": true,
       "title": "Top armour well supported",
-      "message": "`top_plate` (carbon_fibre, ~1.4 mm) has an unsupported span of 35 mm: 300 N in the middle deflects 0.6 mm.",
+      "message": "`top_plate` (carbon_fibre, ~1.4 mm) has an unsupported span of 39 mm: 300 N in the middle deflects 0.7 mm.",
       "expected": null,
       "actual": null,
       "parts": [],
@@ -5169,7 +4408,7 @@
       "severity": "info",
       "pass": true,
       "title": "Battery is boxed in",
-      "message": "`battery`: walls on both sides along ['X', 'Z'], 5/6 sides; strap/clamp: False.",
+      "message": "`battery`: walls on both sides along ['X', 'Y', 'Z'], 6/6 sides; strap/clamp: False.",
       "expected": null,
       "actual": null,
       "parts": [],
@@ -5309,7 +4548,7 @@
       "severity": "info",
       "pass": true,
       "title": "Centre of mass over the footprint",
-      "message": "Centre of mass (-0.8, 0.7) is inside the floor contact polygon by 30.0 mm.",
+      "message": "Centre of mass (-0.9, 0.9) is inside the floor contact polygon by 30.1 mm.",
       "expected": null,
       "actual": null,
       "parts": [],
@@ -5323,7 +4562,7 @@
       "severity": "info",
       "pass": true,
       "title": "Centre of mass low",
-      "message": "10.5 mm up, 30.0 mm from the nearest tipping edge.",
+      "message": "10.5 mm up, 30.1 mm from the nearest tipping edge.",
       "expected": null,
       "actual": null,
       "parts": [],
@@ -5379,7 +4618,7 @@
       "severity": "info",
       "pass": true,
       "title": "Drive ESC covers motor stall",
-      "message": "`esc` burst 4.0 A vs stall 1.0 A per channel.",
+      "message": "`esc` burst 4.0 A vs stall 2.5 A per channel.",
       "expected": null,
       "actual": null,
       "parts": [],
@@ -5432,27 +4671,16 @@
     {
       "id": "electrical.switch_rating",
       "group": "electrical",
-      "severity": "warning",
-      "pass": false,
-      "title": "Not checked: Switch rating",
-      "message": "Could not evaluate (switch `switch` has no current rating (add `ratings.current_a`)).",
+      "severity": "info",
+      "pass": true,
+      "title": "Switch rating",
+      "message": "Switch `switch` rated 40.0 A; continuous load 4.2 A.",
       "expected": null,
       "actual": null,
       "parts": [],
       "at": null,
-      "fix": "Add the rating to the catalog entry or a `ratings` table on the part.",
-      "kind": "design",
-      "repair": [
-        {
-          "kind": "text",
-          "target": "",
-          "direction": "set",
-          "amount": null,
-          "unit": "",
-          "parts": [],
-          "why": "Add the rating to the catalog entry or a `ratings` table on the part."
-        }
-      ]
+      "fix": null,
+      "kind": "design"
     },
     {
       "id": "electrical.receiver_supply",
@@ -5513,7 +4741,7 @@
       "severity": "info",
       "pass": true,
       "title": "Battery clear of the weapon",
-      "message": "No spinning weapon.",
+      "message": "Battery is 10.0 mm from the weapon's swept volume (need >= 3 mm plus a wall).",
       "expected": null,
       "actual": null,
       "parts": [],
@@ -5527,7 +4755,7 @@
       "severity": "info",
       "pass": true,
       "title": "Wall between battery and weapon",
-      "message": "No spinning weapon.",
+      "message": "A structural wall sits between the battery and the weapon.",
       "expected": null,
       "actual": null,
       "parts": [],
@@ -5569,7 +4797,7 @@
       "severity": "warning",
       "pass": false,
       "title": "Wire bend radius",
-      "message": "Tight bends: `w_bat_sw` 2.6 mm radius (min 3.2); `w_sw_esc` 2.9 mm radius (min 3.2); `w_esc_rx` 2.3 mm radius (min 2.6); `w_m1_fr` 1.7 mm radius (min 2.6); `w_m1_fl` 1.9 mm radius (min 2.6); `w_m2_rr` 2.1 mm radius (min 2.6); `w_m2_rl` 1.7 mm radius (min 2.6).",
+      "message": "Tight bends: `w_bat_sw` 2.6 mm radius (min 3.2); `w_sw_esc` 2.9 mm radius (min 3.2); `w_esc_rx` 2.3 mm radius (min 2.6); `w_m1_fr` 1.7 mm radius (min 2.6); `w_m1_fl` 1.8 mm radius (min 2.6); `w_m2_rr` 2.2 mm radius (min 2.6); `w_m2_rl` 1.7 mm radius (min 2.6).",
       "expected": null,
       "actual": null,
       "parts": [],
@@ -5659,6 +4887,20 @@
       "kind": "design"
     },
     {
+      "id": "electrical.servo_supply",
+      "group": "electrical",
+      "severity": "info",
+      "pass": true,
+      "title": "Servo has the supply it needs",
+      "message": "No servo.",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
       "id": "electrical.battery_c_rating",
       "group": "electrical",
       "severity": "info",
@@ -5678,7 +4920,7 @@
       "severity": "info",
       "pass": true,
       "title": "Runtime covers a match",
-      "message": "Estimated runtime 6.6 min at match duty (need >= 3 min).",
+      "message": "Estimated runtime 6.2 min at match duty (need >= 3 min).",
       "expected": null,
       "actual": null,
       "parts": [],
@@ -5851,9 +5093,9 @@
       "severity": "warning",
       "pass": false,
       "title": "Front-right corner closed",
-      "message": "Highest edge gap at the FR corner is 9.93 mm (limit 5 mm).",
+      "message": "Highest edge gap at the FR corner is 8.73 mm (limit 5 mm).",
       "expected": "<= 5 mm",
-      "actual": "9.93 mm",
+      "actual": "8.73 mm",
       "parts": [],
       "at": null,
       "fix": "Wrap the skirt round the corner or chamfer it down to the floor.",
@@ -6018,9 +5260,9 @@
       "severity": "warning",
       "pass": false,
       "title": "No fork-sized gap in the front edge",
-      "message": "Widest stretch of the front edge with no skirt within 1.5 mm of the floor is 11.01 mm (limit 8 mm).",
+      "message": "Widest stretch of the front edge with no skirt within 1.5 mm of the floor is 11.00 mm (limit 8 mm).",
       "expected": "<= 8 mm",
-      "actual": "11.01 mm",
+      "actual": "11.00 mm",
       "parts": [],
       "at": null,
       "fix": "Close gaps in the front skirt wider than 8 mm (opponent forks slip in).",
@@ -6879,9 +6121,9 @@
       "severity": "warning",
       "pass": false,
       "title": "Front armour sloped",
-      "message": "Vertical share of the front-facing outer surface is 57% (limit 50%).",
+      "message": "Vertical share of the front-facing outer surface is 59% (limit 50%).",
       "expected": "<= 50%",
-      "actual": "57%",
+      "actual": "59%",
       "parts": [],
       "at": null,
       "fix": "Slope the front faces (<= 50% vertical).",
@@ -7002,7 +6244,7 @@
       "severity": "info",
       "pass": true,
       "title": "Battery away from the front",
-      "message": "Battery behind the front outline is 60.55 mm (needs 10 mm).",
+      "message": "Battery behind the front outline is 58.57 mm (needs 10 mm).",
       "expected": null,
       "actual": null,
       "parts": [],
@@ -7029,8 +6271,8 @@
       "group": "physics",
       "severity": "info",
       "pass": true,
-      "title": "Runtime ok",
-      "message": "~370 s.",
+      "title": "Runtime judged by power.runtime",
+      "message": "duty-cycle model ~370 s (power.runtime); flat estimate ~370 s at ~1.4 A (35% of peak), not used for the verdict.",
       "expected": null,
       "actual": null,
       "parts": [],
@@ -7425,7 +6667,7 @@
       "severity": "warning",
       "pass": false,
       "title": "Screw taps into a thin wall",
-      "message": "Only 33% of a 6.0 mm boss around `bolt_t0` is material in `tub`; the wall will split.",
+      "message": "Only 50% of a 6.0 mm boss around `bolt_t0` is material in `tub`; the wall will split.",
       "expected": null,
       "actual": null,
       "parts": [
@@ -7518,7 +6760,7 @@
       "severity": "warning",
       "pass": false,
       "title": "Screw taps into a thin wall",
-      "message": "Only 33% of a 6.0 mm boss around `bolt_b0` is material in `tub`; the wall will split.",
+      "message": "Only 50% of a 6.0 mm boss around `bolt_b0` is material in `tub`; the wall will split.",
       "expected": null,
       "actual": null,
       "parts": [
@@ -7611,7 +6853,7 @@
       "severity": "warning",
       "pass": false,
       "title": "Screw taps into a thin wall",
-      "message": "Only 33% of a 6.0 mm boss around `bolt_t1` is material in `tub`; the wall will split.",
+      "message": "Only 50% of a 6.0 mm boss around `bolt_t1` is material in `tub`; the wall will split.",
       "expected": null,
       "actual": null,
       "parts": [
@@ -7704,7 +6946,7 @@
       "severity": "warning",
       "pass": false,
       "title": "Screw taps into a thin wall",
-      "message": "Only 33% of a 6.0 mm boss around `bolt_b1` is material in `tub`; the wall will split.",
+      "message": "Only 50% of a 6.0 mm boss around `bolt_b1` is material in `tub`; the wall will split.",
       "expected": null,
       "actual": null,
       "parts": [
@@ -7797,7 +7039,7 @@
       "severity": "warning",
       "pass": false,
       "title": "Screw taps into a thin wall",
-      "message": "Only 33% of a 6.0 mm boss around `bolt_t2` is material in `tub`; the wall will split.",
+      "message": "Only 50% of a 6.0 mm boss around `bolt_t2` is material in `tub`; the wall will split.",
       "expected": null,
       "actual": null,
       "parts": [
@@ -7890,7 +7132,7 @@
       "severity": "warning",
       "pass": false,
       "title": "Screw taps into a thin wall",
-      "message": "Only 33% of a 6.0 mm boss around `bolt_b2` is material in `tub`; the wall will split.",
+      "message": "Only 50% of a 6.0 mm boss around `bolt_b2` is material in `tub`; the wall will split.",
       "expected": null,
       "actual": null,
       "parts": [
@@ -7983,7 +7225,7 @@
       "severity": "warning",
       "pass": false,
       "title": "Screw taps into a thin wall",
-      "message": "Only 33% of a 6.0 mm boss around `bolt_t3` is material in `tub`; the wall will split.",
+      "message": "Only 50% of a 6.0 mm boss around `bolt_t3` is material in `tub`; the wall will split.",
       "expected": null,
       "actual": null,
       "parts": [
@@ -8076,7 +7318,7 @@
       "severity": "warning",
       "pass": false,
       "title": "Screw taps into a thin wall",
-      "message": "Only 33% of a 6.0 mm boss around `bolt_b3` is material in `tub`; the wall will split.",
+      "message": "Only 50% of a 6.0 mm boss around `bolt_b3` is material in `tub`; the wall will split.",
       "expected": null,
       "actual": null,
       "parts": [
@@ -8169,7 +7411,7 @@
       "severity": "warning",
       "pass": false,
       "title": "Screw taps into a thin wall",
-      "message": "Only 25% of a 6.0 mm boss around `bolt_t4` is material in `tub`; the wall will split.",
+      "message": "Only 42% of a 6.0 mm boss around `bolt_t4` is material in `tub`; the wall will split.",
       "expected": null,
       "actual": null,
       "parts": [
@@ -8262,7 +7504,7 @@
       "severity": "warning",
       "pass": false,
       "title": "Screw taps into a thin wall",
-      "message": "Only 25% of a 6.0 mm boss around `bolt_b4` is material in `tub`; the wall will split.",
+      "message": "Only 42% of a 6.0 mm boss around `bolt_b4` is material in `tub`; the wall will split.",
       "expected": null,
       "actual": null,
       "parts": [
@@ -8355,7 +7597,7 @@
       "severity": "warning",
       "pass": false,
       "title": "Screw taps into a thin wall",
-      "message": "Only 25% of a 6.0 mm boss around `bolt_t5` is material in `tub`; the wall will split.",
+      "message": "Only 42% of a 6.0 mm boss around `bolt_t5` is material in `tub`; the wall will split.",
       "expected": null,
       "actual": null,
       "parts": [
@@ -8448,7 +7690,7 @@
       "severity": "warning",
       "pass": false,
       "title": "Screw taps into a thin wall",
-      "message": "Only 25% of a 6.0 mm boss around `bolt_b5` is material in `tub`; the wall will split.",
+      "message": "Only 42% of a 6.0 mm boss around `bolt_b5` is material in `tub`; the wall will split.",
       "expected": null,
       "actual": null,
       "parts": [
@@ -8870,46 +8112,15 @@
       ]
     },
     {
-      "id": "material.thick_wall",
-      "group": "material",
-      "severity": "warning",
-      "pass": false,
-      "title": "Wall much thicker than design wall",
-      "message": "`tub`: away from fasteners the walls reach 7.5 mm (p99) against a 2.0 mm design wall.",
-      "expected": "<= 6.0 mm",
-      "actual": "7.5 mm",
-      "parts": [
-        "tub"
-      ],
-      "at": null,
-      "fix": "Thin non-load walls to the design wall; thicken only along load paths.",
-      "kind": "design",
-      "repair": [
-        {
-          "kind": "text",
-          "target": "",
-          "direction": "set",
-          "amount": null,
-          "unit": "",
-          "parts": [
-            "tub"
-          ],
-          "why": "Thin non-load walls to the design wall; thicken only along load paths."
-        }
-      ]
-    },
-    {
-      "id": "material.saving",
+      "id": "material.ok",
       "group": "material",
       "severity": "info",
       "pass": true,
-      "title": "Mass that could be pocketed",
-      "message": "`tub`: about 1.36 g saveable by shelling to 2.0 mm walls outside the bosses (25% kept as ribs).",
+      "title": "Material follows the loads",
+      "message": "1 of 1 printed part(s) carry no chunky boss, solid core or load-free bulk.",
       "expected": null,
       "actual": null,
-      "parts": [
-        "tub"
-      ],
+      "parts": [],
       "at": null,
       "fix": null,
       "kind": "design"
@@ -9070,43 +8281,6 @@
       "kind": "design"
     },
     {
-      "id": "fit.tight",
-      "group": "fit",
-      "severity": "warning",
-      "pass": false,
-      "title": "Pocket too tight for the process",
-      "message": "`motor_fr` has only 0.00 mm total clearance along y: 0.00 mm to `tub`, 0.00 mm to `tub`; the printed fit band needs at least 0.1 mm per side.",
-      "expected": null,
-      "actual": null,
-      "parts": [
-        "motor_fr",
-        "tub",
-        "tub"
-      ],
-      "at": [
-        24.5,
-        26.0,
-        11.0
-      ],
-      "fix": "Open the pocket so print tolerance cannot make it an interference fit.",
-      "kind": "design",
-      "repair": [
-        {
-          "kind": "text",
-          "target": "",
-          "direction": "set",
-          "amount": null,
-          "unit": "",
-          "parts": [
-            "motor_fr",
-            "tub",
-            "tub"
-          ],
-          "why": "Open the pocket so print tolerance cannot make it an interference fit."
-        }
-      ]
-    },
-    {
       "id": "fit.loose",
       "group": "fit",
       "severity": "warning",
@@ -9140,43 +8314,6 @@
             "top_plate"
           ],
           "why": "Close the pocket to the band, add a crush rib, or declare `retained` foam/tape with `fit: none`."
-        }
-      ]
-    },
-    {
-      "id": "fit.tight",
-      "group": "fit",
-      "severity": "warning",
-      "pass": false,
-      "title": "Pocket too tight for the process",
-      "message": "`motor_fl` has only 0.00 mm total clearance along y: 0.00 mm to `tub`, 0.00 mm to `tub`; the printed fit band needs at least 0.1 mm per side.",
-      "expected": null,
-      "actual": null,
-      "parts": [
-        "motor_fl",
-        "tub",
-        "tub"
-      ],
-      "at": [
-        -24.5,
-        26.0,
-        11.0
-      ],
-      "fix": "Open the pocket so print tolerance cannot make it an interference fit.",
-      "kind": "design",
-      "repair": [
-        {
-          "kind": "text",
-          "target": "",
-          "direction": "set",
-          "amount": null,
-          "unit": "",
-          "parts": [
-            "motor_fl",
-            "tub",
-            "tub"
-          ],
-          "why": "Open the pocket so print tolerance cannot make it an interference fit."
         }
       ]
     },
@@ -9218,43 +8355,6 @@
       ]
     },
     {
-      "id": "fit.tight",
-      "group": "fit",
-      "severity": "warning",
-      "pass": false,
-      "title": "Pocket too tight for the process",
-      "message": "`motor_rr` has only 0.00 mm total clearance along y: 0.00 mm to `tub`, 0.00 mm to `tub`; the printed fit band needs at least 0.1 mm per side.",
-      "expected": null,
-      "actual": null,
-      "parts": [
-        "motor_rr",
-        "tub",
-        "tub"
-      ],
-      "at": [
-        24.5,
-        -26.0,
-        11.0
-      ],
-      "fix": "Open the pocket so print tolerance cannot make it an interference fit.",
-      "kind": "design",
-      "repair": [
-        {
-          "kind": "text",
-          "target": "",
-          "direction": "set",
-          "amount": null,
-          "unit": "",
-          "parts": [
-            "motor_rr",
-            "tub",
-            "tub"
-          ],
-          "why": "Open the pocket so print tolerance cannot make it an interference fit."
-        }
-      ]
-    },
-    {
       "id": "fit.loose",
       "group": "fit",
       "severity": "warning",
@@ -9288,43 +8388,6 @@
             "top_plate"
           ],
           "why": "Close the pocket to the band, add a crush rib, or declare `retained` foam/tape with `fit: none`."
-        }
-      ]
-    },
-    {
-      "id": "fit.tight",
-      "group": "fit",
-      "severity": "warning",
-      "pass": false,
-      "title": "Pocket too tight for the process",
-      "message": "`motor_rl` has only 0.00 mm total clearance along y: 0.00 mm to `tub`, 0.00 mm to `tub`; the printed fit band needs at least 0.1 mm per side.",
-      "expected": null,
-      "actual": null,
-      "parts": [
-        "motor_rl",
-        "tub",
-        "tub"
-      ],
-      "at": [
-        -24.5,
-        -26.0,
-        11.0
-      ],
-      "fix": "Open the pocket so print tolerance cannot make it an interference fit.",
-      "kind": "design",
-      "repair": [
-        {
-          "kind": "text",
-          "target": "",
-          "direction": "set",
-          "amount": null,
-          "unit": "",
-          "parts": [
-            "motor_rl",
-            "tub",
-            "tub"
-          ],
-          "why": "Open the pocket so print tolerance cannot make it an interference fit."
         }
       ]
     },
@@ -9371,6 +8434,43 @@
       "severity": "warning",
       "pass": false,
       "title": "Component rattles in its pocket",
+      "message": "`battery` has 1.55 mm total play along y: 0.78 mm to `tub`, 0.78 mm to `tub`; the printed fit band is 0.1-0.5 mm per side.",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "battery",
+        "tub",
+        "tub"
+      ],
+      "at": [
+        -3.700000000000001,
+        0.0,
+        8.45
+      ],
+      "fix": "Close the pocket to the band, add a crush rib, or declare `retained` foam/tape with `fit: none`.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [
+            "battery",
+            "tub",
+            "tub"
+          ],
+          "why": "Close the pocket to the band, add a crush rib, or declare `retained` foam/tape with `fit: none`."
+        }
+      ]
+    },
+    {
+      "id": "fit.loose",
+      "group": "fit",
+      "severity": "warning",
+      "pass": false,
+      "title": "Component rattles in its pocket",
       "message": "`esc` has 2.10 mm total play along z: 0.00 mm to `tub`, 2.10 mm to `top_plate`; the printed fit band is 0.1-0.5 mm per side.",
       "expected": null,
       "actual": null,
@@ -9397,43 +8497,6 @@
             "esc",
             "tub",
             "top_plate"
-          ],
-          "why": "Close the pocket to the band, add a crush rib, or declare `retained` foam/tape with `fit: none`."
-        }
-      ]
-    },
-    {
-      "id": "fit.loose",
-      "group": "fit",
-      "severity": "warning",
-      "pass": false,
-      "title": "Component rattles in its pocket",
-      "message": "`rx` has 4.95 mm total play along y: 2.45 mm to `tub`, 2.50 mm to `tub`; the printed fit band is 0.1-0.5 mm per side.",
-      "expected": null,
-      "actual": null,
-      "parts": [
-        "rx",
-        "tub",
-        "tub"
-      ],
-      "at": [
-        3.5999999999999996,
-        4.5,
-        5.1
-      ],
-      "fix": "Close the pocket to the band, add a crush rib, or declare `retained` foam/tape with `fit: none`.",
-      "kind": "design",
-      "repair": [
-        {
-          "kind": "text",
-          "target": "",
-          "direction": "set",
-          "amount": null,
-          "unit": "",
-          "parts": [
-            "rx",
-            "tub",
-            "tub"
           ],
           "why": "Close the pocket to the band, add a crush rib, or declare `retained` foam/tape with `fit: none`."
         }
@@ -9492,7 +8555,7 @@
       ],
       "at": [
         17.825000000000003,
-        -12.5,
+        -12.2,
         6.475
       ],
       "fix": "Close the pocket to the band, add a crush rib, or declare `retained` foam/tape with `fit: none`.",
@@ -9671,7 +8734,7 @@
       "severity": "warning",
       "pass": false,
       "title": "Bite-edge exposure to vertical spinner",
-      "message": "Weak point: Tallest exposed bite step is 20.0 mm at `tub` (attack bearing 0 deg, elevation 30 deg); a 6 mm tooth bite catches steps >= 3.0 mm. WHY: A tooth needs a horizontal-ish edge or step to catch; any step >= tooth bite depth lets it transfer full energy instead of glancing. FIX: Remove vertical steps, chamfer edges >= bite depth, slope front faces back >= 35 deg, hide screw heads below surface. (extends R101,R102)",
+      "message": "Weak point: Tallest exposed bite step is 20.0 mm at `tub` (attack bearing 60 deg, elevation 0 deg); a 6 mm tooth bite catches steps >= 3.0 mm. WHY: A tooth needs a horizontal-ish edge or step to catch; any step >= tooth bite depth lets it transfer full energy instead of glancing. FIX: Remove vertical steps, chamfer edges >= bite depth, slope front faces back >= 35 deg, hide screw heads below surface. (extends R101,R102)",
       "expected": "< 3.0 mm",
       "actual": "20.0 mm",
       "parts": [],
@@ -9696,9 +8759,9 @@
       "severity": "info",
       "pass": false,
       "title": "Launch arm: CG height vs contact point",
-      "message": "Weak point: Predicted launch apex 115 mm (contact 4.1 mm vs CG 10.5 mm above the floor, mass 149 g). WHY: Hit below CG flips/launches robot; impulse J = sqrt(2*m_opp_weapon_I*E)/r. Rotational launch more likely when contact far below CG. FIX: Lower CG, use full-floor lip so contact is low and glancing. (extends R062,R064)",
+      "message": "Weak point: Predicted launch apex 117 mm (contact 4.1 mm vs CG 10.5 mm above the floor, mass 148 g). WHY: Hit below CG flips/launches robot; impulse J = sqrt(2*m_opp_weapon_I*E)/r. Rotational launch more likely when contact far below CG. FIX: Lower CG, use full-floor lip so contact is low and glancing. (extends R062,R064)",
       "expected": "<= 100 mm",
-      "actual": "115 mm",
+      "actual": "117 mm",
       "parts": [],
       "at": null,
       "fix": "Lower CG, use full-floor lip so contact is low and glancing.",
@@ -9746,9 +8809,9 @@
       "severity": "warning",
       "pass": false,
       "title": "Side armour bite by horizontal spinner",
-      "message": "Weak point: 97% of the perimeter shows a vertical wall to a horizontal blade at 2-15 mm. WHY: Undercutters hit 0-15 mm high at the side; vertical side walls give full bite. FIX: Add angled side skirts or wedgelets, flexible acetate skirts. (extends R003,R004,R102)",
+      "message": "Weak point: 92% of the perimeter shows a vertical wall to a horizontal blade at 2-15 mm. WHY: Undercutters hit 0-15 mm high at the side; vertical side walls give full bite. FIX: Add angled side skirts or wedgelets, flexible acetate skirts. (extends R003,R004,R102)",
       "expected": "< 30%",
-      "actual": "97%",
+      "actual": "92%",
       "parts": [],
       "at": null,
       "fix": "Add angled side skirts or wedgelets, flexible acetate skirts.",
@@ -9771,9 +8834,9 @@
       "severity": "warning",
       "pass": false,
       "title": "Wheel exposure to horizontal blade",
-      "message": "Weak point: A wheel is hit first at wheel-centre height from 59 bearings (e.g. 5, 10, 15, 20, 25, 30 deg; 90 = front). WHY: A wheel touched by an undercutter is torn off or stalls the drive. FIX: Recess wheels inside body walls; add guard plates outboard. (extends R111,R113)",
+      "message": "Weak point: A wheel is hit first at wheel-centre height from 20 bearings (e.g. 25, 30, 35, 40, 50, 65 deg; 90 = front). WHY: A wheel touched by an undercutter is torn off or stalls the drive. FIX: Recess wheels inside body walls; add guard plates outboard. (extends R111,R113)",
       "expected": "0 bearings",
-      "actual": "59 bearings",
+      "actual": "20 bearings",
       "parts": [],
       "at": null,
       "fix": "Recess wheels inside body walls; add guard plates outboard.",
@@ -9810,7 +8873,7 @@
       "severity": "info",
       "pass": true,
       "title": "Being launched sideways (recoil spin-out)",
-      "message": "Predicted spin after a 25 J side hit: 36.6 rev/s (wider track and low CG reduce it).",
+      "message": "Predicted spin after a 25 J side hit: 36.9 rev/s (wider track and low CG reduce it).",
       "expected": null,
       "actual": null,
       "parts": [],
@@ -9863,9 +8926,9 @@
       "severity": "warning",
       "pass": false,
       "title": "Critical part directly under thin top",
-      "message": "Weak point: `battery` 5.9 mm under `top_plate` (2.76 J); `battery` 5.9 mm under `top_plate` (3.01 J); `battery` 5.9 mm under `top_plate` (3.08 J); `battery` 5.9 mm under `top_plate` (3.22 J). WHY: Damage path from top: what is within 10 mm below a thin region. FIX: Move electronics under ribs or add standoff.",
+      "message": "Weak point: `battery` 5.9 mm under `top_plate` (3.22 J); `battery` 5.9 mm under `top_plate` (3.35 J); `battery` 5.9 mm under `top_plate` (3.38 J); `battery` 5.9 mm under `top_plate` (3.54 J). WHY: Damage path from top: what is within 10 mm below a thin region. FIX: Move electronics under ribs or add standoff.",
       "expected": "none",
-      "actual": "`battery` 5.9 mm under `top_plate` (2.76 J); `battery` 5.9 mm under `top_plate` (3.01 J); `battery` 5.9 mm under `top_plate` (3.08 J); `battery` 5.9 mm under `top_plate` (3.22 J)",
+      "actual": "`battery` 5.9 mm under `top_plate` (3.22 J); `battery` 5.9 mm under `top_plate` (3.35 J); `battery` 5.9 mm under `top_plate` (3.38 J); `battery` 5.9 mm under `top_plate` (3.54 J)",
       "parts": [],
       "at": null,
       "fix": "Move electronics under ribs or add standoff.",
@@ -9888,9 +8951,9 @@
       "severity": "warning",
       "pass": false,
       "title": "Hammer-saw / top saw abrasion of wires",
-      "message": "Weak point: Wire `w_m1_fr` passes 0.3 mm under the top surface. WHY: Saw dwells on top; any wire within top 3 mm cut. FIX: Route wires along floor, sleeve. (extends wiring.route)",
+      "message": "Weak point: Wire `w_bat_sw` passes 0.2 mm under the top surface. WHY: Saw dwells on top; any wire within top 3 mm cut. FIX: Route wires along floor, sleeve. (extends wiring.route)",
       "expected": "> 4 mm",
-      "actual": "0.3 mm",
+      "actual": "0.2 mm",
       "parts": [],
       "at": null,
       "fix": "Route wires along floor, sleeve.",
@@ -10027,7 +9090,7 @@
       "severity": "info",
       "pass": true,
       "title": "Wedge-on-wedge stalemate push",
-      "message": "Push 1.61 N = 1.08 N per 100 g.",
+      "message": "Push 1.59 N = 1.08 N per 100 g.",
       "expected": null,
       "actual": null,
       "parts": [],
@@ -10122,7 +9185,7 @@
       "severity": "info",
       "pass": true,
       "title": "Landing on wheels/shaft",
-      "message": "`wheel_fr` shaft (d 3.0 mm, overhang 0.0 mm) SF 127.08 at a 20 g landing.",
+      "message": "`wheel_fr` shaft (d 3.0 mm, overhang 0.0 mm) SF 128.11 at a 20 g landing.",
       "expected": null,
       "actual": null,
       "parts": [],
@@ -10136,9 +9199,9 @@
       "severity": "warning",
       "pass": false,
       "title": "Component ejection on landing",
-      "message": "Weak point: `esc` free toward +x/-x/+y/-y/+z; `switch` free toward +x/+z. WHY: Loose battery/receiver moves and rips connectors. FIX: Add pockets, foam, zip-ties. (extends internal.no_contact)",
+      "message": "Weak point: `esc` free toward +x/-x/+y/-y/+z; `switch` free toward +x/-x/+z. WHY: Loose battery/receiver moves and rips connectors. FIX: Add pockets, foam, zip-ties. (extends internal.no_contact)",
       "expected": "held in 6 directions",
-      "actual": "`esc` free toward +x/-x/+y/-y/+z; `switch` free toward +x/+z",
+      "actual": "`esc` free toward +x/-x/+y/-y/+z; `switch` free toward +x/-x/+z",
       "parts": [],
       "at": null,
       "fix": "Add pockets, foam, zip-ties.",
@@ -10231,7 +9294,7 @@
       "severity": "info",
       "pass": true,
       "title": "Layer-direction weakness at hit points",
-      "message": "`tub` front/side wall SF 2.63 (layer knockdown 0.4).",
+      "message": "`tub` front/side wall SF 2.65 (layer knockdown 0.4).",
       "expected": null,
       "actual": null,
       "parts": [],
@@ -10270,9 +9333,9 @@
       "severity": "info",
       "pass": false,
       "title": "Stress concentration at sharp internal corners",
-      "message": "Weak point: Sharp concave edges (dihedral < 120 deg, unfilleted): `tub` 1654 mm. WHY: Sharp internal corners crack. FIX: Fillet.",
+      "message": "Weak point: Sharp concave edges (dihedral < 120 deg, unfilleted): `tub` 1435 mm. WHY: Sharp internal corners crack. FIX: Fillet.",
       "expected": "fillets >= 1 mm",
-      "actual": "`tub` 1654 mm",
+      "actual": "`tub` 1435 mm",
       "parts": [],
       "at": null,
       "fix": "Fillet.",
@@ -10295,9 +9358,9 @@
       "severity": "warning",
       "pass": false,
       "title": "Bolt boss pull-out under hit",
-      "message": "Weak point: Fastener `bolt_b0` pull-out SF 0.00 at dynamic factor 3. WHY: Bosses in PLA tear out. FIX: Heat-set inserts, through-bolts. (extends strength.bolt_pullout)",
+      "message": "Weak point: Fastener `skirt_l0` pull-out SF 1.41 at dynamic factor 3. WHY: Bosses in PLA tear out. FIX: Heat-set inserts, through-bolts. (extends strength.bolt_pullout)",
       "expected": ">= 1.5",
-      "actual": "0.00",
+      "actual": "1.41",
       "parts": [],
       "at": null,
       "fix": "Heat-set inserts, through-bolts.",
@@ -10342,16 +9405,27 @@
     {
       "id": "threat.CF-ST06",
       "group": "threat",
-      "severity": "info",
-      "pass": true,
+      "severity": "warning",
+      "pass": false,
       "title": "Global frame torsion / split",
-      "message": "`tub` weakest side-side section at -28.9 mm: SF 1.18.",
-      "expected": null,
-      "actual": null,
+      "message": "Weak point: `tub` weakest side-side section at 27.1 mm: SF 0.43. WHY: Hits split the chassis at narrow cross-sections. FIX: Add ribs at narrow sections.",
+      "expected": ">= 1",
+      "actual": "0.43",
       "parts": [],
       "at": null,
-      "fix": null,
-      "kind": "design"
+      "fix": "Add ribs at narrow sections.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [],
+          "why": "Add ribs at narrow sections."
+        }
+      ]
     },
     {
       "id": "threat.CF-GD01",
@@ -10373,9 +9447,9 @@
       "severity": "warning",
       "pass": false,
       "title": "Single-point-of-failure wire",
-      "message": "Weak point: Main lead `w_sw_esc` passes 0.3 mm from the outer skin. WHY: One wire supplying everything near the skin. FIX: Route main leads centrally. (extends wiring.route)",
+      "message": "Weak point: Main lead `w_bat_sw` passes 0.2 mm from the outer skin. WHY: One wire supplying everything near the skin. FIX: Route main leads centrally. (extends wiring.route)",
       "expected": "> 8 mm",
-      "actual": "0.3 mm",
+      "actual": "0.2 mm",
       "parts": [],
       "at": null,
       "fix": "Route main leads centrally.",
@@ -10423,7 +9497,7 @@
       "severity": "info",
       "pass": true,
       "title": "Receiver/antenna exposure",
-      "message": "Receiver `rx` is 12.1 mm inside the skin.",
+      "message": "Receiver `rx` is 11.9 mm inside the skin.",
       "expected": null,
       "actual": null,
       "parts": [],
@@ -10735,40 +9809,12 @@
       ]
     },
     {
-      "id": "wire.render_wires",
-      "group": "wire_review",
-      "severity": "info",
-      "pass": true,
-      "title": "Every robot render shows the wiring",
-      "message": "4 robot render(s) draw all 7 wires.",
-      "expected": null,
-      "actual": null,
-      "parts": [],
-      "at": null,
-      "fix": null,
-      "kind": "design"
-    },
-    {
       "id": "wire.rotor_clearance",
       "group": "wire_review",
       "severity": "info",
       "pass": true,
       "title": "Wires clear every rotor",
-      "message": "7 wires keep >= 2 mm from 5 rotor(s) (closest 4.9 mm).",
-      "expected": null,
-      "actual": null,
-      "parts": [],
-      "at": null,
-      "fix": null,
-      "kind": "design"
-    },
-    {
-      "id": "wire.render_count",
-      "group": "wire_review",
-      "severity": "info",
-      "pass": true,
-      "title": "Render wire count matches",
-      "message": "4 render record(s) list all 7 spec wires.",
+      "message": "7 wires keep >= 2 mm from 5 rotor(s) (closest 4.0 mm).",
       "expected": null,
       "actual": null,
       "parts": [],
@@ -10810,16 +9856,16 @@
       "severity": "warning",
       "pass": false,
       "title": "Declared print orientation needs support",
-      "message": "`tub` printed build-up +z (as declared) leaves 708 mm\u00b2 of overhang steeper than 45\u00b0 and a 54.4 mm bridge; build-up -z would leave 694 mm\u00b2.",
+      "message": "`tub` printed build-up +z (as declared) leaves 435 mm\u00b2 of overhang steeper than 45\u00b0 and a 23.3 mm bridge.",
       "expected": "<= 60 mm\u00b2",
-      "actual": "708 mm\u00b2",
+      "actual": "435 mm\u00b2",
       "parts": [
         "tub"
       ],
       "at": [
-        20.350000000000012,
-        -5.232500000000002,
-        5.699999999999999
+        8.197500000000002,
+        7.250000000000012,
+        10.0
       ],
       "fix": "Chamfer the overhangs for the declared orientation, or change `print_orientation`.",
       "kind": "design",
@@ -10968,7 +10014,7 @@
       "severity": "warning",
       "pass": false,
       "title": "Blends run the whole edge",
-      "message": "`tub`: stops at [-34.2, -11.52, 19.0]: sharp for 22 sample(s) inside an R0.75 run; stops at [-34.2, -4.47, 3.0]: sharp for 11 sample(s) inside an R0.75 run; stops at [28.21, 20.0, 5.7]: sharp for 1 sample(s) inside an R0.50 run; stops at [7.9, 10.33, 10.9]: sharp for 4 sample(s) inside an R0.45 run; stops at [7.9, -10.23, 10.0]: sharp for 4 sample(s) inside an R0.45 run; stops at [8.0, 34.2, 18.27]: sharp for 7 sample(s) inside an R2.21 run; stops at [-8.0, -34.2, 18.27]: sharp for 7 sample(s) inside an R2.21 run; radius at [23.8, 50.87, 7.53]: R4.10..R4.34 on one run; stops at [19.0, 51.5, 11.0]: sharp for 1 sample(s) inside an R0.87 run; stops at [18.32, -5.85, 10.0]: sharp for 1 sample(s) inside an R0.45 run ... (12)",
+      "message": "`tub`: stops at [28.5, -33.1, 3.0]: sharp for 3 sample(s) inside an R0.50 run; stops at [-27.02, -33.1, 3.0]: sharp for 2 sample(s) inside an R0.50 run; stops at [28.4, 18.9, 3.0]: sharp for 2 sample(s) inside an R0.50 run; stops at [-28.5, 33.1, 3.0]: sharp for 3 sample(s) inside an R0.50 run; stops at [27.02, 33.1, 3.0]: sharp for 3 sample(s) inside an R0.50 run; stops at [-6.4, 32.78, 3.0]: sharp for 1 sample(s) inside an R0.70 run; stops at [-6.4, -32.78, 3.0]: sharp for 1 sample(s) inside an R0.70 run; stops at [6.4, -32.78, 3.0]: sharp for 1 sample(s) inside an R0.70 run; stops at [6.4, 32.78, 3.0]: sharp for 1 sample(s) inside an R0.70 run; stops at [-29.24, -19.9, 16.3]: sharp for 1 sample(s) inside an R0.50 run ... (19)",
       "expected": null,
       "actual": null,
       "parts": [
@@ -10997,7 +10043,7 @@
       "severity": "warning",
       "pass": false,
       "title": "Blend radii from a small palette",
-      "message": "`tub`: R2.1 on 5 sample(s) (e.g. [-5.7, -36.5, 19.05]) next to the part's common R2.24 (389)",
+      "message": "`tub`: R0.6 on 202 sample(s) (e.g. [-7.8, -33.1, 4.48]) next to the part's common R1.0 (1711)",
       "expected": null,
       "actual": null,
       "parts": [
@@ -11026,7 +10072,7 @@
       "severity": "warning",
       "pass": false,
       "title": "Chamfers turn their corners",
-      "message": "`tub`: square corner at [22.0, 44.43, 7.5] beside a chamfer ending at [21.4, 45.17, 7.5]; square corner at [19.0, 45.88, 7.5] beside a chamfer ending at [20.2, 45.17, 7.5]",
+      "message": "`tub`: square corner at [47.95, 38.45, 19.0] beside a chamfer ending at [47.83, 39.02, 18.27]; square corner at [-47.95, 38.45, 19.0] beside a chamfer ending at [-47.83, 39.02, 18.27]; square corner at [22.0, 44.43, 7.5] beside a chamfer ending at [20.8, 45.17, 7.5]; square corner at [22.0, 44.43, 14.5] beside a chamfer ending at [20.8, 45.17, 14.5]; square corner at [19.0, 45.88, 7.5] beside a chamfer ending at [20.2, 45.17, 7.5]; square corner at [19.0, 50.12, 7.5] beside a chamfer ending at [19.6, 50.83, 7.5]; square corner at [22.0, 51.16, 7.5] beside a chamfer ending at [21.4, 50.83, 7.5]; square corner at [19.0, 45.88, 14.5] beside a chamfer ending at [20.2, 45.17, 14.5]; square corner at [19.0, 50.12, 14.5] beside a chamfer ending at [19.6, 50.83, 14.5]; square corner at [22.0, 51.16, 14.5] beside a chamfer ending at [20.8, 50.83, 14.5]",
       "expected": null,
       "actual": null,
       "parts": [
@@ -11055,7 +10101,7 @@
       "severity": "warning",
       "pass": false,
       "title": "Symmetric part is symmetric",
-      "message": "`top_plate`: 17.94 mm2 up to 0.597 mm off its mirror at [7.89, -36.5, 19.52] (Z = 19.75 plane, part 99% symmetric); 16.31 mm2 up to 0.599 mm off its mirror at [-45.29, -0.06, 19.51] (Z = 19.75 plane, part 99% symmetric); 15.88 mm2 up to 0.599 mm off its mirror at [45.38, 0.06, 19.51] (Z = 19.75 plane, part 99% symmetric); 15.94 mm2 up to 0.595 mm off its mirror at [-7.94, 36.66, 19.49] (Z = 19.75 plane, part 99% symmetric); 14.94 mm2 up to 0.598 mm off its mirror at [-7.98, -36.57, 19.52] (Z = 19.75 plane, part 99% symmetric); 15.06 mm2 up to 0.593 mm off its mirror at [7.98, 36.4, 19.48] (Z = 19.75 plane, part 99% symmetric)",
+      "message": "`top_plate`: 17.31 mm2 up to 0.597 mm off its mirror at [7.84, -36.52, 19.54] (Z = 19.75 plane, part 99% symmetric); 17.13 mm2 up to 0.597 mm off its mirror at [-45.25, -0.12, 19.48] (Z = 19.75 plane, part 99% symmetric); 16.56 mm2 up to 0.6 mm off its mirror at [45.4, 0.08, 19.49] (Z = 19.75 plane, part 99% symmetric); 16.44 mm2 up to 0.598 mm off its mirror at [-7.94, 36.63, 19.47] (Z = 19.75 plane, part 99% symmetric); 15.31 mm2 up to 0.597 mm off its mirror at [8.05, 36.46, 19.47] (Z = 19.75 plane, part 99% symmetric); 14.5 mm2 up to 0.598 mm off its mirror at [-7.92, -36.58, 19.54] (Z = 19.75 plane, part 99% symmetric)",
       "expected": null,
       "actual": null,
       "parts": [
@@ -11142,7 +10188,7 @@
       "severity": "warning",
       "pass": false,
       "title": "Blend radii from a small palette",
-      "message": "`top_plate`: R2.0 on 1 sample(s) (e.g. [13.5, -10.5, 19.5]) next to the part's common R2.25 (56); R2.9 on 1 sample(s) (e.g. [14.95, -10.88, 19.5]) next to the part's common R3.4 (26)",
+      "message": "`top_plate`: R2.92 on 2 sample(s) (e.g. [18.56, -8.98, 19.5]) next to the part's common R3.4 (26); R3.9 on 1 sample(s) (e.g. [19.48, -15.3, 19.5]) next to the part's common R3.4 (26)",
       "expected": null,
       "actual": null,
       "parts": [
@@ -11187,7 +10233,7 @@
       "severity": "warning",
       "pass": false,
       "title": "Symmetric part is symmetric",
-      "message": "`base_plate`: 16.06 mm2 up to 0.596 mm off its mirror at [45.4, -0.03, 2.47] (Z = 2.25 plane, part 99% symmetric); 15.5 mm2 up to 0.599 mm off its mirror at [8.0, 36.39, 2.5] (Z = 2.25 plane, part 99% symmetric); 15.06 mm2 up to 0.598 mm off its mirror at [-45.44, 0.03, 2.51] (Z = 2.25 plane, part 99% symmetric); 15.06 mm2 up to 0.595 mm off its mirror at [-7.84, 36.58, 2.47] (Z = 2.25 plane, part 99% symmetric); 14.19 mm2 up to 0.598 mm off its mirror at [-8.01, -36.52, 2.46] (Z = 2.25 plane, part 99% symmetric); 14.0 mm2 up to 0.598 mm off its mirror at [7.81, -36.48, 2.45] (Z = 2.25 plane, part 99% symmetric)",
+      "message": "`base_plate`: 16.31 mm2 up to 0.596 mm off its mirror at [45.35, 0.04, 2.48] (Z = 2.25 plane, part 99% symmetric); 15.38 mm2 up to 0.598 mm off its mirror at [7.89, -36.5, 2.5] (Z = 2.25 plane, part 99% symmetric); 15.25 mm2 up to 0.599 mm off its mirror at [7.99, 36.37, 2.49] (Z = 2.25 plane, part 99% symmetric); 15.06 mm2 up to 0.599 mm off its mirror at [-45.35, 0.07, 2.51] (Z = 2.25 plane, part 99% symmetric); 15.19 mm2 up to 0.593 mm off its mirror at [-7.87, 36.62, 2.47] (Z = 2.25 plane, part 99% symmetric); 14.19 mm2 up to 0.598 mm off its mirror at [-8.01, -36.56, 2.46] (Z = 2.25 plane, part 99% symmetric)",
       "expected": null,
       "actual": null,
       "parts": [
@@ -11216,7 +10262,7 @@
       "severity": "warning",
       "pass": false,
       "title": "Mirrored copies carry the same blends",
-      "message": "`base_plate`: 2 edge sample(s) near [33.04, -38.95, 1.5]: R0.85 here vs R1.48 at the mirror image; 1 edge sample(s) near [-32.99, 38.89, 1.5]: R0.91 here vs R1.48 at the mirror image",
+      "message": "`base_plate`: 1 edge sample(s) near [-32.99, 38.89, 1.5]: R0.91 here vs R1.48 at the mirror image; 2 edge sample(s) near [33.04, -38.95, 1.5]: R0.85 here vs R1.48 at the mirror image",
       "expected": null,
       "actual": null,
       "parts": [
@@ -11245,7 +10291,7 @@
       "severity": "warning",
       "pass": false,
       "title": "Blends run the whole edge",
-      "message": "`base_plate`: radius at [-48.9, 0.0, 1.5]: R0.75..R0.89 on one run; radius at [37.21, -40.0, 3.0]: R0.75..R0.95 on one run",
+      "message": "`base_plate`: radius at [37.21, -40.0, 3.0]: R0.75..R0.95 on one run",
       "expected": null,
       "actual": null,
       "parts": [
@@ -11274,7 +10320,7 @@
       "severity": "warning",
       "pass": false,
       "title": "Blend radii from a small palette",
-      "message": "`base_plate`: R2.0 on 1 sample(s) (e.g. [14.24, -10.82, 2.5]) next to the part's common R2.25 (17); R2.4 on 2 sample(s) (e.g. [-44.99, 1.46, 2.03]) next to the part's common R2.25 (17); R2.98 on 2 sample(s) (e.g. [15.12, -10.61, 2.5]) next to the part's common R3.4 (20); R3.18 on 6 sample(s) (e.g. [18.72, -9.32, 2.5]) next to the part's common R3.4 (20)",
+      "message": "`base_plate`: R2.0 on 2 sample(s) (e.g. [14.24, -10.52, 2.5]) next to the part's common R2.25 (17); R2.4 on 2 sample(s) (e.g. [-44.99, 1.46, 2.03]) next to the part's common R2.25 (17); R3.3 on 2 sample(s) (e.g. [48.4, 38.3, 2.5]) next to the part's common R3.17 (9); R3.95 on 1 sample(s) (e.g. [19.64, -8.95, 2.5]) next to the part's common R4.21 (9); R4.05 on 1 sample(s) (e.g. [20.33, -8.44, 2.5]) next to the part's common R4.21 (9)",
       "expected": null,
       "actual": null,
       "parts": [
@@ -11794,6 +10840,62 @@
       "kind": "design"
     },
     {
+      "id": "asm.placement",
+      "group": "reference",
+      "severity": "info",
+      "pass": true,
+      "title": "Every mapped part sits on its reference component transform",
+      "message": "0/0 parts within 0.1 mm / 0.5 deg of the SolidWorks component transform.",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "parity"
+    },
+    {
+      "id": "asm.mass",
+      "group": "reference",
+      "severity": "info",
+      "pass": true,
+      "title": "Every mapped part matches the reference volume and mass centre",
+      "message": "0/0 parts within 2% volume / 0.3 mm COM of the SolidWorks mass properties.",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "parity"
+    },
+    {
+      "id": "asm.mate",
+      "group": "reference",
+      "severity": "info",
+      "pass": true,
+      "title": "Every reference mate has a Rig mate",
+      "message": "0/0 reference mates between mapped parts have a Rig mate; 112 involve unmapped components (not checked).",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "parity"
+    },
+    {
+      "id": "asm.mate_unmapped",
+      "group": "reference",
+      "severity": "info",
+      "pass": true,
+      "title": "Reference mates of components we do not model as parts",
+      "message": "Concentric2 (Micro slx v1.0-1/RV19 Hub Micro-1 / RV01 Chassis-1); Concentric3 (RV22 Scalextric F1 Front tyre-1 / RV21 Rear Wheel-1); Concentric5 (RV01 Chassis-1 / RV11 m3 25mm aluminium standoff-1); Concentric6 (RV01 Chassis-1 / RV11 m3 25mm aluminium standoff-2); Concentric20 (RV01 Chassis-1 / fork 5-1); Parallel2 (RV01 Chassis-1 / fork 5-1); Concentric24 (RV01 Chassis-1 / RV12 N10 2200 RPM-2); Parallel4 (RV01 Chassis-1 / RV12 N10 2200 RPM-2); Coincident17 (RV01 Chassis-1 / RV12 N10 2200 RPM-2); Concentric25 (RV01 Chassis-1 / RV12 N10 2200 RPM-1); Coincident18 (RV01 Chassis-1 / RV12 N10 2200 RPM-1); Parallel5 (RV01 Chassis-1 / RV12 N10 2200 RPM-1); Concentric26 (RV21 Rear Wheel-1 / RV12 N10 2200 RPM-1); Coincident19 (RV01 Chassis-1 / RV16 Turnabot 180mah 2s-1); Parallel6 (RV01 Chassis-1 / RV16 Turnabot 180mah 2s-1); Coincident20 (RV01 Chassis-1 / RV13 Malenki nano-1); Parallel7 (RV01 Chassis-1 / RV13 Malenki nano-1); Concentric28 (RV01 Chassis-1 / RV15 BBB Antweight Switch-1); Parallel8 (RV01 Chassis-1 / RV15 BBB Antweight Switch-1); Coincident21 (RV01 Chassis-1 / RV15 BBB Antweight Switch-1); Coincident22 (RV13 Malenki nano-1 / RV14 Brushless ESC#-1); Coincident23 (RV13 Malenki nano-1 / RV14 Brushless ESC#-1); Concentric38 (RV01 Chassis-1 / RV26 Base Panel-1); Concentric39 (RV01 Chassis-1 / RV26 Base Panel-1); Coincident35 (Micro slx v1.0-1/RV19 Hub Micro-1 / RV21 Rear Wheel-1); Tangent2 (Micro slx v1.0-1/RV20 11OD 7ID 6W Micro slx-1 / rvrn 2.0); Coincident40 (RV01 Chassis-1 / rvrn 2.0); Coincident42 (RV01 Chassis-1 / RV16 Turnabot 180mah 2s-1); Coincident43 (RV01 Chassis-1 / RV13 Malenki nano-1); Coincident44 (RV01 Chassis-1 / rvrn 2.0)",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "parity"
+    },
+    {
       "id": "param.literals",
       "group": "param",
       "severity": "info",
@@ -12012,87 +11114,12 @@
       "kind": "design"
     },
     {
-      "id": "param.duplicate",
-      "group": "param",
-      "severity": "warning",
-      "pass": false,
-      "title": "Repeated raw number",
-      "message": "tub.py: 0.2 appears 7\u00d7 (lines 77, 125, 154, 154, 162, 175, 190).",
-      "expected": null,
-      "actual": null,
-      "parts": [],
-      "at": null,
-      "fix": "Make it one named param (or derive it from one).",
-      "kind": "design",
-      "repair": [
-        {
-          "kind": "text",
-          "target": "",
-          "direction": "set",
-          "amount": null,
-          "unit": "",
-          "parts": [],
-          "why": "Make it one named param (or derive it from one)."
-        }
-      ]
-    },
-    {
-      "id": "param.duplicate",
-      "group": "param",
-      "severity": "warning",
-      "pass": false,
-      "title": "Repeated raw number",
-      "message": "tub.py: 0.1 appears 4\u00d7 (lines 76, 123, 162, 175).",
-      "expected": null,
-      "actual": null,
-      "parts": [],
-      "at": null,
-      "fix": "Make it one named param (or derive it from one).",
-      "kind": "design",
-      "repair": [
-        {
-          "kind": "text",
-          "target": "",
-          "direction": "set",
-          "amount": null,
-          "unit": "",
-          "parts": [],
-          "why": "Make it one named param (or derive it from one)."
-        }
-      ]
-    },
-    {
       "id": "param.unlinked",
       "group": "param",
       "severity": "warning",
       "pass": false,
       "title": "Unlinked duplicate of a param",
-      "message": "tub.py: literal 12.0 (lines 94) equals `MOTOR_CAN_W`.",
-      "expected": null,
-      "actual": null,
-      "parts": [],
-      "at": null,
-      "fix": "Write the relation (`MOTOR_CAN_W`) instead of retyping its value.",
-      "kind": "design",
-      "repair": [
-        {
-          "kind": "text",
-          "target": "",
-          "direction": "set",
-          "amount": null,
-          "unit": "",
-          "parts": [],
-          "why": "Write the relation (`MOTOR_CAN_W`) instead of retyping its value."
-        }
-      ]
-    },
-    {
-      "id": "param.unlinked",
-      "group": "param",
-      "severity": "warning",
-      "pass": false,
-      "title": "Unlinked duplicate of a param",
-      "message": "tub.py: literal 1.5 (lines 207, 212) equals `WHEEL_PROUD`.",
+      "message": "tub.py: literal 1.5 (lines 157, 162) equals `WHEEL_PROUD`.",
       "expected": null,
       "actual": null,
       "parts": [],
@@ -12131,7 +11158,7 @@
       "severity": "warning",
       "pass": false,
       "title": "Param is a copied raw decimal",
-      "message": "params.py: 67 constants are bare decimals, not built from other params: L22 CUBE_V43=101.6, L32 MASS_MARGIN_G=5, L58 WHEEL_PROUD=1.5, L60 WHEELBASE=52, L61 SPINE_HALF=8, L69 MOTOR_CAN_W=12, L70 MOTOR_CAN_H=10, L73 BULKHEAD_T=1.5, L83 CORNER_R=3.5, L84 PLATE_T=1.5, L110 BAT_AT[0]=-18.7, L110 BAT_AT[1]=-1.98 ...",
+      "message": "params.py: 66 constants are bare decimals, not built from other params: L23 CUBE_V43=101.6, L33 MASS_MARGIN_G=5, L59 WHEEL_PROUD=1.5, L61 WHEELBASE=52, L62 SPINE_HALF=8, L72 MOTOR_SLIP=0.2, L82 WELL_R=0.8, L83 CORNER_R=3.5, L84 PLATE_T=1.5, L109 BAT_AT[0]=-18.7, L112 ESC_AT[0]=7.1, L112 ESC_AT[2]=13.9 ...",
       "expected": null,
       "actual": null,
       "parts": [],
@@ -13711,16 +12738,16 @@
       "severity": "warning",
       "pass": false,
       "title": "Faces almost flush, not quite",
-      "message": "`tub`: 15 pair(s) of parallel faces stepped by less than 0.1 mm. World mm: [45.4, -0.0, 19.1] step 0.1000 mm; [-8.0, -36.5, 19.1] step 0.1000 mm; [-8.0, -36.5, 19.1] step 0.1000 mm; [8.0, -36.5, 19.1] step 0.1000 mm; [8.0, -36.5, 19.1] step 0.1000 mm (+10 more).",
+      "message": "`tub`: 1 pair(s) of parallel faces stepped by less than 0.1 mm. World mm: [28.63, -5.1, 6.5] step 0.0825 mm.",
       "expected": "flush (0) or a step >= 0.1 mm",
-      "actual": "0.1000 mm",
+      "actual": "0.0825 mm",
       "parts": [
         "tub"
       ],
       "at": [
-        45.400000000000006,
-        -2.75930157989109e-16,
-        19.099999999999998
+        28.632500000000007,
+        -5.1,
+        6.499999999999999
       ],
       "fix": "The two faces were meant to be one plane. Build both features from the same datum (extrude `until` the existing face, or reuse its parameter) instead of two offsets that differ by the step; if the step is intended, make it >= the threshold or list it in the part's `geom_ok`.",
       "kind": "design",
@@ -13879,6 +12906,364 @@
       "kind": "design"
     },
     {
+      "id": "wire.outside",
+      "group": "realworld",
+      "severity": "info",
+      "pass": true,
+      "title": "Every wire stays inside the robot",
+      "message": "7 wire tubes (with insulation radius) stay inside the armour envelope and above the floor.",
+      "expected": null,
+      "actual": null,
+      "parts": [],
+      "at": null,
+      "fix": null,
+      "kind": "design"
+    },
+    {
+      "id": "wire.strain_relief",
+      "group": "realworld",
+      "severity": "warning",
+      "pass": false,
+      "title": "Solder joint has no strain relief",
+      "message": "wire `w_bat_sw` leaves `switch` with nothing holding it (hole, channel, clip) within 15 mm; impacts flex the joint until it cracks.",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "w_bat_sw",
+        "switch"
+      ],
+      "at": [
+        2.0,
+        -11.0,
+        18.0
+      ],
+      "fix": "Route it through a slot / clip near the part, or declare `strain_relief: \"hot glue|heatshrink|zip tie\"`.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [
+            "w_bat_sw",
+            "switch"
+          ],
+          "why": "Route it through a slot / clip near the part, or declare `strain_relief: \"hot glue|heatshrink|zip tie\"`."
+        }
+      ]
+    },
+    {
+      "id": "wire.strain_relief",
+      "group": "realworld",
+      "severity": "warning",
+      "pass": false,
+      "title": "Solder joint has no strain relief",
+      "message": "wire `w_sw_esc` leaves `esc` with nothing holding it (hole, channel, clip) within 15 mm; impacts flex the joint until it cracks.",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "w_sw_esc",
+        "esc"
+      ],
+      "at": [
+        29.5,
+        4.982608695652175,
+        18.0
+      ],
+      "fix": "Route it through a slot / clip near the part, or declare `strain_relief: \"hot glue|heatshrink|zip tie\"`.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [
+            "w_sw_esc",
+            "esc"
+          ],
+          "why": "Route it through a slot / clip near the part, or declare `strain_relief: \"hot glue|heatshrink|zip tie\"`."
+        }
+      ]
+    },
+    {
+      "id": "wire.strain_relief",
+      "group": "realworld",
+      "severity": "warning",
+      "pass": false,
+      "title": "Solder joint has no strain relief",
+      "message": "wire `w_esc_rx` leaves `esc` with nothing holding it (hole, channel, clip) within 15 mm; impacts flex the joint until it cracks.",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "w_esc_rx",
+        "esc"
+      ],
+      "at": [
+        20.5,
+        -6.0,
+        14.4125
+      ],
+      "fix": "Route it through a slot / clip near the part, or declare `strain_relief: \"hot glue|heatshrink|zip tie\"`.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [
+            "w_esc_rx",
+            "esc"
+          ],
+          "why": "Route it through a slot / clip near the part, or declare `strain_relief: \"hot glue|heatshrink|zip tie\"`."
+        }
+      ]
+    },
+    {
+      "id": "wire.strain_relief",
+      "group": "realworld",
+      "severity": "warning",
+      "pass": false,
+      "title": "Solder joint has no strain relief",
+      "message": "wire `w_m1_fr` leaves `motor_fr` with nothing holding it (hole, channel, clip) within 15 mm; impacts flex the joint until it cracks.",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "w_m1_fr",
+        "motor_fr"
+      ],
+      "at": [
+        4.0,
+        25.478125,
+        18.021874999999998
+      ],
+      "fix": "Route it through a slot / clip near the part, or declare `strain_relief: \"hot glue|heatshrink|zip tie\"`.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [
+            "w_m1_fr",
+            "motor_fr"
+          ],
+          "why": "Route it through a slot / clip near the part, or declare `strain_relief: \"hot glue|heatshrink|zip tie\"`."
+        }
+      ]
+    },
+    {
+      "id": "wire.strain_relief",
+      "group": "realworld",
+      "severity": "warning",
+      "pass": false,
+      "title": "Solder joint has no strain relief",
+      "message": "wire `w_m1_fl` leaves `esc` with nothing holding it (hole, channel, clip) within 15 mm; impacts flex the joint until it cracks.",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "w_m1_fl",
+        "esc"
+      ],
+      "at": [
+        -5.257142857142858,
+        -3.642857142857145,
+        13.899999999999999
+      ],
+      "fix": "Route it through a slot / clip near the part, or declare `strain_relief: \"hot glue|heatshrink|zip tie\"`.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [
+            "w_m1_fl",
+            "esc"
+          ],
+          "why": "Route it through a slot / clip near the part, or declare `strain_relief: \"hot glue|heatshrink|zip tie\"`."
+        }
+      ]
+    },
+    {
+      "id": "wire.strain_relief",
+      "group": "realworld",
+      "severity": "warning",
+      "pass": false,
+      "title": "Solder joint has no strain relief",
+      "message": "wire `w_m1_fl` leaves `motor_fl` with nothing holding it (hole, channel, clip) within 15 mm; impacts flex the joint until it cracks.",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "w_m1_fl",
+        "motor_fl"
+      ],
+      "at": [
+        -4.5,
+        18.5,
+        18.0
+      ],
+      "fix": "Route it through a slot / clip near the part, or declare `strain_relief: \"hot glue|heatshrink|zip tie\"`.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [
+            "w_m1_fl",
+            "motor_fl"
+          ],
+          "why": "Route it through a slot / clip near the part, or declare `strain_relief: \"hot glue|heatshrink|zip tie\"`."
+        }
+      ]
+    },
+    {
+      "id": "wire.strain_relief",
+      "group": "realworld",
+      "severity": "warning",
+      "pass": false,
+      "title": "Solder joint has no strain relief",
+      "message": "wire `w_m2_rr` leaves `esc` with nothing holding it (hole, channel, clip) within 15 mm; impacts flex the joint until it cracks.",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "w_m2_rr",
+        "esc"
+      ],
+      "at": [
+        -3.2750000000000012,
+        8.062499999999998,
+        15.025
+      ],
+      "fix": "Route it through a slot / clip near the part, or declare `strain_relief: \"hot glue|heatshrink|zip tie\"`.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [
+            "w_m2_rr",
+            "esc"
+          ],
+          "why": "Route it through a slot / clip near the part, or declare `strain_relief: \"hot glue|heatshrink|zip tie\"`."
+        }
+      ]
+    },
+    {
+      "id": "wire.strain_relief",
+      "group": "realworld",
+      "severity": "warning",
+      "pass": false,
+      "title": "Solder joint has no strain relief",
+      "message": "wire `w_m2_rr` leaves `motor_rr` with nothing holding it (hole, channel, clip) within 15 mm; impacts flex the joint until it cracks.",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "w_m2_rr",
+        "motor_rr"
+      ],
+      "at": [
+        4.0,
+        -19.0,
+        18.0
+      ],
+      "fix": "Route it through a slot / clip near the part, or declare `strain_relief: \"hot glue|heatshrink|zip tie\"`.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [
+            "w_m2_rr",
+            "motor_rr"
+          ],
+          "why": "Route it through a slot / clip near the part, or declare `strain_relief: \"hot glue|heatshrink|zip tie\"`."
+        }
+      ]
+    },
+    {
+      "id": "wire.strain_relief",
+      "group": "realworld",
+      "severity": "warning",
+      "pass": false,
+      "title": "Solder joint has no strain relief",
+      "message": "wire `w_m2_rl` leaves `motor_rl` with nothing holding it (hole, channel, clip) within 15 mm; impacts flex the joint until it cracks.",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "w_m2_rl",
+        "motor_rl"
+      ],
+      "at": [
+        -3.3800000000000003,
+        -26.490000000000002,
+        18.009999999999998
+      ],
+      "fix": "Route it through a slot / clip near the part, or declare `strain_relief: \"hot glue|heatshrink|zip tie\"`.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [
+            "w_m2_rl",
+            "motor_rl"
+          ],
+          "why": "Route it through a slot / clip near the part, or declare `strain_relief: \"hot glue|heatshrink|zip tie\"`."
+        }
+      ]
+    },
+    {
+      "id": "led.visible",
+      "group": "realworld",
+      "severity": "warning",
+      "pass": false,
+      "title": "No power light visible",
+      "message": "rx: no straight line out; nobody can see the robot is live.",
+      "expected": null,
+      "actual": null,
+      "parts": [
+        "rx"
+      ],
+      "at": null,
+      "fix": "Add a `led` part behind a hole or clear window, or a slot over the receiver LED.",
+      "kind": "design",
+      "repair": [
+        {
+          "kind": "text",
+          "target": "",
+          "direction": "set",
+          "amount": null,
+          "unit": "",
+          "parts": [
+            "rx"
+          ],
+          "why": "Add a `led` part behind a hole or clear window, or a slot over the receiver LED."
+        }
+      ]
+    },
+    {
       "id": "harness.off",
       "group": "harness",
       "severity": "info",
@@ -13926,7 +13311,7 @@
       "severity": "warning",
       "pass": false,
       "title": "Wire bends tighter than its fatigue limit",
-      "message": "`w_sw_esc` turns a 1.0 mm radius bend at via [9.5, -16.31, 6.475]; 2 x its 1.6 mm diameter is the floor.",
+      "message": "`w_sw_esc` turns a 1.0 mm radius bend at via [9.5, -16.01, 6.475]; 2 x its 1.6 mm diameter is the floor.",
       "expected": null,
       "actual": null,
       "parts": [
@@ -13934,7 +13319,7 @@
       ],
       "at": [
         9.5,
-        -16.31,
+        -16.01,
         6.475
       ],
       "fix": "Move the via so the bend opens up, or add a waypoint: a tight kink work-hardens the strands and the lead fails at the connector.",
@@ -14054,7 +13439,7 @@
       "severity": "info",
       "pass": true,
       "title": "Centre of mass sits over the drive contact patch",
-      "message": "COM is 31.5 mm inside the driven-wheel contact patch (half-extent 32.2 mm); pushing keeps the load on the driven wheels.",
+      "message": "COM is 31.3 mm inside the driven-wheel contact patch (half-extent 32.2 mm); pushing keeps the load on the driven wheels.",
       "expected": null,
       "actual": null,
       "parts": [],
@@ -14085,7 +13470,7 @@
       "title": "Claim matches the model",
       "message": "\"weighs 150 g or less\" (mass_total_g <= 150)",
       "expected": "mass_total_g <= 150",
-      "actual": "148.84",
+      "actual": "147.64",
       "parts": [],
       "at": null,
       "fix": null,
@@ -14107,15 +13492,15 @@
     }
   ],
   "metrics": {
-    "arch_armor_span_mm.top_plate": 34.92171463918301,
+    "arch_armor_span_mm.top_plate": 38.689555113104966,
     "arch_bolt_shear_sf.bolt_b0": 420.5371281859324,
     "arch_bolt_shear_sf.bolt_t0": 420.5371281859324,
-    "arch_bolt_shear_sf.skirt_l0": 13.630814558076901,
-    "arch_bolt_shear_sf.skirt_r0": 13.630814558076901,
-    "arch_bolt_shear_sf.skirt_rear0": 13.630814558076901,
+    "arch_bolt_shear_sf.skirt_l0": 13.741442954312506,
+    "arch_bolt_shear_sf.skirt_r0": 13.741442954312506,
+    "arch_bolt_shear_sf.skirt_rear0": 13.741442954312506,
     "arch_chassis": "tub",
-    "arch_com_margin_mm": 29.95649567691961,
-    "archetype.tub_height_mm": 16.2,
+    "arch_com_margin_mm": 30.10687537468587,
+    "archetype.tub_height_mm": 16.0,
     "archetype.wheel_count": 4.0,
     "archetype.wheel_dia_mm": 22.0,
     "archetype.width": 111.0,
@@ -14123,36 +13508,44 @@
     "armour_cover_front": 1.0,
     "armour_cover_left": 1.0,
     "armour_cover_right": 1.0,
-    "armour_cover_top": 0.9989696032972695,
-    "bolt_pullout_margin.bolt_b0": 0.0,
-    "bolt_pullout_margin.bolt_b1": 0.0,
-    "bolt_pullout_margin.bolt_b2": 0.0,
-    "bolt_pullout_margin.bolt_b3": 0.0,
-    "bolt_pullout_margin.bolt_b4": 0.0,
-    "bolt_pullout_margin.bolt_b5": 0.0,
-    "bolt_pullout_margin.bolt_t0": 0.0,
-    "bolt_pullout_margin.bolt_t1": 0.0,
-    "bolt_pullout_margin.bolt_t2": 0.0,
-    "bolt_pullout_margin.bolt_t3": 0.0,
-    "bolt_pullout_margin.bolt_t4": 0.0,
-    "bolt_pullout_margin.bolt_t5": 0.0,
-    "bolt_pullout_margin.skirt_l0": 0.0,
-    "bolt_pullout_margin.skirt_l1": 0.0,
-    "bolt_pullout_margin.skirt_r0": 0.0,
-    "bolt_pullout_margin.skirt_r1": 0.0,
-    "bolt_pullout_margin.skirt_rear0": 0.0,
-    "bolt_pullout_margin.skirt_rear1": 0.0,
+    "armour_cover_top": 0.9989727786337956,
+    "asm.mass": {},
+    "asm.mate": {
+      "hit": 0,
+      "miss": 0,
+      "waived": 0,
+      "unmapped": 112
+    },
+    "asm.placement": {},
+    "bolt_pullout_margin.bolt_b0": 14.992283080948143,
+    "bolt_pullout_margin.bolt_b1": 14.992283080948143,
+    "bolt_pullout_margin.bolt_b2": 14.992283080948143,
+    "bolt_pullout_margin.bolt_b3": 14.992283080948143,
+    "bolt_pullout_margin.bolt_b4": 14.992283080948143,
+    "bolt_pullout_margin.bolt_b5": 14.992283080948143,
+    "bolt_pullout_margin.bolt_t0": 14.992283080948143,
+    "bolt_pullout_margin.bolt_t1": 14.992283080948143,
+    "bolt_pullout_margin.bolt_t2": 14.992283080948143,
+    "bolt_pullout_margin.bolt_t3": 14.992283080948143,
+    "bolt_pullout_margin.bolt_t4": 14.992283080948143,
+    "bolt_pullout_margin.bolt_t5": 14.992283080948143,
+    "bolt_pullout_margin.skirt_l0": 4.216579616516665,
+    "bolt_pullout_margin.skirt_l1": 4.216579616516665,
+    "bolt_pullout_margin.skirt_r0": 4.216579616516665,
+    "bolt_pullout_margin.skirt_r1": 4.216579616516665,
+    "bolt_pullout_margin.skirt_rear0": 4.216579616516665,
+    "bolt_pullout_margin.skirt_rear1": 4.216579616516665,
     "clearance.body_gap_mm": 0.08,
     "clearance.tire_squash_mm": 0.22,
-    "cog_height_mm": 10.523134230427864,
+    "cog_height_mm": 10.469318330518144,
     "com_in_drive_patch": true,
-    "com_x": -0.83343272998574,
-    "com_y": 0.7141887583997252,
-    "com_z": 10.523134230427864,
+    "com_x": -0.8818679379141044,
+    "com_y": 0.8645684561659888,
+    "com_z": 10.469318330518144,
     "combat.cover_3.all": 0.7583333333333333,
     "combat.driven_share": 1.0,
     "combat.family": "wedge",
-    "combat.front_open_mm": 11.00768926220849,
+    "combat.front_open_mm": 11.003227767988632,
     "combat.gap_med.front": 7.5,
     "combat.open_arc_deg": 22.0,
     "coverage.kinds": {
@@ -14162,6 +13555,7 @@
         "clearance",
         "connections",
         "contain",
+        "craft",
         "disasm",
         "dynamics",
         "electrical",
@@ -14172,6 +13566,7 @@
         "interference",
         "internal",
         "kinematics",
+        "likeness",
         "mass",
         "material",
         "plausibility",
@@ -14185,54 +13580,12 @@
         "validity",
         "wiring"
       ],
-      "armor": [
-        "archetype",
-        "architecture",
-        "connections",
-        "contain",
-        "disasm",
-        "electrical",
-        "interference",
-        "internal",
-        "kinematics",
-        "mass",
-        "material",
-        "plausibility",
-        "practice",
-        "shape",
-        "spinner",
-        "validity"
-      ],
-      "nut": [
-        "archetype",
-        "architecture",
-        "bom",
-        "connections",
-        "cots",
-        "dfm",
-        "engagement",
-        "fastener_record",
-        "fasteners",
-        "fit",
-        "intent",
-        "interference",
-        "internal",
-        "joints",
-        "kinematics",
-        "mass",
-        "material",
-        "plausibility",
-        "practice",
-        "retention",
-        "tool_access",
-        "validity",
-        "wire_review"
-      ],
       "pin": [
         "archetype",
         "architecture",
         "connections",
         "dfm",
+        "fastener_seat",
         "fit",
         "interference",
         "internal",
@@ -14243,58 +13596,6 @@
         "plausibility",
         "support",
         "validity"
-      ],
-      "battery": [
-        "architecture",
-        "connections",
-        "contain",
-        "cots",
-        "disasm",
-        "electrical",
-        "fit",
-        "interference",
-        "internal",
-        "kinematics",
-        "mass",
-        "material",
-        "plausibility",
-        "power",
-        "rf",
-        "service",
-        "shape",
-        "spinner",
-        "thermal",
-        "validity"
-      ],
-      "motor": [
-        "archetype",
-        "architecture",
-        "bom",
-        "connections",
-        "contain",
-        "cots",
-        "cots_fidelity",
-        "dynamics",
-        "electrical",
-        "engagement",
-        "fasteners",
-        "fit",
-        "interference",
-        "internal",
-        "kinematics",
-        "mass",
-        "material",
-        "plausibility",
-        "power",
-        "retention",
-        "rf",
-        "shape",
-        "spinner",
-        "thermal",
-        "validity",
-        "visual",
-        "wire_care",
-        "wiring"
       ],
       "other": [
         "combat",
@@ -14312,6 +13613,34 @@
         "validity",
         "visual"
       ],
+      "nut": [
+        "archetype",
+        "architecture",
+        "bom",
+        "connections",
+        "cots",
+        "dfm",
+        "engagement",
+        "fastener_record",
+        "fastener_seat",
+        "fasteners",
+        "fit",
+        "intent",
+        "interference",
+        "internal",
+        "joints",
+        "kinematics",
+        "mass",
+        "material",
+        "plausibility",
+        "practice",
+        "realworld",
+        "retention",
+        "support",
+        "tool_access",
+        "validity",
+        "wire_review"
+      ],
       "receiver": [
         "architecture",
         "connections",
@@ -14325,56 +13654,12 @@
         "mass",
         "material",
         "plausibility",
-        "rf",
-        "shape",
-        "spinner",
-        "validity"
-      ],
-      "structure": [
-        "archetype",
-        "architecture",
-        "assembly",
-        "connections",
-        "contain",
-        "electrical",
-        "interference",
-        "internal",
-        "kinematics",
-        "legal",
-        "mass",
-        "material",
-        "plausibility",
-        "practice",
-        "retention",
-        "shape",
-        "sharp_corner",
-        "spinner",
-        "support",
-        "validity",
-        "visual",
-        "wire_review",
-        "wiring"
-      ],
-      "esc": [
-        "architecture",
-        "connections",
-        "contain",
-        "cots",
-        "electrical",
-        "fit",
-        "interference",
-        "internal",
-        "kinematics",
-        "mass",
-        "material",
-        "plausibility",
-        "power",
+        "realworld",
         "rf",
         "shape",
         "spinner",
         "thermal",
-        "validity",
-        "visual"
+        "validity"
       ],
       "switch": [
         "archetype",
@@ -14392,13 +13677,140 @@
         "mass",
         "material",
         "plausibility",
+        "realworld",
+        "shape",
+        "spinner",
+        "validity"
+      ],
+      "motor": [
+        "archetype",
+        "architecture",
+        "bom",
+        "connections",
+        "contain",
+        "cots",
+        "cots_fidelity",
+        "dynamics",
+        "electrical",
+        "engagement",
+        "fastener_seat",
+        "fasteners",
+        "fit",
+        "interference",
+        "internal",
+        "kinematics",
+        "mass",
+        "material",
+        "plausibility",
+        "power",
+        "realworld",
+        "retention",
+        "rf",
+        "shape",
+        "spinner",
+        "thermal",
+        "validity",
+        "visual",
+        "wire_care",
+        "wire_review",
+        "wiring"
+      ],
+      "esc": [
+        "architecture",
+        "connections",
+        "contain",
+        "cots",
+        "electrical",
+        "fit",
+        "interference",
+        "internal",
+        "kinematics",
+        "mass",
+        "material",
+        "plausibility",
+        "power",
+        "realworld",
+        "rf",
+        "shape",
+        "spinner",
+        "validity",
+        "visual"
+      ],
+      "structure": [
+        "archetype",
+        "architecture",
+        "assembly",
+        "connections",
+        "contain",
+        "craft",
+        "electrical",
+        "interference",
+        "internal",
+        "kinematics",
+        "legal",
+        "mass",
+        "material",
+        "plausibility",
+        "practice",
+        "realworld",
+        "retention",
+        "shape",
+        "sharp_corner",
+        "spinner",
+        "support",
+        "validity",
+        "visual",
+        "wire_review",
+        "wiring"
+      ],
+      "battery": [
+        "architecture",
+        "connections",
+        "contain",
+        "cots",
+        "disasm",
+        "electrical",
+        "fit",
+        "interference",
+        "internal",
+        "kinematics",
+        "mass",
+        "material",
+        "plausibility",
+        "power",
+        "realworld",
+        "rf",
+        "service",
+        "shape",
+        "spinner",
+        "thermal",
+        "validity"
+      ],
+      "armor": [
+        "archetype",
+        "architecture",
+        "connections",
+        "contain",
+        "craft",
+        "disasm",
+        "electrical",
+        "interference",
+        "internal",
+        "kinematics",
+        "mass",
+        "material",
+        "plausibility",
+        "practice",
+        "realworld",
         "shape",
         "spinner",
         "validity"
       ]
     },
-    "coverage.pairs": 25,
+    "coverage.pairs": 24,
     "coverage.uncovered": 3,
+    "craft_fill.tub": 0.14808076950301308,
+    "craft_sharp_frac.tub": 0.9027795954368371,
     "density_g_cc.battery": 1.88,
     "density_g_cc.esc": 2.91,
     "density_g_cc.motor_fl": 3.15,
@@ -14407,7 +13819,7 @@
     "density_g_cc.motor_rr": 3.15,
     "density_g_cc.rx": 4.02,
     "density_g_cc.switch": 2.2,
-    "design_impact_n": 146.01462524555063,
+    "design_impact_n": 144.83910358661242,
     "disasm.removals": {
       "skirt_r": 2,
       "skirt_l": 2,
@@ -14418,13 +13830,16 @@
       "wheel_rl": 0,
       "battery": 0
     },
-    "drive_patch_margin_mm": 31.48,
+    "drive_patch_margin_mm": 31.33,
     "drive_speed_ms": 0.921533845053006,
     "driven_weight_share": 1.0,
-    "electrical.runtime_min": 6.646153846153846,
+    "electrical.battery_weapon_gap_mm": 10.0,
+    "electrical.runtime_min": 6.171428571428573,
     "fastener_engagement_min_pct": 250.0,
     "fit.battery.gaps": {
-      "+y": 2.855,
+      "-x": 0.3,
+      "-y": 0.775,
+      "+y": 0.775,
       "-z": 0.5
     },
     "fit.esc.gaps": {
@@ -14434,42 +13849,42 @@
       "+z": 2.1
     },
     "fit.motor_fl.gaps": {
-      "+x": -0.0,
-      "-y": -0.0,
-      "+y": -0.0,
+      "+x": 0.2,
+      "-y": 0.1,
+      "+y": 0.1,
       "-z": 3.0,
       "+z": 3.0
     },
     "fit.motor_fr.gaps": {
-      "-x": 0.0,
-      "-y": -0.0,
-      "+y": -0.0,
+      "-x": 0.2,
+      "-y": 0.1,
+      "+y": 0.1,
       "-z": 3.0,
       "+z": 3.0
     },
     "fit.motor_rl.gaps": {
-      "+x": -0.0,
-      "-y": -0.0,
-      "+y": -0.0,
+      "+x": 0.2,
+      "-y": 0.1,
+      "+y": 0.1,
       "-z": 3.0,
       "+z": 3.0
     },
     "fit.motor_rr.gaps": {
-      "-x": 0.0,
-      "-y": -0.0,
-      "+y": -0.0,
+      "-x": 0.2,
+      "-y": 0.1,
+      "+y": 0.1,
       "-z": 3.0,
       "+z": 3.0
     },
     "fit.rx.gaps": {
-      "-y": 2.45,
-      "+y": 2.5,
+      "-x": 1.125,
+      "-y": 2.15,
       "-z": 0.1,
       "+z": 2.9
     },
     "fit.switch.gaps": {
-      "-x": 0.3,
-      "-y": 0.15,
+      "+x": 0.3,
+      "-y": 0.35,
       "+y": 0.3,
       "-z": 0.3,
       "+z": 0.35
@@ -14566,17 +13981,17 @@
     "kin_unbalance_mm.wheel_rl": 0.003061663444039908,
     "kin_unbalance_mm.wheel_rr": 0.003061663444039908,
     "l_over_w": 1.1107664383399696,
-    "mass_hi_g": 159.53804986533584,
+    "mass_hi_g": 158.09914266985967,
     "mass_limit_g": 150.0,
-    "mass_lo_g": 138.14722076779486,
-    "mass_total_g": 148.84263531656535,
+    "mass_lo_g": 137.18954965758664,
+    "mass_total_g": 147.64434616372316,
     "material.deep_frac.tub": 0.0,
     "material.load_free_g.tub": 0.0,
-    "material.saveable_g": 1.36,
-    "material.saveable_g.tub": 1.36,
-    "material.thick_p99_mm.tub": 7.55,
+    "material.saveable_g": 0.02,
+    "material.saveable_g.tub": 0.02,
+    "material.thick_p99_mm.tub": 2.51,
     "min_ground_clearance_mm": 0.3000000000000025,
-    "min_wall_mm": 0.17941376626749395,
+    "min_wall_mm": 0.5085293183326721,
     "pack_sag_v": 0.4,
     "pack_v_loaded": 7.0,
     "param.budget": [
@@ -14585,7 +14000,7 @@
         "parts": [
           "tub"
         ],
-        "ours": 68,
+        "ours": 43,
         "ref": null,
         "dump": null,
         "ratio": null
@@ -14595,7 +14010,7 @@
         "parts": [
           "top_plate"
         ],
-        "ours": 4,
+        "ours": 3,
         "ref": null,
         "dump": null,
         "ratio": null
@@ -14605,16 +14020,16 @@
         "parts": [
           "base_plate"
         ],
-        "ours": 4,
+        "ours": 3,
         "ref": null,
         "dump": null,
         "ratio": null
       }
     ],
-    "param.copied_count": 67,
-    "param.literal_count": 24,
+    "param.copied_count": 66,
+    "param.literal_count": 13,
     "param.point_table_count": 0,
-    "part_mass_g.base_plate": 14.4732502151764,
+    "part_mass_g.base_plate": 14.473250215176401,
     "part_mass_g.battery": 13.3,
     "part_mass_g.bolt_b0": 0.24048931087615388,
     "part_mass_g.bolt_b1": 0.24048931087615388,
@@ -14649,17 +14064,17 @@
     "part_mass_g.skirt_rear0": 0.23285498373256172,
     "part_mass_g.skirt_rear1": 0.23285498373256172,
     "part_mass_g.switch": 2.15,
-    "part_mass_g.top_plate": 14.4732502151764,
-    "part_mass_g.tub": 24.895816429372058,
+    "part_mass_g.top_plate": 14.473250215176401,
+    "part_mass_g.tub": 23.70712939718514,
     "part_mass_g.wheel_fl": 3.5,
     "part_mass_g.wheel_fr": 3.5,
     "part_mass_g.wheel_rl": 3.5,
     "part_mass_g.wheel_rr": 3.5,
     "peak_current_a": 4.0,
-    "print_bridge_mm.tub": 27.106087877080302,
-    "print_declared_overhang_mm2.tub": 708.3303485193126,
-    "print_overhang_mm2.tub": 694.4330512689382,
-    "print_up.tub": "-z",
+    "print_bridge_mm.tub": 23.299999999999976,
+    "print_declared_overhang_mm2.tub": 434.8775283599095,
+    "print_overhang_mm2.tub": 434.8775283599095,
+    "print_up.tub": "+z",
     "profile_height_mm": 22.0,
     "rf_min_noise_mm.rx": 10.5,
     "runtime_min": 6.171428571428573,
@@ -14668,17 +14083,17 @@
     "shape_length_mm": 123.29507465573661,
     "shape_width_mm": 111.0,
     "sharp_internal_corner": [],
-    "stance_margin_mm": 25.28581124160028,
+    "stance_margin_mm": 25.135431543834013,
     "style.star_import_count": 0,
     "style.symmetry": {
       "symmetric_parts": 1,
       "built_both_sides": 0
     },
-    "tip_angle_back_deg": 77.17226490957387,
-    "tip_angle_deg": 67.40450605642133,
-    "tip_angle_front_deg": 82.04765904020645,
-    "tip_angle_left_deg": 78.88579575937827,
-    "tip_angle_right_deg": 79.21321924452539,
+    "tip_angle_back_deg": 77.27576231119534,
+    "tip_angle_deg": 67.38747366509604,
+    "tip_angle_front_deg": 82.07218602570647,
+    "tip_angle_left_deg": 78.9314684069599,
+    "tip_angle_right_deg": 79.27628427541929,
     "track_mm": 81.1,
     "visual": {},
     "waiver.by_kind": {
@@ -14688,33 +14103,33 @@
     },
     "waiver.count": 42,
     "wheel_d_mm": 22.0,
-    "wheel_exposed_frac.wheel_fl": 0.291866028708134,
-    "wheel_exposed_frac.wheel_fr": 0.2662440570522979,
-    "wheel_exposed_frac.wheel_rl": 0.26156299840510366,
-    "wheel_exposed_frac.wheel_rr": 0.2900158478605388,
-    "wire_length_mm": 551.1313306324259,
-    "wire_mass_g": 1.3674941964585972,
-    "wire_rotor_clearance_mm": 4.900690620348344
+    "wheel_exposed_frac.wheel_fl": 0.23161189358372458,
+    "wheel_exposed_frac.wheel_fr": 0.22065727699530516,
+    "wheel_exposed_frac.wheel_rl": 0.22065727699530516,
+    "wheel_exposed_frac.wheel_rr": 0.23161189358372458,
+    "wire_length_mm": 545.5613684320848,
+    "wire_mass_g": 1.357892075803317,
+    "wire_rotor_clearance_mm": 4.0
   },
   "mass": [
     {
       "id": "tub",
       "kind": "structure",
-      "grams": 24.895816429372058,
-      "tol_g": 4.979163285874412,
+      "grams": 23.70712939718514,
+      "tol_g": 4.741425879437028,
       "source": "computed"
     },
     {
       "id": "top_plate",
       "kind": "structure",
-      "grams": 14.4732502151764,
+      "grams": 14.473250215176401,
       "tol_g": 0.578930008607056,
       "source": "computed"
     },
     {
       "id": "base_plate",
       "kind": "structure",
-      "grams": 14.4732502151764,
+      "grams": 14.473250215176401,
       "tol_g": 0.578930008607056,
       "source": "computed"
     },
@@ -14987,8 +14402,8 @@
     {
       "id": "wires",
       "kind": "wire",
-      "grams": 1.3674941964585972,
-      "tol_g": 0.41024825893757916,
+      "grams": 1.357892075803317,
+      "tol_g": 0.4073676227409951,
       "source": "wire"
     },
     {
@@ -15006,26 +14421,26 @@
       "awg": 24.0,
       "kind": "power",
       "od_mm": 1.6,
-      "length_mm": 60.37805512898416,
+      "length_mm": 62.47481325763194,
       "points": [
         [
           21.175,
-          -1.9799999999999975,
+          2.4416395558000356e-15,
           8.45
         ],
         [
           21.175,
-          -1.98,
+          0.0,
           8.45
         ],
         [
           21.175,
-          -1.98,
+          0.0,
           18.0
         ],
         [
           2.0,
-          -1.98,
+          0.0,
           18.0
         ],
         [
@@ -15034,18 +14449,18 @@
           18.0
         ],
         [
-          6.399999999999999,
+          5.799999999999997,
           -10.5,
           10.299999999999999
         ],
         [
           8.3,
-          -8.69,
+          -8.39,
           6.475
         ],
         [
           8.3,
-          -8.690000000000001,
+          -8.39,
           6.475
         ]
       ]
@@ -15055,21 +14470,21 @@
       "awg": 24.0,
       "kind": "power",
       "od_mm": 1.6,
-      "length_mm": 78.1353516430384,
+      "length_mm": 78.36846645768821,
       "points": [
         [
           8.3,
-          -16.310000000000002,
+          -16.01,
           6.475
         ],
         [
           8.3,
-          -16.31,
+          -16.01,
           6.475
         ],
         [
           9.5,
-          -16.31,
+          -16.01,
           6.475
         ],
         [
@@ -15317,7 +14732,7 @@
       "awg": 26.0,
       "kind": "power",
       "od_mm": 1.3,
-      "length_mm": 75.31703643474475,
+      "length_mm": 76.2305030717069,
       "points": [
         [
           -4.4,
@@ -15331,38 +14746,38 @@
         ],
         [
           -5.600000000000001,
-          -3.3000000000000043,
-          12.1
+          -2.700000000000003,
+          13.899999999999999
         ],
         [
           -5.600000000000001,
-          0.29999999999999716,
-          10.299999999999999
+          6.899999999999999,
+          13.899999999999999
         ],
         [
-          -5.0,
-          0.8999999999999986,
-          9.7
+          -2.0,
+          10.499999999999993,
+          13.899999999999999
         ],
         [
-          4.599999999999994,
-          9.899999999999999,
-          9.7
+          4.0,
+          12.899999999999999,
+          13.899999999999999
         ],
         [
           6.399999999999999,
-          11.699999999999996,
-          11.5
+          12.899999999999999,
+          13.899999999999999
+        ],
+        [
+          7.0,
+          12.899999999999999,
+          13.899999999999999
         ],
         [
           7.599999999999994,
-          12.299999999999997,
-          12.7
-        ],
-        [
-          7.599999999999994,
-          12.299999999999997,
-          13.299999999999999
+          12.899999999999999,
+          13.899999999999999
         ],
         [
           8.2,
@@ -15476,7 +14891,7 @@
       "awg": 26.0,
       "kind": "power",
       "od_mm": 1.3,
-      "length_mm": 130.20544133953035,
+      "length_mm": 121.39442445895236,
       "points": [
         [
           -4.4,
@@ -15491,42 +14906,17 @@
         [
           -2.6000000000000014,
           9.299999999999997,
-          10.9
+          15.7
         ],
         [
-          -2.0,
+          -2.6000000000000014,
           9.899999999999999,
-          10.299999999999999
+          15.7
         ],
         [
-          -1.3999999999999986,
-          10.499999999999993,
-          10.299999999999999
-        ],
-        [
-          4.0,
-          12.899999999999999,
-          9.1
-        ],
-        [
-          10.599999999999994,
-          12.899999999999999,
-          9.1
-        ],
-        [
-          20.200000000000003,
-          14.099999999999994,
-          9.1
-        ],
-        [
-          20.799999999999997,
-          14.699999999999996,
-          9.7
-        ],
-        [
-          20.799999999999997,
-          14.699999999999996,
-          10.9
+          1.0,
+          13.499999999999993,
+          15.099999999999998
         ],
         [
           17.9,
@@ -15580,7 +14970,7 @@
       "awg": 26.0,
       "kind": "power",
       "od_mm": 1.3,
-      "length_mm": 67.48069851832712,
+      "length_mm": 67.4784136183042,
       "points": [
         [
           -4.4,
@@ -15605,11 +14995,6 @@
         [
           -6.800000000000004,
           -3.9000000000000057,
-          18.099999999999998
-        ],
-        [
-          -5.0,
-          -14.700000000000003,
           18.099999999999998
         ],
         [
@@ -16004,7 +15389,7 @@
         0.0,
         -1.0
       ],
-      "travel_mm": 7.199999999999999
+      "travel_mm": 6.5
     },
     {
       "order": 38,
@@ -16024,7 +15409,7 @@
         0.0,
         1.0
       ],
-      "travel_mm": 14.2
+      "travel_mm": 13.5
     },
     {
       "order": 40,
@@ -16049,7 +15434,6 @@
     "Archetype rule `wedge_floor_gap`: no wedge",
     "Archetype rule `wedge_angle`: no wedge",
     "Archetype rule `wedge_width`: no wedge",
-    "Electrical `switch_rating`: switch `switch` has no current rating (add `ratings.current_a`)",
     "combat.R073 Drive can spin the wheels: Motor torque, wheel size, mass or tyre grip not known.",
     "combat.R017: Arena seam crossing at speed (dynamic bounce over a 1-2 mm step)",
     "combat.R018: Skirt wear and lip rounding over a fight",
@@ -16089,104 +15473,113 @@
     "threat.CFX-ANTENNA Antenna shear: No antenna modelled: route it internally or model it as a part.",
     "reference.unmapped_part: no reference parts index (reference_cad.dir)",
     "wire.render_present: no `renders` dir declared, rendered wiring not checked",
+    "wire.render_wires: no robot renders found in the render dirs",
+    "112 reference mates of unmapped components (asm.mate)",
+    "connector.rating: battery connector not declared (`connector: \"XT30\"`)",
     "harness.*: the wiring harness is not planned (set `harness.enabled` in the spec)",
     "Requirements: the spec declares no requirements block",
     "Builder: the spec declares no `builder` profile; machine fit, shelf materials, tools, budget and skill not judged",
     "robust: baseline failed: spec generation failed (rc 1): AttributeError: module 'undertow.params' has no attribute 'Z_TOP_START'"
   ],
-  "checks_revision": 24,
+  "checks_revision": 66,
   "engine": "build123d",
   "timings_s": {
-    "validity": 0.0,
-    "integrity": 0.116,
-    "wiring": 6.771,
-    "mass": 0.001,
-    "interference": 297.451,
-    "connections": 0.562,
-    "internal": 0.317,
-    "ground": 0.093,
-    "legal": 0.021,
-    "fasteners": 0.036,
+    "validity": 0.287,
+    "integrity": 1.276,
+    "wiring": 30.176,
+    "mass": 0.008,
+    "interference": 4.104,
+    "connections": 0.356,
+    "internal": 2.506,
+    "ground": 0.148,
+    "legal": 0.059,
+    "fasteners": 0.103,
     "power": 0.0,
-    "mfg": 0.142,
-    "spinner": 0.083,
-    "kinematics": 0.723,
-    "tension": 0.001,
+    "mfg": 2.53,
+    "spinner": 0.08,
+    "kinematics": 0.371,
+    "tension": 0.009,
+    "gears": 0.0,
     "targets": 0.001,
-    "shape": 0.083,
-    "dynamics": 0.012,
-    "strength": 0.009,
-    "printability": 0.662,
-    "process": 0.15,
-    "reference": 0.007,
-    "archetype": 0.03,
-    "architecture": 0.118,
-    "electrical": 0.009,
-    "combat": 0.222,
-    "physics": 0.003,
+    "craft": 0.044,
+    "wobble": 0.008,
+    "fight": 0.01,
+    "shape": 0.231,
+    "dynamics": 0.034,
+    "strength": 0.133,
+    "printability": 3.162,
+    "process": 0.485,
+    "reference": 0.002,
+    "archetype": 0.068,
+    "architecture": 0.102,
+    "electrical": 0.557,
+    "combat": 0.295,
+    "physics": 0.006,
     "thermal": 0.001,
-    "impact": 0.001,
-    "rest": 0.001,
+    "impact": 0.002,
+    "rest": 0.0,
     "clearance": 0.001,
-    "service": 0.186,
-    "assembly": 2.29,
-    "joints": 2.851,
-    "material": 0.5,
-    "plausibility": 0.001,
-    "reference_ratios": 0.001,
+    "service": 0.569,
+    "assembly": 12.46,
+    "joints": 1.398,
+    "material": 2.409,
+    "plausibility": 0.009,
+    "reference_ratios": 0.003,
     "reference_cad": 0.001,
-    "intent": 0.002,
+    "intent": 0.012,
     "cots": 0.001,
-    "fit": 0.033,
-    "contain": 1.647,
-    "disasm": 0.015,
-    "coverage": 0.2,
-    "bom": 0.003,
-    "support": 0.001,
-    "threat": 1.291,
-    "fastener_seat": 0.118,
-    "ref_map": 0.005,
+    "fit": 0.255,
+    "contain": 66.069,
+    "disasm": 0.028,
+    "coverage": 0.441,
+    "bom": 0.002,
+    "support": 0.053,
+    "threat": 2.173,
+    "fastener_seat": 0.198,
+    "ref_map": 0.001,
     "cots_fidelity": 0.001,
-    "wire_review": 0.072,
+    "wire_review": 0.272,
     "fastener_record": 0.001,
-    "drive_recess": 0.004,
+    "likeness": 5.675,
+    "photopose": 0.001,
+    "drive_recess": 0.094,
     "belt_wrap": 0.001,
-    "print_orient": 0.718,
+    "print_orient": 0.853,
     "retention": 0.001,
-    "sharp_corner": 0.001,
-    "visual": 2.43,
-    "practice": 153.53,
-    "sldprt_dump": 0.003,
-    "asm_dump": 0.001,
-    "param": 1.415,
+    "sharp_corner": 5.799,
+    "visual": 7.592,
+    "practice": 87.388,
+    "sldprt_dump": 0.014,
+    "asm_dump": 0.006,
+    "param": 0.685,
     "waiver_audit": 0.002,
-    "geom": 0.189,
-    "dfm": 0.131,
-    "harness": 0.003,
+    "geom": 0.35,
+    "dfm": 0.285,
+    "realworld": 1.005,
+    "harness": 0.007,
     "requirements": 0.001,
-    "engagement": 0.099,
-    "tool_access": 0.002,
-    "wire_care": 0.004,
+    "engagement": 0.367,
+    "tool_access": 0.007,
+    "wire_care": 0.005,
     "rf": 0.001,
-    "traction": 0.001,
+    "traction": 0.002,
     "builder": 0.005,
-    "robust": 6.01,
-    "autohelp": 0.002
+    "robust": 20.641
   },
   "gate": "design",
   "tier": null,
   "design": {
     "blockers": 0,
-    "warnings": 291,
-    "passed": 367,
-    "total": 661,
+    "warnings": 268,
+    "passed": 375,
+    "total": 646,
     "ok": true
   },
   "parity": {
     "blockers": 0,
     "warnings": 0,
-    "passed": 4,
-    "total": 4,
+    "passed": 8,
+    "total": 8,
     "gating": false,
     "run": true,
     "score": 1.0,
@@ -16198,7 +15591,7 @@
     "integrity": {
       "kind": "design",
       "tier": "inner",
-      "time_s": 0.116,
+      "time_s": 1.276,
       "how": "ran",
       "blockers": 0,
       "warnings": 0,
@@ -16207,7 +15600,7 @@
     "wiring": {
       "kind": "design",
       "tier": "full",
-      "time_s": 6.771,
+      "time_s": 30.176,
       "how": "ran",
       "blockers": 0,
       "warnings": 7,
@@ -16216,7 +15609,7 @@
     "mass": {
       "kind": "design",
       "tier": "inner",
-      "time_s": 0.001,
+      "time_s": 0.008,
       "how": "ran",
       "blockers": 0,
       "warnings": 1,
@@ -16225,7 +15618,7 @@
     "interference": {
       "kind": "design",
       "tier": "full",
-      "time_s": 297.451,
+      "time_s": 4.104,
       "how": "ran",
       "blockers": 0,
       "warnings": 23,
@@ -16234,7 +15627,7 @@
     "connections": {
       "kind": "design",
       "tier": "inner",
-      "time_s": 0.562,
+      "time_s": 0.356,
       "how": "ran",
       "blockers": 0,
       "warnings": 2,
@@ -16243,7 +15636,7 @@
     "internal": {
       "kind": "design",
       "tier": "full",
-      "time_s": 0.317,
+      "time_s": 2.506,
       "how": "ran",
       "blockers": 0,
       "warnings": 0,
@@ -16252,16 +15645,16 @@
     "ground": {
       "kind": "design",
       "tier": "full",
-      "time_s": 0.093,
+      "time_s": 0.148,
       "how": "ran",
       "blockers": 0,
       "warnings": 5,
-      "passed": 2
+      "passed": 3
     },
     "legal": {
       "kind": "design",
       "tier": "inner",
-      "time_s": 0.021,
+      "time_s": 0.059,
       "how": "ran",
       "blockers": 0,
       "warnings": 1,
@@ -16270,11 +15663,11 @@
     "fasteners": {
       "kind": "design",
       "tier": "inner",
-      "time_s": 0.036,
+      "time_s": 0.103,
       "how": "ran",
       "blockers": 0,
-      "warnings": 12,
-      "passed": 1
+      "warnings": 0,
+      "passed": 2
     },
     "power": {
       "kind": "design",
@@ -16288,25 +15681,25 @@
     "mfg": {
       "kind": "design",
       "tier": "full",
-      "time_s": 0.142,
+      "time_s": 2.53,
       "how": "ran",
       "blockers": 0,
-      "warnings": 0,
-      "passed": 1
+      "warnings": 1,
+      "passed": 0
     },
     "spinner": {
       "kind": "design",
       "tier": "full",
-      "time_s": 0.083,
+      "time_s": 0.08,
       "how": "ran",
       "blockers": 0,
-      "warnings": 2,
+      "warnings": 4,
       "passed": 0
     },
     "kinematics": {
       "kind": "design",
       "tier": "full",
-      "time_s": 0.723,
+      "time_s": 0.371,
       "how": "ran",
       "blockers": 0,
       "warnings": 0,
@@ -16315,7 +15708,16 @@
     "tension": {
       "kind": "design",
       "tier": "inner",
-      "time_s": 0.001,
+      "time_s": 0.009,
+      "how": "ran",
+      "blockers": 0,
+      "warnings": 0,
+      "passed": 0
+    },
+    "gears": {
+      "kind": "design",
+      "tier": "inner",
+      "time_s": 0.0,
       "how": "ran",
       "blockers": 0,
       "warnings": 0,
@@ -16330,10 +15732,37 @@
       "warnings": 0,
       "passed": 0
     },
+    "craft": {
+      "kind": "design",
+      "tier": "inner",
+      "time_s": 0.044,
+      "how": "ran",
+      "blockers": 0,
+      "warnings": 4,
+      "passed": 0
+    },
+    "wobble": {
+      "kind": "design",
+      "tier": "full",
+      "time_s": 0.008,
+      "how": "ran",
+      "blockers": 0,
+      "warnings": 0,
+      "passed": 0
+    },
+    "fight": {
+      "kind": "design",
+      "tier": "inner",
+      "time_s": 0.01,
+      "how": "ran",
+      "blockers": 0,
+      "warnings": 1,
+      "passed": 1
+    },
     "shape": {
       "kind": "design",
       "tier": "inner",
-      "time_s": 0.083,
+      "time_s": 0.231,
       "how": "ran",
       "blockers": 0,
       "warnings": 1,
@@ -16342,25 +15771,25 @@
     "dynamics": {
       "kind": "design",
       "tier": "inner",
-      "time_s": 0.012,
+      "time_s": 0.034,
       "how": "ran",
       "blockers": 0,
       "warnings": 0,
-      "passed": 3
+      "passed": 4
     },
     "strength": {
       "kind": "design",
       "tier": "inner",
-      "time_s": 0.009,
+      "time_s": 0.133,
       "how": "ran",
       "blockers": 0,
-      "warnings": 18,
-      "passed": 1
+      "warnings": 0,
+      "passed": 2
     },
     "printability": {
       "kind": "design",
       "tier": "inner",
-      "time_s": 0.662,
+      "time_s": 3.162,
       "how": "ran",
       "blockers": 0,
       "warnings": 3,
@@ -16369,7 +15798,7 @@
     "process": {
       "kind": "design",
       "tier": "inner",
-      "time_s": 0.15,
+      "time_s": 0.485,
       "how": "ran",
       "blockers": 0,
       "warnings": 0,
@@ -16378,7 +15807,7 @@
     "reference": {
       "kind": "parity",
       "tier": "nightly",
-      "time_s": 0.007,
+      "time_s": 0.002,
       "how": "ran",
       "blockers": 0,
       "warnings": 0,
@@ -16387,7 +15816,7 @@
     "archetype": {
       "kind": "design",
       "tier": "full",
-      "time_s": 0.03,
+      "time_s": 0.068,
       "how": "ran",
       "blockers": 0,
       "warnings": 5,
@@ -16396,25 +15825,25 @@
     "architecture": {
       "kind": "design",
       "tier": "full",
-      "time_s": 0.118,
+      "time_s": 0.102,
       "how": "ran",
       "blockers": 0,
-      "warnings": 4,
-      "passed": 38
+      "warnings": 0,
+      "passed": 42
     },
     "electrical": {
       "kind": "design",
       "tier": "inner",
-      "time_s": 0.009,
+      "time_s": 0.557,
       "how": "ran",
       "blockers": 0,
-      "warnings": 3,
-      "passed": 23
+      "warnings": 2,
+      "passed": 25
     },
     "combat": {
       "kind": "design",
       "tier": "inner",
-      "time_s": 0.222,
+      "time_s": 0.295,
       "how": "ran",
       "blockers": 0,
       "warnings": 30,
@@ -16423,7 +15852,7 @@
     "physics": {
       "kind": "design",
       "tier": "inner",
-      "time_s": 0.003,
+      "time_s": 0.006,
       "how": "ran",
       "blockers": 0,
       "warnings": 1,
@@ -16441,7 +15870,7 @@
     "impact": {
       "kind": "design",
       "tier": "inner",
-      "time_s": 0.001,
+      "time_s": 0.002,
       "how": "ran",
       "blockers": 0,
       "warnings": 0,
@@ -16450,7 +15879,7 @@
     "rest": {
       "kind": "design",
       "tier": "inner",
-      "time_s": 0.001,
+      "time_s": 0.0,
       "how": "ran",
       "blockers": 0,
       "warnings": 0,
@@ -16468,7 +15897,7 @@
     "service": {
       "kind": "design",
       "tier": "inner",
-      "time_s": 0.186,
+      "time_s": 0.569,
       "how": "ran",
       "blockers": 0,
       "warnings": 2,
@@ -16477,7 +15906,7 @@
     "assembly": {
       "kind": "design",
       "tier": "full",
-      "time_s": 2.29,
+      "time_s": 12.46,
       "how": "ran",
       "blockers": 0,
       "warnings": 0,
@@ -16486,7 +15915,7 @@
     "joints": {
       "kind": "design",
       "tier": "full",
-      "time_s": 2.851,
+      "time_s": 1.398,
       "how": "ran",
       "blockers": 0,
       "warnings": 53,
@@ -16495,16 +15924,16 @@
     "material": {
       "kind": "design",
       "tier": "full",
-      "time_s": 0.5,
+      "time_s": 2.409,
       "how": "ran",
       "blockers": 0,
-      "warnings": 1,
+      "warnings": 0,
       "passed": 1
     },
     "plausibility": {
       "kind": "design",
       "tier": "inner",
-      "time_s": 0.001,
+      "time_s": 0.009,
       "how": "ran",
       "blockers": 0,
       "warnings": 1,
@@ -16513,7 +15942,7 @@
     "reference_ratios": {
       "kind": "parity",
       "tier": "nightly",
-      "time_s": 0.001,
+      "time_s": 0.003,
       "how": "ran",
       "blockers": 0,
       "warnings": 0,
@@ -16531,7 +15960,7 @@
     "intent": {
       "kind": "design",
       "tier": "full",
-      "time_s": 0.002,
+      "time_s": 0.012,
       "how": "ran",
       "blockers": 0,
       "warnings": 0,
@@ -16549,16 +15978,16 @@
     "fit": {
       "kind": "design",
       "tier": "inner",
-      "time_s": 0.033,
+      "time_s": 0.255,
       "how": "ran",
       "blockers": 0,
-      "warnings": 12,
+      "warnings": 8,
       "passed": 0
     },
     "contain": {
       "kind": "design",
       "tier": "full",
-      "time_s": 1.647,
+      "time_s": 66.069,
       "how": "ran",
       "blockers": 0,
       "warnings": 0,
@@ -16567,7 +15996,7 @@
     "disasm": {
       "kind": "design",
       "tier": "full",
-      "time_s": 0.015,
+      "time_s": 0.028,
       "how": "ran",
       "blockers": 0,
       "warnings": 0,
@@ -16576,7 +16005,7 @@
     "coverage": {
       "kind": "design",
       "tier": "full",
-      "time_s": 0.2,
+      "time_s": 0.441,
       "how": "ran",
       "blockers": 0,
       "warnings": 1,
@@ -16585,7 +16014,7 @@
     "bom": {
       "kind": "design",
       "tier": "inner",
-      "time_s": 0.003,
+      "time_s": 0.002,
       "how": "ran",
       "blockers": 0,
       "warnings": 1,
@@ -16594,7 +16023,7 @@
     "support": {
       "kind": "design",
       "tier": "full",
-      "time_s": 0.001,
+      "time_s": 0.053,
       "how": "ran",
       "blockers": 0,
       "warnings": 0,
@@ -16603,16 +16032,16 @@
     "threat": {
       "kind": "design",
       "tier": "full",
-      "time_s": 1.291,
+      "time_s": 2.173,
       "how": "ran",
       "blockers": 0,
-      "warnings": 20,
-      "passed": 26
+      "warnings": 21,
+      "passed": 25
     },
     "fastener_seat": {
       "kind": "design",
       "tier": "full",
-      "time_s": 0.118,
+      "time_s": 0.198,
       "how": "ran",
       "blockers": 0,
       "warnings": 0,
@@ -16621,7 +16050,7 @@
     "ref_map": {
       "kind": "parity",
       "tier": "nightly",
-      "time_s": 0.005,
+      "time_s": 0.001,
       "how": "ran",
       "blockers": 0,
       "warnings": 0,
@@ -16639,11 +16068,11 @@
     "wire_review": {
       "kind": "design",
       "tier": "inner",
-      "time_s": 0.072,
+      "time_s": 0.272,
       "how": "ran",
       "blockers": 0,
       "warnings": 0,
-      "passed": 3
+      "passed": 1
     },
     "fastener_record": {
       "kind": "design",
@@ -16654,10 +16083,28 @@
       "warnings": 0,
       "passed": 1
     },
+    "likeness": {
+      "kind": "design",
+      "tier": "inner",
+      "time_s": 5.675,
+      "how": "ran",
+      "blockers": 0,
+      "warnings": 0,
+      "passed": 0
+    },
+    "photopose": {
+      "kind": "design",
+      "tier": "inner",
+      "time_s": 0.001,
+      "how": "ran",
+      "blockers": 0,
+      "warnings": 0,
+      "passed": 0
+    },
     "drive_recess": {
       "kind": "design",
       "tier": "inner",
-      "time_s": 0.004,
+      "time_s": 0.094,
       "how": "ran",
       "blockers": 0,
       "warnings": 0,
@@ -16675,7 +16122,7 @@
     "print_orient": {
       "kind": "design",
       "tier": "full",
-      "time_s": 0.718,
+      "time_s": 0.853,
       "how": "ran",
       "blockers": 0,
       "warnings": 1,
@@ -16693,7 +16140,7 @@
     "sharp_corner": {
       "kind": "design",
       "tier": "full",
-      "time_s": 0.001,
+      "time_s": 5.799,
       "how": "ran",
       "blockers": 0,
       "warnings": 0,
@@ -16702,7 +16149,7 @@
     "visual": {
       "kind": "parity",
       "tier": "nightly",
-      "time_s": 2.43,
+      "time_s": 7.592,
       "how": "ran",
       "blockers": 0,
       "warnings": 0,
@@ -16711,7 +16158,7 @@
     "practice": {
       "kind": "design",
       "tier": "full",
-      "time_s": 153.53,
+      "time_s": 87.388,
       "how": "ran",
       "blockers": 0,
       "warnings": 12,
@@ -16720,7 +16167,7 @@
     "sldprt_dump": {
       "kind": "parity",
       "tier": "nightly",
-      "time_s": 0.003,
+      "time_s": 0.014,
       "how": "ran",
       "blockers": 0,
       "warnings": 0,
@@ -16729,19 +16176,19 @@
     "asm_dump": {
       "kind": "parity",
       "tier": "nightly",
-      "time_s": 0.001,
+      "time_s": 0.006,
       "how": "ran",
       "blockers": 0,
       "warnings": 0,
-      "passed": 0
+      "passed": 4
     },
     "param": {
       "kind": "design",
       "tier": "full",
-      "time_s": 1.415,
+      "time_s": 0.685,
       "how": "ran",
       "blockers": 0,
-      "warnings": 7,
+      "warnings": 4,
       "passed": 14
     },
     "waiver_audit": {
@@ -16756,7 +16203,7 @@
     "geom": {
       "kind": "design",
       "tier": "inner",
-      "time_s": 0.189,
+      "time_s": 0.35,
       "how": "ran",
       "blockers": 0,
       "warnings": 1,
@@ -16765,16 +16212,25 @@
     "dfm": {
       "kind": "design",
       "tier": "inner",
-      "time_s": 0.131,
+      "time_s": 0.285,
       "how": "ran",
       "blockers": 0,
       "warnings": 0,
       "passed": 4
     },
+    "realworld": {
+      "kind": "design",
+      "tier": "inner",
+      "time_s": 1.005,
+      "how": "ran",
+      "blockers": 0,
+      "warnings": 10,
+      "passed": 1
+    },
     "harness": {
       "kind": "design",
       "tier": "full",
-      "time_s": 0.003,
+      "time_s": 0.007,
       "how": "ran",
       "blockers": 0,
       "warnings": 0,
@@ -16792,7 +16248,7 @@
     "engagement": {
       "kind": "design",
       "tier": "inner",
-      "time_s": 0.099,
+      "time_s": 0.367,
       "how": "ran",
       "blockers": 0,
       "warnings": 0,
@@ -16801,7 +16257,7 @@
     "tool_access": {
       "kind": "design",
       "tier": "inner",
-      "time_s": 0.002,
+      "time_s": 0.007,
       "how": "ran",
       "blockers": 0,
       "warnings": 0,
@@ -16810,7 +16266,7 @@
     "wire_care": {
       "kind": "design",
       "tier": "inner",
-      "time_s": 0.004,
+      "time_s": 0.005,
       "how": "ran",
       "blockers": 0,
       "warnings": 2,
@@ -16828,7 +16284,7 @@
     "traction": {
       "kind": "design",
       "tier": "inner",
-      "time_s": 0.001,
+      "time_s": 0.002,
       "how": "ran",
       "blockers": 0,
       "warnings": 0,
@@ -16846,7 +16302,7 @@
     "robust": {
       "kind": "design",
       "tier": "nightly",
-      "time_s": 6.01,
+      "time_s": 20.641,
       "how": "ran",
       "blockers": 0,
       "warnings": 1,
@@ -16855,52 +16311,5 @@
   },
   "not_run": [],
   "roots": [],
-  "helpers": {
-    "mass_budget": [
-      "mass 148.3 g of 150 g (+1.7 g margin)",
-      "  tub                        24.90 g  fills 15% of its box",
-      "  top_plate                  14.47 g  fills 80% of its box",
-      "  base_plate                 14.47 g  fills 80% of its box",
-      "  battery                    13.30 g  fills 40% of its box",
-      "  motor_fr                    8.00 g  fills 64% of its box",
-      "  motor_fl                    8.00 g  fills 64% of its box",
-      "  motor_rr                    8.00 g  fills 64% of its box",
-      "  motor_rl                    8.00 g  fills 64% of its box",
-      "  esc                         7.00 g  fills 92% of its box",
-      "  rx                          4.50 g  fills 100% of its box",
-      "  skirt_rear                  3.52 g  fills 99% of its box",
-      "  wheel_fr                    3.50 g  fills 63% of its box",
-      "  wheel_fl                    3.50 g  fills 63% of its box",
-      "  wheel_rr                    3.50 g  fills 63% of its box",
-      "  wheel_rl                    3.50 g  fills 63% of its box",
-      "  pivot_pin                   3.36 g  fills 26% of its box",
-      "  skirt_l                     2.81 g  fills 99% of its box",
-      "  skirt_r                     2.81 g  fills 99% of its box",
-      "  switch                      2.15 g  fills 63% of its box",
-      "  fork_1                      0.82 g  fills 28% of its box",
-      "  fork_0                      0.82 g  fills 28% of its box",
-      "  fork_2                      0.82 g  fills 28% of its box",
-      "  nut_front                   0.25 g  fills 54% of its box",
-      "  bolt_t0                     0.24 g  fills 20% of its box",
-      "  bolt_b0                     0.24 g  fills 20% of its box",
-      "  bolt_t1                     0.24 g  fills 20% of its box",
-      "  bolt_b1                     0.24 g  fills 20% of its box",
-      "  bolt_t2                     0.24 g  fills 20% of its box",
-      "  bolt_b2                     0.24 g  fills 20% of its box",
-      "  bolt_t3                     0.24 g  fills 20% of its box",
-      "  bolt_b3                     0.24 g  fills 20% of its box",
-      "  bolt_t4                     0.24 g  fills 20% of its box",
-      "  bolt_b4                     0.24 g  fills 20% of its box",
-      "  bolt_t5                     0.24 g  fills 20% of its box",
-      "  bolt_b5                     0.24 g  fills 20% of its box",
-      "  skirt_r0                    0.23 g  fills 29% of its box",
-      "  skirt_l0                    0.23 g  fills 29% of its box",
-      "  skirt_r1                    0.23 g  fills 29% of its box",
-      "  skirt_l1                    0.23 g  fills 29% of its box",
-      "  skirt_rear0                 0.23 g  fills 29% of its box",
-      "  skirt_rear1                 0.23 g  fills 29% of its box",
-      "  mass.may_be_over: 148.3 g (range 137.8 to 158.8 g) against the 150 g limit; 3.3 g of the uncertainty is catalog estimates, weigh the real parts and set `scale_mass_g`."
-    ],
-    "facts": "robot/docs/FACTS.md: what the checks mean and the tools behind these numbers"
-  }
+  "helpers": {}
 }
