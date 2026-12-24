@@ -1,5 +1,4 @@
 """Write robots/nightwish/spec.json from src/nightwish/params.py.  Run from the repo root."""
-import json
 import math
 import os
 import sys
@@ -10,46 +9,29 @@ for _p in (os.path.abspath(os.path.join(HERE, "..", "..")), os.path.join(HERE, "
         sys.path.insert(0, _p)
 
 from nightwish import params as P  # noqa: E402
+from robot.specgen import buyer, connector, inserter, maker, overlapper, revolute, rounded, wirer, write_spec  # noqa: E402
 
 BLACK, GLITTER, ALU, RUBBER, HUB = "#1a1a20", "#2b2a3a", "#c9cdd3", "#202226", "#3a3b40"
 
 
-def r3(p):
-    return [round(float(v), 4) for v in p]
-
-
-def made(pid, kind, material, part=None, at=(0, 0, 0), rot=(0, 0, 0), up="+z", process="fdm", **kw):
-    out = {"id": pid, "kind": kind, "material": material, "process": process, "at": r3(at), "rot": r3(rot),
-           "shape": {"type": "model", "file": "src/build_nightwish.py", "params": {"part": part or pid}},
-           "rotates_with": "fixed"}
-    if process == "fdm":
-        out["print_orientation"] = up
-    return {**out, **kw}
-
-
-def bought(pid, kind, cid, at, rot=(0, 0, 0), **kw):
-    return {"id": pid, "kind": kind, "catalog": cid, "at": r3(at), "rot": r3(rot), "rotates_with": "fixed", **kw}
+made = maker("src/build_nightwish.py", "material", "part", "at", "rot", "up", "process",
+             order="id kind material process at rot shape rotates_with print_orientation *", up="+z", process="fdm",
+             rotates_with="fixed")
+bought = buyer("at", "rot", rotates_with="fixed")
 
 
 parts, fasteners, connections, overlaps = [], [], [], []
 
 
-def connect(a, b, method, reason, **kw):
-    connections.append({"a": a, "b": b, "method": method, "reason": reason, **kw})
-
-
-def overlap(a, b, depth, reason):
-    overlaps.append({"a": a, "b": b, "max_depth_mm": depth, "reason": reason})
-
-
-def insert(pid, host, at, rot=(0, 0, 0)):
-    parts.append(bought(pid, "insert", P.INSERT_ID, at, rot, retained="press_fit"))
-    connect(pid, host, "press_fit", "M2 brass heat-set insert pressed hot into its printed bore", interference_mm=0.1)
-    overlap(pid, host, 0.15, "heat-set insert OD 3.2 melts into the 3.0 mm bore")
+connect = connector(into=connections)
+overlap = overlapper(into=overlaps)
+insert = inserter(bought, connect, overlap, catalog=P.INSERT_ID,
+                  hold="M2 brass heat-set insert pressed hot into its printed bore", grip_mm=0.1,
+                  melt="heat-set insert OD 3.2 melts into the 3.0 mm bore", melt_mm=0.15, into=parts)
 
 
 def screw(pid, length, at, direction, through, into, grip, **kw):
-    fasteners.append({"id": pid, "designation": f"M2x{length}", "material": "steel", "at": r3(at), "dir": r3(direction),
+    fasteners.append({"id": pid, "designation": f"M2x{length}", "material": "steel", "at": rounded(at), "dir": rounded(direction),
                       "through": list(through), "threads_into": into, "tool": "hex1.3", "removable": True,
                       "head": "button",
                       "hole": {"d": P.SCREW_D, "clearance_d": P.SCREW_HOLE, "into": "through", "side": "head",
@@ -64,8 +46,7 @@ parts.append(made("lid", "structure", "petg", color=BLACK, up="-z", label="flat 
 parts.append(made("cowl", "structure", "petg", color=GLITTER, up="-z", label="glittered block over the servo's top"))
 parts.append(made("arm", "weapon", "nylon", at=(P.ARM_X, P.PIVOT_Y, P.PIVOT_Z), up="+x", color=GLITTER,
                   weapon={"kind": "lifter", "motor": "servo"}, actuated_by="servo", rotates_with="arm",
-                  joint={"kind": "revolute", "axis": [-1, 0, 0], "pivot": r3((P.ARM_X, P.PIVOT_Y, P.PIVOT_Z)),
-                         "min": -P.ARM_UP, "max": P.ARM_DOWN, "default": -P.ARM_UP},
+                  joint=revolute((P.ARM_X, P.PIVOT_Y, P.PIVOT_Z), [-1, 0, 0], low=-P.ARM_UP, high=P.ARM_DOWN, default=-P.ARM_UP),
                   label="crescent arm: swings down over the forks to clamp, and back up to lift and self-right"))
 lean = math.radians(P.HORN_LEAN)
 parts.append(made("horns", "other", "nylon", parent="arm", up="+z", color=GLITTER, rotates_with="arm",
@@ -129,8 +110,7 @@ connect("rx_esc", "tub", "interlock", "board stands between the arm well wall an
 connect("switch", "tub", "interlock", "switch sits in a printed sleeve closed by the screwed lid")
 
 
-def wire(wid, a, b, kind, awg, **kw):
-    return {"id": wid, "from": a, "to": b, "kind": kind, "awg": awg, "slack_mm": 8, **kw}
+wire = wirer(slack_mm=8)
 
 
 wires = [
@@ -152,6 +132,5 @@ spec = {
     "parts": parts, "fasteners": fasteners, "wires": wires, "connections": connections, "allow_overlap": overlaps,
 }
 
-with open(os.path.join(HERE, "spec.json"), "w") as f:
-    json.dump(spec, f, indent=1)
+write_spec(HERE, spec)
 print(f"spec.json: {len(parts)} parts, {len(fasteners)} fasteners")

@@ -1,5 +1,4 @@
 """Write spec.json for Brisk from src/brisk/params.py: `python3 robots/brisk/make_spec.py`."""
-import json
 import math
 import os
 import sys
@@ -9,6 +8,7 @@ sys.path.insert(0, os.path.join(HERE, "src"))
 sys.path.insert(0, os.path.abspath(os.path.join(HERE, "..", "..")))
 
 from brisk import drive, params as P, screws  # noqa: E402
+from robot.specgen import connector, maker, revolute, rounded, tidy, write_spec  # noqa: E402
 
 ORANGE, GREY, LIME, BLACK, DARK, STEEL = "#e8872e", "#4d6f8f", "#b9e34a", "#202226", "#3b3f46", "#9a9da1"
 SIDES = (("r", 1), ("l", -1))
@@ -17,20 +17,13 @@ SW_ESC = [[-4.5, -22.5, 11.5], [-5.5, -10.0, 11.5], [-11.0, -4.5, 8.0], [-12.5, 
 SERVO_LEAD = [[21.5, 11.0, 6.5], [21.5, 5.0, 6.5], [18.0, 1.0, 7.5], [14.3, 1.0, 11.0], [14.2, 0.9, 18.5]]        # away from the plate's slot, then up behind the servo post
 
 
-def r3(v):
-    return [round(float(c), 4) for c in v]
-
-
-def made(pid, kind, material, color, label, process="fdm", up="+z", part=None, **kw):
-    d = {"id": pid, "kind": kind, "material": material, "process": process, "at": [0, 0, 0], "rot": [0, 0, 0], "color": color, "label": label,
-         "shape": {"type": "model", "file": "src/build_brisk.py", "params": {"part": part or pid}}}
-    if process == "fdm":
-        d |= {"print_orientation": up, "solid_fraction": 1.0}
-    return d | kw
+made = maker("src/build_brisk.py", "material", "color", "label", "process", "up", "part",
+             order="id kind material process at rot color label shape print_orientation solid_fraction *",
+             when_printed={"solid_fraction": 1.0}, at_as=tidy, rot_as=tidy, process="fdm", up="+z")
 
 
 def hinge(yz, lo, hi, x=0.0, axis=(1, 0, 0)):
-    return {"kind": "revolute", "axis": list(axis), "pivot": r3((x, *yz)), "min": lo, "max": round(hi, 2), "default": 0}
+    return revolute((x, *yz), list(axis), low=lo, high=round(hi, 2))
 
 
 def lift_parts():
@@ -43,7 +36,7 @@ def lift_parts():
         made("arm", "other", "nylon", LIME, "servo arm: lower link of the four-bar", up="+x", joint=hinge(P.C, 0, servo_turn), rotates_with="arm", actuated_by="servo"),
         made("link", "other", "nylon", LIME, "upper link of the four-bar, from the lid clevis to the bracket", up="+x", joint=hinge(P.A, 0, P.link_turn()),
              rotates_with="link"),
-        {"id": "servo", "kind": "servo", "catalog": P.SERVO, "at": r3((P.SERVO_X, P.SERVO_Y, P.C[1])), "rot": [90, 0, -90], "retained": "clamp", "exposed": True,
+        {"id": "servo", "kind": "servo", "catalog": P.SERVO, "at": rounded((P.SERVO_X, P.SERVO_Y, P.C[1])), "rot": [90, 0, -90], "retained": "clamp", "exposed": True,
          "exposed_reason": "the photo shows the blue servo through the open slot round the lime link; the plate and the lid leave it open",
          "retained_reason": "both ears sit in slotted posts, two ribs under the lid hold the case down"},
     ]
@@ -70,11 +63,11 @@ def pivots():
 def drive_parts():
     out = []
     for n, s in SIDES:
-        out.append({"id": f"motor_{n}", "kind": "motor", "catalog": P.MOTOR, "at": r3((s * P.motor_x(), P.REAR_Y, P.AXLE_Z)), "rot": [90, 0, 0 if s > 0 else 180],
+        out.append({"id": f"motor_{n}", "kind": "motor", "catalog": P.MOTOR, "at": rounded((s * P.motor_x(), P.REAR_Y, P.AXLE_Z)), "rot": [90, 0, 0 if s > 0 else 180],
                     "retained": "pocket", "retained_reason": "cradle ribs, bay wall, fin between the motors, and the servo or battery shelf on top"})
         for end, y, up in (("rear", P.REAR_Y, "-x"), ("front", P.FRONT_Y, "-x")):
             hid = f"hub_{end}_{n}"
-            at = r3((s * P.WHEEL_X, y, P.AXLE_Z))
+            at = rounded((s * P.WHEEL_X, y, P.AXLE_Z))
             out.append(made(hid, "pulley", "petg", GREY, "wheel hub with the belt pulley", up=up if s > 0 else "+x", at=at, rotates_with=hid,
                             joint=hinge((y, P.AXLE_Z), 0, 360, x=s * P.WHEEL_X, axis=(s, 0, 0))))
             out.append(made(f"wheel_{end}_{n}", "wheel", "rubber", BLACK, "moulded rubber tyre", process="molded", part="tyre", tyre_of=hid, parent=hid, rotates_with=hid))
@@ -87,11 +80,11 @@ def drive_parts():
 
 def electronics():
     return [
-        {"id": "battery", "kind": "battery", "catalog": P.BATTERY, "at": r3(P.BATTERY_AT), "rot": [0, 0, -90], "retained": "pocket",
+        {"id": "battery", "kind": "battery", "catalog": P.BATTERY, "at": rounded(P.BATTERY_AT), "rot": [0, 0, -90], "retained": "pocket",
          "retained_reason": "lipped shelf below, two ribs under the lid above"},
-        {"id": "rx_esc", "kind": "esc", "catalog": P.ESC, "at": r3(P.ESC_AT), "rot": [0, 0, 0], "retained": "adhesive",
+        {"id": "rx_esc", "kind": "esc", "catalog": P.ESC, "at": rounded(P.ESC_AT), "rot": [0, 0, 0], "retained": "adhesive",
          "retained_reason": "foam pad under the 3.5 g board inside a printed rail frame"},
-        {"id": "switch", "kind": "switch", "catalog": P.SWITCH, "at": r3(P.SWITCH_AT), "rot": [90, 0, 0], "tool_free": True, "marked": True, "label": "POWER ON/OFF",
+        {"id": "switch", "kind": "switch", "catalog": P.SWITCH, "at": rounded(P.SWITCH_AT), "rot": [90, 0, 0], "tool_free": True, "marked": True, "label": "POWER ON/OFF",
          "off_dir": [0, -1, 0], "retained": "press_fit", "retained_reason": "body pressed into the rear wall window, glue fillet behind it"},
     ]
 
@@ -110,8 +103,7 @@ def fasteners():
     return out
 
 
-def join(a, b, method, reason, **kw):
-    return {"a": a, "b": b, "method": method, "reason": reason, **kw}
+join = connector()
 
 
 def connections():
@@ -192,7 +184,5 @@ def build():
 
 
 if __name__ == "__main__":
-    with open(os.path.join(HERE, "spec.json"), "w") as fh:
-        json.dump(build(), fh, indent=1)
-        fh.write("\n")
+    write_spec(HERE, build(), end="\n")
     print("spec.json written; belt plane x", round(P.WHEEL_X + drive.BELT_X, 2))

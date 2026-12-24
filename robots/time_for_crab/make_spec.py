@@ -1,5 +1,4 @@
 """Writes spec.json from src/crab/params.py. Run from anywhere: python3 robots/time_for_crab/make_spec.py"""
-import json
 import os
 import sys
 
@@ -7,6 +6,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "src"))
 import build_crab  # noqa: E402
 from crab import params as P, screws  # noqa: E402
+sys.path.append(os.path.abspath(os.path.join(HERE, "..", "..")))
+from robot.specgen import buyer, maker, tidy, write_spec  # noqa: E402
 
 PHOTOS = ("time_for_crab_.aws67", "time_for_crab_.aws71")
 DRIVE_MOTOR, CLAW_MOTOR = "bbb_n10_1000rpm", "bbb_n10_600rpm"
@@ -17,15 +18,10 @@ D_BORE = "the flat of a D bore has to meet its round part sharply to seat on the
 JAW = {"exposed": True, "exposed_reason": "the real robot carries its claw gearmotor in the open gearbox between the arms, under the lid's front edge"}
 
 
-def made(pid, kind, material, process, color, label, **extra):
-    vol = build_crab.build(pid).volume
-    return {"id": pid, "kind": kind, "material": material, "process": process, "color": color, "label": label,
-            "shape": {"type": "model", "file": "src/build_crab.py", "params": {"part": pid}},
-            "volume_mm3": round(vol, 1), "at": [0, 0, 0], "rot": [0, 0, 0], **extra}
-
-
-def bought(pid, kind, catalog, at, rot=(0, 0, 0), **extra):
-    return {"id": pid, "kind": kind, "catalog": catalog, "at": [round(v, 3) for v in at], "rot": list(rot), **extra}
+made = maker("src/build_crab.py", "material", "process", "color", "label",
+             order="id kind material process color label shape volume_mm3 at rot *", at_as=tidy, rot_as=tidy,
+             volume_mm3=lambda f: round(build_crab.build(f["id"]).volume, 1))
+bought = buyer("at", "rot", at_as=tidy, rot_as=tidy)
 
 
 def printed(pid, kind, color, up, label, material="petg", **extra):
@@ -155,6 +151,4 @@ def spec():
 
 
 if __name__ == "__main__":
-    with open(os.path.join(HERE, "spec.json"), "w") as f:
-        json.dump(spec(), f, indent=1)
-        f.write("\n")
+    write_spec(HERE, spec(), end="\n")

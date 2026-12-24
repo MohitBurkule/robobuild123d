@@ -22,37 +22,32 @@ for _p in (ROOT, SRC):
 
 from expandabot import params as P  # noqa: E402
 from expandabot import parts as PP  # noqa: E402
+from robot.specgen import modeller, rounded  # noqa: E402
 
-
-def model(part):
-    return {"type": "model", "file": "src/build_expandabot.py", "params": {"part": part}}
-
-
-def r3(p):
-    return [r3(v) if isinstance(v, (list, tuple)) else round(float(v), 4) for v in p]
+model = modeller("src/build_expandabot.py")
 
 
 # ---- hinge & clamp frame helpers (world at rest) -----------------------------------------------
 def hinge_at(x, y, z):
     wy, wz = P.hinge_point(y, z)
-    return r3([x, wy, wz])
+    return rounded([x, wy, wz])
 
 
 def hinge_dir_z():
     """World direction of the hinge-frame -Z (the hinge-block screw axis)."""
     a = math.radians(P.FLIP_REST_DEG)
-    return r3([0.0, -math.sin(a), -math.cos(a)])
+    return rounded([0.0, -math.sin(a), -math.cos(a)])
 
 
 def clamp_at(s, dx, y, z):
     wy, wz = P.clamp_point(y, z)
-    return r3([s * P.CLAMP_X + dx, wy, wz])
+    return rounded([s * P.CLAMP_X + dx, wy, wz])
 
 
 def clamp_dir_z():
     """World direction of the clamp-frame -Z (the clamp-arm screw axis)."""
     a = math.radians(P.CLAMP_REST_DEG)
-    return r3([0.0, -math.sin(a), -math.cos(a)])
+    return rounded([0.0, -math.sin(a), -math.cos(a)])
 
 
 # ---- parts -------------------------------------------------------------------------------------
@@ -66,26 +61,26 @@ parts = [
      "label": "printed red PLA tub: open top, servo tray with horn slot, two closed-top rear motor pockets, "
               "standoff columns, lid pads, sloped front clamp seats, outer hinge knuckles"},
     {"id": "lid", "kind": "armor", "material": "pc", "process": "laser",
-     "shape": model("lid"), "at": r3(PP.lid_at()), "rot": [0.0, 0.0, 0.0], "rotates_with": "fixed",
+     "shape": model("lid"), "at": rounded(PP.lid_at()), "rot": [0.0, 0.0, 0.0], "rotates_with": "fixed",
      "label": "1.5 mm PC one-piece top lid with front hinge/horn notch and elongated switch travel slot"},
     {"id": "side_r", "kind": "armor", "material": "pc", "process": "laser",
-     "shape": model("side_r"), "at": r3(PP.side_at(-1)), "rot": [0.0, 0.0, 0.0], "rotates_with": "fixed",
+     "shape": model("side_r"), "at": rounded(PP.side_at(-1)), "rot": [0.0, 0.0, 0.0], "rotates_with": "fixed",
      "label": "2 mm PC right side guard plate (hexagon) on the standoff columns"},
     {"id": "side_l", "kind": "armor", "material": "pc", "process": "laser",
-     "shape": model("side_l"), "at": r3(PP.side_at(1)), "rot": [0.0, 0.0, 0.0], "rotates_with": "fixed",
+     "shape": model("side_l"), "at": rounded(PP.side_at(1)), "rot": [0.0, 0.0, 0.0], "rotates_with": "fixed",
      "label": "2 mm PC left side guard plate (mirror)"},
     {"id": "clamp_l", "kind": "wedge", "material": "pc", "process": "laser",
-     "shape": model("clamp_l"), "at": r3([P.CLAMP_X, P.HINGE_Y, P.HINGE_Z]), "rot": [-P.CLAMP_REST_DEG, 0.0, 0.0],
+     "shape": model("clamp_l"), "at": rounded([P.CLAMP_X, P.HINGE_Y, P.HINGE_Z]), "rot": [-P.CLAMP_REST_DEG, 0.0, 0.0],
      "rotates_with": "fixed",
      "label": "2 mm PC left lobster-claw clamping arm bolted to the tub's left sloped front mount, tip 0.8 mm off the floor"},
     {"id": "clamp_r", "kind": "wedge", "material": "pc", "process": "laser",
-     "shape": model("clamp_r"), "at": r3([-P.CLAMP_X, P.HINGE_Y, P.HINGE_Z]), "rot": [-P.CLAMP_REST_DEG, 0.0, 0.0],
+     "shape": model("clamp_r"), "at": rounded([-P.CLAMP_X, P.HINGE_Y, P.HINGE_Z]), "rot": [-P.CLAMP_REST_DEG, 0.0, 0.0],
      "rotates_with": "fixed",
      "label": "2 mm PC right lobster-claw clamping arm (mirror) bolted to the tub's right sloped front mount"},
     {"id": "flipper", "kind": "other", "material": "pc", "process": "laser",
-     "shape": model("flipper"), "at": r3([0.0, P.HINGE_Y, P.HINGE_Z]), "rot": [-P.FLIP_REST_DEG, 0.0, 0.0],
+     "shape": model("flipper"), "at": rounded([0.0, P.HINGE_Y, P.HINGE_Z]), "rot": [-P.FLIP_REST_DEG, 0.0, 0.0],
      "rotates_with": "flipper", "actuated_by": "servo",
-     "joint": {"kind": "revolute", "axis": [1.0, 0.0, 0.0], "pivot": r3([0.0, P.HINGE_Y, P.HINGE_Z]),
+     "joint": {"kind": "revolute", "axis": [1.0, 0.0, 0.0], "pivot": rounded([0.0, P.HINGE_Y, P.HINGE_Z]),
                "min": 0.0, "max": P.FLIP_OPEN_DEG, "default": 0.0},
      "label": "2 mm PC central flipper blade between the lobster claws, hinged on the M2 pin and servo-driven via the tail lever"},
     {"id": "hinge_block", "kind": "other", "material": "pla", "process": "fdm", "print_orientation": "+z",
@@ -96,13 +91,13 @@ parts = [
                          "[expires 2027-12-31]",
      "label": "printed centre knuckle + flipper seat (2x M2x8 into heat-sets) + tail lever, screwed to the flipper"},
     {"id": "hinge_pin", "kind": "pin", "material": "steel", "process": "cots", "stock": "M2 x 35 dowel pin as hinge pin",
-     "shape": model("hinge_pin"), "at": r3([0.0, P.HINGE_Y, P.HINGE_Z]), "rot": [0.0, 0.0, 0.0],
+     "shape": model("hinge_pin"), "at": rounded([0.0, P.HINGE_Y, P.HINGE_Z]), "rot": [0.0, 0.0, 0.0],
      "rotates_with": "fixed",
      "label": "M2 steel hinge pin through all three knuckles, pressed into the tub's outer knuckles"},
     {"id": "horn", "kind": "other", "material": "pla", "process": "fdm", "print_orientation": "+x",
-     "shape": model("horn"), "at": r3([P.HORN_X, P.SERVO_OUT_Y, P.SERVO_OUT_Z]), "rot": [P.HORN_THETA0, 0.0, 0.0],
+     "shape": model("horn"), "at": rounded([P.HORN_X, P.SERVO_OUT_Y, P.SERVO_OUT_Z]), "rot": [P.HORN_THETA0, 0.0, 0.0],
      "rotates_with": "horn",
-     "joint": {"kind": "revolute", "axis": [1.0, 0.0, 0.0], "pivot": r3([0.0, P.SERVO_OUT_Y, P.SERVO_OUT_Z]),
+     "joint": {"kind": "revolute", "axis": [1.0, 0.0, 0.0], "pivot": rounded([0.0, P.SERVO_OUT_Y, P.SERVO_OUT_Z]),
                "min": 0.0, "max": P.HORN_MAX_DEG, "default": 0.0},
      "label": "printed servo horn: hub on the output spline, arm out to the pin tab"},
     {"id": "drive_pin", "kind": "other", "material": "steel", "process": "cots", "stock": "M2 x 16 dowel",
@@ -115,28 +110,28 @@ for left in (True, False):
     s = 1 if left else -1
     tag = "l" if left else "r"
     parts.append({"id": f"wheel_{tag}", "kind": "wheel", "material": "tpu", "process": "fdm", "print_orientation": "+x",
-                  "shape": model(f"wheel_{tag}"), "at": r3([s * P.WHEEL_X, P.WHEEL_Y, P.AXLE_Z]), "rot": [0.0, 0.0, 0.0],
+                  "shape": model(f"wheel_{tag}"), "at": rounded([s * P.WHEEL_X, P.WHEEL_Y, P.AXLE_Z]), "rot": [0.0, 0.0, 0.0],
                   "rotates_with": f"wheel_{tag}",
                   "joint": {"kind": "revolute", "axis": [float(s), 0.0, 0.0],
-                            "pivot": r3([s * P.WHEEL_X, P.WHEEL_Y, P.AXLE_Z]), "min": 0.0, "max": 360.0, "default": 0.0},
+                            "pivot": rounded([s * P.WHEEL_X, P.WHEEL_Y, P.AXLE_Z]), "min": 0.0, "max": 360.0, "default": 0.0},
                   "label": f"printed hub + TPU tyre ({'left' if left else 'right'} rear), D-bore on the N10 shaft"})
     parts.append({"id": f"motor_{tag}", "kind": "motor", "catalog": P.DRIVE_MOTOR_ID, "retained": "press_fit",
-                  "at": r3([s * (P.MOTOR_ROOT_X - P.MOTOR_SHAFT["at"][0]), P.WHEEL_Y, P.AXLE_Z]),
+                  "at": rounded([s * (P.MOTOR_ROOT_X - P.MOTOR_SHAFT["at"][0]), P.WHEEL_Y, P.AXLE_Z]),
                   "rot": [0.0, 0.0, 90.0 * (1 - s)], "rotates_with": "fixed",
                   "label": f"N10 gearmotor in its snug closed-top {'left' if left else 'right'} rear pocket"})
 
 parts += [
     {"id": "servo", "kind": "servo", "catalog": P.SERVO_ID, "retained": "press_fit",
-     "at": r3([0.0, P.SERVO_Y, P.SERVO_OUT_Z]), "rot": [90.0, 0.0, 90.0], "rotates_with": "fixed",
+     "at": rounded([0.0, P.SERVO_Y, P.SERVO_OUT_Z]), "rot": [90.0, 0.0, 90.0], "rotates_with": "fixed",
      "label": "SG90-class servo lying on its side in the centre tray, output axis along +X"},
     {"id": "battery", "kind": "battery", "catalog": P.BATTERY_ID, "retained": "tape",
-     "at": r3([0.0, P.BAT_Y, P.TUB_Z0 + P.WALL + P.BAT_H / 2]), "rot": [0.0, 0.0, 90.0], "rotates_with": "fixed",
+     "at": rounded([0.0, P.BAT_Y, P.TUB_Z0 + P.WALL + P.BAT_H / 2]), "rot": [0.0, 0.0, 90.0], "rotates_with": "fixed",
      "label": "2S 180 mAh LiPo pack in the rear of the centre channel, taped down"},
     {"id": "esc", "kind": "esc", "catalog": P.ESC_ID, "retained": "tape",
-     "at": r3([P.SIDE_ZONE_X, P.ESC_Y, P.TUB_Z0 + P.WALL + P.ESC_H / 2]), "rot": [0.0, 0.0, 90.0],
+     "at": rounded([P.SIDE_ZONE_X, P.ESC_Y, P.TUB_Z0 + P.WALL + P.ESC_H / 2]), "rot": [0.0, 0.0, 90.0],
      "rotates_with": "fixed", "label": "Malenki Nano dual brushed ESC + receiver in the left side zone"},
     {"id": "switch", "kind": "switch", "catalog": P.SWITCH_ID, "tool_free": True, "marked": True,
-     "at": r3([-P.SIDE_ZONE_X, P.SW_Y, PP.switch_z()]), "rot": [0.0, 0.0, 90.0], "rotates_with": "fixed",
+     "at": rounded([-P.SIDE_ZONE_X, P.SW_Y, PP.switch_z()]), "rot": [0.0, 0.0, 90.0], "rotates_with": "fixed",
      "label": "BBB ant switch on its tray in the right side zone, knob through the right lid slot, marked ON/OFF"},
 ]
 
@@ -144,7 +139,7 @@ parts += [
 for s, ys, tag in ((1, P.LID_SCREWS_Y_L, "l"), (-1, P.LID_SCREWS_Y_R, "r")):
     for i, y in enumerate(ys):
         parts.append({"id": f"insert_lid_{tag}{i}", "kind": "insert", "catalog": "heatset_m2",
-                      "at": r3([s * P.LID_PAD_X, y, P.TUB_Z1 - P.INSERT_HALF_L]), "rot": [0.0, 0.0, 0.0],
+                      "at": rounded([s * P.LID_PAD_X, y, P.TUB_Z1 - P.INSERT_HALF_L]), "rot": [0.0, 0.0, 0.0],
                       "rotates_with": "fixed", "retained": "press_fit",
                       "label": f"M2 heat-set in the {'left' if s > 0 else 'right'} lid pad"})
 for s in (-1, 1):
@@ -152,7 +147,7 @@ for s in (-1, 1):
     for i, y in enumerate(P.STANDOFF_YS):
         for j, z in enumerate(P.PLATE_SCREWS_Z):
             parts.append({"id": f"insert_standoff_{tag}{i}{j}", "kind": "insert", "catalog": "heatset_m2",
-                          "at": r3([s * (P.TUB_W / 2 + P.SPACER_L - P.INSERT_HALF_L), y, z]), "rot": [0.0, 90.0, 0.0],
+                          "at": rounded([s * (P.TUB_W / 2 + P.SPACER_L - P.INSERT_HALF_L), y, z]), "rot": [0.0, 90.0, 0.0],
                           "rotates_with": "fixed", "retained": "press_fit",
                           "label": f"M2 heat-set in the {'left' if s > 0 else 'right'} standoff column"})
 for s in (-1, 1):
@@ -164,7 +159,7 @@ for s in (-1, 1):
                       "label": f"M2 heat-set in the {'left' if s > 0 else 'right'} front clamp seat"})
 for i, x in enumerate((-P.HINGE_BOLT_X, P.HINGE_BOLT_X)):
     parts.append({"id": f"insert_hb{i}", "kind": "insert", "catalog": "heatset_m2",
-                  "parent": "hinge_block", "at": r3([x, P.BOLT_HB_Y, -P.SHEET_T - P.SEAT_H / 2]),
+                  "parent": "hinge_block", "at": rounded([x, P.BOLT_HB_Y, -P.SHEET_T - P.SEAT_H / 2]),
                   "rot": [0.0, 0.0, 0.0], "rotates_with": "flipper", "retained": "press_fit",
                   "label": "M2 heat-set pressed into the hinge block's flipper seat"})
 
@@ -174,7 +169,7 @@ fasteners = []
 for s, ys, tag in ((1, P.LID_SCREWS_Y_L, "l"), (-1, P.LID_SCREWS_Y_R, "r")):
     for i, y in enumerate(ys):
         fasteners.append({"id": f"bolt_lid_{tag}{i}", "designation": "M2x6", "material": "steel",
-                          "at": r3([s * P.LID_PAD_X, y, P.LID_Z1]), "dir": [0.0, 0.0, -1.0],
+                          "at": rounded([s * P.LID_PAD_X, y, P.LID_Z1]), "dir": [0.0, 0.0, -1.0],
                           "through": ["lid"], "threads_into": f"insert_lid_{tag}{i}", "tool": "hex1.5",
                           "removable": True, "head": "button",
                           "hole": {**HOLE_M2, "length": 6.0, "head": "button", "head_std": "ISO 7380-1",
@@ -184,7 +179,7 @@ for s in (-1, 1):
     for i, y in enumerate(P.STANDOFF_YS):
         for j, z in enumerate(P.PLATE_SCREWS_Z):
             fasteners.append({"id": f"bolt_side_{tag}{i}{j}", "designation": "M2x6", "material": "steel",
-                              "at": r3([s * (P.SIDE_X + P.SHEET_T / 2), y, z]), "dir": [-float(s), 0.0, 0.0],
+                              "at": rounded([s * (P.SIDE_X + P.SHEET_T / 2), y, z]), "dir": [-float(s), 0.0, 0.0],
                               "through": [f"side_{tag}"],
                               "threads_into": f"insert_standoff_{tag}{i}{j}", "tool": "hex1.5",
                               "removable": True, "head": "socket",
@@ -293,22 +288,22 @@ ROTOR_NOTE = ("the flipper joint only rotates 0..42 deg above rest in front of t
 wires = [
     {"id": "w_bat_sw", "from": "battery.xt30", "to": "switch.in", "awg": 22, "kind": "power", "slack_mm": 8.0,
      "rotor_ok": ROTOR_NOTE,
-     "via": r3([[-11.0, P.BAT_Y, P.TUB_Z0 + P.WALL + P.BAT_H / 2], [-11.0, CORR_Y, 9.5],
+     "via": rounded([[-11.0, P.BAT_Y, P.TUB_Z0 + P.WALL + P.BAT_H / 2], [-11.0, CORR_Y, 9.5],
                 [-16.0, CORR_Y, 13.8], [-20.5, -17.0, 13.8]])},
     {"id": "w_sw_esc", "from": "switch.out", "to": "esc.bat", "awg": 26, "kind": "power", "slack_mm": 8.0,
      "rotor_ok": ROTOR_NOTE,
-     "via": r3([[-20.5, -14.0, 13.8], [-16.0, CORR_Y, 13.8], [11.0, CORR_Y, 9.5],
+     "via": rounded([[-20.5, -14.0, 13.8], [-16.0, CORR_Y, 13.8], [11.0, CORR_Y, 9.5],
                 [26.5, -24.5, 9.7], [27.85, -26.2, 8.4]])},
     {"id": "w_esc_ml", "from": "esc.m1", "to": "motor_l.terminals", "awg": 26, "kind": "motor", "slack_mm": 6.0,
      "rotor_ok": ROTOR_NOTE,
-     "via": r3([[19.5, -2.5, 6.5], [13.0, -18.0, 9.5], [13.0, P.WHEEL_Y, 11.5]])},
+     "via": rounded([[19.5, -2.5, 6.5], [13.0, -18.0, 9.5], [13.0, P.WHEEL_Y, 11.5]])},
     {"id": "w_esc_mr", "from": "esc.m2", "to": "motor_r.terminals", "awg": 26, "kind": "motor", "slack_mm": 6.0,
      "rotor_ok": ROTOR_NOTE,
-     "via": r3([[19.85, -26.2, 8.4], [18.5, -24.5, 9.7], [11.0, CORR_Y, 9.6], [-11.0, CORR_Y, 10.0],
+     "via": rounded([[19.85, -26.2, 8.4], [18.5, -24.5, 9.7], [11.0, CORR_Y, 9.6], [-11.0, CORR_Y, 10.0],
                 [-13.0, P.WHEEL_Y, 11.5]])},
     {"id": "w_esc_servo", "from": "esc.wpn", "to": "servo.signal", "awg": 26, "kind": "signal", "slack_mm": 6.0,
      "rotor_ok": ROTOR_NOTE,
-     "via": r3([[27.85, -0.8, 8.4], [26.5, -2.5, 9.7], [14.0, CORR_Y, 9.6], [0.0, CORR_Y, 9.5],
+     "via": rounded([[27.85, -0.8, 8.4], [26.5, -2.5, 9.7], [14.0, CORR_Y, 9.6], [0.0, CORR_Y, 9.5],
                 [0.0, P.SERVO_Y - P.SERVO_L / 2 - 0.5, 9.5]])},
 ]
 

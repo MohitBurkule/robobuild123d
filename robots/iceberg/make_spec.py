@@ -1,6 +1,5 @@
 """Part list, joints, wiring and declarations: `python3 robots/iceberg/make_spec.py` writes spec.json."""
 
-import json
 import sys
 from math import pi
 from pathlib import Path
@@ -10,6 +9,7 @@ sys.path[:0] = [str(HERE / "src"), str(HERE.parents[1])]
 
 from iceberg import params as P  # noqa: E402
 from iceberg import screws as S  # noqa: E402
+from robot.specgen import buyer, maker, rounded, tidy, write_spec  # noqa: E402
 
 MODEL = "src/build_iceberg.py"
 CARBON, BLACK, CLEAR, BLUE, ORANGE, STEEL, RUBBER, BRONZE = "#1f2322", "#17191b", "#dfe8dc", "#3a2f9c", "#f4622a", "#a9adb2", "#5d6470", "#b9692a"
@@ -28,13 +28,8 @@ SHARP = {
 }
 
 
-def r4(vs):
-    return [round(float(v), 4) for v in vs]
-
-
-def made(pid, kind, material, process, color, label, **kw):
-    return {"id": pid, "kind": kind, "material": material, "process": process, "color": color, "label": label,
-            "shape": {"type": "model", "file": MODEL, "params": {"part": pid}}, **kw}
+made = maker(MODEL, "material", "process", "color", "label", order="id kind material process color label shape *", at=None,
+             rot=None, rot_as=tidy)
 
 
 def printed(pid, kind, up, color, label, material="nylon", **kw):
@@ -42,12 +37,11 @@ def printed(pid, kind, up, color, label, material="nylon", **kw):
     return made(pid, kind, material, "fdm", color, label, print_orientation=up, **({"sharp_corners_ok": sharp} if sharp else {}), **kw)
 
 
-def bought(pid, kind, cat, at, rot=(0, 0, 0), **kw):
-    return {"id": pid, "kind": kind, "catalog": cat, "at": r4(at), "rot": list(rot), **kw}
+bought = buyer("at", "rot", rot_as=tidy)
 
 
 def spin(pivot, **kw):
-    return {"kind": "revolute", "axis": [1, 0, 0], "pivot": r4(pivot), "min": 0, "max": 360, "default": 0, **kw}
+    return {"kind": "revolute", "axis": [1, 0, 0], "pivot": rounded(pivot), "min": 0, "max": 360, "default": 0, **kw}
 
 
 def body_parts():
@@ -78,8 +72,8 @@ def side_parts(n, s):
                    "length_mm": round(pi * P.BELT_ID, 1), "width_mm": P.BELT_CS}),
     ]
     pivot_x = P.HUB_X0 + P.RIB
-    mounts = {"r": dict(parent=f"motor_{n}", at=r4((-P.MOTOR_X, 0, 0)), rot=turn, joint=spin((pivot_x - P.MOTOR_X, 0, 0))),
-              "f": dict(parent=f"pod_{n}", at=r4((0, P.FRONT_Y, P.AXLE_Z)), joint=spin((s * pivot_x, P.FRONT_Y, P.AXLE_Z)))}
+    mounts = {"r": dict(parent=f"motor_{n}", at=rounded((-P.MOTOR_X, 0, 0)), rot=turn, joint=spin((pivot_x - P.MOTOR_X, 0, 0))),
+              "f": dict(parent=f"pod_{n}", at=rounded((0, P.FRONT_Y, P.AXLE_Z)), joint=spin((s * pivot_x, P.FRONT_Y, P.AXLE_Z)))}
     for e, mount in mounts.items():
         hub, star = f"pulley{e}_{n}", f"star_{e}{n}"
         out.append(printed(hub, "pulley", up_out, BLACK, "Hub sleeve with the O-ring groove", **mount, rotates_with=hub))
@@ -98,7 +92,7 @@ def weapon_parts():
     turning = dict(parent="cup", rotates_with="disc", exposed=True, exposed_reason=OPEN_ROTOR)
     return [
         bought("weapon_motor_stator", "weapon_motor", "gr1507", (P.WM_X, *P.WPN[1:]), S.wm_rot(), exposed=True, exposed_reason=OPEN_ROTOR),
-        printed("cup", "hub", "+x", STEEL, "Cup over the motor bell; its three ears carry the disc", material="nylon", at=r4(P.WPN), joint=spin(P.WPN), rotates_with="disc",
+        printed("cup", "hub", "+x", STEEL, "Cup over the motor bell; its three ears carry the disc", material="nylon", at=rounded(P.WPN), joint=spin(P.WPN), rotates_with="disc",
                 exposed=True, exposed_reason=OPEN_ROTOR),
         made("disc", "weapon", "steel", "waterjet", BRONZE, "One-tooth claw disc, bored to sit over the bell", secondary_ops=["drilled"],
              weapon={"kind": "disc", "motor": "weapon_motor_stator", "cells": 2, "reduction": 1.0, "spin_axis": [1, 0, 0], "teeth": 1}, **turning),
@@ -107,7 +101,7 @@ def weapon_parts():
         made("weapon_shaft", "shaft", "steel", "cots", STEEL, "GR1507's own 5 mm shaft (its mass is in the motor)", stock="GR1507 5 mm shaft, part of the motor", solid_fraction=0.05,
              shaft_of="weapon_motor_can", **turning),
         made("bearing", "bearing", "steel", "cots", STEEL, "MF85ZZ flanged bearing in the left upright", designation="MF85ZZ", stock="MF85ZZ 5 x 8 x 2.5, 9.2 flange",
-             at=r4(P.WPN), rotates_with="fixed"),
+             at=rounded(P.WPN), rotates_with="fixed"),
         made("rod", "other", "aluminium", "turned", STEEL, "Spacer tube over the tie screw on top of the uprights"),
         bought("nut_rod", "nut", "nut_m2", (-(P.GAP_X + P.UP_T + nut), *P.KNOB), (0, 90, 0)),
         *[bought(f"nut_disc{k}", "nut", "nut_m2", (P.DISC_X0 + P.DISC_T + P.RING_T + nut, *q), (0, 90, 0), parent="cup", rotates_with="disc")
@@ -161,7 +155,7 @@ def wires():
     hx, hy = P.LEAD_HOLE_AT
 
     def w(i, a, c, awg, kind, *via, **kw):
-        return {"id": i, "from": a, "to": c, "awg": awg, "kind": kind, "slack_mm": SLACK, "via": [r4(v) for v in via], **kw}
+        return {"id": i, "from": a, "to": c, "awg": awg, "kind": kind, "slack_mm": SLACK, "via": [rounded(v) for v in via], **kw}
     return [
         w("w_bat_sw", "battery.xt30", "switch.in", POWER, "power", (bx, lane, low + 2), (sx - 2 * pin, lane - 1, low + 1), (sx - pin, sy, low + 1)),
         w("w_sw_rx", "switch.out", "rxesc.bat", POWER, "power", (sx + pin, sy, low), (rx_l - 1.5, lane, low), (rx_l - 2, ry - pin, low)),
@@ -189,7 +183,7 @@ def spec():
         "name": "iceberg", "profile": "aws2025", "robot_type": "vertical_spinner", "locomotion": "roller", "generator": "make_spec.py",
         "reference": [{"image": f"reference/iceberg.{n}.webp", "mask": f"reference/iceberg.{n}_mask.png", "view": "iso", "approximate": True} for n in PHOTOS],
         "proven_design": {"robot": "Iceberg", "source": source}, "reference_copy": {"robot": "Iceberg", "source": source},
-        "weapon_lock": {"type": "removable_pin", "mode": "tooth_stop", "holes": ["pod_r", "pod_l"], "at": r4((0, *P.PIN_AT)),
+        "weapon_lock": {"type": "removable_pin", "mode": "tooth_stop", "holes": ["pod_r", "pod_l"], "at": rounded((0, *P.PIN_AT)),
                         "note": "bar with coloured ends through both uprights in the path of the claw (aws77); pulled in the arena"},
         "parts": body_parts() + [p for n, s in SIDES.items() for p in side_parts(n, s)] + weapon_parts(),
         "fasteners": S.records(), "connections": connections(), "wires": wires(), "allow_overlap": ALLOW,
@@ -200,5 +194,4 @@ def spec():
 
 
 if __name__ == "__main__":
-    (HERE / "spec.json").write_text(json.dumps(spec(), indent=1) + "\n")
-    print("wrote", HERE / "spec.json")
+    write_spec(HERE, spec(), end="\n")

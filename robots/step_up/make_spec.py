@@ -1,5 +1,4 @@
 """Regenerates spec.json from src/stepup/params.py. Run from the repo root: python3 robots/step_up/make_spec.py"""
-import json
 import os
 import sys
 
@@ -7,23 +6,15 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, "src"), os.path.abspath(os.path.join(HERE, "..", ".."))]
 from stepup import params as P  # noqa: E402
 from stepup.parts import STROKES  # noqa: E402
+from robot.specgen import buyer, connector, inserter, maker, overlapper, revolute, rounded, wirer, write_spec  # noqa: E402
 
 PRINT = {"material": "petg", "process": "fdm", "solid_fraction": 1.0}
 UP, DOWN, RIGHT = [0, 0, 1], [0, 0, -1], [1, 0, 0]
 CORNERS = [("rf", 1, 1), ("rb", 1, -1), ("lf", -1, 1), ("lb", -1, -1)]
 
 
-def r3(v):
-    return [round(float(x), 4) for x in v]
-
-
-def made(pid, kind, **kw):
-    return {"id": pid, "kind": kind, "at": [0.0, 0.0, 0.0], "rot": [0.0, 0.0, 0.0], **PRINT, **kw,
-            "shape": {"type": "model", "file": "src/build_step_up.py", "params": {"part": pid}}}
-
-
-def cots(pid, kind, cid, at, rot, **kw):
-    return {"id": pid, "kind": kind, "catalog": cid, "at": r3(at), "rot": [float(a) for a in rot], **kw}
+made = maker("src/build_step_up.py", **PRINT)
+cots = buyer("at", "rot")
 
 
 ARM = {"parent": "paddle", "rotates_with": "paddle"}
@@ -33,7 +24,7 @@ parts = [
     made("scoop", "armor", print_orientation="+z", color=P.WHITE, label="white half-pipe scoop, 3 x M2 from the front"),
     made("skin", "structure", print_orientation="-z", color=P.GREEN, serviceable=True, label="green top skin with the box over the servo, 5 x M2 from below"),
     made("paddle", "weapon", print_orientation="-y", color=P.WHITE, rotates_with="paddle", weapon={"kind": "lifter", "motor": "servo"}, actuated_by="servo",
-         joint={"kind": "revolute", "axis": [-1.0, 0.0, 0.0], "pivot": r3([0, *P.PIVOT]), "min": 0.0, "max": P.TRAVEL, "default": 0.0},
+         joint=revolute([0, *P.PIVOT], [-1.0, 0.0, 0.0], low=0.0, high=P.TRAVEL, default=0.0),
          label="white angle-section paddle, swings down over the scoop"),
     made("horn", "other", print_orientation="-x", color=P.HORN_WHITE, **ARM, label="long servo arm on the output spline"),
     *(made(f"letter_{n}", "other", print_orientation="-z", color=P.INK, fused_with="skin", label=f'letter {n[0]} of the hand-written "Step up", printed into the skin') for n in STROKES),
@@ -42,12 +33,8 @@ parts = [
 fasteners, connections, wires, overlaps = [], [], [], []
 
 
-def link(a, b, method, reason, **kw):
-    connections.append({"a": a, "b": b, "method": method, "reason": reason, **kw})
-
-
-def overlap(a, b, depth, reason):
-    overlaps.append({"a": a, "b": b, "max_depth_mm": depth, "reason": reason})
+link = connector(into=connections)
+overlap = overlapper(into=overlaps)
 
 
 def screw(sid, length, at, direction, through, into, grip, kind="insert", csk=False, **kw):
@@ -60,14 +47,11 @@ def screw(sid, length, at, direction, through, into, grip, kind="insert", csk=Fa
     else:
         hole.update(pilot_d=P.M2_TAP)
         kw["reason"] = "thread-forming screw into the servo arm, as on the real robot (its tips show in all three photos); 5 mm of grip is 2.5 diameters"
-    fasteners.append({"id": sid, "designation": f"M2x{length:g}", "material": "steel", "at": r3(at), "dir": r3(direction), "through": through,
+    fasteners.append({"id": sid, "designation": f"M2x{length:g}", "material": "steel", "at": rounded(at), "dir": rounded(direction), "through": through,
                       "threads_into": into, "tool": "hex1.3", "removable": True, "head": "countersunk" if csk else "button", "hole": hole, **kw})
 
 
-def insert(pid, host, at, rot=(0, 0, 0)):
-    parts.append(cots(pid, "insert", "heatset_m2", at, rot, retained="press_fit"))
-    link(pid, host, "press_fit", "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out", interference_mm=0.15)
-    overlap(pid, host, 0.2, "3.2 mm insert melted into its 2.9 mm bore")
+insert = inserter(cots, link, overlap, into=parts)
 
 
 seat = P.POST_Z - P.POST_WEB
@@ -88,7 +72,7 @@ for c, sx, sy in CORNERS:
     w, m, y = f"wheel_{c}", f"motor_{c}", sy * P.AXLE
     at = [sx * P.TRACK, y, P.AXLE_Z]
     parts.append(cots(w, "wheel", P.WHEEL_ID, at, [0, 0, 0 if sx > 0 else 180], rotates_with=w,
-                      joint={"kind": "revolute", "axis": [1.0, 0.0, 0.0], "pivot": r3(at), "min": 0, "max": 360, "default": 0}, label="34 mm kit wheel, three spokes"))
+                      joint=revolute(at, [1.0, 0.0, 0.0]), label="34 mm kit wheel, three spokes"))
     parts.append(cots(m, "motor", P.MOTOR_ID, [sx * P.MOTOR_X, y, P.AXLE_Z], [0, 0, 0 if sx > 0 else 180], retained="clamp",
                       retained_reason="drops between ribs and a stop; bars under the screwed skin close it from above", rotates_with="fixed"))
     link(m, "tub", "interlock", "gearbox sits between the side wall, two ribs and a rear stop, so the tub takes the drive torque", mechanical_key=True)
@@ -120,8 +104,7 @@ link("battery", "skin", "interlock", "two ribs under the screwed skin sit just a
 link("rx_esc", "tub", "tape", "3.5 g board on foam tape, corner posts on all four sides take the sideways push", mechanical_key=True)
 
 
-def wire(wid, a, b, kind, awg, via=()):
-    wires.append({"id": wid, "from": a, "to": b, "kind": kind, "awg": awg, "slack_mm": 8.0, **({"via": [r3(v) for v in via]} if via else {})})
+wire = wirer(into=wires)
 
 
 wire("w_bat_sw", "battery.xt30", "switch.in", "power", 24)
@@ -147,6 +130,4 @@ spec = {
 }
 
 if __name__ == "__main__":
-    with open(os.path.join(HERE, "spec.json"), "w", encoding="utf-8") as f:
-        json.dump(spec, f, indent=1)
-    print(f"{len(parts)} parts, {len(fasteners)} fasteners, {len(connections)} connections, {len(wires)} wires")
+    write_spec(HERE, spec)

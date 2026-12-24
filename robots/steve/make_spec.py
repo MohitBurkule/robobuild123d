@@ -2,7 +2,6 @@
 
 Made parts are built in world coordinates at rest, so they sit at the origin; moving ones carry a joint.
 """
-import json
 import math
 import os
 import sys
@@ -14,6 +13,7 @@ for _p in (os.path.abspath(os.path.join(HERE, "..", "..")), os.path.join(HERE, "
 
 from steve import params as P  # noqa: E402
 from steve import parts as G  # noqa: E402
+from robot.specgen import MODEL_FIRST, buyer, connector, maker, overlapper, revolute, rounded, write_spec  # noqa: E402
 
 GREEN, BLACK, ARM, SILVER, RUBBER = "#0b5a3a", "#16281f", "#34383a", "#c3c7c9", "#3c4244"
 INK_COLORS = {"yellow": "#ecd94f", "red": "#b5483f", "eye_a": "#f4f4f0", "eye_b": "#f4f4f0"}
@@ -23,43 +23,25 @@ EXPIRES = " [expires 2028-12-31]"
 parts, fasteners, connections, overlaps = [], [], [], []
 
 
-def r4(p):
-    return [round(float(v), 4) for v in p]
-
-
 def euler(x_axis, z_axis):
     """rot [rx, ry, rz] (R = Rz Ry Rx) that sends local X and Z onto the given world axes."""
     x, z = x_axis, z_axis
     y = (z[1] * x[2] - z[2] * x[1], z[2] * x[0] - z[0] * x[2], z[0] * x[1] - z[1] * x[0])
     ry = -math.asin(max(-1.0, min(1.0, x[2])))
-    return r4([math.degrees(math.atan2(y[2], z[2])), math.degrees(ry), math.degrees(math.atan2(x[1], x[0]))])
+    return rounded([math.degrees(math.atan2(y[2], z[2])), math.degrees(ry), math.degrees(math.atan2(x[1], x[0]))])
 
 
-def made(pid, kind, label, orient, color, material=PLASTIC, process="fdm", **kw):
-    p = {"id": pid, "kind": kind, "material": material, "process": process,
-         "shape": {"type": "model", "file": "src/build_steve.py", "params": {"part": pid}},
-         "at": [0.0, 0.0, 0.0], "rot": [0.0, 0.0, 0.0], "color": color, "label": label, **kw}
-    if process == "fdm":
-        p["print_orientation"] = orient
-    parts.append(p)
-
-
-def bought(pid, kind, cid, at, rot, label, **kw):
-    parts.append({"id": pid, "kind": kind, "catalog": cid, "at": r4(at), "rot": r4(rot), "label": label, **kw})
-
-
-def connect(a, b, method, reason, **kw):
-    connections.append({"a": a, "b": b, "method": method, "reason": reason, **kw})
-
-
-def overlap(a, b, depth, reason):
-    overlaps.append({"a": a, "b": b, "max_depth_mm": depth, "reason": reason + EXPIRES})
+made = maker("src/build_steve.py", "label", "orient", "color", "material", "process", order=MODEL_FIRST, into=parts,
+             material=PLASTIC, process="fdm")
+bought = buyer("at", "rot", "label", into=parts)
+connect = connector(into=connections)
+overlap = overlapper(into=overlaps, note=EXPIRES)
 
 
 def screw(fid, at, direction, through, into, length, grip, **kw):
     hole = {"d": P.M2, "clearance_d": P.CLEAR_D, "into": "through", "side": "head", "length": length, "head": "button",
             "head_std": "ISO 7380-1", "head_dk": P.BTN_D, "head_k": P.BTN_H, "grip": round(grip, 3)}
-    fasteners.append({"id": fid, "designation": f"M2x{length}", "material": "steel", "at": r4(at), "dir": r4(direction),
+    fasteners.append({"id": fid, "designation": f"M2x{length}", "material": "steel", "at": rounded(at), "dir": rounded(direction),
                       "through": through, "threads_into": into, "tool": "hex1.3", "removable": True, "head": "button",
                       "hole": hole, **kw})
 
@@ -81,7 +63,7 @@ for n in G.INKS:
     made(f"ink_{n}", "other", f"devil sticker, {n} (multi-colour print)", "+x", INK_COLORS[n], fused_with="plate")
 made("scoop", "weapon", "flipper scoop: 1.2 mm aluminium sheet with a folded wing on each side", None, SILVER, "aluminium", "sheet_bent",
      weapon={"kind": "flipper", "motor": "servo"}, actuated_by="servo",
-     joint={"kind": "revolute", "axis": [1.0, 0.0, 0.0], "pivot": r4([0.0, P.HINGE_Y, P.HINGE_Z]), "min": 0.0, "max": P.FLIP_MAX_DEG, "default": 0.0})
+     joint=revolute([0.0, P.HINGE_Y, P.HINGE_Z], [1.0, 0.0, 0.0], low=0.0, high=P.FLIP_MAX_DEG, default=0.0))
 made("arm", "other", "printed lifting arm in the plate slot, on the servo spline", "+x", ARM, "nylon", parent="scoop")
 made("idler_pin", "pin", "3 mm steel dowel, idler side of the hinge", None, SILVER, "steel", "cots", stock="3 mm dowel pin",
      retained="press_fit", parent="scoop")
@@ -93,8 +75,7 @@ for side, tag in SIDES:
     bought(f"motor_{tag}", "motor", P.MOTOR_ID, [side * P.MOTOR_X, P.WHEEL_Y, P.AXLE_Z], [0, 0, 90 * (1 - side)],
            "N10 1000 rpm gearmotor, clamped between cradle and top plate")
     made(f"wheel_{tag}", "wheel", "printed TPU wheel with five tread rings", "+x", RUBBER, "tpu",
-         joint={"kind": "revolute", "axis": [1.0, 0.0, 0.0], "pivot": r4([side * P.WHEEL_X, P.WHEEL_Y, P.AXLE_Z]),
-                "min": 0.0, "max": 360.0, "default": 0.0})
+         joint=revolute([side * P.WHEEL_X, P.WHEEL_Y, P.AXLE_Z], [1.0, 0.0, 0.0], low=0.0, high=360.0, default=0.0))
     connect(f"motor_{tag}", f"wheel_{tag}", "press_fit", "D-bore in the TPU hub grips the flat of the 3 mm motor shaft and "
             "carries the drive torque; the guard outboard stops it walking off", interference_mm=0.1, mechanical_key=True)
     overlap(f"motor_{tag}", f"wheel_{tag}", 0.6, "D-shaft pressed into the TPU D-bore")
@@ -156,6 +137,4 @@ spec = {
     "parts": parts, "fasteners": fasteners, "wires": wires, "connections": connections, "allow_overlap": overlaps,
     "notes": "Generated by robots/steve/make_spec.py from src/steve/params.py.",
 }
-with open(os.path.join(HERE, "spec.json"), "w") as f:
-    json.dump(spec, f, indent=1)
-print(f"{len(parts)} parts, {len(fasteners)} fasteners, {len(connections)} connections")
+write_spec(HERE, spec)

@@ -1,5 +1,4 @@
 """Write robots/shoveron/spec.json from src/shoveron/params.py. Run from anywhere: python3 robots/shoveron/make_spec.py"""
-import json
 import math
 import os
 import sys
@@ -8,6 +7,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, "src"), os.path.abspath(os.path.join(HERE, "..", ".."))]
 from shoveron import params as P  # noqa: E402
 from shoveron import parts as G  # noqa: E402
+from robot.specgen import buyer, connector, inserter, maker, overlapper, revolute, rounded, wirer, write_spec  # noqa: E402
 
 O = [0.0, 0.0, 0.0]
 UP, DOWN, LEFT, RIGHT = [0, 0, 1], [0, 0, -1], [-1, 0, 0], [1, 0, 0]
@@ -18,25 +18,10 @@ HEAD = {P.HORN_SCREW: (3.0, 1.6, P.HORN_CLEAR, "hex1.3"), 2.0: (P.M2_HEAD_D, P.M
 parts, fasteners, connections, overlaps, wires = [], [], [], [], []
 
 
-def r3(v):
-    return [round(float(x), 4) for x in v]
-
-
-def made(pid, kind, model=None, at=O, **kw):
-    parts.append({"id": pid, "kind": kind, "at": r3(at), "rot": [0.0, 0.0, 0.0], "rotates_with": "fixed", **kw,
-                  "shape": {"type": "model", "file": "src/build_shoveron.py", "params": {"part": model or pid}}})
-
-
-def cots(pid, kind, cid, at, rot=O, **kw):
-    parts.append({"id": pid, "kind": kind, "catalog": cid, "at": r3(at), "rot": [float(a) for a in rot], "rotates_with": "fixed", **kw})
-
-
-def connect(a, b, method, reason, **kw):
-    connections.append({"a": a, "b": b, "method": method, "reason": reason, **kw})
-
-
-def overlap(a, b, depth, reason):
-    overlaps.append({"a": a, "b": b, "max_depth_mm": depth, "reason": reason})
+made = maker("src/build_shoveron.py", "model", "at", into=parts, rotates_with="fixed")
+cots = buyer("at", "rot", into=parts, rotates_with="fixed")
+connect = connector(into=connections)
+overlap = overlapper(into=overlaps)
 
 
 def screw(sid, d, length, at, direction, through, into, grip, reason=None, pilot=None, **kw):
@@ -46,7 +31,7 @@ def screw(sid, d, length, at, direction, through, into, grip, reason=None, pilot
             "head_std": "ISO 7380-1", "head_dk": dk, "head_k": k, "grip": round(grip, 3)}
     if pilot:
         hole["pilot_d"] = pilot
-    fasteners.append({"id": sid, "designation": f"M{d:g}x{length:g}", "material": "steel", "at": r3(at), "dir": r3(direction),
+    fasteners.append({"id": sid, "designation": f"M{d:g}x{length:g}", "material": "steel", "at": rounded(at), "dir": rounded(direction),
                       "through": through, "threads_into": into, "tool": tool, "removable": True, "head": "button",
                       **({"reason": reason} if reason else {}), "hole": hole, **kw})
 
@@ -57,11 +42,7 @@ def countersunk(f):
                       "csk_d": P.CSK_D, "csk_depth": P.CSK_D / 2 - P.M2_CLEAR / 2})
 
 
-def insert(iid, host, at, rot=O, **kw):
-    cots(iid, "insert", P.INSERT_ID, at, rot, retained="press_fit", **kw)
-    connect(iid, host, "press_fit", "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
-            interference_mm=0.15)
-    overlap(iid, host, 0.2, "3.2 mm insert melted into its 2.9 mm bore")
+insert = inserter(cots, connect, overlap, catalog=P.INSERT_ID)
 
 
 FORMING = "thread-forming screw in a printed pilot bore, engagement over 2.5 diameters"
@@ -73,7 +54,7 @@ made("cover", "structure", **PRINT, print_orientation="+z", color=P.ORANGE, serv
      label="orange cover: two cheeks and the channel roof under the shovel, 4 x M2")
 made("bracket", "structure", **PRINT, print_orientation="+z", color=P.BLACK, label="servo frame, also holds the drive motors down")
 made("shovel", "weapon", material="aluminium", process="sheet_bent", color=P.ALU, rotates_with="shovel",
-     joint={"kind": "revolute", "axis": [1.0, 0.0, 0.0], "pivot": r3([0, P.PIVOT_Y, P.PIVOT_Z]), "min": 0.0, "max": P.LIFT_DEG, "default": 0.0},
+     joint=revolute([0, P.PIVOT_Y, P.PIVOT_Z], [1.0, 0.0, 0.0], low=0.0, high=P.LIFT_DEG, default=0.0),
      weapon={"kind": "lifter", "motor": "servo"}, actuated_by="servo", label="bent 0.8 mm aluminium shovel, hinged at the rear")
 made("arm", "structure", **PRINT, print_orientation="-z", color=P.BLACK, **{**WITH_ARM}, label="black lifter arm under the shovel, two legs on the pivot")
 made("clamp", "other", **PRINT, print_orientation="+z", color=P.BLACK, **WITH_ARM, label="black clamp bar on the shovel's rear end")
@@ -93,9 +74,9 @@ for t, s in SIDES:
     made(pod, "armor", **{**PRINT, "solid_fraction": 0.9}, print_orientation="+z", color=P.ORANGE, label="orange pod: fork block, front wheel shell, side guard")
     made(fk, "fork", material="aluminium", process="laser", color=P.ALU, label="2.5 mm aluminium fork on edge")
     made(f"spacer_{t}", "pin", role="standoff", material="aluminium", process="turned", color=P.RED, label="red anodised 5 mm axle spacer")
-    made(hb, "pulley", at=rear, **PRINT, print_orientation="+x", color=P.WHITE, rotates_with=hb, joint={**spin, "pivot": r3(rear)},
+    made(hb, "pulley", at=rear, **PRINT, print_orientation="+x", color=P.WHITE, rotates_with=hb, joint={**spin, "pivot": rounded(rear)},
          label="rear hub with belt groove, D bore")
-    made(hf, "pulley", at=front, **PRINT, print_orientation="+x", color=P.WHITE, rotates_with=hf, joint={**spin, "pivot": r3(front)},
+    made(hf, "pulley", at=front, **PRINT, print_orientation="+x", color=P.WHITE, rotates_with=hf, joint={**spin, "pivot": rounded(front)},
          label="front hub with belt groove, turns on the axle spacer")
     made(wb, "wheel", material="rubber", process="molded", color=P.RUBBER, parent=hb, rotates_with=hb, tyre_of=hb, label="28 mm rear tyre")
     made(wf, "wheel", material="rubber", process="molded", color=P.RUBBER, parent=hf, rotates_with=hf, tyre_of=hf, label="16.6 mm front tyre")
@@ -168,9 +149,7 @@ connect("battery", "chassis", "tape", "double-sided foam tape under the pack, pr
 connect("rx_esc", "chassis", "tape", "foam tape under the board, printed ribs on four sides take side loads")
 
 
-def wire(wid, a, b, kind, awg, via=()):
-    wires.append({"id": wid, "from": a, "to": b, "kind": kind, "awg": awg, "slack_mm": 8.0,
-                  "strain_relief": "hot glue over the joints holds the insulation", **({"via": [r3(v) for v in via]} if via else {})})
+wire = wirer(into=wires, strain_relief="hot glue over the joints holds the insulation")
 
 
 wire("w_bat_sw", "battery.xt30", "switch.in", "power", 22)
@@ -191,7 +170,4 @@ spec = {
     "parts": parts, "fasteners": fasteners, "wires": wires, "connections": connections, "allow_overlap": overlaps,
     "teardown": [{"parts": ["bracket", "servo"], "dir": [0, 0, 1], "reason": "servo is screwed into the bracket on the bench; the pair lifts out as one once the arm is off"}],
 }
-with open(os.path.join(HERE, "spec.json"), "w") as f:
-    json.dump(spec, f, indent=1)
-    f.write("\n")
-print(f"{len(parts)} parts, {len(fasteners)} fasteners, {len(connections)} connections, {len(wires)} wires")
+write_spec(HERE, spec, end="\n")

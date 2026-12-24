@@ -1,5 +1,4 @@
 """Write robots/pantherk/spec.json from src/pantherk/params.py.  Run: python3 robots/pantherk/make_spec.py"""
-import json
 import math
 import os
 import sys
@@ -11,31 +10,20 @@ for _p in (os.path.abspath(os.path.join(HERE, "..", "..")), os.path.join(HERE, "
 
 from pantherk import params as P  # noqa: E402
 from pantherk import parts as PP  # noqa: E402
+from robot.specgen import MODEL_FIRST, buyer, maker, rounded, write_spec  # noqa: E402
 
 PHOTOS = ("aws66", "aws67", "aws68")
 ORIGIN = [0.0, 0.0, 0.0]
 BLUE, BLACK, TYRE = "#1f78d8", "#1c1d20", "#26272a"
 
 
-def r3(p):
-    return [round(float(v), 4) for v in p]
-
-
-def made(id, kind, material, up, color, label, part=None, at=ORIGIN, process="fdm", **kw):
-    p = {"id": id, "kind": kind, "material": material, "process": process,
-         "shape": {"type": "model", "file": "src/build_pantherk.py", "params": {"part": part or id}},
-         "at": r3(at), "rot": ORIGIN, "color": color, "label": label, **kw}
-    if up:
-        p["print_orientation"] = up
-    return p
-
-
-def bought(id, kind, cat, at, rot, label, **kw):
-    return {"id": id, "kind": kind, "catalog": cat, "at": r3(at), "rot": rot, "label": label, **kw}
+made = maker("src/build_pantherk.py", "material", "up", "color", "label", "part", "at", "process", order=MODEL_FIRST,
+             process="fdm")
+bought = buyer("at", "rot", "label", rot_as=list)
 
 
 def screw(id, at, d, through, insert, length, grip):
-    return {"id": id, "designation": f"M2x{length}", "material": "steel", "at": r3(at), "dir": d, "through": [through],
+    return {"id": id, "designation": f"M2x{length}", "material": "steel", "at": rounded(at), "dir": d, "through": [through],
             "threads_into": insert, "tool": "hex1.3", "removable": True, "head": "button",
             "hole": {"d": 2.0, "clearance_d": 2 * P.SCREW_R, "into": "insert", "side": "head", "length": float(length),
                      "head": "button", "head_std": "ISO 7380-1", "head_dk": 2 * P.HEAD_R, "head_k": P.HEAD_H, "grip": grip,
@@ -123,7 +111,7 @@ def make(front="wedgelets", spec_name="Pantherk II"):
             host = f"ins_lip_{tag}{i}"
             mid = P.INSERT_L / 2
             insert(host, (x, ly + mid * dy, lz + mid * dz), [tilt, 0, 0], "prong", front)
-            fasteners.append(screw(f"s_lip_{tag}{i}", (x, ly - P.LIP_T * dy, lz - P.LIP_T * dz), r3([0, dy, dz]),
+            fasteners.append(screw(f"s_lip_{tag}{i}", (x, ly - P.LIP_T * dy, lz - P.LIP_T * dz), rounded([0, dy, dz]),
                                    f"lip_{tag}", host, 4, P.LIP_T))
 
     wires = [
@@ -166,6 +154,5 @@ BUILDS = {"spec.json": {}, "spec_nameplate.json": {"front": "nameplate_wedgelet"
 if __name__ == "__main__":
     for file, build in BUILDS.items():
         spec = make(**build)
-        with open(os.path.join(HERE, file), "w", encoding="utf-8") as f:
-            json.dump(spec, f, indent=1)
+        write_spec(HERE, spec, file)
         print(f"{file}: {len(spec['parts'])} parts, {len(spec['fasteners'])} screws, {len(spec['wires'])} wires")

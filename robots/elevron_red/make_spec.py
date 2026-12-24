@@ -8,6 +8,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE / "src" / "elevron_red"))
 import params as P  # noqa: E402
+sys.path.append(str(HERE.parents[1]))
+from robot.specgen import buyer, connector  # noqa: E402
 
 MODEL = "src/elevron_red/parts.py"
 RED, BLACK, GREY, WHITE, STEEL = "#e8322f", "#202226", "#3a3b3e", "#f2f2f2", "#6b5444"
@@ -28,8 +30,7 @@ def made(pid, kind, part, color, material="nylon", process="fdm", orient="+z", a
     return d
 
 
-def bought(pid, kind, cat, at, rot, retained, reason, **kw):
-    return {"id": pid, "kind": kind, "catalog": cat, "at": r(at), "rot": rot, "retained": retained, "retained_reason": reason, **kw}
+bought = buyer("at", "rot", "retained", "retained_reason", at_as=r, rot_as=list)
 
 
 def screw(pid, what, at, d, through, into, head, tool, reason, **kw):
@@ -37,8 +38,7 @@ def screw(pid, what, at, d, through, into, head, tool, reason, **kw):
             "removable": True, "reason": reason, **kw}
 
 
-def link(a, b, method, reason, **kw):
-    return {"a": a, "b": b, "method": method, "reason": reason, **kw}
+link = connector()
 
 
 def build(front):

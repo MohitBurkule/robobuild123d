@@ -1,20 +1,15 @@
 """Regenerates spec.json from src/ftl/params.py. Run from the repo root: python3 robots/failure_to_launch/make_spec.py"""
-import json
 import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, "src"), os.path.abspath(os.path.join(HERE, "..", ".."))]
 from ftl import params as P, parts as G  # noqa: E402
+from robot.specgen import buyer, connector, maker, overlapper, revolute, rounded, wirer, write_spec  # noqa: E402
 
 FILE = "src/build_failure_to_launch.py"
 SKIN, INFILL = 1.0, 0.15                    # print settings of the big parts: mm of solid skin, share of infill inside
-O = [0.0, 0.0, 0.0]
 OPEN = "the photo shows an open bay: servo leads, boards and wires lie in plain view under the raised flipper"
-
-
-def r3(v):
-    return [round(float(x), 4) for x in v]
 
 
 def fill(name):
@@ -28,32 +23,20 @@ def printed(up="+z", solid=1.0, material="petg"):
     return {"material": material, "process": "fdm", "solid_fraction": solid, "print_orientation": up}
 
 
-def made(pid, kind, model=None, at=O, rot=O, **kw):
-    return {"id": pid, "kind": kind, "at": r3(at), "rot": r3(rot), **kw,
-            "shape": {"type": "model", "file": FILE, "params": {"part": model or pid}}}
-
-
-def cots(pid, kind, cid, at, rot=O, **kw):
-    return {"id": pid, "kind": kind, "catalog": cid, "at": r3(at), "rot": r3(rot), **kw}
+made = maker(FILE, "model", "at", "rot")
+cots = buyer("at", "rot")
 
 
 def turn(pivot, lo, hi, at=0.0):
-    return {"kind": "revolute", "axis": [1.0, 0.0, 0.0], "pivot": r3(pivot), "min": lo, "max": round(hi, 2), "default": round(at, 2)}
+    return revolute(pivot, [1.0, 0.0, 0.0], low=lo, high=round(hi, 2), default=round(at, 2))
 
 
 parts, fasteners, connections, wires, overlaps = [], [], [], [], []
 
 
-def join(a, b, method, reason, **kw):
-    connections.append({"a": a, "b": b, "method": method, "reason": reason, **kw})
-
-
-def overlap(a, b, depth, reason):
-    overlaps.append({"a": a, "b": b, "max_depth_mm": depth, "reason": reason})
-
-
-def wire(wid, a, b, kind, awg, via=()):
-    wires.append({"id": wid, "from": a, "to": b, "kind": kind, "awg": awg, "slack_mm": 8.0, "external": True, "exposed_reason": OPEN, **({"via": [r3(v) for v in via]} if via else {})})
+join = connector(into=connections)
+overlap = overlapper(into=overlaps)
+wire = wirer(into=wires, external=True, exposed_reason=OPEN)
 
 
 # ------------------------------------------------------------------------------------------------ chassis and flipper
@@ -84,7 +67,7 @@ for s, sx in (("r", 1), ("l", -1)):
 nut_h = P.size(P.NUT_ID)[2]
 x_out = max(P.KNUCKLES) + P.KNUCKLE_W / 2
 parts.append(cots("hinge_nut", "nut", P.NUT_ID, [x_out + nut_h / 2, P.HINGE_Y, P.HINGE_Z], [0, 90, 0]))
-fasteners.append({"id": "hinge_bolt", "designation": f"M3x{P.BOLT_L:g}", "material": "steel", "at": r3([-x_out, P.HINGE_Y, P.HINGE_Z]),
+fasteners.append({"id": "hinge_bolt", "designation": f"M3x{P.BOLT_L:g}", "material": "steel", "at": rounded([-x_out, P.HINGE_Y, P.HINGE_Z]),
                   "dir": [1.0, 0.0, 0.0], "through": ["chassis"], "threads_into": "hinge_nut", "tool": "hex2", "removable": True,
                   "head": "button", "reason": "hinge axle: the flipper's knuckle turns on it, the nut only stops it sliding out",
                   "hole": {"d": 3.0, "clearance_d": 2 * P.BORE_R, "into": "nut", "nut_fit": "surface", "side": "head",
@@ -128,7 +111,7 @@ HEADS = {"button": {"head_std": "ISO 7380-1", "head_dk": 3.5, "head_k": 1.3},
 
 def m2(sid, length, at, through, reason, grip, head="button"):
     """M2 screw driven upwards from the belly into a pilot in the chassis."""
-    fasteners.append({"id": sid, "designation": f"M2x{length:g}", "material": "steel", "at": r3(at), "dir": [0, 0, 1], "through": [through],
+    fasteners.append({"id": sid, "designation": f"M2x{length:g}", "material": "steel", "at": rounded(at), "dir": [0, 0, 1], "through": [through],
                       "threads_into": "chassis", "tool": "hex1.3", "removable": True, "head": head, "reason": reason,
                       "hole": {"d": 2.0, "clearance_d": P.M2_CLEAR, "into": "through", "side": "head", "length": length, "head": head,
                                **HEADS[head], "grip": grip, "pilot_d": P.M2_TAP}})
@@ -173,6 +156,5 @@ spec = {
                {"id": "c_fit", "text": "fits the 150 mm square", "metric": "footprint_mm", "op": "<=", "value": 150.0}],
     "parts": parts, "fasteners": fasteners, "wires": wires, "connections": connections, "allow_overlap": overlaps,
 }
-with open(os.path.join(HERE, "spec.json"), "w") as f:
-    json.dump(spec, f, indent=1)
+write_spec(HERE, spec)
 print(f"{len(parts)} parts, {len(fasteners)} fasteners, {len(connections)} connections, {len(wires)} wires, chassis fill {parts[0]['solid_fraction']}")

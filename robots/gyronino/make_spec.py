@@ -2,7 +2,6 @@
 
 Made parts are built in world coordinates, so they sit at the origin; every bought part is placed from params.py.
 """
-import json
 import math
 import sys
 from pathlib import Path
@@ -11,6 +10,7 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE / "src"), str(HERE.parents[1])]
 from gyronino import housing, joints  # noqa: E402
 from gyronino import params as P  # noqa: E402
+from robot.specgen import buyer, tidy, write_spec  # noqa: E402
 
 SHAFT_LINE = [0, P.SHAFT_Y, P.SHAFT_Z]
 SPIN = {"kind": "revolute", "axis": [1, 0, 0], "pivot": SHAFT_LINE, "min": 0, "max": 360}
@@ -30,8 +30,7 @@ def printed(pid, kind, color, up, label, material="nylon", **kw):
     return made(pid, kind, material, "fdm", color, label, print_orientation=up, **kw)
 
 
-def bought(pid, kind, catalog, at, label, rot=(0, 0, 0), **kw):
-    return {"id": pid, "kind": kind, "catalog": catalog, "at": list(at), "rot": list(rot), "label": label, **kw}
+bought = buyer("at", "label", "rot", at_as=list, rot_as=tidy)
 
 
 def frame():
@@ -154,7 +153,7 @@ def write(name, turned):
         "reference": [{"image": f"reference/gyronino.aws{n}.webp", "mask": f"reference/gyronino.aws{n}_mask.png", "view": "iso", "approximate": True}
                       for n in (72, 74, 76)],
     }
-    (HERE / name).write_text(json.dumps(spec, indent=1) + "\n")
+    write_spec(HERE, spec, name, end="\n")
     print(name, len(parts), "parts", len(fasteners), "screws")
 
 

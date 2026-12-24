@@ -9,13 +9,14 @@ Electronics, screws and joints are the sibling robot's (verty_little_secret/make
 from __future__ import annotations
 
 import importlib.util
-import json
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import vbs  # noqa: E402
+sys.path.append(str(HERE.parents[1]))
+from robot.specgen import write_spec  # noqa: E402
 
 V = vbs.V
 
@@ -83,5 +84,4 @@ def build(tub, weapon, teeth, photos):
 
 if __name__ == "__main__":
     for name, args in (("spec.json", ("tub_aws72", "fin", 3)), ("spec_aws74.json", ("tub", "saw", 5))):
-        (HERE / name).write_text(json.dumps(build(*args, (74, 76)), indent=1) + "\n")
-        print("wrote", HERE / name)
+        write_spec(HERE, build(*args, (74, 76)), name, end="\n")

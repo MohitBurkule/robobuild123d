@@ -1,5 +1,4 @@
 """Writes spec.json from src/ut_params.py. Run: python3 robots/the_undertaker/make_spec.py"""
-import json
 import sys
 from pathlib import Path
 
@@ -9,6 +8,7 @@ import ut_params as P  # noqa: E402
 import ut_parts as G  # noqa: E402
 from robot import xform  # noqa: E402
 from robot.cad.holes import hole_plan  # noqa: E402
+from robot.specgen import buyer, connector, maker, tidy, wirer, write_spec  # noqa: E402
 
 BLACK, TEAL, STEEL, GUARD, WHITE, INK = "#222325", "#2f9c98", "#c9beb2", "#39454a", "#f2f2f4", "#33353a"
 holes, fasteners, parts, connections = {}, [], [], []
@@ -33,21 +33,11 @@ def screw(fid, at, axis, size, through, into, grip, tool="hex1.3", made=(), **kw
         cut(into, face, axis, size, **{**kw, "head": "button", "into": "tapped", "side": "thread", "engage": float(size.split("x")[1]) - grip + past})
 
 
-def made(pid, kind, part, material, color, orient=None, side=1, process="fdm", **kw):
-    shape = {"type": "model", "file": "src/ut_parts.py", "params": {"part": part, "side": side}}
-    p = {"id": pid, "kind": kind, "material": material, "process": process, "color": color, "shape": shape, "at": [0, 0, 0], "rot": [0, 0, 0]}
-    if orient:
-        p.update(print_orientation=orient, solid_fraction=1.0)
-    p.update(kw)
-    parts.append(p)
-
-
-def bought(pid, kind, cat, at, rot=(0, 0, 0), **kw):
-    parts.append({"id": pid, "kind": kind, "catalog": cat, "at": list(at), "rot": list(rot), **kw})
-
-
-def join(a, b, method, reason, **kw):
-    connections.append({"a": a, "b": b, "method": method, "reason": reason, **kw})
+made = maker("src/ut_parts.py", "part", "material", "color", "orient", "side", "process",
+             order="id kind material process color shape at rot print_orientation solid_fraction *", into=parts,
+             param_fields=("side",), when_printed={"solid_fraction": 1.0}, at_as=list, rot_as=tidy, side=1, process="fdm")
+bought = buyer("at", "rot", into=parts, at_as=list, rot_as=tidy)
+join = connector(into=connections)
 
 
 PRINTED = ("shell",)
@@ -135,8 +125,7 @@ for p in parts:
         p["shape"]["params"]["holes"] = holes[p["id"]]
 
 
-def wire(wid, a, b, awg, kind, slack=6, **kw):
-    return {"id": wid, "from": a, "to": b, "awg": awg, "kind": kind, "slack_mm": slack, **kw}
+wire = wirer("awg", "kind", "slack", order="id from to awg kind slack_mm *", slack=6)
 
 
 wires = [
@@ -164,5 +153,5 @@ spec = {
                {"id": "c_fit", "text": "fits the 150 mm square", "metric": "footprint_mm", "op": "<=", "value": 150.0}],
 }
 if __name__ == "__main__":
-    (HERE / "spec.json").write_text(json.dumps(spec, indent=1))
+    write_spec(HERE, spec)
     print("wrote spec.json:", len(parts), "parts", len(fasteners), "screws")

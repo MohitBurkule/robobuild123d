@@ -1,5 +1,4 @@
 """Write robots/wendsleydale/spec.json from src/wendsleydale (run after any change to params.py)."""
-import json
 import math
 import os
 import sys
@@ -11,43 +10,30 @@ for _p in (os.path.abspath(os.path.join(HERE, "..", "..")), os.path.join(HERE, "
 
 from wendsleydale import params as P  # noqa: E402
 from wendsleydale import parts as PP  # noqa: E402
+from robot.specgen import buyer, connector, maker, overlapper, rounded, write_spec  # noqa: E402
 
 BLUE, ORANGE, CLEAR, BLACK = "#1f57b8", "#f28a1e", "#c9d6de", "#1b1b1b"
 SIDES = ((1, "r"), (-1, "l"))
 parts, fasteners, connections, overlaps = [], [], [], []
 
 
-def r4(v):
-    return [round(float(x), 4) for x in v]
-
-
-def made(pid, kind, material, process, color, label, **kw):
-    p = {"id": pid, "kind": kind, "material": material, "process": process, "color": color,
-         "shape": {"type": "model", "file": "src/build_wendsleydale.py", "params": {"part": pid}},
-         "at": [0.0, 0.0, 0.0], "rot": [0.0, 0.0, 0.0], "label": label, **kw}
-    parts.append(p)
-
-
-def bought(pid, kind, catalog, at, rot, **kw):
-    parts.append({"id": pid, "kind": kind, "catalog": catalog, "at": r4(at), "rot": r4(rot), **kw})
+made = maker("src/build_wendsleydale.py", "material", "process", "color", "label",
+             order="id kind material process color shape at rot label *", into=parts)
+bought = buyer("at", "rot", into=parts)
 
 
 def screw(fid, size, at, dir_, through, into, grip, head="button", sink=0.0, **kw):
     length = float(size.split("x")[1])
     fasteners.append({
-        "id": fid, "designation": size, "material": "steel", "at": r4(at), "dir": r4(dir_), "through": through,
+        "id": fid, "designation": size, "material": "steel", "at": rounded(at), "dir": rounded(dir_), "through": through,
         "threads_into": into, "tool": "hex1.3" if head == "button" else "hex1.5", "removable": True, "head": head,
         "hole": {"d": 2.0, "length": length, "head": head, "head_std": "ISO 7380-1", "head_dk": 3.5, "head_k": 1.3,
                  "clearance_d": P.SCREW_CLR, "into": "tapped", "side": "both", "cbore_d": 2 * (P.SINK_R if sink else P.HEAD_CLR_R), "cbore_depth": sink,
                  "grip": round(grip + sink, 3), "tap_d": P.SCREW_PILOT, "thread_depth": round(length - grip, 3)}, **kw})
 
 
-def join(a, b, method, reason, **kw):
-    connections.append({"a": a, "b": b, "method": method, "reason": reason, **kw})
-
-
-def allow(a, b, depth, reason):
-    overlaps.append({"a": a, "b": b, "max_depth_mm": depth, "reason": reason})
+join = connector(into=connections)
+allow = overlapper(into=overlaps)
 
 
 # ------------------------------------------------------------------------------------------------------ made parts
@@ -166,6 +152,5 @@ spec = {
                                   "note": "the power switch stays pressed in its lid"}],
     "connections": connections, "allow_overlap": overlaps,
 }
-with open(os.path.join(HERE, "spec.json"), "w") as f:
-    json.dump(spec, f, indent=1)
+write_spec(HERE, spec)
 print(f"spec.json: {len(parts)} parts, {len(fasteners)} screws")

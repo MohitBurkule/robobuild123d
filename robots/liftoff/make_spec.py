@@ -14,15 +14,12 @@ for _p in (os.path.abspath(os.path.join(HERE, "..", "..")), os.path.join(HERE, "
 
 from liftoff import params as P  # noqa: E402
 from liftoff import parts as G  # noqa: E402
+from robot.specgen import MODEL_FIRST, buyer, connector, maker, revolute, rounded  # noqa: E402
 
 OUT = os.path.join(HERE, "spec.json")
 BLACK, WHITE, CLEAR, SILVER = "#1b1c20", "#f2efe4", "#dcdcd6", "#c9cdd3"
 PLASTIC = "abs"
 parts, fasteners, connections, overlaps = [], [], [], []
-
-
-def r4(p):
-    return [round(float(v), 4) for v in p]
 
 
 def euler(x_axis, z_axis):
@@ -31,25 +28,15 @@ def euler(x_axis, z_axis):
     y = (z[1] * x[2] - z[2] * x[1], z[2] * x[0] - z[0] * x[2], z[0] * x[1] - z[1] * x[0])
     ry = -math.asin(max(-1.0, min(1.0, x[2])))
     if abs(x[2]) > 0.9999:
-        return r4([math.degrees(math.atan2(-z[1], y[1])), math.degrees(ry), 0.0])
-    return r4([math.degrees(math.atan2(y[2], z[2])), math.degrees(ry), math.degrees(math.atan2(x[1], x[0]))])
+        return rounded([math.degrees(math.atan2(-z[1], y[1])), math.degrees(ry), 0.0])
+    return rounded([math.degrees(math.atan2(y[2], z[2])), math.degrees(ry), math.degrees(math.atan2(x[1], x[0]))])
 
 
-def made(pid, kind, label, orient, color, material=PLASTIC, process="fdm", part=None, **kw):
-    p = {"id": pid, "kind": kind, "material": material, "process": process,
-         "shape": {"type": "model", "file": "src/build_liftoff.py", "params": {"part": part or pid}},
-         "at": [0.0, 0.0, 0.0], "rot": r4([0.0 if "parent" in kw else G.TILT.get(part or pid, 0.0), 0.0, 0.0]), "color": color, "label": label, **kw}
-    if process == "fdm":
-        p["print_orientation"] = orient
-    parts.append(p)
-
-
-def bought(pid, kind, cid, at, rot, label, **kw):
-    parts.append({"id": pid, "kind": kind, "catalog": cid, "at": r4(at), "rot": r4(rot), "label": label, **kw})
-
-
-def connect(a, b, method, reason, **kw):
-    connections.append({"a": a, "b": b, "method": method, "reason": reason, **kw})
+made = maker("src/build_liftoff.py", "label", "orient", "color", "material", "process", "part", order=MODEL_FIRST, into=parts,
+             material=PLASTIC, process="fdm",
+             rot=lambda f: [0.0 if "parent" in f else G.TILT.get(f.get("part") or f["id"], 0.0), 0.0, 0.0])
+bought = buyer("at", "rot", "label", into=parts)
+connect = connector(into=connections)
 
 
 HEADS = {"button": ("button", "button", "ISO 7380-1", P.BTN_D, P.BTN_H), "csk": ("countersunk", "csk", "ISO 14581", P.CSK_D, P.CSK_H)}
@@ -61,7 +48,7 @@ def screw(fid, at, direction, through, into, length, grip, head="button", **kw):
             "head_std": std, "head_dk": dk, "head_k": k, "grip": round(grip, 3)}
     if head == "csk":
         hole.update(csk_angle=90.0, csk_d=P.CSK_SEAT_D, csk_depth=P.CSK_H, sink=0.0)
-    fasteners.append({"id": fid, "designation": f"M2x{length}", "material": "steel", "at": r4(at), "dir": r4(direction),
+    fasteners.append({"id": fid, "designation": f"M2x{length}", "material": "steel", "at": rounded(at), "dir": rounded(direction),
                       "through": through, "threads_into": into, "tool": "hex1.3", "removable": True, "head": spec_head,
                       "hole": hole, **kw})
 
@@ -86,8 +73,7 @@ for side, tag in SIDES:
     made(f"wedge_{tag}", "wedge", "clear screwed wear plate with a solid toe, touches the floor", "-z", CLEAR, material="pc", process="cnc")
 made("lifter", "weapon", "black lifter ramp, hinged on the servo axis", "+x", BLACK, actuated_by="servo",
      weapon={"kind": "lifter", "motor": "servo"},
-     joint={"kind": "revolute", "axis": [1.0, 0.0, 0.0], "pivot": r4([0.0, P.HINGE_Y, P.HINGE_Z]), "min": 0.0,
-            "max": P.LIFT_MAX_DEG, "default": 0.0})
+     joint=revolute([0.0, P.HINGE_Y, P.HINGE_Z], [1.0, 0.0, 0.0], low=0.0, high=P.LIFT_MAX_DEG, default=0.0))
 made("hinge_pin", "pin", "3 mm steel dowel, idler side of the hinge", None, SILVER, "steel", "cots", stock="3 mm dowel pin",
      retained="press_fit", parent="lifter")
 
@@ -96,8 +82,7 @@ for side, tag in SIDES:
     bought(f"motor_{tag}", "motor", P.MOTOR_ID, [side * P.MOTOR_X, P.WHEEL_Y, P.AXLE_Z], [0, 0, 90 * (1 - side)],
            "N10 1000 rpm gearmotor, clamped between cradle and lid")
     made(f"wheel_{tag}", "wheel", "printed TPU wheel with fine ribbed tread", "+x" if side < 0 else "-x", BLACK, "tpu",
-         joint={"kind": "revolute", "axis": [1.0, 0.0, 0.0], "pivot": r4([side * P.WHEEL_X, P.WHEEL_Y, P.AXLE_Z]),
-                "min": 0.0, "max": 360.0, "default": 0.0})
+         joint=revolute([side * P.WHEEL_X, P.WHEEL_Y, P.AXLE_Z], [1.0, 0.0, 0.0], low=0.0, high=360.0, default=0.0))
     connect(f"motor_{tag}", f"wheel_{tag}", "press_fit", "D-bore in the TPU hub grips the flat of the 3 mm motor shaft and "
             "carries the drive torque", interference_mm=0.1, mechanical_key=True)
     overlaps.append({"a": f"motor_{tag}", "b": f"wheel_{tag}", "max_depth_mm": 0.6, "reason": "D-shaft pressed into the TPU D-bore [expires 2028-12-31]"})
@@ -148,7 +133,7 @@ wires = [
     {"id": "w_esc_mr", "from": "esc.m2", "to": "motor_r.terminals", "awg": 26, "kind": "motor", "slack_mm": 6.0},
     {"id": "w_esc_ml", "from": "esc.m1", "to": "motor_l.terminals", "awg": 26, "kind": "motor", "slack_mm": 6.0},
     {"id": "w_esc_servo", "from": "esc.wpn", "to": "servo.signal", "awg": 26, "kind": "signal", "slack_mm": 6.0,
-     "via": [r4(p) for p in G.servo_lead()]},
+     "via": [rounded(p) for p in G.servo_lead()]},
 ]
 
 spec = {
