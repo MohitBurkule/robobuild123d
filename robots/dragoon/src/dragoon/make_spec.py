@@ -100,11 +100,11 @@ def _parts():
             _made(f"guard_{n}", "armor", "pc", "laser", P.CLEAR, "clear polycarbonate side plate over the bay window and wheel"),
         ]
         if P.FRONT != "tines":
-            parts.append(_made(f"fork_{n}", "fork", "steel", "laser", P.STEEL, "steel fork blade on edge in the pod slot",
+            parts.append(_made(f"fork_{n}", "fork", "titanium", "waterjet", P.STEEL, "titanium fork blade on edge in the pod slot",
                                secondary_ops=["drilled", "ground"]))
             heads, axis = front.fork_screws(s)
             for k, at in enumerate(heads):
-                x = at[0] + axis[0] * (P.FORK_GRIP + P.NUT_M2_H / 2)
+                x = at[0] + axis[0] * (front.fork_grip() + P.NUT_M2_H / 2)
                 parts.append(_bought(f"nut_{n}{k}", "nut", "nut_m2", (x, *at[1:]), (0, 90, 0)))
             continue
         for k, x in enumerate(P.TINE_X):

@@ -119,15 +119,12 @@ TIP_NUT_GRIP = 1.6            # tine plastic between tip and captive nut
 NUT_M2_H = 1.6
 TIP_LAND = 0.35               # blunt edge left by the grind
 
-# --- front pods with one laser-cut blade each, standing on edge in a printed slot (AWS74, AWS76)
-FORK_T = 1.5
+# --- front pods with one flat-cut fork each, standing on edge in a printed slot (AWS74, AWS76)
 FORK_LAND = 0.6              # blunt edge at the point
 RIB_T = 1.7                   # printed cheek on each side of the blade
 RIB_GRIP = 0.9                # share of the blade height the ribs cover
-FORK_HOLE_Z = 2.35            # screw height above the tang's lower edge
 DRIVER_R = 1.3                # hole in the outer web of a wedge pod for the hex key
 FORK_ROUND = 0.5              # inner corners of the laser cut
-FORK_GRIP = FORK_T + FIT + 2 * RIB_T
 LEDGE_T = 1.2
 SKIRT_T = 1.2                 # wall that ties the pod floor to the plate over its full width
 LEDGE_Z = 0.8
@@ -206,14 +203,17 @@ def neck_foot():
 # --- the three fights the robot was photographed at: same body, other front and weapon
 BUILDS = {
     # four tines with bolted steel tips, hook ring parked tooth forward
-    "aws72": {"FRONT": "tines", "TOOTH": HOOK, "TOOTH_RIB": 0.0, "SPOKE_W": 8.5, "SPOKE_SHIFT": 3.0, "RING_IN": 21.5, "REST_DEG": -80.0},
+    "aws72": {"FRONT": "tines", "TOOTH": HOOK, "TOOTH_RIB": 0.0, "SPOKE_W": 8.5, "SPOKE_SHIFT": 3.0, "RING_IN": 22.1, "REST_DEG": -80.0},
     # flat ledges, zig-zag blades, hook ring parked tooth to the rear top
-    "aws74": {"FRONT": "ledge", "TOOTH": HOOK, "TOOTH_RIB": 0.0, "SPOKE_W": 8.5, "SPOKE_SHIFT": 3.0, "RING_IN": 21.5, "REST_DEG": 35.0,
-              "NOSE_L": 24.0, "NOSE_CUT": 8.0, "NOSE_HW": 43.0, "FORK_X": 22.0, "FORK_H": 4.5, "FORK_SCREWS": (26.2, 36.0), "TANG": (39.0, 6.1),
+    "aws74": {"FRONT": "ledge", "TOOTH": HOOK, "TOOTH_RIB": 0.0, "SPOKE_W": 8.5, "SPOKE_SHIFT": 3.0, "RING_IN": 22.1, "REST_DEG": 35.0,
+              "NOSE_L": 24.0, "NOSE_CUT": 8.0, "NOSE_HW": 42.0, "FORK_X": 22.0, "FORK_H": 4.3, "FORK_T": 3.0, "FORK_BOLT": "M2x10",
+              # (y, z) of the cross screws; TANG is the hidden lower edge that leaves metal round them
+              "FORK_SCREWS": ((26.2, 11.3), (36.0, 7.6)), "TANG": ((20.2, 7.9), (30.0, 7.9), (33.0, 4.2), (39.0, 4.2)),
               "FORK": ((FRONT_Y + FIT, 11.0), (27.0, 11.0), (32.0, 6.5), (37.0, 6.5), (52.0, 0.3), (60.0, 0.3))},
     # hollow wedges, long bowed prongs on a deep tang, tall tooth with a window
     "aws76": {"FRONT": "wedge", "TOOTH": TALL, "TOOTH_RIB": 4.0, "SPOKE_W": 6.6, "SPOKE_SHIFT": 3.5, "RING_IN": 22.4, "REST_DEG": -8.0,
-              "NOSE_L": 14.0, "NOSE_CUT": 0.0, "NOSE_HW": 41.0, "FORK_X": 26.0, "FORK_H": 3.2, "FORK_SCREWS": (25.8, 30.6), "TANG": (33.5, 3.5),
+              "NOSE_L": 14.0, "NOSE_CUT": 0.0, "NOSE_HW": 41.0, "FORK_X": 26.2, "FORK_H": 3.5, "FORK_T": 2.0, "FORK_BOLT": "M2x8",
+              "FORK_SCREWS": ((25.8, 5.85), (30.6, 5.85)), "TANG": ((20.2, 3.1), (33.5, 3.1)),
               "FORK": ((FRONT_Y + FIT, 12.5), (27.0, 11.5), (35.0, 7.6), (45.0, 4.3), (55.0, 2.0), (65.0, 0.3))},
 }
 

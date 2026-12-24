@@ -471,10 +471,10 @@
   {
    "id": "fork_l",
    "kind": "fork",
-   "material": "steel",
-   "process": "laser",
+   "material": "titanium",
+   "process": "waterjet",
    "color": "#b9bcc2",
-   "label": "steel fork blade on edge in the pod slot",
+   "label": "titanium fork blade on edge in the pod slot",
    "shape": {
     "type": "model",
     "file": "src/build_dragoon.py",
@@ -503,7 +503,7 @@
    "kind": "nut",
    "catalog": "nut_m2",
    "at": [
-    -22.650000000000002,
+    -22.6,
     25.8,
     5.85
    ],
@@ -518,7 +518,7 @@
    "kind": "nut",
    "catalog": "nut_m2",
    "at": [
-    -22.650000000000002,
+    -22.6,
     30.6,
     5.85
    ],
@@ -625,10 +625,10 @@
   {
    "id": "fork_r",
    "kind": "fork",
-   "material": "steel",
-   "process": "laser",
+   "material": "titanium",
+   "process": "waterjet",
    "color": "#b9bcc2",
-   "label": "steel fork blade on edge in the pod slot",
+   "label": "titanium fork blade on edge in the pod slot",
    "shape": {
     "type": "model",
     "file": "src/build_dragoon.py",
@@ -657,7 +657,7 @@
    "kind": "nut",
    "catalog": "nut_m2",
    "at": [
-    22.650000000000002,
+    22.6,
     25.8,
     5.85
    ],
@@ -672,7 +672,7 @@
    "kind": "nut",
    "catalog": "nut_m2",
    "at": [
-    22.650000000000002,
+    22.6,
     30.6,
     5.85
    ],
@@ -952,7 +952,7 @@
    "id": "f_fork_l0",
    "designation": "M2x8",
    "at": [
-    -28.55,
+    -29.0,
     25.8,
     5.85
    ],
@@ -979,7 +979,7 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 5.1,
+    "grip": 5.6,
     "nut_fit": "surface"
    },
    "tool": "hex1.3",
@@ -989,7 +989,7 @@
    "id": "f_fork_l1",
    "designation": "M2x8",
    "at": [
-    -28.55,
+    -29.0,
     30.6,
     5.85
    ],
@@ -1016,7 +1016,7 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 5.1,
+    "grip": 5.6,
     "nut_fit": "surface"
    },
    "tool": "hex1.3",
@@ -1290,7 +1290,7 @@
    "id": "f_fork_r0",
    "designation": "M2x8",
    "at": [
-    28.55,
+    29.0,
     25.8,
     5.85
    ],
@@ -1317,7 +1317,7 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 5.1,
+    "grip": 5.6,
     "nut_fit": "surface"
    },
    "tool": "hex1.3",
@@ -1327,7 +1327,7 @@
    "id": "f_fork_r1",
    "designation": "M2x8",
    "at": [
-    28.55,
+    29.0,
     30.6,
     5.85
    ],
@@ -1354,7 +1354,7 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 5.1,
+    "grip": 5.6,
     "nut_fit": "surface"
    },
    "tool": "hex1.3",

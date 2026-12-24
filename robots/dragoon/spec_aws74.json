@@ -471,10 +471,10 @@
   {
    "id": "fork_l",
    "kind": "fork",
-   "material": "steel",
-   "process": "laser",
+   "material": "titanium",
+   "process": "waterjet",
    "color": "#b9bcc2",
-   "label": "steel fork blade on edge in the pod slot",
+   "label": "titanium fork blade on edge in the pod slot",
    "shape": {
     "type": "model",
     "file": "src/build_dragoon.py",
@@ -503,9 +503,9 @@
    "kind": "nut",
    "catalog": "nut_m2",
    "at": [
-    -18.650000000000002,
+    -17.900000000000002,
     26.2,
-    8.45
+    11.3
    ],
    "rot": [
     0,
@@ -518,9 +518,9 @@
    "kind": "nut",
    "catalog": "nut_m2",
    "at": [
-    -18.650000000000002,
+    -17.900000000000002,
     36.0,
-    8.45
+    7.6
    ],
    "rot": [
     0,
@@ -625,10 +625,10 @@
   {
    "id": "fork_r",
    "kind": "fork",
-   "material": "steel",
-   "process": "laser",
+   "material": "titanium",
+   "process": "waterjet",
    "color": "#b9bcc2",
-   "label": "steel fork blade on edge in the pod slot",
+   "label": "titanium fork blade on edge in the pod slot",
    "shape": {
     "type": "model",
     "file": "src/build_dragoon.py",
@@ -657,9 +657,9 @@
    "kind": "nut",
    "catalog": "nut_m2",
    "at": [
-    18.650000000000002,
+    17.900000000000002,
     26.2,
-    8.45
+    11.3
    ],
    "rot": [
     0,
@@ -672,9 +672,9 @@
    "kind": "nut",
    "catalog": "nut_m2",
    "at": [
-    18.650000000000002,
+    17.900000000000002,
     36.0,
-    8.45
+    7.6
    ],
    "rot": [
     0,
@@ -950,11 +950,11 @@
   },
   {
    "id": "f_fork_l0",
-   "designation": "M2x8",
+   "designation": "M2x10",
    "at": [
-    -24.55,
+    -25.3,
     26.2,
-    8.45
+    11.3
    ],
    "dir": [
     1.0,
@@ -969,7 +969,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 8.0,
+    "length": 10.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -979,7 +979,7 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 5.1,
+    "grip": 6.6,
     "nut_fit": "surface"
    },
    "tool": "hex1.3",
@@ -987,11 +987,11 @@
   },
   {
    "id": "f_fork_l1",
-   "designation": "M2x8",
+   "designation": "M2x10",
    "at": [
-    -24.55,
+    -25.3,
     36.0,
-    8.45
+    7.6
    ],
    "dir": [
     1.0,
@@ -1006,7 +1006,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 8.0,
+    "length": 10.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1016,7 +1016,7 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 5.1,
+    "grip": 6.6,
     "nut_fit": "surface"
    },
    "tool": "hex1.3",
@@ -1288,11 +1288,11 @@
   },
   {
    "id": "f_fork_r0",
-   "designation": "M2x8",
+   "designation": "M2x10",
    "at": [
-    24.55,
+    25.3,
     26.2,
-    8.45
+    11.3
    ],
    "dir": [
     -1.0,
@@ -1307,7 +1307,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 8.0,
+    "length": 10.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1317,7 +1317,7 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 5.1,
+    "grip": 6.6,
     "nut_fit": "surface"
    },
    "tool": "hex1.3",
@@ -1325,11 +1325,11 @@
   },
   {
    "id": "f_fork_r1",
-   "designation": "M2x8",
+   "designation": "M2x10",
    "at": [
-    24.55,
+    25.3,
     36.0,
-    8.45
+    7.6
    ],
    "dir": [
     -1.0,
@@ -1344,7 +1344,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 8.0,
+    "length": 10.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1354,7 +1354,7 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 5.1,
+    "grip": 6.6,
     "nut_fit": "surface"
    },
    "tool": "hex1.3",

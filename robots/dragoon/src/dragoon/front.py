@@ -62,7 +62,12 @@ def cut_slot(pod, side):
     low = [(y, z - P.FIT / 2) for y, z in _fork_low()]
     low[0] = (P.FRONT_Y - P.RUN, low[0][1])
     yz = low + [(low[-1][0], P.DECK_Z), (low[0][0], P.DECK_Z)]
-    return one(pod.cut(slab(yz, x - half, x + half)))
+    slot = slab(yz, x - half, x + half)
+    out = one(pod.cut(slot))
+    left = out.intersect(slot)
+    if left and sum(q.volume for q in left.solids()) > P.EPS:
+        raise ValueError(f"the slot of the {P.FRONT} pod was not cut")
+    return out
 
 
 def _fork_line(lift):
@@ -72,8 +77,7 @@ def _fork_line(lift):
 
 def _fork_low():
     """Lower outline of the fork: a deep tang for the screws, then the band."""
-    y, z = P.TANG
-    return [(P.FORK[0][0], z), (y, z), *(q for q in P.FORK if q[0] > y)]
+    return [*P.TANG, *(q for q in P.FORK if q[0] > P.TANG[-1][0])]
 
 
 def _nose_end():
@@ -104,15 +108,19 @@ def _nose_webs(side):
     return [slab(((behind, low), (y1, low), (y1, last), *top[::-1], (behind, first[1])), x - half, x + half)]
 
 
+def fork_grip():
+    return P.FORK_T + P.FIT + 2 * P.RIB_T
+
+
 def fork_screws(side):
     """Head-side points and drive direction of the two cross screws, from the outside of the robot inwards."""
     x = side * (P.FORK_X + P.FORK_T / 2 + P.FIT / 2 + P.RIB_T)
-    out = [(x, y, P.TANG[1] + P.FORK_HOLE_Z) for y in P.FORK_SCREWS]
+    out = [(x, y, z) for y, z in P.FORK_SCREWS]
     return out, (-side, 0, 0)
 
 
 def build_fork(side):
-    """Laser-cut steel fork standing on edge, ground to a chisel point."""
+    """Waterjet-cut titanium fork standing on edge, ground to a chisel point."""
     high = _fork_line(P.FORK_H)
     y, z = P.FORK[-1]
     high[-1] = (y - P.FORK_H, z + P.FORK_H) if P.FRONT == "ledge" else high[-1]

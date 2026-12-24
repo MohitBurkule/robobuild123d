@@ -8,7 +8,7 @@ import numpy as np
 from robot.cad.holes import hole
 
 from . import params as P
-from .front import fork_screws, tip_screw
+from .front import fork_grip, fork_screws, tip_screw
 from .weapon import bell_holes
 
 
@@ -46,7 +46,7 @@ def screws():
             out.append(Screw(f"f_guard_{n}{k}", "M2x8", (s * (P.GUARD_X0 + P.GUARD_T), y, z), (-s, 0, 0), (guard,), "tub", P.GUARD_T))
         if P.FRONT != "tines":
             heads, ax = fork_screws(s)
-            out += [Screw(f"f_fork_{n}{k}", "M2x8", at, ax, (pod, f"fork_{n}"), f"nut_{n}{k}", P.FORK_GRIP, kind="cross")
+            out += [Screw(f"f_fork_{n}{k}", P.FORK_BOLT, at, ax, (pod, f"fork_{n}"), f"nut_{n}{k}", fork_grip(), kind="cross")
                     for k, at in enumerate(heads)]
             continue
         for k, x in enumerate(P.TINE_X):
