@@ -148,6 +148,8 @@ ESC_POST_X = 6.0
 RX_ESC_STOP = RX_Y - 0.4    # between the weapon signal lead and the motor leads
 SHIELD_X1 = BR_X0 - 0.4     # the outer front posts run on to the brackets and hide the boards from the wheel openings
 CURTAIN_Y1, CURTAIN_W2 = MOTOR_EDGE[1] - 0.2, MOTOR_X - CAN_BACK - 0.35   # wall behind the weapon motor: no straight view of the electronics
+CAN_SHIELD_Y0 = AXLE_Y + CAN_R + 0.6             # walls in front of the drive motor cans: they carry the brackets' black front faces
+CAN_SHIELD_Y1 = CAN_SHIELD_Y0 + POST_T           # on to the weapon motor, under the clear plate's folded legs
 WIRE_GATE = (5.0, 4.5)      # half width and height of its opening for the three motor leads
 
 # ---- fasteners

@@ -95,6 +95,12 @@ def pod():
     return walls + box(P.CREST_X, P.POD_X, P.POD_Y0, y1, P.BELLY, P.CREST_Z)
 
 
+def esc_screen():
+    """Wall behind the ESC (left side only): the pod's rear wall carried inwards to the motor post, up to the flipper sheets."""
+    top = P.TOP_Z + P.UNDER / P.C - (P.POD_Y0 + P.BLUNT - P.TOP_Y) * P.S / P.C
+    return box(-P.WALL_IN - 1, -P.POST_X0, P.POD_Y0, P.POD_Y0 + P.WALL, P.BELLY, top) - under(P.UNDER)
+
+
 def cradle():
     """Seat and two cheeks for one motor, and the post its clamp screws to."""
     y0, y1 = (P.FRONT_Y + s * (P.MOTOR_W / 2 + P.MOTOR_GAP) for s in (-1, 1))
@@ -147,7 +153,7 @@ def tub_bores():
 
 def tub():
     t = floor_plate() + box(-P.WALL_X, P.WALL_X, P.TUB_Y0, P.TUB_Y0 + P.WALL, P.BELLY, P.BACK_Z)
-    t += both(ring_wall() - shaft_groove() + pod() + cradle() + saddle())
+    t += both(ring_wall() - shaft_groove() + pod() + cradle() + saddle()) + esc_screen()
     t += fence(P.ESC_X, P.ESC_Y, P.ESC, "ne") + fence(P.SWITCH_X, P.SWITCH_Y, (P.SWITCH[1], P.SWITCH[0]), "ew") + fence(P.VALVE_X, P.VALVE_Y, P.VALVE, "n")
     t = soften(t, P.FIL)
     slot = P.SW_SLOT
@@ -210,7 +216,7 @@ def deck():
     d = both(prism(P.CHEEK, P.CHEEK_X0, P.CHEEK_X1)) + battery_bay() + ram_hanger() + gussets()
     y0 = P.TUB_Y0 + P.WALL + P.TAB_GAP
     tab = box(P.REAR_SCREW_X - P.TAB_W / 2, P.REAR_SCREW_X + P.TAB_W / 2, y0, y0 + P.TAB_T, P.TAB_Z0, P.BACK_Z + 2)
-    foot = box(P.CHEEK_X0, P.FOOT_X1, 0, P.POST_Y1, P.FOOT_Z, P.FOOT_Z + P.FOOT_T)
+    foot = box(P.CHEEK_X0, P.FOOT_X1, 0, P.FOOT_Y1, P.FOOT_Z, P.FOOT_Z + P.FOOT_T)
     return soften(d + both(tab + foot + motor_stop() + box(P.CHEEK_X0 + 1, *P.HOOD)), P.FIL) - deck_bores()
 
 

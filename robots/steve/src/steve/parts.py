@@ -168,8 +168,14 @@ def hold_down(x, y, z):
     return rod((x, y, z), (0, 0, 1), P.PEG_R, P.TALL) & under_arch(-P.FUSE)
 
 
+def slot_skirts():
+    """Walls hanging beside the open rear end of the slot: they hide the motor tails and stop hits through the slot."""
+    x0, y0, y1 = P.SLOT_HALF, P.WHEEL_Y - P.MOTOR_W / 2 - P.FUSE, P.WHEEL_Y + P.MOTOR_W / 2 + P.FUSE
+    return both(box(x0, x0 + P.SKIRT_T, y0, y1, P.SKIRT_Z, P.TALL)) & under_arch(-P.FUSE)
+
+
 def plate(ink=True):
-    """Green arched top plate with the arm slot; ribs under it clamp motors and battery."""
+    """Green arched top plate with the arm slot; ribs under it clamp motors and battery, skirts close the slot's sides."""
     shell = under_arch(0) - under_arch(-P.PLATE_T)
     p = shell & box(-P.HALF_W, P.HALF_W, P.REAR_Y, P.PLATE_Y1, 0, P.TALL)
     y, z = P.arch(P.PLATE_Y1, -P.PLATE_T)       # bevel: clears the rounded corner behind the nose ridge
@@ -177,6 +183,7 @@ def plate(ink=True):
     p -= prism([(y - c, z - c), (y + 2 * c, z - c), (y + 2 * c, z + 2 * c)], -BIG, BIG)
     p += both(hold_down(P.MOTOR_X + P.PEG_R, P.WHEEL_Y, P.AXLE_Z + P.MOTOR_H / 2 + P.HOLD_CLEAR))
     p += hold_down(P.BAT_X, P.BAT_Y, P.FLOOR_Z + P.BAT_H + P.HOLD_CLEAR)
+    p += slot_skirts()
     p = soften(p, P.FIL)
     slot = bd.fillet(bd.Rectangle(2 * P.SLOT_HALF, P.TALL + P.PLATE_Y1 - P.SLOT_Y0).vertices(), P.FIL)
     p -= bd.extrude(bd.Pos(0, (P.TALL + P.PLATE_Y1 + P.SLOT_Y0) / 2, 0) * slot, amount=P.TALL)

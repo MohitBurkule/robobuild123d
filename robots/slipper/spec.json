@@ -300,10 +300,10 @@
    "process": "fdm",
    "solid_fraction": 1.0,
    "print_orientation": "+x",
-   "color": "#ecebe4",
+   "color": "#1b1b1d",
    "parent": "flap",
    "rotates_with": "flap",
-   "label": "white hinge bar under the flap",
+   "label": "black hinge bar under the flap, its thin lining covers the servo behind the rear windows",
    "shape": {
     "type": "model",
     "file": "src/build_slipper.py",

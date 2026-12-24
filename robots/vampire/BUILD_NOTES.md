@@ -12,15 +12,15 @@ The photos differ only in where the bar stopped, so `spec_aws74.json` and `spec_
 bar with four cap screws, wheels, nuts on the carbon, front outrunner.
 
 **Our choices (not visible):**
-- Bar material: titanium, 2 mm (its edge measures about 2 mm). The same bar in steel weighs about 14.5 g more, 154 g in total.
+- Bar material: titanium, 2 mm (its edge measures about 2 mm). The same bar in steel weighs about 14.5 g more, 155 g in total.
 - Motor: EMAX ECO 2207 from the catalogue stands in for the Tornado T2 (31.5 g against 30.8 g). Its shaft is also a
   separate part, so about 2 g is counted twice.
 - Electronics, switch, printed cradle and printed gear brackets. A curtain and two shields on the cradle hide the boards
-  from the open front.
+  from the open front; a wall in front of each drive motor can closes the gap between bracket and weapon motor (dark in the photos).
 
 **Known weak points (warnings, not blockers):**
 - The 180 mAh 40C pack is rated 7.2 A; the estimated peak is 17 A and the continuous load 9.7 A. `lipo_2s_350` (10.5 A) has nearly
-  the same size and adds 9 g, 148.4 g in total.
+  the same size and adds 9 g, 149.4 g in total.
 - The bar runs only on the motor's own bearings, as on the real robot.
 - The drive is slow, about 1 m/s with 1000 rpm motors.
 - The VAMPIRE lettering is not modelled.

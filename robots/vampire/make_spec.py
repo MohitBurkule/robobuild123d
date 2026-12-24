@@ -57,7 +57,7 @@ made("base", "structure", "cf_plate", "laser", color=CARBON, label="1 mm carbon 
 made("wall", "structure", "aluminium", "sheet_bent", color=ALU, label="1 mm aluminium wall, one strip with six creases and four feet")
 made("plate", "structure", "pc", "sheet_bent", color=CLEAR, serviceable=True, label="1 mm clear polycarbonate top with two folded legs")
 made("cradle", "structure", "petg", "fdm", solid_fraction=1.0, print_orientation="-z", color=BLACK,
-     label="printed frame under the clear top: posts and pads hold battery, receiver and ESC, curtain hides them from the front")
+     label="printed frame under the clear top: posts and pads hold battery, receiver and ESC, curtain hides them from the front, side walls cover the drive motor cans")
 join("cradle", "base", "interlock", "posts stand on the carbon with 0.05 mm play and the screwed clear plate closes the top", mechanical_key=True)
 join("cradle", "plate", "interlock", "the frame lies flat under the clear plate, which two M3 screws pull down on the standoffs", mechanical_key=True)
 for s, sx in SIDES:

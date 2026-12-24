@@ -83,6 +83,10 @@ PIN_R, PIN_N = 1.0, -3.9           # steel pin, depth under the flap's top face
 HINGE_BLOCK = (-3.0, 8.2)          # printed hinge bar along the flap
 HINGE_BLOCK_T = 5.4
 HINGE_SCREW_X, HINGE_SCREW_U = 15.0, 5.0
+# thin lining of the hinge bar under the two rear window rows of the left half: covers the servo, which the photo does not show
+# through them (aws62: both rows dark)
+LINER_END_X = -4.4                 # from the bar's left end (one flat print face) to the horn's running gap
+LINER_U1, LINER_T = 37.9, 0.9      # ends short of the third window row
 LUG_T = 4.0                        # shell rib that carries the pin
 LUG_DROP = 5.0
 PIN_Y, PIN_Z = on_flap(0, PIN_N)

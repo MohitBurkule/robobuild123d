@@ -154,7 +154,7 @@
    "solid_fraction": 1.0,
    "print_orientation": "-z",
    "color": "#17181a",
-   "label": "printed frame under the clear top: posts and pads hold battery, receiver and ESC, curtain hides them from the front",
+   "label": "printed frame under the clear top: posts and pads hold battery, receiver and ESC, curtain hides them from the front, side walls cover the drive motor cans",
    "shape": {
     "type": "model",
     "file": "src/build_vampire.py",

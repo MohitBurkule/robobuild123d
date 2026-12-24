@@ -189,7 +189,8 @@ def bracket():
     x1 = P.EAR_X
     hood = P.COWL_TOP + P.HOOD_GAP
     p += box(P.JOURNAL[0], P.HORN_X0, P.COWL_Y - P.TRAY_T, P.COWL_Y, z0, hood + P.HOOD_T)
-    p += box(P.JOURNAL[0], P.HORN_X0, P.COWL_Y - P.TRAY_T, P.PIVOT_Y, hood, hood + P.HOOD_T)
+    lid = P.PIVOT_Y + math.sqrt((P.SWING_R - P.RUN) ** 2 - (hood + P.HOOD_T - P.PIVOT_Z) ** 2)      # as far forward as the turning arm allows
+    p += box(P.JOURNAL[0], P.HORN_X0, P.COWL_Y - P.TRAY_T, lid, hood, hood + P.HOOD_T)
     p += box(*P.JOURNAL, P.COWL_Y - P.TRAY_T, P.PIVOT_Y, z0, hood + P.HOOD_T)
     p += box(P.JOURNAL[0], P.LEG_X0 - P.FIT, P.COWL_Y - P.TRAY_T, P.PIVOT_Y - P.HORN_R - P.WALL, hood, hood + P.HOOD_T)   # reaches out over the servo's ear
     p -= box(P.JOURNAL[1] + P.POST_R, x1 - P.EAR_BOSS_L - P.POST_R, P.PIVOT_Y - P.POST_R, P.SERVO_Y, 0, BIG)   # servo lead passes here

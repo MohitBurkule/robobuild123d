@@ -152,14 +152,14 @@ def _battery_stop():
 
 
 def _esc_seat():
-    """Two pads under the board and fences round it; the front motors keep it down."""
+    """Two pads under the board, fences round it and a cross wall up to the clear lid behind it; the front motors keep it down."""
     x, y, z = P.ESC_AT
     hx, hy, g = P.ESC[0] / 2 + P.FIT / 2, P.ESC[1] / 2 + P.FIT / 2, P.RIB
     z0 = z - P.ESC[2] / 2 - P.SNUG
     tab, grip, top = P.ESC_TAB, P.ESC_GRIP, z + P.ESC[2] / 2 - P.SNUG
     pads = both(lambda s: box(x + s * (hx - grip), x + s * (hx + g), y - tab, y + tab, P.IN_Z, z0))
     ends = both(lambda s: box(x + s * hx, x + s * (hx + g), y - tab, y + tab, P.IN_Z, top))
-    rear = box(x - grip, x + grip, y - hy - g, y - hy, P.IN_Z, top) + box(x - grip, x + grip, y - hy - g, y - hy + grip, P.IN_Z, z0)
+    rear = box(P.WALL / 2 - P.BOX_X, P.BAY_WALL_X1, y - hy - g, y - hy, P.IN_Z, P.BOX_TOP) + box(x - grip, x + grip, y - hy - g, y - hy + grip, P.IN_Z, z0)
     front = both(lambda s: box(x + s * P.ESC_FRONT_X, x + s * (P.ESC_FRONT_X + g), y + hy, P.AXLE_F + P.MOTOR_HY, P.IN_Z, top))
     return pads + ends + rear + front
 

@@ -261,12 +261,16 @@ def flap_screw_holes(screws):
 
 # ------------------------------------------------------------------------------------------------ parts on the flap
 def hinge_bar():
-    """White bar under the rear of the flap that turns on the hinge pin."""
+    """Black bar under the rear of the flap that turns on the hinge pin, with the lining that covers the servo."""
     hw = P.SLOT_HW - P.EPS
     u0, u1 = P.HINGE_BLOCK
     out = flap_box(-hw, hw, u0, u1, -P.FLAP_T - P.HINGE_BLOCK_T, -P.FLAP_T)
     r = -P.FLAP_T - P.PIN_N
     out &= flap_box(-hw, hw, 0, u1, -P.HEEL_R, 0) + rod_x(r, -hw, hw, P.PIN_Y, P.PIN_Z) + flap_box(-hw, hw, -r, 0, P.PIN_N, 0)
+    under = -P.FLAP_T - P.LINER_T
+    out = one(out + flap_box(-hw, P.LINER_END_X, u1 - P.RUN, P.LINER_U1, under, -P.FLAP_T))
+    foot = [FLAP_PLANE * bd.Pos(P.LINER_END_X, u1, (under - P.FLAP_T) / 2), FLAP_PLANE * bd.Pos((P.LINER_END_X - hw) / 2, u1, under)]
+    out = out.fillet(P.BLEND, [e for e in out.edges() if any((e @ 0.5 - p.position).length < P.FIT for p in foot)])
     out -= rod_x(P.PIN_R + P.FIT, -P.LENGTH, P.LENGTH, P.PIN_Y, P.PIN_Z)
     for s in (1, -1):
         x = s * P.HINGE_SCREW_X

@@ -115,6 +115,7 @@ BATTERY_AT = (24.5, sum(TOWER_Y) / 2 - 0.9, IN_Z + BATTERY[1] / 2)   # on its lo
 ESC = (32.0, 19.0, 2.5)
 ESC_TAB, ESC_GRIP, ESC_FRONT_X = 2.0, 3.0, 13.0      # half width of the fences, how far the pads reach under the board, x of the front fences
 ESC_AT = (0.0, -66.4, MOTOR_Z0 - SNUG - ESC[2] / 2)
+BAY_WALL_X1 = 4.5                    # the cross wall behind the ESC ends here, the wires to the rear pass beside it
 SWITCH_X, SWITCH_Z, SWITCH_EAR = 15.0, 8.4, 7.5
 SWITCH_FLANGE, SWITCH_BLOCK = 0.6, 6.8
 SWITCH_HOLE = (5.75, 3.4)            # half width and height of the body hole

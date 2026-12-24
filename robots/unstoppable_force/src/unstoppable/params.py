@@ -109,7 +109,7 @@ DRUM_WEB_HOLES = (4, 8.4, 2.4)       # number, circle radius, hole radius
 # ---- electronics
 BAT = dict(size=(52.0, 12.0, 12.0), at=(0.0, -21.8))
 RX = dict(size=(32.0, 19.0, 2.5), at=(0.0, -2.0))
-WESC = dict(size=(22.0, 11.0, 4.0), at=(0.0, -1.2))    # stacked on the receiver
+WESC = dict(size=(22.0, 11.0, 4.0), at=(0.0, -4.2))    # stacked on the receiver, back out of the sight line through the lid window
 STACK = 1.0                # foam between the two boards
 SWITCH = dict(size=(11.8, 3.8, 4.0), proud=0.6, play=(0.6, 0.15))
 PAD = CORNER_R + 0.1

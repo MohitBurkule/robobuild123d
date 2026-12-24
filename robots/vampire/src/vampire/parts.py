@@ -271,8 +271,8 @@ def on_deck(feet, deck, z0):
 
 
 def cradle():
-    """Printed cradle: flat frame against the clear plate, posts and pads round battery, receiver and ESC, and a curtain
-    behind the weapon motor that hides them from the open front."""
+    """Printed cradle: flat frame against the clear plate, posts and pads round battery, receiver and ESC, a curtain behind
+    the weapon motor that hides them from the open front, and a wall in front of each drive motor can."""
     rw, rail = P.RAIL_W, P.RAIL_W / 2
     bx, by0, by1 = P.outer(P.BAT, 0, 0, 1), P.outer(P.BAT, P.BAT_Y, 1, -1), P.outer(P.BAT, P.BAT_Y, 1, 1)
     x0, x1 = P.outer(P.RX, P.RX_X, 0, -1), P.outer(P.ESC, P.ESC_X, 0, 1)
@@ -287,11 +287,19 @@ def cradle():
     deck += rect(x0, x1, back, esc_back + rw) + rect(s0 - rail, s1 + rail, back, front)
     deck += rect(-P.SHIELD_X1, P.SHIELD_X1, front - rw, front) + rect(-so[0], so[0], so[1] - seat, so[1] + seat) + seats
     deck += rect(-w, rw - w, front - rw, y1) + rect(w - rw, w, front - rw, y1) + rect(-w, w, y1 - P.POST_T, y1)
+    # frame over the drive motor cans for the walls in front of them, joined to the front rail and to the curtain
+    c1, x_can = P.CAN_SHIELD_Y1, P.SHIELD_X1
+    for s in (1, -1):
+        def side(xa, xb, ya, yb):
+            return rect(min(s * xa, s * xb), max(s * xa, s * xb), ya, yb)
+        deck += side(x_can - rw, x_can, front - rw, c1) + side(w, x_can, c1 - rw, c1) + side(w - rw, w + rw, y1 - P.POST_T, y1 + P.POST_T)
+        deck += side(w, w + rw, y1 - P.POST_T, c1)
     # one block between receiver and ESC; every other post stands between the leads
     feet = [rect(s0, s1, P.RX_ESC_STOP - P.STOP_W / 2, P.RX_ESC_STOP + P.STOP_W / 2),
             beside_x(P.RX, P.RX_X, -1, P.RX_Y, P.RX_SIDE_W), beside_x(P.RX, P.RX_X, -1, back + rail), beside_x(P.ESC, P.ESC_X, 1, P.ESC_Y, P.STOP_W), beside_y(P.ESC, P.ESC_Y, 1, P.ESC_X - P.ESC_POST_X),
             beside_y(P.RX, P.RX_Y, 1, P.RX_X + P.RX_POST_X), rect(-P.SHIELD_X1, P.RX_X - P.RX_POST_X, front - P.POST_T, front),
-            rect(P.ESC_X + P.ESC_POST_X, P.SHIELD_X1, front - P.POST_T, front), rect(-w, w, y1 - P.POST_T, y1)]
+            rect(P.ESC_X + P.ESC_POST_X, P.SHIELD_X1, front - P.POST_T, front), rect(-w, w, y1 - P.POST_T, y1),
+            rect(w, x_can, P.CAN_SHIELD_Y0, c1), rect(-x_can, -w, P.CAN_SHIELD_Y0, c1)]
     bat_pads = []
     for s in (1, -1):
         feet += [beside_x(P.BAT, 0, s, P.BAT_Y), beside_y(P.ESC, P.ESC_Y, -1, P.ESC_X + s * P.ESC_POST_X),
