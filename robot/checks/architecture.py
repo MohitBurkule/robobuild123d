@@ -24,7 +24,7 @@ from itertools import combinations
 import numpy as np
 import trimesh
 from shapely import affinity
-from shapely.geometry import MultiPoint, Point
+from shapely.geometry import MultiPoint, Point, Polygon
 
 from .. import catalog, measure, xform
 from ..finding import BLOCKER, WARNING, fail, ok
@@ -108,7 +108,8 @@ def _plane_section(mesh, c, n, u):
         return None
     from functools import reduce
 
-    return reduce(lambda x, y: x.symmetric_difference(y), polys)
+    # polygonize gives a tube as a ring plus its bore; outlines without their holes cancel out to the ring alone
+    return reduce(lambda x, y: x.symmetric_difference(y), [Polygon(g.exterior) for g in polys])
 
 
 class A:
@@ -1469,8 +1470,8 @@ def cantilevers(a):
 # --------------------------------------------------------------------------------------------------------------- blades
 
 LIP_FLOOR_MM = 3.0    # a lip rides within this of the floor
-LIP_SHEET_MM = 5.0    # a lip cut from sheet or a slim bar, not a pod or a hull
 LIP_EDGE_MM = 8.0     # its front edge is this low; an upright or a side wall ends in a tall one
+LIP_SHEET_MM = 5.0    # a lip cut from sheet or a slim bar; thicker than this it is a block
 TINE_WIDE_MM = 10.0   # a tine is no wider than this and at least TINE_SLENDER times as long
 TINE_SLENDER = 3.0
 _BLADE_NAME = re.compile(r"blade|wedgelet|scoop")
@@ -1491,8 +1492,9 @@ def _extents(b):
 
 
 def _front_lip(a, b, p):
-    """What a blade or fork does, whatever it is called: a thin part that is not the chassis nor turns with the weapon,
-    whose low front end is the front of the robot's body and runs just above the floor."""
+    """What a blade, fork or nose block does, whatever it is called or made of: a part that is not the chassis nor turns
+    with the weapon, whose low front end is the front of the robot's body and runs just above the floor. Its thickness does
+    not matter here: the bending stress decides whether it is strong enough."""
     if p.kind not in STRUCT or b.id == a.chassis.id or any(b.id in s for s in a.rotor.values()):
         return False
     if any(b in (x[1], x[2]) for x in _supports(a).values()):
@@ -1502,7 +1504,7 @@ def _front_lip(a, b, p):
     ext = b.aabb[1] - b.aabb[0]
     if float(np.ptp(front[:, 2])) > LIP_EDGE_MM or float(ext[2]) > float(ext[1]):
         return False
-    return (_extents(b)[0][0] <= LIP_SHEET_MM and float(front[:, 2].min()) - ph.floor_z(a.ctx) <= LIP_FLOOR_MM
+    return (float(front[:, 2].min()) - ph.floor_z(a.ctx) <= LIP_FLOOR_MM
             and float(b.aabb[1][1]) > float(a.chassis.aabb[1][1]) - 1.0)
 
 
@@ -1513,8 +1515,15 @@ def _tine(b):
     return across <= TINE_WIDE_MM and along >= TINE_SLENDER * across and float(ext[1]) > float(ext[0])
 
 
+def _wide_edge(V):
+    """Length of the straight front edge that spans the part from side to side, else 0."""
+    edge = V[V[:, 1] > V[:, 1].max() - 1.0]
+    span = float(np.ptp(edge[:, 0]))
+    return span if span >= 0.5 * float(np.ptp(V[:, 0])) else 0.0
+
+
 def blades(a):
-    from .copymode import sourced
+    from .copymode import printed_front, sourced
 
     out = []
     structs = [b for b in a.solids if b.kind in STRUCT]
@@ -1543,8 +1552,8 @@ def blades(a):
             out.append(ok("arch.blade_root_support", G, "Blade root seated", f"`{b.id}` bears on {area:.0f} mm² of structure."))
         # Root bending under a 300 N tip load.
         mp = catalog.mech(a.mat(b))
-        if mp is None or not fs:
-            a.ctx.not_checked.append(f"Blade root stress of `{b.id}`: no material strength or no bolts")
+        if mp is None or not (fs or area > 0):
+            a.ctx.not_checked.append(f"Blade root stress of `{b.id}`: no material strength, or neither bolts nor a seat")
             continue
         sy = mp[0] * (catalog.PRINTED_Z_FACTOR if a.printed(b) else 1.0)
         V = b.mesh.vertices
@@ -1561,14 +1570,17 @@ def blades(a):
         k = int(np.argmin(np.linalg.norm(C - tip, axis=1)))
         root = C[k]
         lever = tip - root
+        if _wide_edge(V) > float(np.linalg.norm(lever)):   # a wide lip bends along its front edge, not round one corner
+            lever[0] = 0.0
+            root = tip - lever
         L = float(np.linalg.norm(lever))
+        thick = float(_extents(b)[0][0])
         if L < 1.0:
             out.append(ok("arch.blade_root_stress", G, "Blade supported to its tip", f"`{b.id}` is backed by structure up to the tip."))
             continue
         ld = _unit(lever)
-        worst = None
-        from shapely.geometry import LineString
-        from shapely.ops import polygonize, unary_union
+        worst, stub = None, False
+        from shapely.geometry import Point
 
         from .strength import section_modulus
 
@@ -1578,8 +1590,15 @@ def blades(a):
             poly = _plane_section(b.mesh, cut, ld, u)
             if poly is None:
                 continue
-            if poly.is_empty or poly.area < 2.0 or L * (1 - kf) < 3.0:
+            # Pieces that are separate in this cut do not bend as one beam: the one the lever runs through carries the load.
+            pieces = [g for g in getattr(poly, "geoms", [poly]) if g.area >= 2.0]
+            poly = min(pieces, key=lambda g: g.distance(Point(0, 0)), default=None)
+            if poly is None or L * (1 - kf) < 3.0:
                 continue  # the last 3 mm of a pointed tip is a contact patch, not a beam
+            # A foot or a pad stands out less than its material is thick (walls, not outline): crushed, not bent.
+            if thick > LIP_SHEET_MM and not _is_blade(p) and L * (1 - kf) < 2 * poly.area / poly.length:
+                stub = True
+                continue
             Zk = None
             for ang in range(0, 180, 15):
                 I, cf, A_ = section_modulus(affinity.rotate(poly, ang, origin=(0, 0)))
@@ -1594,15 +1613,22 @@ def blades(a):
                 e = sorted(math.dist((xs[q], ys[q]), (xs[q + 1], ys[q + 1])) for q in range(2))
                 worst = (sk, Zk, (e[-1], e[0]))
         if worst is None:
-            if L < 6.0:
+            if L < 6.0 or stub:
                 out.append(ok("arch.blade_root_stress", G, "Blade supported to its tip", f"`{b.id}` is backed by structure to within {L:.1f} mm of the tip."))
             else:
                 a.ctx.not_checked.append(f"Blade root stress of `{b.id}`: no cross-section at the root")
             continue
         sig, Zmin, dims = worst
         w2, t_ = dims
-        m = f"`{b.id}`: {BLADE_TIP_N:.0f} N at the tip, {L:.1f} mm from the bolts, from its last support, root ~{w2:.1f} x {t_:.1f} mm (Z {Zmin:.0f} mm³) → {sig:.0f} MPa (yield {sy:.0f})."
-        sev = WARNING if fork else BLOCKER if lip or _BLADE_NAME.search(b.id) else WARNING   # else: a big wedge body
+        m = f"`{b.id}`: {BLADE_TIP_N:.0f} N at the tip, {L:.1f} mm from its last support, root ~{w2:.1f} x {t_:.1f} mm (Z {Zmin:.0f} mm³) → {sig:.0f} MPa (yield {sy:.0f})."
+        # A warning: a sourced fork, a printed nose shown in a photo of the real robot, an elastomer (bends and springs back), a part held without bolts (its real root is a
+        # joint, not the contact found here), a folded sheet wedge, and a wedge body that ends above the floor.
+        photo = printed_front(a.spec, b.id) if thick > LIP_SHEET_MM else None   # a thin lip stays a blocker
+        mild = fork or a.cls(b) == "elastomer" or not fs or photo is not None
+        if photo:
+            m += f" The real robot runs it printed (`{photo}`)."
+        weak_kind = lip and (thick <= LIP_SHEET_MM or a.printed(b) or a.cls(b) == "printed")
+        sev = BLOCKER if not mild and (weak_kind or _BLADE_NAME.search(b.id)) else WARNING
         if sig > sy:
             out.append(fail("arch.blade_root_stress", G, sev, "Blade bends at the root", m).on(b.id).expect(f"<= {sy / 1.5:.0f} MPa", f"{sig:.0f} MPa")
                        .fix("Thicker blade, shorter overhang or support the root closer to the tip."))
@@ -2237,9 +2263,10 @@ def cut_breakout(a):
                 poly = _plane_section(bb.mesh, cc, ax, u)
                 if poly is None or poly.is_empty:
                     continue
-                piece = next((g_ for g_ in getattr(poly, "geoms", [poly]) if g_.buffer(1e-6).contains(Point(0, 0))), None)
+                piece = next((g_ for g_ in getattr(poly, "geoms", [poly]) if Polygon(g_.exterior).buffer(1e-6).contains(Point(0, 0))), None)
                 if piece is None:
                     continue
+                piece = Polygon(piece.exterior)   # judged to the outer edge; opening into the part's own cavity is no breakout
                 hole = Point(0, 0).buffer(r, 32)
                 if not piece.buffer(1e-6).contains(hole):
                     w = 0.0
