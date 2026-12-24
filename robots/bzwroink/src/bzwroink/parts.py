@@ -185,8 +185,7 @@ def tyre():
 
 def hub():
     h, r = P.WHEEL_W / 2, P.WHEEL_R - P.TREAD
-    s = rod_x(r, -h, h) - rod_x(r - P.RIM, -h + P.WEB, h + 1)
-    s += rod_x(P.BOSS_R, -h, P.MOTOR_X + P.SHAFT_END - P.WHEEL_X + P.RIB)
+    s = rod_x(r, -h, h) - rod_x(r - P.RIM, h - P.DISH, h + 1)       # flat floor level with the shaft end, solid behind it
     q = (P.SHAFT_D - P.HUB_PRESS) / 2
     return one(s - (rod_x(q, -h - 1, h) & box(-BIG, BIG, -BIG, BIG, -BIG, q - P.SHAFT_FLAT)))
 
