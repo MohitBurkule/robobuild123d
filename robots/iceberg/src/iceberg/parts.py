@@ -64,7 +64,7 @@ def _tail_stops():
 def _battery_bay():
     """Beam behind the pack, stops at its corners and tabs that hold it down on the floor plate."""
     (y0, y1), front, x1, lo, top = P.MOTOR_RIB_Y, P.CENTRE_Y1 - P.WALL, P.BATT_X1, P.FRAME_Z0, P.FRAME_Z1
-    (bx0, bx1, under), back, tab = P.BEAM, P.BATT_AT[1] - P.BATT_W / 2 - P.CORNER_GAP, P.BATT_AT[2] + P.BATT_H / 2 + P.FIT
+    (bx0, bx1, under), back, tab = P.BEAM, P.BATT_AT[1] - P.BATT_W / 2 - P.CORNER_GAP, P.BATT_AT[2] + P.BATT_H / 2 + P.PLAY
     reach = back + P.STOP_W
     out = [box(-IN_X, bx0, y0, y1, lo, top), box(bx0, bx1, y0, y1, under, top), box(P.TAIL_STOP - P.RIB, bx1, y0, y1, lo, top)]
     out += [box(P.PACK_POST_X - P.STOP_W, P.PACK_POST_X, y1, back, lo, top), box(x1 - P.TAB_L, x1 + P.RIB, y1, back, lo, top)]
@@ -75,7 +75,7 @@ def _battery_bay():
 
 def _switch_pocket():
     """Open frame round the switch with a bed between its solder pins; the deck closes it."""
-    (x, y, z), hl, hi = P.SWITCH_AT, P.SWITCH_L / 2 + P.EASE, P.FRAME_Z1
+    (x, y, z), hl, hi = P.SWITCH_AT, P.SWITCH_L / 2 + P.FIT, P.FRAME_Z1
     bed, inner = z - P.SWITCH_H / 2 - P.FIT, P.SWITCH_W / 2 + P.CORNER_GAP
     ring = box(x - hl - P.END_T, x + hl + P.END_T, y - inner - P.RIB, y + inner + P.RIB, bed - P.RIB, hi)
     out = [cut(ring, box(x - hl, x + hl, y - inner, y + inner, 0, FAR)), box(x - P.BED_W / 2, x + P.BED_W / 2, y - inner - P.RIB, y + inner + P.RIB, bed - P.RIB, bed)]
@@ -117,7 +117,7 @@ def pod(side):
     x0, x1, (y, z) = P.GAP_X, P.GAP_X + P.UP_T, P.WPN[1:]
     upright = yz(P.UPRIGHT, x0, x1, P.UPRIGHT_R)
     foot = box(x0, P.FOOT_X1, *P.FOOT_Y, P.FRAME_Z0, P.FRAME_Z1)
-    body = soften(fuse(upright, foot, _buttress(), *_barrel()))
+    body = soften(fuse(upright, rod(P.KNOB_R, (x0, *P.KNOB), X, x1 - x0), foot, _buttress(), *_barrel()))
     holes = [rod(P.PIN_R, (0, *P.PIN_AT), X, FAR)]
     if side > 0:
         holes.append(rod(P.HUB_WINDOW_R, (0, y, z), X, FAR))
@@ -159,7 +159,8 @@ def clip():
 def _nut_traps():
     from .screws import NUT_SUNK
     hexa = lambda p, axis: b.Solid.extrude(_hexagon(p, axis), b.Vector(*axis) * (2 * NUT_SUNK))
-    return [hexa((P.CLIP_X0 + NUT_SUNK, y, z), (-1, 0, 0)) for y, z in P.FORK_BOLTS]
+    (y0, z0), (y1, z1) = P.FORK_BOLTS
+    return [hexa((P.CLIP_X0 + NUT_SUNK, y0, z0), (-1, 0, 0)), hexa((P.CLIP_X1 - NUT_SUNK, y1, z1), X)]
 
 
 def _hexagon(p, axis):
@@ -262,9 +263,14 @@ def ring():
 
 
 def shaft():
-    """The GR1507's own 5 mm shaft, cut flush with the left upright."""
-    x1 = P.BELL_CAP_X + P.EASE * 10
-    return rod(P.SHAFT_R, (P.SHAFT_TIP_X, 0, 0), X, x1 - P.SHAFT_TIP_X)
+    """The GR1507's own 5 mm shaft with its thread; it stands out through the bearing in the left upright."""
+    tip, root, (x0, x1) = P.SHAFT_TIP_X, P.THREAD_ROOT_R, (P.SHAFT_TIP_X + P.THREAD_L, P.BELL_CAP_X + P.EASE * 10)
+    line = [(0, x1), (P.SHAFT_R, x1)]
+    for k in range(round(P.THREAD_L / P.THREAD_P)):
+        x = x0 - k * P.THREAD_P
+        line += [(P.SHAFT_R, x + P.THREAD_FLANK), (root, x), (P.SHAFT_R, x - P.THREAD_FLANK)]
+    line += [(P.SHAFT_R, tip), (0, tip)]
+    return b.Solid.revolve(b.Face(b.Wire.make_polygon([b.Vector(x, r, 0) for r, x in line], close=True)), 360, b.Axis.X)
 
 
 def bearing():

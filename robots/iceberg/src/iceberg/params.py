@@ -26,7 +26,7 @@ AXLE_LEN = 16.0
 
 # --- body: printed frame between two carbon plates
 PLATE_T = 1.0
-FLOOR_Z0, DECK_Z = 2.15, 16.4            # outside faces of the plates (photo: deck about 15); screw heads clear the arena by 1 mm
+FLOOR_Z0, DECK_Z = 2.15, 16.5            # outside faces of the plates (photo: deck about 15); screw heads clear the arena by 1 mm
 FRAME_Z0, FRAME_Z1 = FLOOR_Z0 + PLATE_T, DECK_Z - PLATE_T
 SIDE_X = 34.6                            # outside of the frame wall
 MOTOR_HW, MOTOR_HH = 6.0, 5.0            # half width and height of the N10 gearbox
@@ -36,8 +36,8 @@ CORNER_Y1 = 7.0                          # frame front beside the disc
 STEP_X = 10.6                            # outside of the wall beside the disc slot
 PLATE_Y1, PLATE_POD_Y1 = 8.9, 11.6       # plate front edge outboard and over the pod feet (photo)
 PLATE_POD_X = 25.4
-SLOT_X = 14.8                            # half width of the disc slot in the plates
-WING_X = 47.4                            # plate wing between the wheels (photo)
+SLOT_X = 14.95                           # half width of the disc slot in the plates
+WING_X = 46.6                            # plate wing between the wheels (photo)
 WING_Y = (-16.6, PLATE_Y1)
 PLATE_R = 1.1
 
@@ -61,7 +61,7 @@ ESC_L, ESC_W, ESC_H = 22.0, 11.0, 4.0
 ESC_AT = (25.5, -7.7, FRAME_Z1 - EASE - ESC_H / 2)
 SWITCH_L, SWITCH_W, SWITCH_H = 11.8, 3.8, 4.0
 SWITCH_AT = (0.0, -28.0, FRAME_Z1 - EASE - SWITCH_H / 2)
-SWITCH_SLOT = (-4.9, 6.3, 4.4)           # deck window over the lever: x ends and width; the deck laps over the switch's left end
+SWITCH_SLOT = (-4.9, 6.6, 4.8)           # deck window over the lever: x ends and width; the deck laps over the switch's left end
 TAB_L = 3.0                              # tabs that hold the pack down
 STOP_W = 3.0
 TAIL_STOP = MOTOR_X - MOTOR_TAIL - CORNER_GAP
@@ -86,7 +86,7 @@ GUARD_POST_R = 2.3
 
 # --- weapon axis (photo) and stack along it
 WPN = (0.0, 24.5, 29.3)
-GAP_X = 10.5                             # inside faces of the uprights
+GAP_X = 10.65                            # inside faces of the uprights
 UP_T = 3.2
 MOTOR_BASE = 10.4                        # GR1507 origin to its mounting face
 WM_X = GAP_X - MOTOR_BASE
@@ -100,7 +100,8 @@ DISC_X0, DISC_T = 0.0, 2.0
 DISC_BORE = 10.2
 RING_T = 1.0
 EAR_PCR, EAR_R, EARS, EAR_PHASE = 15.8, 3.0, 3, 100.0   # (photo) three screws, angle from the tooth
-SHAFT_R, SHAFT_TIP_X = 2.5, -(GAP_X + UP_T - RIB / 2)
+SHAFT_R, SHAFT_TIP_X = 2.5, WM_X - 18.7     # the GR1507's own shaft, M5 x 0.8 over its last 8 mm (drawing)
+THREAD_L, THREAD_P, THREAD_ROOT_R, THREAD_FLANK = 8.0, 0.8, 2.1, 0.2
 SHAFT_CLEAR = 1.1
 TOOTH_ANGLE = 193.0                      # (photo aws76) tooth at the back; there the lock bar drops into the claw's waist
 # claw outline: angle from the tooth tip, radius (photo)
@@ -111,7 +112,7 @@ BALANCE_STEPS = 6                        # corrections of the claw outline until
 BEARING_R, BEARING_FL_R, BEARING_T, BEARING_FL_T = 4.0, 4.6, 2.5, 0.6   # MF85ZZ, width with flange
 
 # --- uprights (photo) y, z
-KNOB, KNOB_R = (6.6, 56.4), 3.8
+KNOB, KNOB_R = (6.6, 56.4), 3.3
 UPRIGHT = ((7.1, FRAME_Z0), (7.1, 16.0), (10.6, 27.0), (12.6, 36.4), (8.4, 45.4), (4.2, 53.4), (6.6, 60.2), (10.4, 56.8), (25.2, 46.6), (34.6, 40.6),
            (37.4, 35.0), (37.4, 29.6), (31.0, 15.0), (27.0, FRAME_Z0))
 UPRIGHT_R = 1.6
@@ -132,7 +133,7 @@ BARREL_R, NECK_R, DOME_EDGE = 8.4, 5.0, 1.2     # (photo)
 # --- fork clip (photo) y, z
 FORK_X = (CLIP_X0 + CLIP_X1) / 2
 FORK_T = 2.0
-CLIP = ((13.2, 1.9), (42.4, 1.9), (43.6, 3.8), (41.2, 12.4), (38.6, 16.6), (34.0, 18.0), (31.4, 17.6), (30.0, 18.1), (13.2, 18.1))
+CLIP = ((13.2, 1.9), (42.4, 1.9), (43.6, 3.8), (41.2, 12.4), (41.2, 14.4), (38.6, 16.6), (34.0, 18.0), (31.4, 17.6), (30.0, 18.1), (13.2, 18.1))
 CLIP_R = 1.0
 NECK_FLAT = 3.5                          # half width of the neck across its two flats: the clip slips on with the fork held straight up
 HOOK_AXIS = (22.6, 18.0)

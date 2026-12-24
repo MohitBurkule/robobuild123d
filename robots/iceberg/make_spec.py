@@ -89,7 +89,7 @@ def side_parts(n, s):
             p["shape"]["params"]["part"] = model
     nut = P.NUT_M2_T / 2
     for k, yz in enumerate(P.FORK_BOLTS):
-        out.append(bought(f"nut_fork_{n}{k}", "nut", "nut_m2", (s * (P.CLIP_X0 + S.NUT_SUNK - nut), *yz), (0, 90, 0), parent=f"clip_{n}"))
+        out.append(bought(f"nut_fork_{n}{k}", "nut", "nut_m2", (s * (P.CLIP_X1 - S.NUT_SUNK + nut if k else P.CLIP_X0 + S.NUT_SUNK - nut), *yz), (0, 90, 0), parent=f"clip_{n}"))
     return out
 
 
@@ -104,7 +104,7 @@ def weapon_parts():
              weapon={"kind": "disc", "motor": "weapon_motor_stator", "cells": 2, "reduction": 1.0, "spin_axis": [1, 0, 0], "teeth": 1}, **turning),
         made("ring", "other", "pc", "laser", CLEAR, "Clear eared ring under the disc screws", **turning),
         bought("weapon_motor_can", "other", "gr1507_can", (P.WM_X, 0, 0), S.wm_rot(), role="rotor", **turning),
-        made("shaft", "shaft", "steel", "cots", STEEL, "GR1507's own 5 mm shaft (its mass is in the motor)", stock="GR1507 5 mm shaft, part of the motor", solid_fraction=0.05,
+        made("weapon_shaft", "shaft", "steel", "cots", STEEL, "GR1507's own 5 mm shaft (its mass is in the motor)", stock="GR1507 5 mm shaft, part of the motor", solid_fraction=0.05,
              shaft_of="weapon_motor_can", **turning),
         made("bearing", "bearing", "steel", "cots", STEEL, "MF85ZZ flanged bearing in the left upright", designation="MF85ZZ", stock="MF85ZZ 5 x 8 x 2.5, 9.2 flange",
              at=r4(P.WPN), rotates_with="fixed"),
@@ -129,8 +129,8 @@ def connections():
         c("cup", "weapon_motor_can", "screw", "Four M2 screws into the bell cap drive the cup, which is centred on the bell"),
         c("disc", "cup", "screw", "Three M2 bolts with nuts clamp the disc between ring and cup ears"),
         c("ring", "disc", "screw", "Sits under the nuts of the same three bolts and spreads their clamp load"),
-        c("shaft", "weapon_motor_can", "press_fit", "The motor's own shaft, fixed in the bell at the factory", interference_mm=PRESS, mechanical_key=True),
-        c("shaft", "bearing", "shaft", "Shaft end runs in the MF85ZZ: second support of the weapon"),
+        c("weapon_shaft", "weapon_motor_can", "press_fit", "The motor's own shaft, fixed in the bell at the factory", interference_mm=PRESS, mechanical_key=True),
+        c("weapon_shaft", "bearing", "shaft", "Shaft end runs in the MF85ZZ: second support of the weapon"),
         c("bearing", "pod_l", "press_fit", "Pressed into the left upright from inside, the flange seats in its recess", interference_mm=PRESS, mechanical_key=True),
         c("rod", "pod_r", "screw", "Spacer tube clamped between both uprights by the tie screw"),
         c("rod", "pod_l", "screw", "Spacer tube clamped between both uprights by the tie screw"),
@@ -166,8 +166,8 @@ def wires():
         w("w_bat_sw", "battery.xt30", "switch.in", POWER, "power", (bx, lane, low + 2), (sx - 2 * pin, lane - 1, low + 1), (sx - pin, sy, low + 1)),
         w("w_sw_rx", "switch.out", "rxesc.bat", POWER, "power", (sx + pin, sy, low), (rx_l - 1.5, lane, low), (rx_l - 2, ry - pin, low)),
         w("w_sw_wesc", "switch.out", "wesc.bat", POWER, "power", (sx + pin + 1, tail, low + 1), (rx_l, lane, over), (ex, lane, over), (ex + 3, lane, over + 1)),
-        w("w_rx_mr", "rxesc.m1", "motor_r.terminals", MOTOR, "motor", (rx_r, ry, over), (rx, ry - pin, over), (rx_l, lane, over), (sx + pin + 2, tail, over)),
-        w("w_rx_ml", "rxesc.m2", "motor_l.terminals", MOTOR, "motor", (rx_l - 2, ry, over), (rx_l - 2, lane, over - 1), (sx, tail, over - 1), (sx - pin - 2, P.REAR_Y - 2, over)),
+        w("w_rx_mr", "rxesc.m1", "motor_r.terminals", MOTOR, "motor", (rx_r, ry, over), (rx, ry - pin, over), (rx_l, lane, over), (sx + pin + 2, tail, low + 2)),
+        w("w_rx_ml", "rxesc.m2", "motor_l.terminals", MOTOR, "motor", (rx_l - 2, ry, over), (rx_l - 2, lane, over - 1), (sx, tail, low + 2), (sx - pin - 2, P.REAR_Y - 2, low + 2)),
         w("w_rx_wesc", "rxesc.wpn", "wesc.rx", SIGNAL, "signal", (rx_r, ry - 2 * pin, over), (ex - 3, lane, over)),
         w("w_wesc_wm", "wesc.motor", "weapon_motor_stator.phases", PHASE, "motor", (ex - 1, hy, over + 1), (hx, hy, over + 1), (hx, hy, P.DECK_Z + 3),
           (P.GAP_X + 1.5, hy + 2.5, P.WPN[2] - 9), (P.GAP_X - 1.5, hy + 5, P.WPN[2] - 7), external=True,

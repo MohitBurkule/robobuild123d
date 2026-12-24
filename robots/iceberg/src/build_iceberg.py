@@ -12,7 +12,7 @@ from iceberg.screws import drill  # noqa: E402
 from iceberg.shapes import flip, one  # noqa: E402
 
 CENTRE = {"deck": M.deck, "floor": M.floor, "frame": M.frame, "rod": M.spacer}
-ROTOR = {"disc": M.disc, "cup": M.cup, "ring": M.ring, "shaft": M.shaft, "bearing": M.bearing}
+ROTOR = {"disc": M.disc, "cup": M.cup, "ring": M.ring, "weapon_shaft": M.shaft, "bearing": M.bearing}
 SIDED = {"guard": M.guard, "clip": M.clip, "fork": M.fork, "belt": M.belt}
 TURNED = {"tyre": M.tyre, "star": M.star, "pulleyf": lambda: M.pulley(False), "pulleyr": lambda: M.pulley(True)}
 

@@ -71,8 +71,9 @@ def _fork_side(n, s):
     out = [Screw(f"s_axle_{n}", f"M3x{P.AXLE_LEN:.0f}", (s * P.AXLE_HEAD_X, P.FRONT_Y, P.AXLE_Z), (-s, 0, 0), (f"pulleyf_{n}",), f"pod_{n}",
                  P.AXLE_HEAD_X - P.DOME_X1, "the idler axle: runs along the wheel axis and is threaded into the barrel", tool="hex2",
                  sunk=P.WHEEL_X1 - P.AXLE_HEAD_X, static=True, extra=(("access_before", [f"guard_{n}"]),))]
-    for k, (y, z) in enumerate(P.FORK_BOLTS):
-        out.append(Screw(f"s_fork_{n}{k}", "M2x6", (s * seat, y, z), (-s, 0, 0), (f"clip_{n}", f"fork_{n}"), f"nut_fork_{n}{k}",
+    for k, (y, z) in enumerate(P.FORK_BOLTS):       # driven from opposite sides, so each nut has room for a spanner
+        x, way = (P.CLIP_X0 + HEAD_SUNK, 1) if k else (seat, -1)
+        out.append(Screw(f"s_fork_{n}{k}", "M2x6", (s * x, y, z), (s * way, 0, 0), (f"clip_{n}", f"fork_{n}"), f"nut_fork_{n}{k}",
                          2 * cheek + P.FORK_T - HEAD_SUNK - NUT_SUNK, "pins the fork root in the slot of the clip", "through", HEAD_SUNK))
     return out
 
