@@ -23,5 +23,4 @@ def _spider_out():
 
 
 SPIDER_OUT = _spider_out()
-SPIDER_RIM = _pw.BOLT_R + _pw.SPIDER["lobe_r"] if HAS_TAB else None   # radius the spider's bolt lobes sweep about the axis IFACE["axis"]
 SPIDER_GAP = SPIDER_TAB_GAP                                   # the tab wall's inner face stands at least this far off the spider's outer face

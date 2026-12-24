@@ -847,10 +847,10 @@
       "near": [
        25.0,
        10.4,
-       4.5
+       10.25
       ],
       "r": 0.7,
-      "reason": "[bore floor, reference stays d3] RV01 column bore is a plain d3 through bore from the base-panel seat (4.5 mm) up to the rim (19.5 mm) (dump Cut-Extrude14 / Boss-Extrude8) and Top_Panel_1 (d2.2 holes) has no top fasteners; the top panel needs retention (design intent), so ours leaves a 5 mm web under the rim (from 14.5 up to 19.5) with a d1.6 M2 thread-forming pilot (bolt_t*), a countersunk-through screw would hit the base-panel FS8 screw in the same heat-set"
+      "reason": "[hole profile along Z, reference stays d3] RV01 column bore is a plain d3 through bore from the base-panel seat (4.5 mm) up to the rim (19.5 mm) (dump Cut-Extrude14 / Boss-Extrude8) and Top_Panel_1 (d2.2 holes) has no top fasteners; the top panel needs retention (design intent), so ours leaves a 5 mm web under the rim (from 14.5 up to 19.5) with a d1.6 M2 thread-forming pilot (bolt_t*), a countersunk-through screw would hit the base-panel FS8 screw in the same heat-set"
      },
      {
       "path": [
@@ -891,10 +891,10 @@
       "near": [
        -25.0,
        10.4,
-       4.5
+       10.25
       ],
       "r": 0.7,
-      "reason": "[bore floor, reference stays d3] RV01 column bore is a plain d3 through bore from the base-panel seat (4.5 mm) up to the rim (19.5 mm) (dump Cut-Extrude14 / Boss-Extrude8) and Top_Panel_1 (d2.2 holes) has no top fasteners; the top panel needs retention (design intent), so ours leaves a 5 mm web under the rim (from 14.5 up to 19.5) with a d1.6 M2 thread-forming pilot (bolt_t*), a countersunk-through screw would hit the base-panel FS8 screw in the same heat-set"
+      "reason": "[hole profile along Z, reference stays d3] RV01 column bore is a plain d3 through bore from the base-panel seat (4.5 mm) up to the rim (19.5 mm) (dump Cut-Extrude14 / Boss-Extrude8) and Top_Panel_1 (d2.2 holes) has no top fasteners; the top panel needs retention (design intent), so ours leaves a 5 mm web under the rim (from 14.5 up to 19.5) with a d1.6 M2 thread-forming pilot (bolt_t*), a countersunk-through screw would hit the base-panel FS8 screw in the same heat-set"
      },
      {
       "path": [
@@ -935,10 +935,10 @@
       "near": [
        25.0,
        -21.6,
-       4.5
+       10.25
       ],
       "r": 0.7,
-      "reason": "[bore floor, reference stays d3] RV01 column bore is a plain d3 through bore from the base-panel seat (4.5 mm) up to the rim (19.5 mm) (dump Cut-Extrude14 / Boss-Extrude8) and Top_Panel_1 (d2.2 holes) has no top fasteners; the top panel needs retention (design intent), so ours leaves a 5 mm web under the rim (from 14.5 up to 19.5) with a d1.6 M2 thread-forming pilot (bolt_t*), a countersunk-through screw would hit the base-panel FS8 screw in the same heat-set"
+      "reason": "[hole profile along Z, reference stays d3] RV01 column bore is a plain d3 through bore from the base-panel seat (4.5 mm) up to the rim (19.5 mm) (dump Cut-Extrude14 / Boss-Extrude8) and Top_Panel_1 (d2.2 holes) has no top fasteners; the top panel needs retention (design intent), so ours leaves a 5 mm web under the rim (from 14.5 up to 19.5) with a d1.6 M2 thread-forming pilot (bolt_t*), a countersunk-through screw would hit the base-panel FS8 screw in the same heat-set"
      },
      {
       "path": [
@@ -979,10 +979,10 @@
       "near": [
        -25.0,
        -21.6,
-       4.5
+       10.25
       ],
       "r": 0.7,
-      "reason": "[bore floor, reference stays d3] RV01 column bore is a plain d3 through bore from the base-panel seat (4.5 mm) up to the rim (19.5 mm) (dump Cut-Extrude14 / Boss-Extrude8) and Top_Panel_1 (d2.2 holes) has no top fasteners; the top panel needs retention (design intent), so ours leaves a 5 mm web under the rim (from 14.5 up to 19.5) with a d1.6 M2 thread-forming pilot (bolt_t*), a countersunk-through screw would hit the base-panel FS8 screw in the same heat-set"
+      "reason": "[hole profile along Z, reference stays d3] RV01 column bore is a plain d3 through bore from the base-panel seat (4.5 mm) up to the rim (19.5 mm) (dump Cut-Extrude14 / Boss-Extrude8) and Top_Panel_1 (d2.2 holes) has no top fasteners; the top panel needs retention (design intent), so ours leaves a 5 mm web under the rim (from 14.5 up to 19.5) with a d1.6 M2 thread-forming pilot (bolt_t*), a countersunk-through screw would hit the base-panel FS8 screw in the same heat-set"
      },
      {
       "near": [
@@ -1727,10 +1727,10 @@
     "min_mm": 0.6,
     "at": [
      -10.3,
-     25.74430665238131,
-     13.81192033069356
+     26.5,
+     13.35
     ],
-    "reason": "matches original RVRN 2.0: the STEP spider_1 sweeps 0.600 mm from the RV01_Chassis_1 tab wall bevel on its inner face (swept distance, STEP meshes; the point is where the spider is closest)"
+    "reason": "matches original RVRN 2.0: the STEP spider_1 sweeps 0.600 mm from the RV01_Chassis_1 tab wall bevel on its inner face (swept distance, STEP meshes: the same 0.600 mm over a flat 1.7 mm2 patch, ours 1.7 mm2; the point is that patch's front corner)"
    }
   },
   {
