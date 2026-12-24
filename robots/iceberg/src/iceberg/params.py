@@ -74,7 +74,7 @@ LEAD_HOLE_AT, LEAD_HOLE_R = (17.0, 3.6), 2.6   # phase leads leave through the d
 REAR_POST = (0.0, -32.6)                 # (photo)
 SIDE_POST = (SIDE_POST_X, MOTOR_RIB_Y[0] + SIDE_POST_R)   # (photo)
 WING_POSTS = ((44.2, -13.4), (44.2, 5.4))  # (photo)
-POD_POSTS = ((17.6, 9.3), (23.2, 9.3))
+POD_POSTS = ((17.2, 9.3), (23.2, 9.3))
 
 # --- side guards
 GUARD_X0, GUARD_X1 = 47.7, 50.7          # (photo)
