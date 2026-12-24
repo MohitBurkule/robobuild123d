@@ -26,13 +26,11 @@ OUT_PATH = (
     else "robots/expandabot_classic/spec.json"
 )
 
-wedge_ang = math.degrees(math.atan2(P.WEDGE_Z1 - P.WEDGE_Z0, P.WEDGE_Y1 - P.WEDGE_Y0))
-wedge_lift = 22.0 if LIFTED else 0.0
-wedge_eff_ang = wedge_ang + wedge_lift
-cb_dy = P.CROSSBAR_Y - P.WEDGE_Y0
-cb_dist = cb_dy / math.cos(math.radians(wedge_ang))
-cb_y = P.WEDGE_Y0 + cb_dist * math.cos(math.radians(wedge_eff_ang))
-cb_z = P.WEDGE_Z0 + cb_dist * math.sin(math.radians(wedge_eff_ang))
+# The three specs share one model; only the joint angles they are drawn at differ.
+wedge_lift = P.WEDGE_LIFT_SHOWN if LIFTED else 0.0
+horn_turn = round(P.horn_angle(0.0) - P.horn_angle(wedge_lift), 3)
+wing_turn = P.WING_FOLD_DEG if STOWED else 0.0
+cb_dist = (P.CROSSBAR_Y - P.WEDGE_Y0) / math.cos(math.radians(P.WEDGE_REST_DEG))
 
 parts = [
     {"id": "tub", "kind": "structure", "material": "pla", "process": "fdm", "print_orientation": "+z",
@@ -48,12 +46,13 @@ parts = [
     {"id": "side_r", "kind": "armor", "material": "pc", "process": "laser",
      "color": "#2b593a", "shape": model("side_r"), "at": rounded(PP.side_at(-1)), "rot": [0.0, 0.0, 0.0], "rotates_with": "fixed",
      "label": "2 mm dark-green PC right side plate"},
-    {"id": "wedge", "kind": "other", "material": "pla", "process": "fdm", "print_orientation": "+z",
-     "color": "#1a1c1e", "shape": model("wedge"), "at": rounded([0.0, P.WEDGE_Y0, P.WEDGE_Z0]), "rot": [wedge_eff_ang, 0.0, 0.0],
+    {"id": "wedge", "kind": "weapon", "material": P.WEDGE_MAT, "process": "fdm", "print_orientation": "+z",
+     "color": "#1a1c1e", "shape": model("wedge"), "at": rounded([0.0, P.WEDGE_Y0, P.WEDGE_Z0]), "rot": [P.WEDGE_REST_DEG, 0.0, 0.0],
      "rotates_with": "wedge", "retained": "pin",
-     "weapon": {"kind": "lifter", "motor": P.SERVO_ID},
+     "weapon": {"kind": "lifter", "motor": "servo"},
      "joint": {"kind": "revolute", "axis": [1.0, 0.0, 0.0], "pivot": rounded([0.0, P.WEDGE_Y0, P.WEDGE_Z0]),
-               "min": 0.0, "max": 24.0, "default": 0.0},
+               "min": 0.0, "max": P.WEDGE_LIFT_MAX, "default": wedge_lift},
+     "actuated_by": "servo",
      "label": "black 3D-printed forked front lifter wedge with central window"},
     {"id": "crossbar", "kind": "other", "material": "steel", "process": "cots", "stock": "3 mm steel pin",
      "color": "#b8bec4", "shape": model("crossbar"), "parent": "wedge",
@@ -63,20 +62,25 @@ parts = [
      "color": "#e6e8eb", "shape": model("nose_pin"), "at": rounded([0.0, P.BODY_Y1 + 0.5, P.NOSE_PIN_Z]), "rot": [0.0, 0.0, 0.0],
      "rotates_with": "fixed", "retained": "press_fit", "label": "white nylon nose stud on front bulkhead"},
     {"id": "horn", "kind": "other", "material": "pla", "process": "fdm", "print_orientation": "+z",
-     "color": "#e6e8eb", "shape": model("horn"), "at": rounded([P.SERVO_X + 10.0, P.SERVO_Y + 1.0, 19.5 if LIFTED else 16.5]),
-     "rot": [20.0 if LIFTED else 0.0, 0.0, -40.0], "rotates_with": "fixed", "retained": "press_fit",
-     "label": "white printed servo horn extending into open front-left bay"},
+     "color": "#e6e8eb", "shape": model("horn"), "at": rounded([P.SERVO_OUT_X, P.SERVO_OUT_Y, P.SERVO_Z]),
+     "rot": rounded([0.0, P.horn_angle(0.0), 0.0]), "rotates_with": "horn", "retained": "press_fit", "actuated_by": "servo",
+     "joint": {"kind": "revolute", "axis": [0.0, -1.0, 0.0], "pivot": rounded([P.SERVO_OUT_X, P.SERVO_OUT_Y, P.SERVO_Z]),
+"min": 0.0, "max": round(P.horn_angle(0.0) - P.horn_angle(P.WEDGE_LIFT_MAX), 3), "default": horn_turn},
+     "label": "white printed servo horn: its round tip presses the wedge's tail down, which lifts the fork"},
+    {"id": "wedge_pin", "kind": "pin", "material": "steel", "process": "cots", "stock": "2 mm steel rod",
+     "color": "#b8bec4", "shape": model("wedge_pin"), "at": rounded([0.0, P.WEDGE_Y0, P.WEDGE_Z0]), "rot": [0.0, 0.0, 0.0],
+     "rotates_with": "fixed", "retained": "press_fit", "label": "2 mm steel hinge pin of the wedge"},
 ]
 
 for s, tag in ((1, "l"), (-1, "r")):
-    yaw = (-s * 165.0) if STOWED else (-s * P.WING_DEPLOY_DEG)
+    yaw = -s * P.WING_DEPLOY_DEG
     parts += [
         {"id": f"bracket_{tag}", "kind": "other", "material": "pla", "process": "fdm", "print_orientation": "+z",
          "color": "#4a4e54", "shape": model(f"bracket_{tag}"),
          "at": rounded([s * P.WING_PIVOT_X, P.WING_PIVOT_Y, P.WING_PIVOT_Z]), "rot": [0.0, 0.0, yaw],
          "rotates_with": f"bracket_{tag}", "retained": "pin",
          "joint": {"kind": "revolute", "axis": [0.0, 0.0, float(-s)],
-                   "pivot": rounded([s * P.WING_PIVOT_X, P.WING_PIVOT_Y, P.WING_PIVOT_Z]), "min": P.WING_FOLD_DEG, "max": 0.0, "default": 0.0},
+                   "pivot": rounded([s * P.WING_PIVOT_X, P.WING_PIVOT_Y, P.WING_PIVOT_Z]), "min": P.WING_FOLD_DEG, "max": 0.0, "default": wing_turn},
          "label": f"dark-grey printed hinge bracket ({tag})"},
         {"id": f"wing_{tag}", "kind": "other", "material": "pc", "process": "laser",
          "color": "#a7d6bd", "shape": model(f"wing_{tag}"), "parent": f"bracket_{tag}",
@@ -102,7 +106,7 @@ for s, tag in ((1, "l"), (-1, "r")):
 parts += [
     {"id": "servo", "kind": "servo", "catalog": P.SERVO_ID, "retained": "press_fit",
      "exposed": True, "exposed_reason": "Servo sits in the open front-left linkage bay for horn access and visual inspection, matching the classic Expandabot layout.",
-     "color": "#1e5cb3", "at": rounded([P.SERVO_X, P.SERVO_Y, P.SERVO_Z]), "rot": [90.0, 0.0, 0.0], "rotates_with": "fixed",
+     "color": "#1e5cb3", "at": rounded([P.SERVO_X, P.SERVO_Y, P.SERVO_Z]), "rot": [-90.0, 0.0, 0.0], "rotates_with": "fixed",
      "label": "blue SG90-class servo under the CF deck"},
     {"id": "battery", "kind": "battery", "catalog": P.BATTERY_ID, "retained": "clamp",
      "at": rounded([P.BAT_X, P.BAT_Y, P.BAT_Z]), "rot": [0.0, 0.0, 0.0], "rotates_with": "fixed",
@@ -139,7 +143,7 @@ for s, tag in ((1, "l"), (-1, "r")):
                           "removable": True, "head": "socket",
                           "hole": {**HOLE_M2, "length": 6.0, "head": "cap", "head_std": "ISO 4762",
                                    "head_dk": 3.8, "head_k": 2.0, "grip": P.SHEET_T}})
-    yaw_deg = (-s * 165.0) if STOWED else (-s * P.WING_DEPLOY_DEG)
+    yaw_deg = -s * (P.WING_DEPLOY_DEG + wing_turn)      # screws are placed in the world, at the drawn pose
     yaw_rad = math.radians(yaw_deg)
     c_y, s_y = math.cos(yaw_rad), math.sin(yaw_rad)
     # Local wing outer face is at x_loc = s * (BRACKET_W / 2 + 0.05 + WING_T), y_loc = dy
@@ -160,8 +164,10 @@ for s, tag in ((1, "l"), (-1, "r")):
                                    "head_dk": 3.5, "head_k": 1.3, "grip": P.WING_T}})
 
 connections = [
-    {"a": "wedge", "b": "tub", "method": "shaft",
-     "reason": "Printed PLA forked wedge pivots on a front bulkhead hinge pin while resting against the tub front seat."},
+    {"a": "wedge", "b": "wedge_pin", "method": "shaft", "clearance_mm": P.BORE_FIT,
+     "reason": "Two printed knuckles turn on the 2 mm steel pin with 0.1 mm radial clearance."},
+    {"a": "wedge_pin", "b": "tub", "method": "press_fit", "interference_mm": P.CLEAR / 4,
+     "reason": "Steel pin pressed through four printed lugs on the front of the bulkhead, one each side of each arm."},
 ]
 for i in range(len(P.TOP_SCREWS_XY)):
     connections.append(
@@ -197,7 +203,7 @@ connections += [
     {"a": "servo", "b": "tub", "method": "press_fit", "interference_mm": 0.05,
      "reason": "CS07 servo case seats snugly in the front-left PLA bay between the floor, bulkhead, and CF top deck."},
     {"a": "horn", "b": "servo", "method": "shaft", "interference_mm": 0.05,
-     "reason": "Printed PLA servo horn keys onto the servo output spline to transmit actuation torque to the expanding wing linkage."},
+     "reason": "Printed PLA servo horn keys onto the servo output spline ; its round tip pushes the wedge's tail down behind the hinge, and gravity brings the wedge back."},
     {"a": "battery", "b": "tub", "method": "velcro",
      "reason": "2S 180 mAh LiPo pack seats inside the central PLA battery cradle and is strapped down with a velcro wrap against the tub floor."},
     {"a": "esc", "b": "tub", "method": "tape",
@@ -212,6 +218,10 @@ allow_overlap = [
     {"a": "hinge_pin_l", "b": "tub", "max_depth_mm": 0.15, "reason": "M2 hinge pin press-fit into clevis"},
     {"a": "hinge_pin_r", "b": "tub", "max_depth_mm": 0.15, "reason": "M2 hinge pin press-fit into clevis"},
     {"a": "nose_pin", "b": "tub", "max_depth_mm": 0.15, "reason": "nose stud press-fit into front bulkhead"},
+    {"a": "wedge_pin", "b": "tub", "max_depth_mm": 0.15, "reason": "hinge pin press-fit into the bulkhead lugs"},
+    {"a": "horn", "b": "wedge", "max_depth_mm": 1.3,
+     "reason": "the horn tip pushes the wedge's tail, so the two always move together; the sweep turns one with the other held still. "
+               "tests/test_expandabot_classic.py turns both through the whole lift and measures the real gap"},
     {"a": "horn", "b": "servo", "max_depth_mm": 0.4, "reason": "printed horn keyed onto servo output spline"},
 ]
 for i in range(len(P.TOP_SCREWS_XY)):
@@ -228,20 +238,15 @@ ROTOR_NOTE = (
 )
 wires = [
     {"id": "w_bat_sw", "from": "battery.xt30", "to": "switch.in", "awg": 22, "kind": "power", "slack_mm": 6.0,
-     "bundle": "pwr", "rotor_ok": ROTOR_NOTE,
-     "via": rounded([[-4.0, -1.2, 9.6], [-16.3, -1.8, 11.0], [-16.3, -16.5, 12.0], [-18.8, -18.0, 12.4]])},
+     "bundle": "pwr", "rotor_ok": ROTOR_NOTE},
     {"id": "w_sw_esc", "from": "switch.out", "to": "esc.bat", "awg": 22, "kind": "power", "slack_mm": 6.0,
-     "bundle": "pwr", "rotor_ok": ROTOR_NOTE,
-     "via": rounded([[-18.8, -15.0, 12.4], [-16.3, -13.0, 11.5], [-16.8, -1.5, 9.8], [-23.0, -1.2, 8.6], [-23.2, 3.0, 7.0]])},
+     "bundle": "pwr", "rotor_ok": ROTOR_NOTE},
     {"id": "w_esc_ml", "from": "esc.m1", "to": "motor_l.terminals", "awg": 24, "kind": "power", "slack_mm": 6.0,
      "bundle": "drv", "rotor_ok": ROTOR_NOTE},
     {"id": "w_esc_mr", "from": "esc.m2", "to": "motor_r.terminals", "awg": 24, "kind": "power", "slack_mm": 6.0,
-     "bundle": "drv", "rotor_ok": ROTOR_NOTE,
-     "via": rounded([[-23.2, 12.5, 7.0], [-23.0, -1.2, 8.6], [-16.3, -2.0, 11.0], [-16.3, -2.0, 14.8], [-10.0, -8.0, 15.0], [-8.0, -20.0, 15.0],
-                [-8.0, -24.5, 13.5]])},
+     "bundle": "drv", "rotor_ok": ROTOR_NOTE},
     {"id": "w_esc_srv", "from": "esc.bat", "to": "servo.signal", "awg": 26, "kind": "signal", "slack_mm": 6.0,
-     "bundle": "sig", "rotor_ok": ROTOR_NOTE,
-     "via": rounded([[-23.2, 3.0, 7.0], [-23.0, -1.2, 8.6], [-4.0, -1.2, 9.6], [6.0, 6.0, 10.0], [9.5, 8.8, 9.8]])},
+     "bundle": "sig", "rotor_ok": ROTOR_NOTE},
 ]
 
 spec = {
@@ -256,6 +261,8 @@ spec = {
     "wires": wires,
     "connections": connections,
     "allow_overlap": allow_overlap,
+    "reference": [{"image": "reference/expandabot_classic.png", "mask": "reference/expandabot_classic_mask.png",
+                   "view": "iso", "approximate": True}],
 }
 
 with open(OUT_PATH, "w") as f:

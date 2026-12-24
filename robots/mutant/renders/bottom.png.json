@@ -1,6 +1,6 @@
 {
  "spec": "/home/user/robobuild123d/robots/mutant/spec.json",
- "rendered_at": 1798062621.461789,
+ "rendered_at": 1798103458.9832993,
  "bodies": [
   "tub",
   "lid",
@@ -48,6 +48,8 @@
   "fin_rf",
   "fin_rr",
   "fin_lf",
+  "label",
+  "label_name",
   "weapon",
   "weapon_motor_stator",
   "weapon_motor_can",

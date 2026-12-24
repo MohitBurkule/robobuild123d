@@ -4,7 +4,7 @@ Scythe is a 150 g UK antweight (AWS 2025: 150 mm floor square from `robot/profil
 bar spinner. A 57 mm (energy- and pitch-limited, derived), 3 mm Hardox two-tooth bar spins under the tub,
 cantilevered on the weapon motor's own extended 3 mm shaft (motor-as-hub, the reference hspin_bar topology).
 2WD on N10 gearmotors behind the sweep; invertible (wheels protrude top and bottom). Verified gate-clean:
-`robot verify robots/scythe/spec.json` -> 0 blockers (237 warnings). Design, load paths, mass and energy are
+`robot verify robots/scythe/spec.json` -> 0 blockers. Design, load paths, mass and energy are
 in [BRIEF.md](BRIEF.md).
 
 Code: `src/build_scythe.py` provides `build(part=...)`, built from `src/scythe/`. `make_spec.py` (run from the
@@ -44,5 +44,5 @@ Then re-run `make_spec.py` and `robot verify`.
 
 ## Status
 - `spec.json` is generated, not hand-written; edit `params.py` and re-run `make_spec.py`.
-- Full verify: 0 blockers, 0 parity blockers. `renders/iso.png` is rendered with all 7 wire routes drawn.
+- Full verify: 0 blockers. `renders/` are rendered with all 7 wire routes drawn.
 - Not yet built or fought: masses of printed parts are model-derived estimates.

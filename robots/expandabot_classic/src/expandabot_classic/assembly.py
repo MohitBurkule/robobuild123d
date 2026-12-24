@@ -12,6 +12,7 @@ PARTS = {
     "side_l": P.side_left,
     "side_r": P.side_right,
     "wedge": P.wedge,
+    "wedge_pin": P.wedge_pin,
     "crossbar": P.crossbar,
     "bracket_l": P.bracket_left,
     "bracket_r": P.bracket_right,
@@ -46,11 +47,13 @@ def cots():
 def made_parts():
     made = {}
     for name, fn in PARTS.items():
-        if name in ("tub", "wedge", "bracket_l", "bracket_r", "horn", "nose_pin"):
+        if name in ("tub", "bracket_l", "bracket_r", "horn", "nose_pin"):
             kind = "print"
+        elif name == "wedge":
+            kind = "petg"
         elif name == "top_panel":
             kind = "cf"
-        elif name in ("crossbar", "hinge_pin_l", "hinge_pin_r"):
+        elif name in ("crossbar", "wedge_pin", "hinge_pin_l", "hinge_pin_r"):
             kind = "steel"
         elif name.startswith("wheel_"):
             kind = "tyre"

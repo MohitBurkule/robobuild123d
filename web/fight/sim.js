@@ -79,6 +79,22 @@ function arenaXml(A) {
   if (A.roof) s += `<geom name="roof" type="box" size="${h + 2 * t} ${h + 2 * t} 0.005" pos="0 0 ${wh + 0.005}" rgba="0.6 0.7 0.8 0"/>`;
   return s;
 }
+// Free-running ground speed and spin rate of a diff-drive robot: wheel no-load speed (battery volts / motor ke) x tyre radius,
+// spin = 2 v / track. The AI uses these to size its steering gain against the 150 ms reaction delay.
+function driveLimits(doc, r, bat) {
+  const left = [-doc.forward[1], doc.forward[0]], d = [], rad = [];
+  for (const w of r.wheels) {
+    const g = doc.groups.find(x => x.name === w.name), ax = g.axis, pv = g.pivot; let R = 0;
+    for (const p of g.parts) for (let k = 0; k < p.verts.length; k += 3) {
+      const v = [p.verts[k] - pv[0], p.verts[k + 1] - pv[1], p.verts[k + 2] - pv[2]], a = v[0] * ax[0] + v[1] * ax[1] + v[2] * ax[2];
+      R = Math.max(R, Math.hypot(v[0] - a * ax[0], v[1] - a * ax[1], v[2] - a * ax[2]));
+    }
+    rad.push(R); d.push(g.com[0] * left[0] + g.com[1] * left[1]);
+  }
+  const R = rad.reduce((a, b) => a + b, 0) / rad.length, track = Math.max(0.04, Math.max(...d) - Math.min(...d));
+  const om = Math.min(...r.wheels.map(w => bat.ocv() / doc.motors[w.name].ke)), vmax = 0.85 * om * R;
+  return { vmax, turnK: 2 * vmax / track };
+}
 function onPlatform(A, x, y, t) {
   if (Math.abs(x) > A.half || Math.abs(y) > A.half) return false;
   return !A.pits.some(([cx, cy, hx, hy, ot]) => t >= ot && Math.abs(x - cx) < hx && Math.abs(y - cy) < hy);
@@ -191,6 +207,8 @@ export class Sim {
       for (const w of r.wheels) { motors[w.name] = new Motor(doc.motors[w.name]); duty[w.name] = 0; w.dof = this.dof(w.joint); }
       if (r.weaponJoint) { motors[r.weaponGroup] = new Motor(doc.motors[r.weaponGroup]); duty[r.weaponGroup] = 0; r.wdof = this.dof(r.weaponJoint); for (const x of r.extraW) { motors[x.group] = new Motor(doc.motors[x.group]); duty[x.group] = 0; x.dof = this.dof(x.joint); } }
       for (const L of r.loose) { L.eqId = m.eq(L.eq).id; L.bodyId = m.body(L.body).id; L.qv = this.dof(L.joint); }
+      r.vmax = 0; r.turnK = 8;  // top ground speed and in-place yaw rate (rad/s) at full opposite sticks, from the motor and tyre data
+      try { const lim = driveLimits(doc, r, bat); r.vmax = lim.vmax; r.turnK = lim.turnK; } catch { /* keep defaults */ }
       return { bat, motors, duty, lifter: doc.lifter && r.liftAct ? doc.lifter : null, dead: null, cut: new Set(), tyre: {}, stall: {}, out: false, flipT: 0, prevW: 0, dealt: 0, hits: 0,
         lift: doc.lifter ? doc.lifter.down_rad : 0, queue: [], peakTilt: 0 };
     });
@@ -218,6 +236,7 @@ export class Sim {
       }
       if (rb.dead) { for (const k in rb.duty) rb.duty[k] = 0; continue; }
       for (const w of r.wheels) rb.duty[w.name] = Math.max(-1, Math.min(1, w.roll * (w.side > 0 ? c.l : c.r)));
+      rb.walkCmd = [Math.max(-1, Math.min(1, +c.l || 0)), Math.max(-1, Math.min(1, +c.r || 0))];
       if (r.weaponJoint && doc.weapon) { const mo = rb.motors[r.weaponGroup]; rb.duty[r.weaponGroup] = Math.max(-1, Math.min(1, Math.max(0, Math.min(1, +c.w || 0)) * doc.weapon.omega * mo.ke / rb.bat.ocv())); for (const x of r.extraW) rb.duty[x.group] = rb.duty[r.weaponGroup]; }  // throttle 0..1 of the declared rpm
       if (r.liftAct && rb.lifter) for (const la of r.liftActs) this.data.ctrl[this.act[la]] = c.w ? doc.lifter.up_rad : doc.lifter.down_rad;
     }
@@ -228,8 +247,24 @@ export class Sim {
       const rb = this.rob[i], r = this.R[i]; let itot = 0;
       for (const w of r.wheels) { const mo = rb.motors[w.name]; ctrl[this.act[w.act]] = mo.torque(rb.duty[w.name], rb.bat.v, qv[w.dof]); itot += Math.abs(rb.duty[w.name] * mo.i); mo.heat(dt); }
       if (r.weaponJoint) { const mo = rb.motors[r.weaponGroup]; ctrl[this.act[r.weaponAct]] = mo.torque(rb.duty[r.weaponGroup], rb.bat.v, qv[r.wdof]); itot += Math.abs(rb.duty[r.weaponGroup] * mo.i); mo.heat(dt); for (const x of r.extraW) { const m2 = rb.motors[x.group]; ctrl[this.act[x.act]] = m2.torque(rb.duty[x.group], rb.bat.v, qv[x.dof]); itot += Math.abs(rb.duty[x.group] * m2.i); m2.heat(dt); } }
+      if (this.isWalker(i) && !rb.dead) this._walk(i, rb);
       rb.bat.update(itot, dt);
     }
+  }
+  // Shufflers/walkers (Mutant, Relativity) have cam-and-foot drives that are not modelled body by body. Stand-in: each side's command sets a
+  // ground thrust and the pair sets a yaw rate, with the speed (0.35 m/s, shuffle scale) and the push (enough to beat the floor friction) of a shuffler,
+  // applied only while the robot is upright on the floor. Stride length x cam rpm sets the real figure; this keeps the same order.
+  isWalker(i) { const d = this.docs[i], w = this.R[i].wheels.length; return (d.locomotion === 'walker' || d.locomotion === 'shuffler') && w < 2; }
+  _walk(i, rb) {
+    const d = this.data, b = this.chId[i] * 6, q = this.quat(i), up = 1 - 2 * (q[1] * q[1] + q[2] * q[2]), p = this.pos(i);
+    const f = d.xfrc_applied; if (!f) return;
+    f[b] = f[b + 1] = f[b + 5] = 0;
+    const [l, r] = rb.walkCmd || [0, 0];
+    if (up < 0.6 || p[2] > 0.05) return;
+    const m = (this.docs[i].mass_g || 150) / 1000, h = this.yaw(i), c = Math.cos(h), s = Math.sin(h), v = this.vel(i), vf = v[0] * c + v[1] * s;
+    const [lo, hi] = this.docs[i].bounds, Iz = m * ((hi[0] - lo[0]) ** 2 + (hi[1] - lo[1]) ** 2) / 12, w = this.yawRate(i);
+    const vt = 0.35 * (l + r) / 2, F = Math.max(-1.6 * 9.81 * m, Math.min(1.6 * 9.81 * m, 60 * m * (vt - vf))), wt = 4 * (r - l) / 2, Tc = 2.5 * 9.81 * m * 0.04, T = Math.max(-Tc, Math.min(Tc, 400 * Iz * (wt - w)));
+    f[b] = F * c; f[b + 1] = F * s; f[b + 5] = T;
   }
   step(n = 1) {
     const mj = this.mj, m = this.model, d = this.data;
@@ -424,7 +459,10 @@ class Brain {
     if (Math.abs(tgt[0] - op[0]) < 1e-9 && Math.abs(tgt[1] - op[1]) < 1e-9) { const ov = sim.vel(this.opp); tgt = [tgt[0] + ov[0] * T, tgt[1] + ov[1] * T]; }
     let err = wrap(Math.atan2(tgt[1] - mp[1], tgt[0] - mp[0]) - mh);
     if (reverseOk && Math.abs(err) > 2.2) { err = wrap(err + Math.PI); speed = -speed; }
-    const turn = Math.max(-1, Math.min(1, 2 * err)), fwd = speed * Math.max(0, Math.cos(err)) ** 2;
+    // Turn gain sized against the delay: a rate-like plant (spin rate ~ K x command) behind T seconds of delay is stable only for
+    // kp < ~1/(K T). K is learned from the largest spin rate seen so far (it is torque-limited, far below the no-load figure).
+    this.kHat = Math.min(25, Math.max(6, this.kHat * 0.9995 || 10, Math.abs(sim.yawRate(this.me)))); const kp = Math.max(0.15, Math.min(1.5, 0.8 / (this.kHat * (T + 0.08))));
+    const turn = Math.max(-1, Math.min(1, kp * err)), fwd = speed * Math.max(0, Math.cos(err)) ** 2;
     return [fwd - turn, fwd + turn];
   }
   orbitPoint(sim, b, dist, safe) {
@@ -432,10 +470,36 @@ class Brain {
     const r = dz.length ? Math.max(0.14, dz[0][2] + 0.08) : 0.14, d = wrap(safe - b), step = Math.sign(d) * Math.min(Math.abs(d), 0.9), a = oh + b + step;
     return [op[0] + r * Math.cos(a), op[1] + r * Math.sin(a)];
   }
+  // A drop is a pit, or the open span of the arena edge (the walls are not a hazard). The robot must be able to stop before it:
+  // look along its velocity (and heading, when slow) as far as it travels during the delay plus its braking distance.
+  hazardAt(sim, x, y, t) {
+    const A = sim.A;
+    for (const [cx, cy, hx, hy, ot] of A.pits) if (t >= ot && Math.abs(x - cx) < hx && Math.abs(y - cy) < hy) return true;
+    for (const [e, spans] of Object.entries(A.gaps)) for (const [a0, a1] of spans) {
+      const along = e === 'n' || e === 's' ? x : y, out = { n: y, s: -y, e: x, w: -x }[e];
+      if (along > a0 && along < a1 && out > A.half) return true;
+    }
+    return false;
+  }
+  // Speed governor at a drop. The robot keeps accelerating during the 150 ms command delay (7+ m/s^2 on the fast ones) and brakes at only
+  // ~5 m/s^2 (tyre limited), so it must not be going faster than it can still stop from, counting both.
   edgeGuard(sim, t, [l, r]) {
-    const [mp, mh] = this.frame(sim, this.me), [lo, hi] = sim.docs[this.me].bounds, reach = 0.5 * Math.max(hi[0] - lo[0], hi[1] - lo[1]) + 0.015;
-    const s = l + r >= 0 ? 1 : -1, ahead = [mp[0] + s * reach * Math.cos(mh), mp[1] + s * reach * Math.sin(mh)];
-    return onPlatform(sim.A, ahead[0], ahead[1], t) ? [l, r] : [-s * 0.6, -s * 0.6];
+    const [mp, mh] = this.frame(sim, this.me), [lo, hi] = sim.docs[this.me].bounds, half = 0.5 * Math.max(hi[0] - lo[0], hi[1] - lo[1]);
+    const v = sim.vel(this.me), sp = Math.hypot(v[0], v[1]), T = (sim.docs[this.me].hazards?.reaction_s ?? 0.15) + 0.05, AB = 5, AA = 7;
+    const hd = [Math.cos(mh), Math.sin(mh)], cmdDir = l + r >= 0 ? 1 : -1;
+    const dirs = sp > 0.15 ? [[v[0] / sp, v[1] / sp]] : []; dirs.push([cmdDir * hd[0], cmdDir * hd[1]]);
+    let D = 1.5, dir = dirs[0];
+    for (const [dx, dy] of dirs) for (let d = 0.02; d < D; d += 0.02) {
+      let hit = false;
+      for (const side of [-1, 0, 1]) if (this.hazardAt(sim, mp[0] + dx * d - side * half * 0.8 * dy, mp[1] + dy * d + side * half * 0.8 * dx, t)) { hit = true; break; }
+      if (hit) { if (d < D) { D = d; dir = [dx, dy]; } break; }
+    }
+    if (D >= 1.5) return [l, r];
+    const room = D - half - 0.02, vOk = Math.max(0, AB * (-T + Math.sqrt(T * T + 2 * Math.max(0, room) / AB))) - AA * T * 0.5;
+    const toward = dir[0] * hd[0] + dir[1] * hd[1] >= 0 ? 1 : -1;
+    if (sp > vOk + 0.15) return [-toward, -toward];            // too fast to stop: brake against the motion
+    if (sp + AA * T > vOk) return [0, 0];                     // would pick up too much speed during the delay: coast
+    return [l, r];
   }
   base(sim, t) {
     const [b, dist] = this.bearingInOpp(sim), safe = this.safeBearing(sim), [op] = this.frame(sim, this.opp), off = Math.abs(wrap(b - safe));

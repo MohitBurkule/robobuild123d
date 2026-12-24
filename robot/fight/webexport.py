@@ -83,7 +83,7 @@ def export(spec_path, out_dir):
     hz = hazards.params(prof)
     name = Path(spec_path).parent.name
     doc = {"id": name, "name": (sp.name or name).split(" (")[0], "robot_type": prof.robot_type,
-           "forward": [float(v) for v in prof.forward], "strategy": prof.strategy,
+           "forward": [float(v) for v in prof.forward], "strategy": prof.strategy, "locomotion": sp.locomotion,
            "drive": {"max_rad_s": prof.drive_max, "torque_Nm": prof.drive_torque},
            "weapon": {"omega": prof.weapon_omega, "torque_Nm": prof.weapon_torque} if prof.weapon_omega else None,
            "lifter": prof.lifter, "can_run_inverted": prof.can_run_inverted,

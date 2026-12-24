@@ -43,8 +43,9 @@ def pod_rear_y():
 
 
 def pod_outline(grow=0.0):
-    """The rear pod rectangle: full width at the floor AND at the top (vertical walls)."""
-    return bd.Pos(0, (pod_rear_y() + P.WPN_AXIS_Y) / 2) * bd.Rectangle(P.POD_W + 2 * grow, P.WPN_AXIS_Y - pod_rear_y())
+    """The rear pod rectangle: full width at the floor AND at the top (vertical walls). `grow` moves all four sides, so
+    the hollow keeps a rear and a front wall too."""
+    return bd.Pos(0, (pod_rear_y() + P.WPN_AXIS_Y) / 2) * bd.Rectangle(P.POD_W + 2 * grow, P.WPN_AXIS_Y - pod_rear_y() + 2 * grow)
 
 
 def disc_outline(grow=0.0):
@@ -119,12 +120,7 @@ def wire_slot():
                                          z + P.WIRE_SLOT_TUBE_TOP_MARGIN - P.WIRE_SLOT_TUBE_Z0,
                                          align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
     slot = boss_notch + tube_channel
-    # the same channel at the other three diagonals (between the flange taps, symmetric): the motor-relief sector
-    # edges land inside these cuts, so no bare wall strip is left between the two cuts
-    out = slot
-    for ang in (90.0, 180.0, 270.0):
-        out = out + bd.Pos(0, P.WPN_AXIS_Y, 0) * bd.Rot(0, 0, ang) * slot
-    return out
+    return slot + bd.mirror(slot, bd.Plane.YZ)   # both rear diagonals, symmetric: the front of the disc stays closed
 
 
 def motor_bore():
@@ -136,7 +132,7 @@ def motor_bore():
 def lock_holes():
     """The weapon-lock pin drops through the floor (and the panel, drilled there) into the bar's lock hole; its tip
     rests on the floor slab, so the bar cannot turn past it. Made safe outside the robot."""
-    return bd.Pos(P.BAR_LOCK_X, P.WPN_AXIS_Y, z0() - 1) * bd.Cylinder(P.BAR_LOCK_D / 2 + 0.2, P.TUB_FLOOR_T + 2,
+    return bd.Pos(*P.lock_xy(), z0() - 1) * bd.Cylinder(P.BAR_LOCK_D / 2 + 0.2, P.TUB_FLOOR_T + 2,
                                                                       align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
 
 
@@ -167,12 +163,12 @@ def _cradle(side):
 def disc_post_angles():
     """Angles on the disc rim wall that are not swallowed by the pod rectangle.
     # param: organic four-way symmetry of the disc rim: the angles dodge the pod seam and the slope's high points."""
-    return [20.0, 75.0, 105.0, 140.0]
+    return [P.POST_SIDE_DEG, 75.0, 105.0, 180.0 - P.POST_SIDE_DEG]
     # param: end
 
 
 def post_xy():
-    """World (x, y) of every panel-screw post: 4 on the disc rim wall + 2 on each pod wall."""
+    """World (x, y) of every panel-screw post: 4 on the disc rim wall + the pod wall pairs."""
     inset = _slope_inset(height())
     r = P.TUB_R - inset - P.DISC_POST_IN
     pts = [(r * math.cos(math.radians(a)), P.WPN_AXIS_Y + r * math.sin(math.radians(a))) for a in disc_post_angles()]
@@ -193,6 +189,17 @@ def posts():
     return out
 
 
+def post_pilots():
+    """Thread-forming pilot down every post: the panel screws cut their own thread in the print."""
+    top = P.TUB_TOP_Z - P.TOP_PANEL_T
+    out = None
+    for x, y in post_xy():
+        p = bd.Pos(x, y, P.POST_Z0 - 1) * bd.Cylinder(P.PANEL_PILOT_R, top - P.POST_Z0 + 2,
+                                                     align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
+        out = p if out is None else out + p
+    return out
+
+
 def skid_pads():
     """Rear skid pads printed with the tub (one solid), behind the weapon sweep: the rear corners of the stance
     polygon - with the wheels alone the COM at rest sits outside the wheel contact hull. The pads bottom at
@@ -208,13 +215,12 @@ def skid_pads():
 
 def _motor_clearance(side):
     """Annular-sector relief in the housing-tube wall and boss ring for one N10 body's inboard corner (side +1
-    faces +X), up to the boss top so the motor lifts straight out +z. The sector's inner arc sits just inside the
+    faces +X), up to the boss top so the motor lifts straight out +z. Only the rear quadrant the motor passes is cut:
+    the ring ahead of it stays whole and carries the side panel posts. The sector's inner arc sits just inside the
     housing bore and its outer arc is the tube wall / boss OD, so the cut merges into the bore on one side and
     opens the wall square on the other - no straight box edge grazing the bore circle, which would leave a
     sub-0.1 mm feather (mfg.thin_wall). Cradle ribs (r > 21), the pod walls and the disc wall are all outside the
     sector radii."""
-    a0 = 0.0 if side > 0 else 180.0
-    half = P.RELIEF_HALF_DEG
     z0 = P.CRADLE_PAD_TOP
     r_out1 = P.housing_out_r() + P.RELIEF_OUT_MARGIN
     r_in1 = P.housing_in_r() - 0.5
@@ -226,12 +232,10 @@ def _motor_clearance(side):
         ring = bd.Pos(0, P.WPN_AXIS_Y, za) * (
             bd.Cylinder(ro, zb - za, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
             - bd.Cylinder(ri, zb - za + 2, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)))
-        # wedge box with its corners exactly on the ring's outer arc at +-half (no poke inside the ring):
-        # the cut edge lands at a0 +- half on the tube wall, inside the diagonal wire-slot cuts
-        x0 = ro * math.cos(math.radians(half))
-        y1 = ro * math.sin(math.radians(half))
-        wedge = (bd.Pos(0, P.WPN_AXIS_Y, za) * bd.Rot(0, 0, a0) * bd.Pos((x0 + ro) / 2, 0, 0)
-                 * bd.Box(ro - x0, 2 * y1, zb - za, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)))
+        # plan wedge from the axis; its rear edge lands inside the diagonal wire slot
+        rays = [(2 * ro * math.cos(math.radians(a)), 2 * ro * math.sin(math.radians(a))) for a in P.RELIEF_DEG]
+        wedge = bd.Pos(0, P.WPN_AXIS_Y, za) * bd.extrude(
+            bd.Polygon((0, 0), *[(side * x, y) for x, y in rays][::side], align=None), zb - za)
         sec = ring & wedge
         out = sec if out is None else out + sec
     return out
@@ -239,5 +243,5 @@ def _motor_clearance(side):
 
 def tub():
     return (shell() + motor_housing() + weapon_boss() + posts() + _cradle(1) + _cradle(-1) + skid_pads()
-            - motor_bore() - lock_holes() - axle_holes() - wire_slot()
+            - motor_bore() - lock_holes() - post_pilots() - axle_holes() - wire_slot()
             - _motor_clearance(1) - _motor_clearance(-1))

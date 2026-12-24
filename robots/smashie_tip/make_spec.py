@@ -7,6 +7,7 @@ sys.path.insert(0, os.path.join(HERE, "src"))
 import build_smashie  # noqa: E402
 from smashie import fasteners, params as P  # noqa: E402
 sys.path.append(os.path.abspath(os.path.join(HERE, "..", "..")))
+from robot.cad.chassis import Pack  # noqa: E402
 from robot.specgen import buyer, maker, tidy, write_spec  # noqa: E402
 
 ROTOR = {"rotates_with": "weapon"}
@@ -53,18 +54,17 @@ def parts():
         bought("weapon_motor_can", "other", WEAPON_MOTOR + "__bell", (P.WM_X, 0, 0), parent="weapon", **OPEN, **ROTOR),
     ]
     for side, s in (("r", 1), ("l", -1)):
-        turn = (-90 * s, 0, 0 if s > 0 else 180)
         up = "+x" if s > 0 else "-x"
         out += [
-            bought(f"drive_{side}", "motor", "n10_2200rpm_6v", (s * P.MOTOR_X, P.WHEEL_Y, P.AXLE_Z), turn,
+            bought(f"drive_{side}", "motor", P.MOTOR, (s * P.MOTOR_X, P.WHEEL_Y, P.AXLE_Z), P.MOT.spec_rot(s),
                    exposed=True, exposed_reason="only the output shaft leaves the tub, through the side wall into the wheel, as on the real robot"),
             printed(f"hub_{side}", "other", P.COL_TUB, up, "spoked wheel hub"),
             printed(f"wheel_{side}", "wheel", P.COL_TYRE, up, "ribbed tyre", material="tpu", tyre_of=f"hub_{side}"),
         ]
     out += [
-        bought("battery", "battery", "lipo_2s_180", (P.BAT_X, P.BAT_Y, P.PAD_TOP + P.BAT_H / 2), (0, 0, 180), retained="pocket",
+        bought("battery", "battery", P.BATTERY, (P.BAT_X, P.BAT_Y, P.BAT_Z0 + P.BAT_H / 2), (0, 0, P.BAT_YAW), retained="pocket",
                retained_reason="ribs on every side, the lid 0.1 mm above it"),
-        bought("rx_esc", "esc", "bbb_malenki_nano", (P.RX_X, P.RX_Y, P.RX_Z + P.RX_H / 2), retained="clamp",
+        bought("rx_esc", "esc", P.RX, (P.RX_X, P.RX_Y, P.RX_Z + P.RX_H / 2), retained="clamp",
                retained_reason="pressed on the tub floor by the foam block when the lid goes on"),
         bought("weapon_esc", "esc", "bbb_ant_esc", (P.ESC_X, P.ESC_Y, P.TUB_TOP - P.ESC_T / 2), retained="clamp",
                retained_reason="pressed against the lid by the foam block that stands on the receiver board"),
@@ -88,7 +88,7 @@ def wires():
                 **({"via": [[round(c, 2) for c in p] for p in via]} if via else {}), **extra}
 
     return [
-        w("w_bat_sw", "battery.xt30", "switch.in", "power", 22, under),
+        w("w_bat_sw", f"battery.{Pack.of(P.BATTERY).port}", "switch.in", "power", 22, under),
         w("w_sw_rx", "switch.out", "rx_esc.bat", "power", 26),
         w("w_sw_wesc", "switch.out", "weapon_esc.bat", "power", 22),
         w("w_drive_r", "rx_esc.m1", "drive_r.terminals", "motor", 28),
