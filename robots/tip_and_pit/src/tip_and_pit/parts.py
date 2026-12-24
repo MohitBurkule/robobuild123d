@@ -1,7 +1,9 @@
 """Tip and Pit parts, one function per made part, in world coordinates at rest.
 
 The tub and the lid come from robot.cad.chassis, with this robot's round back, motor plate and hinge lugs added."""
+import math
 from dataclasses import dataclass
+from functools import partial
 
 import build123d as bd
 
@@ -28,9 +30,9 @@ def rounded(solid, first=None):
     return one(soften(solid, P.NOTCH_R, at_mid(free), **how))
 
 
-def at_column_back(p):
-    """Where the back of the rear screw column meets the walls."""
-    return p.X > P.COLUMN_X and abs(p.Y - P.SPLIT_Y) < P.EPS
+def goes_first(p):
+    """Where the back of the rear screw column meets the walls, and round the roots of the hinge lugs."""
+    return p.X > P.COLUMN_X and abs(p.Y - P.SPLIT_Y) < P.EPS or abs(p.Y - P.FRONT_Y) < P.EPS
 
 
 # ------------------------------------------------------------------------------------------------ body
@@ -160,7 +162,7 @@ CHASSIS = Chassis(
     Lid(Plan.rect(P.HALF_W, P.SPLIT_Y, P.FRONT_Y), P.LID_Z, P.HALF_H),
     motors=(SEAT,),
     bays=(Rails("battery", PACK, P.RIB, SHELF - P.IN_BOT, P.FIT, lap=P.CORNER_LAP), board_seat()),
-    presses=(*(Press("motor", b, P.RIB, P.RIB_L, P.SLIDE) for b in (SEAT.body, left(SEAT.body))),
+    presses=(*(Press("motor", b, P.RIB, P.RIB_L, P.SLIDE, P.PRESS_OUT) for b in (SEAT.body, left(SEAT.body))),
              Press("receiver", BOARD, P.RIB, P.ESC_W / 2, P.SLIDE, spread=(P.BAT_L - P.RIB) / 2 / P.ESC_L),
              Press("switch", SWITCH, 2 * P.RIB, 2 * P.RIB, P.SLIDE, spread=0.0)),
     clamp=Hold(P.RIB, P.FINGER, min_rib=P.HALF_H),
@@ -201,7 +203,7 @@ def finished_tub(solid):
     solid = solid + [lug(x) for x in P.LUG_XS]
     # the right half is rounded once and mirrored; the switch is on the right only
     far = 2 * P.HALF_W
-    half = rounded(seam(one(solid & span(0, far, -far, far, -far, far))), at_column_back)
+    half = rounded(seam(one(solid & span(0, far, -far, far, -far, far))), goes_first)
     return both(half) + [b.solid() for b in switch_box().blocks(P.IN_BOT)]
 
 
@@ -209,7 +211,8 @@ def tub():
     # the insert bores are open below, the rear ones into the shaft hole
     bores = [rod_z(P.INSERT_BORE_R, 0, P.LID_Z + 1, x, y) for x, y in screw_spots()]
     pin = rod_x(P.PIN_R, -P.HALF_W, P.HALF_W, P.HINGE_Y, P.HINGE_Z)
-    return CHASSIS.tub([*pair(bearing_plate()), *pair(stop_foot())], [switch_slot(), pin, *bores], body(), cavity(), finished_tub)
+    cuts = [switch_slot(), pin, *bores, *ink_on("tub")]
+    return CHASSIS.tub([*pair(bearing_plate()), *pair(stop_foot())], cuts, body(), cavity(), finished_tub)
 
 
 # ---- lid
@@ -234,22 +237,27 @@ def screw_seat(x, y):
 
 
 def lid():
-    cuts = [*(screw_seat(x, y) for x, y in screw_spots()), ink_field(0), *letters(0).values()]
+    cuts = [*(screw_seat(x, y) for x, y in screw_spots()), ink_field(0), *letters(0).values(), *ink_on("lid")]
     return CHASSIS.lid([round_back(), *locating_ribs()], cuts, lambda solid: rounded(seam(one(solid - corner_relief(False)))))
 
 
 # ------------------------------------------------------------------------------------------------ marker pattern
-def ink_outline():
-    """Black end of the lid (Pit: robot's left) with its saw-tooth edge."""
-    y0, y1 = P.STEP_Y + P.NOTCH_R + P.INK_EDGE, P.FRONT_Y - P.INK_EDGE
-    step = (y1 - y0) / P.INK_TEETH
-    pts = [(-P.HALF_W + P.INK_EDGE, y0)]
-    for k in range(P.INK_TEETH):
-        tip = y0 + k * step
-        root = tip + (step + P.INK_FLAT) / 2
-        pts += [(P.INK_TIP, tip), (P.INK_TIP, tip + P.INK_FLAT), (P.INK_ROOT, root), (P.INK_ROOT, root + P.INK_FLAT)]
-    pts[-1] = (P.INK_ROOT, y1)
-    return [*pts, (-P.HALF_W + P.INK_EDGE, y1)]
+def saw_edge(v0, v1, teeth, flat):
+    """Saw-tooth edge of the black field: (x, v) corners from v0 to v1, x counted for a black end on the robot's left."""
+    step = (v1 - v0) / teeth
+    pts = []
+    for k in range(teeth):
+        root, tip = v0 + k * step, v0 + (k + 1) * step
+        pts += [(-P.INK_ROOT, root), (-P.INK_TIP, tip - flat), (-P.INK_TIP, tip)]
+    return pts
+
+
+def ink_shape(v0, v1, teeth, end, flat):
+    """Outline of a black field from the saw-tooth edge to `end`, on the side and with the lean of this robot."""
+    pts = [(-end, v0), *saw_edge(v0, v1, teeth, flat), (-end, v1)]
+    if P.INK_FLIP:
+        pts = [(x, v0 + v1 - v) for x, v in pts]
+    return bd.make_face(bd.Polyline(*[(-P.INK_SIDE * x, v) for x, v in pts], close=True))
 
 
 def touches_round(solid, edge):
@@ -257,13 +265,13 @@ def touches_round(solid, edge):
     return any(f.geom_type == bd.GeomType.CYLINDER and edge in f.edges() for f in solid.faces())
 
 
-def inlay(sketch, key, r_in=P.PEN_R_IN):
-    """Pen area as a solid in the lid's top, all its corners round (inside corners tighter: the P's eye is small)."""
+def inlay(sketch, key, r_in=P.PEN_R_IN, r_out=P.PEN_R):
+    """Pen area as a solid in the lid's top, all its corners round (inside corners tighter)."""
     ink = one(bd.Pos(0, 0, P.HALF_H - P.INK_T - key) * bd.extrude(sketch, P.INK_T + key)).clean()
     inner = inside_edges(ink, min_turn=P.NOTCH_TURN)
     if inner:
         ink = ink.fillet(r_in, inner)
-    return ink.fillet(P.PEN_R, [e for e in ink.edges().filter_by(bd.Axis.Z) if not touches_round(ink, e)])
+    return ink.fillet(r_out, [e for e in ink.edges().filter_by(bd.Axis.Z) if not touches_round(ink, e)])
 
 
 def ink_corner_points():
@@ -275,12 +283,52 @@ def ink_corner_points():
 
 
 def ink_field(key=P.INK_KEY):
-    field = bd.make_face(bd.Polyline(*ink_outline(), close=True))
+    """Black end of the lid with its saw-tooth edge."""
+    y0, y1 = P.STEP_Y + P.NOTCH_R + P.INK_EDGE, P.FRONT_Y - P.INK_EDGE
+    field = ink_shape(y0, y1, P.INK_TEETH, P.HALF_W - P.INK_EDGE, P.INK_FLAT)
     clear = P.CSK_DK / 2 + P.INK_EDGE
     for x, y in screw_spots():       # white corner round each screw
-        out = 2 * P.CSK_DK
-        field -= bd.Pos(-P.SCREW_X - out + clear, y + (out - clear) * (1 if y == P.SCREW_YF else -1)) * bd.Rectangle(2 * out, 2 * out)
-    return inlay(field, key, P.NOTCH_R)
+        if x * P.INK_SIDE > 0:
+            out = 2 * P.CSK_DK
+            field -= bd.Pos(P.INK_SIDE * (P.SCREW_X + out - clear), y + (out - clear) * (1 if y == P.SCREW_YF else -1)) * bd.Rectangle(2 * out, 2 * out)
+    return inlay(field, key, P.NOTCH_R, P.TOOTH_R)
+
+
+def ink_back(name, key=P.BACK_KEY):
+    """The pattern on the round back: a skin of the barrel cut out along the middle direction of its arc."""
+    _, a0, a1, teeth = P.INK_BACK[name]
+    mid, half = (a0 + a1) / 2, math.radians(a1 - a0) / 2
+    reach = P.BARREL_R * math.sin(half)
+    # drawn flat with +v towards the lid, then stood up to face along `mid`
+    plane = bd.Plane(origin=(0, 0, 0), x_dir=(1, 0, 0), z_dir=(0, math.cos(math.radians(mid)), math.sin(math.radians(mid))))
+    lean = 1 if plane.y_dir.dot(bd.Vector(0, 0, 1)) > 0 else -1
+    shape = bd.Rot(0 if lean > 0 else 180, 0, 0) * ink_shape(-reach, reach, teeth, P.HALF_W - P.INK_EDGE, P.BACK_FLAT)
+    prism = bd.extrude(shape, 2 * P.BARREL_R, dir=(0, 0, 1))
+    prism = plane * prism.fillet(P.BACK_R, prism.edges().filter_by(bd.Axis.Z))
+    # the pocket's floor runs into its sides in a round corner, so the wall under it has no notch
+    floor_r = P.BARREL_R - P.BACK_T - key
+    block = one(prism - rod_x(floor_r, -P.HALF_W, P.HALF_W))
+    floor = [f for f in block.faces().filter_by(bd.GeomType.CYLINDER) if abs(f.radius - floor_r) < P.EPS]
+    block = block.fillet(P.NOTCH_R, [e for f in floor for e in f.edges()])
+    return one(block & rod_x(P.BARREL_R, -P.HALF_W, P.HALF_W))
+
+
+def ink_end(key=P.BACK_KEY):
+    """Black end wall of the tub."""
+    y0, y1, z0, z1 = P.INK_END
+    out, deep = P.INK_SIDE * P.HALF_W, P.INK_SIDE * (P.HALF_W - P.BACK_T - key)
+    beyond = out + P.INK_SIDE * 2 * P.NOTCH_R
+    panel = span(*sorted((beyond, deep)), y0, y1, z0, z1)
+    panel = panel.fillet(P.NOTCH_R + P.EPS, panel.edges().filter_by(bd.Axis.X))
+    floor = min(panel.faces().filter_by(bd.Axis.X), key=lambda f: abs(f.center().X))
+    panel = panel.fillet(P.NOTCH_R, floor.edges())     # round pocket floor, as on the back
+    return one(panel & span(*sorted((out, deep)), y0, y1, z0, z1))
+
+
+def ink_on(host):
+    """Pockets the pattern on back and end wall needs in the lid or the tub."""
+    pockets = [ink_back(name, 0) for name, spot in P.INK_BACK.items() if spot[0] == host]
+    return pockets + ([ink_end(0)] if host == "tub" and P.INK_END else [])
 
 
 def letters(key=P.INK_KEY):
@@ -320,6 +368,10 @@ def flap():
         x1 = P.FLAP_HW + 1 if x == max(P.LUG_XS) else x + gap
         x0 = -P.FLAP_HW - 1 if x == min(P.LUG_XS) else x - gap
         sheet -= span(x0, x1, -deep, deep, -deep, deep)
+    if P.FLAP_CORNER:
+        sheet = one(sheet)
+        ends = [e for e in sheet.edges().filter_by(bd.Axis.Z) if e.center().Y > P.FLAP_LEN - P.EPS]
+        sheet = sheet.fillet(P.FLAP_CORNER, ends)
     return one(bd.Pos(0, P.HINGE_Y, P.HINGE_Z) * bd.Rot(-P.FLAP_TILT, 0, 0) * sheet)
 
 
@@ -329,16 +381,30 @@ def hinge_pin():
 
 
 # ------------------------------------------------------------------------------------------------ wheels
+def hub_inlay(sketch, key):
+    """Black area let into the hub's outer face."""
+    out = P.WHEEL_IN + P.WHEEL_W - P.HUB_RECESS
+    return bd.Pos(out - P.MARK_T - key, 0, 0) * one(bd.extrude(bd.Plane.YZ * sketch, P.MARK_T + key, dir=(1, 0, 0)))
+
+
+def hub_ring(key=P.INK_KEY):
+    return hub_inlay(bd.Circle(P.HUB_R) - bd.Circle(P.HUB_R - P.RING_T), key)
+
+
+def hub_mark(key=P.INK_KEY):
+    mark = bd.Sketch()
+    for angle, width, reach in P.SLOT_ARMS:
+        mark += bd.Rot(0, 0, angle) * bd.Pos(reach / 2, 0) * bd.SlotCenterToCenter(reach - width, width)
+    return hub_inlay(mark, key)
+
+
 def hub_r():
-    """Printed hub: rim, three spokes and a long boss that reaches the gearbox through the end wall."""
-    x0, x1 = P.WHEEL_IN, P.WHEEL_IN + P.WHEEL_W
-    out = x1 - P.HUB_RECESS
-    body_ = rod_x(P.HUB_R, x0, x1) - rod_x(P.HUB_R - P.RIM_T, x0 - 1, x1 + 1)
+    """Printed hub: a cup open to the robot, closed by a disc at its outer end, and a long boss that reaches the gearbox."""
+    x0, out = P.WHEEL_IN, P.WHEEL_IN + P.WHEEL_W - P.HUB_RECESS
+    body_ = rod_x(P.HUB_R, x0, out) - rod_x(P.HUB_R - P.RIM_T, x0 - 1, out - P.WEB_T)
     body_ += rod_x(P.BOSS_R, x0, out) + rod_x(P.SPIGOT_R, P.SPIGOT_IN, x0 + P.EPS)
-    spoke = span(x0, out, -P.SPOKE_W / 2, P.SPOKE_W / 2, 0, P.HUB_R - P.RIM_T / 2)
-    for k in range(P.SPOKES):
-        body_ += bd.Rot(360 * k / P.SPOKES, 0, 0) * spoke
-    return one(body_ - P.MOT.d_bore(P.SPIGOT_IN - 1, P.MOTOR_X + P.MOT.tip + P.FIT, 0, 0, P.BORE_FIT))
+    bore = P.MOT.d_bore(P.SPIGOT_IN - 1, P.MOTOR_X + P.MOT.tip + P.FIT, 0, 0, P.BORE_FIT)
+    return one(body_ - bore - hub_ring(0) - hub_mark(0))
 
 
 def tyre_r():
@@ -348,6 +414,8 @@ def tyre_r():
 
 PARTS = {
     "tub": tub, "lid": lid, "ink_field": ink_field, "ink_p": letter("p"), "ink_i": letter("i"), "ink_t": letter("t"),
+    **{name: partial(ink_back, name) for name in P.INK_BACK}, **({"ink_end": ink_end} if P.INK_END else {}),
     "flap": flap, "hinge_pin": hinge_pin,
-    "hub_r": hub_r, "hub_l": mirrored(hub_r), "tyre_r": tyre_r, "tyre_l": mirrored(tyre_r),
+    "hub_r": hub_r, "hub_l": mirrored(hub_r),
+    "ring_r": hub_ring, "ring_l": mirrored(hub_ring), "mark_r": hub_mark, "mark_l": mirrored(hub_mark), "tyre_r": tyre_r, "tyre_l": mirrored(tyre_r),
 }

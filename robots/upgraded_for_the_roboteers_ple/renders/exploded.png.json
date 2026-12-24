@@ -1,0 +1,101 @@
+{
+ "spec": "/tmp/up/robots/upgraded_for_the_roboteers_ple/spec.json",
+ "rendered_at": 1798108299.7313797,
+ "bodies": [
+  "tub",
+  "lid",
+  "hood",
+  "ins_lid0",
+  "ins_lid1",
+  "ins_front0",
+  "ins_front1",
+  "ins_link0",
+  "ins_link1",
+  "strip_front",
+  "strip_right",
+  "strip_left",
+  "arm",
+  "pinion",
+  "axle",
+  "servo",
+  "motor_r",
+  "hub_r",
+  "wheel_r",
+  "motor_l",
+  "hub_l",
+  "wheel_l",
+  "battery",
+  "rx_esc",
+  "switch",
+  "scr_lid0",
+  "scr_lid1",
+  "scr_front0",
+  "scr_front1",
+  "scr_link0",
+  "scr_link1",
+  "scr_switch_r",
+  "scr_switch_l"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    18.0,
+    28.35,
+    9.2
+   ],
+   "to": [
+    -41.5,
+    18.5,
+    11.350000000000001
+   ]
+  },
+  "w_sw_esc": {
+   "from": [
+    -38.5,
+    18.5,
+    11.350000000000001
+   ],
+   "to": [
+    6.699999999999999,
+    32.25,
+    6.7
+   ]
+  },
+  "w_m_r": {
+   "from": [
+    29.7,
+    40.25,
+    6.7
+   ],
+   "to": [
+    13.3,
+    3.0,
+    12.0
+   ]
+  },
+  "w_m_l": {
+   "from": [
+    6.699999999999999,
+    40.25,
+    6.7
+   ],
+   "to": [
+    -13.3,
+    -3.0000000000000018,
+    12.0
+   ]
+  },
+  "w_servo": {
+   "from": [
+    29.7,
+    32.25,
+    6.7
+   ],
+   "to": [
+    -17.1,
+    33.7,
+    9.6253
+   ]
+  }
+ }
+}

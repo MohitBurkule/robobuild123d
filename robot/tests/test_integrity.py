@@ -43,7 +43,7 @@ def test_collapse_against_previous_run(tmp_path, monkeypatch):
     assert not _fails(I.run(_ctx(tmp_path, monkeypatch, tub())))  # stores the baseline
     out = I.run(_ctx(tmp_path, monkeypatch, tub(), volume=413.0))
     assert ("integrity.volume", BLOCKER) in _fails(out)
-    assert json.loads((tmp_path / "store" / "t.json").read_text())["tub"] > 1000  # collapse never becomes baseline
+    assert json.loads(next((tmp_path / "store").glob("t_*.json")).read_text())["tub"] > 1000  # collapse never becomes baseline
 
 
 def test_moderate_change_warns(tmp_path, monkeypatch):

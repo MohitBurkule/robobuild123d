@@ -642,9 +642,12 @@ def side_panel(front="forks"):
     # vents (photo: III and IIIII), leaning like the photo
     rear, fore = VENTS["rear"], VENTS[front]
     for y0, y1, top, n in ((P.SP_REAR + rear[0], P.WAIST[0][0] + rear[1], P.REAR_TOP, rear[2]), (P.WAIST[1][1] + fore[0], P.AXLE_Y + fore[1], P.POD_TOP, fore[2])):
+        z0, z1 = g + VENT_Z[0], top - VENT_Z[1]
+        inside, m = P.SP_X - P.SKIN, 2 * P.VENT_D       # backing: the skin keeps its thickness behind the grooves
+        s += _hull([(inside + EPS + a, y, z) for a, k in ((-P.VENT_D - EPS, 0), (0, m)) for y in (y0 - k, y1 + k) for z in (z0 - k, z1 + k)])
         for i in range(n):
             y = y0 + (y1 - y0) * (i + 0.5) / n
-            s -= _box(P.SP_X - 2 * P.SKIN, FAR, y - P.VENT_W / 2, y + P.VENT_W / 2, g + VENT_Z[0], top - VENT_Z[1])
+            s -= _box(P.SP_X - P.VENT_D, FAR, y - P.VENT_W / 2, y + P.VENT_W / 2, z0, z1)
     return _sew_small(s.solids()[0])
 
 

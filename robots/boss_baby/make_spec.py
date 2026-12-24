@@ -137,8 +137,8 @@ allow("wbearing", "weapon_motor_can", 0.15, "running fit: the 3 mm shaft in the 
 # ------------------------------------------------------------------------------------------------ battery lead on the lid (photo)
 LEAD = {"process": "molded", "retained": "press_fit"}
 made("lead_wire", "other", material="silicone", color=P.RED, **LEAD, label="battery lead out of the right lid (photo)")
-made("lead_sleeve", "other", material="silicone", solid_fraction=0.5, color="#16201c", **LEAD, label="heat-shrink sleeve")
-made("lead_plug", "connector", material="nylon", solid_fraction=0.6, color=P.RED, **LEAD, label="red JST-RCY plug of the lead")
+made("lead_sleeve", "other", material="silicone", color="#16201c", **LEAD, label="heat-shrink sleeve")
+made("lead_plug", "connector", material="nylon", color=P.RED, **LEAD, label="red JST-RCY plug of the lead")
 join("lead_wire", "lid_r", "interlock", "cable tie round the lead under the lid: a pull stops on the lid, not on the solder joints", mechanical_key=True)
 join("lead_wire", "lead_sleeve", "press_fit", "glue-lined heat-shrink shrunk on the silicone wires carries the plug's weight and any tug on it", interference_mm=0.2)
 join("lead_sleeve", "lead_plug", "press_fit", "the same heat-shrink shrunk over the plug's crimp end, so a pull on the plug goes into the wires", interference_mm=0.2)

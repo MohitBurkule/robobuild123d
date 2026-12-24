@@ -119,7 +119,7 @@ def _sampled(ctx, label, rng, moved, parts):
                     continue
                 if frozenset((m.id, o.id)) in mesh:
                     continue
-                allow = itf.allowed_depth(r, m, o)
+                allow = itf.allowed_depth(r, m, o, moving=True)
                 if allow >= NEVER_HITS_MM:
                     continue
                 if measure.overlap_exceeds(m, o, allow):
