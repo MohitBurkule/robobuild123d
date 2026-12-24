@@ -133,6 +133,9 @@ solids += [box(9.4, 6.4 + 2.0 * (by < WY), 8.0, math.copysign(26.6 + 4.7, bx), b
 HATCH = (31.2, Y0 + T + 0.2, -10.5)   # half width, rear, front
 HSCREW = [(s * 26.0, y) for s in (1, -1) for y in (Y0 + 5.4, HATCH[2] - 3.5)]
 HPAD = 0.8                     # thicker hatch under each countersink
+NOTCH = 3.6                    # half size of the room for that pad
+# the front pads reach back right through the foot of the motor pocket's wall, which would leave a thin web there
+HNOTCH = [(hx, hy, hy - (WY + MW) if hy > WY else NOTCH) for hx, hy in HSCREW]
 solids += [cylz(3.0, 9.0 - HPAD, hx, hy, ZF + HPAD + (9.0 - HPAD) / 2) for hx, hy in HSCREW]
 solids += [box(6.0, HSCREW[0][1] - Y0, 9.0 - HPAD, hx, (HSCREW[0][1] + Y0) / 2, ZF + HPAD + (9.0 - HPAD) / 2) for hx in (HSCREW[0][0], HSCREW[2][0])]
 # battery drops in behind the nose: four walls, the lid's nose ribs hold it down
@@ -174,7 +177,7 @@ tub_shape = {"type": "subtract",
              + [cylx(1.9, 8.0, s * (WELL_XI - T / 2), WY, 0.0) for s in (1, -1)]                  # shaft slots, open to the belly
              + [box(8.0, 3.8, -ZB + 2, s * (WELL_XI - T / 2), WY, (ZB - 2) / 2) for s in (1, -1)]
              + [box(2 * HATCH[0] + 0.4, HATCH[2] - HATCH[1] + 0.4, 2 * T, 0, (HATCH[1] + HATCH[2]) / 2, ZF - T)]
-             + [box(7.2, 7.2, 2 * (HPAD + 0.05), hx, hy, ZF) for hx, hy in HSCREW]
+             + [box(2 * NOTCH, NOTCH + back, 2 * (HPAD + 0.05), hx, hy + (NOTCH - back) / 2, ZF) for hx, hy, back in HNOTCH]
              + [cylz(TAP, 14.0 + HPAD, hx, hy, ZF) for hx, hy in HSCREW]
              + [nose_panel(0.2, 1.0), yz_prism([(CS - ZT, ZT), (CS - ZT - 2.5, ZT - 2.5), (CS - ZT - 2.5, ZT + 1), (CS - ZT, ZT + 1)], -XO - 1, XO + 1)]
              + [cylx(1.5, 16.0, s * (RX1 + 8), PIV[1], PIV[2]) for s in (1, -1)]                  # hinge pin bores

@@ -74,7 +74,7 @@ def drive_findings(ctx):
         if not dl:
             continue
         n_s += 1
-        head = f.head if f.head in ("countersunk", "button") else None
+        head = f.head if f.head in fastener_catalog.SHAPED else None
         if not catalog.has_drive_recess(fastener_shape(*dl, head=head)):
             out.append(fail("fastener.drive", G, WARNING, "Screw head has no drive",
                             f"`{f.id}` ({f.designation}, {head or 'socket cap'} head) is modelled without a hex socket.").on(f.id)
@@ -140,6 +140,8 @@ def run(ctx):
         if f.head == "button":
             from ..world import button_dims
             dk, k = button_dims(d)
+        elif f.head == "cheese":
+            dk, k = fastener_catalog.head(d, "cheese")
         dr = np.asarray(f.dir, float)
         dr = dr / np.linalg.norm(dr)
         at = np.asarray(f.at, float)
@@ -155,7 +157,7 @@ def run(ctx):
         skip = lambda b: b is own or b.is_wire or b.id in before  # noqa: E731
         u, v = perp(dr)
         bad = False
-        drv = fastener_catalog.drive_key(d, f.head if f.head in ("countersunk", "button") else None)[0]
+        drv = fastener_catalog.drive_key(d, f.head if f.head in fastener_catalog.SHAPED else None)[0]
         tk = tool_key(f.tool) if f.tool else None
         if f.tool and f.tool.strip() == "hex":  # unsized hex: use the modelled socket's key
             tk = drv

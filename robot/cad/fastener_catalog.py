@@ -34,6 +34,8 @@ BUTTON = {2.0: (3.5, 1.3), 2.5: (4.7, 1.5), 3.0: (5.7, 1.65), 4.0: (7.6, 2.2), 5
 # socket head cap (dk, k)
 CAP = {1.6: (3.0, 1.6), 2.0: (3.8, 2.0), 2.5: (4.5, 2.5), 3.0: (5.5, 3.0), 4.0: (7.0, 4.0), 5.0: (8.5, 5.0),
        6.0: (10.0, 6.0)}
+# slotted cheese head (dk, k), ISO 1207
+CHEESE = {1.6: (3.0, 1.1), 2.0: (3.8, 1.4), 2.5: (4.5, 1.8), 3.0: (5.5, 2.0), 4.0: (7.0, 2.6), 5.0: (8.5, 3.3), 6.0: (10.0, 3.9)}
 # nuts: across flats s, height m
 HEX_NUT = {1.6: (3.2, 1.3), 2.0: (4.0, 1.6), 2.5: (5.0, 2.0), 3.0: (5.5, 2.4), 4.0: (7.0, 3.2), 5.0: (8.0, 4.7),
            6.0: (10.0, 5.2)}
@@ -41,10 +43,12 @@ THIN_NUT = {2.0: (4.0, 1.2), 2.5: (5.0, 1.6), 3.0: (5.5, 1.8), 4.0: (7.0, 2.2), 
 # heat-set insert: (hole diameter, insert length)
 INSERT = {2.0: (3.2, 4.0), 2.5: (3.6, 5.7), 3.0: (4.0, 5.7), 4.0: (5.6, 8.1), 5.0: (6.4, 9.5)}
 
-HEADS = {"csk": (CSK, "ISO 10642"), "button": (BUTTON, "ISO 7380-1"), "cap": (CAP, "ISO 4762")}
+HEADS = {"csk": (CSK, "ISO 10642"), "button": (BUTTON, "ISO 7380-1"), "cap": (CAP, "ISO 4762"), "cheese": (CHEESE, "ISO 1207")}
 NUTS = {"hex": (HEX_NUT, "ISO 4032"), "thin": (THIN_NUT, "ISO 4035")}
 # spec `head` value (robot.world.fastener_shape) for each head style
-SPEC_HEAD = {"csk": "countersunk", "button": "button", "cap": None}
+SPEC_HEAD = {"csk": "countersunk", "button": "button", "cap": None, "cheese": "cheese"}
+# `head` values with a solid of their own in robot.world.fastener_shape; any other one is drawn as the socket cap
+SHAPED = ("countersunk", "button", "cheese")
 
 
 @dataclass(frozen=True)
@@ -115,9 +119,11 @@ DRIVE_KEY = {
     "cap": {1.6: (1.5, 0.7), 2.0: (1.5, 1.0), 2.5: (2.0, 1.1), 3.0: (2.5, 1.3), 4.0: (3.0, 2.0), 5.0: (4.0, 2.5), 6.0: (5.0, 3.0)},
     "button": {2.0: (1.3, 0.7), 2.5: (1.5, 0.9), 3.0: (2.0, 1.04), 4.0: (2.5, 1.3), 5.0: (3.0, 1.56), 6.0: (4.0, 2.08)},
     "csk": {1.6: (0.9, 0.55), 2.0: (1.3, 0.7), 2.5: (1.5, 0.85), 3.0: (2.0, 1.9), 4.0: (2.5, 1.5), 5.0: (3.0, 1.9), 6.0: (4.0, 2.2)},
+    # not a hex: width and depth of the straight slot, ISO 1207
+    "cheese": {1.6: (0.4, 0.45), 2.0: (0.5, 0.6), 2.5: (0.6, 0.7), 3.0: (0.8, 0.85), 4.0: (1.2, 1.1), 5.0: (1.2, 1.3), 6.0: (1.6, 1.6)},
 }
 # robot.world.fastener_shape `head` value -> DRIVE_KEY style
-WORLD_HEAD = {"countersunk": "csk", "button": "button", None: "cap", "cap": "cap", "socket": "cap"}
+WORLD_HEAD = {"countersunk": "csk", "button": "button", "cheese": "cheese", None: "cap", "cap": "cap", "socket": "cap"}
 
 
 def drive_key(d: float, style: str) -> tuple[float, float]:

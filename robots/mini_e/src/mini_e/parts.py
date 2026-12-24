@@ -1,7 +1,7 @@
 """Every made part of Mini E as a build123d solid in robot coordinates (the wheel in its own axle frame)."""
 import build123d as bd
 
-from robot.cad.clamshell import BASE, CLEAR_D, Clamshell, d_wheel, poly
+from robot.cad.clamshell import BASE, CLEAR_D3, Clamshell, d_wheel, poly
 from robot.cad.parts_lib import both, front_profile, rect, rod_along, span
 
 from .params import *  # noqa: F401,F403
@@ -24,7 +24,8 @@ def shell():
     bay = bay.faces()[0]
     return Clamshell(outer=outline, bay=bd.Sketch() + bd.fillet(bay.vertices(), CORNER_R), z0=Z0, z1=Z1, motors=MOTORS,
                      battery=BATTERY, esc=ESC, switch=SWITCH, lid_screws=LID_SCREWS,
-                     front_screws=[(-SCREW_X, SCREW_Z), (SCREW_X, SCREW_Z)], front_y=FRONT_Y)
+                     front_screws=[(-SCREW_X, SCREW_Z), (SCREW_X, SCREW_Z)], front_y=FRONT_Y,
+                     front_tapped=True, front_depth=SCREW_DEPTH)
 
 
 def _bevel():
@@ -95,8 +96,16 @@ def _bumper():
 def front_plate():
     plate = _bumper() + _skirt() - _bevel()
     for x in (-SCREW_X, SCREW_X):
-        plate -= rod_along((x, FRONT_Y - 1, SCREW_Z), (0, 1, 0), CLEAR_D / 2, PLATE_T + 2)
+        plate -= rod_along((x, FRONT_Y - 1, SCREW_Z), (0, 1, 0), CLEAR_D3 / 2, PLATE_T + 2)
     return plate
 
 
-PARTS = {"tub": tub, "lid": lid, "front_plate": front_plate, "wheel": lambda: d_wheel(MOTORS[0], WHEEL_X, WHEEL_R, WHEEL_W)}
+def name():
+    """The robot's name, letters cut from black film on the bumper, read from the front."""
+    text = bd.Text(NAME, NAME_H, font_style=bd.FontStyle.BOLD)
+    text = bd.Sketch() + [bd.fillet(letter.vertices(), PEN_R) for letter in text.faces()]
+    text = bd.Pos(*(-text.bounding_box().center())) * text
+    return bd.extrude(bd.Plane(origin=(0, FACE_Y, NAME_Z), x_dir=(-1, 0, 0), z_dir=(0, 1, 0)) * text, FILM_T)
+
+
+PARTS = {"name": name, "tub": tub, "lid": lid, "front_plate": front_plate, "wheel": lambda: d_wheel(MOTORS[0], WHEEL_X, WHEEL_R, WHEEL_W)}

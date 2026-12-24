@@ -18,6 +18,7 @@ from dataclasses import dataclass, field
 import build123d as bd
 
 from robot import catalog
+from robot.cad import fastener_catalog
 from robot.cad.parts_lib import BASE, catalog_size, extrude_z, rod_along, span
 from robot.specgen import rounded
 
@@ -25,6 +26,8 @@ STEPS = 20              # samples along an edge when a corner filler is fitted
 EPS = 0.05
 INSERT_R, INSERT_L, INSERT_PRESS = 1.6, 3.0, 0.1     # M2 heat-set; the bore is undersize per side
 HEAD_DK, HEAD_K, CLEAR_D = 3.5, 1.3, 2.4             # M2 ISO 7380 button head and its clearance hole
+TAP_R = fastener_catalog.tap_drill(3.0) / 2           # pilot of an M3 screw that cuts its own thread
+CLEAR_D3 = fastener_catalog.clearance(3.0)          # and its clearance hole
 ROUND = 1.1             # inside corners in the load paths
 BOSS_R = 3.2            # half width of the square column round an insert
 LOAD_REACH = 4.5        # inside corners this close to a screw are rounded
@@ -143,6 +146,7 @@ class Clamshell:
     lid_screws: list               # (x, y) or (x, y, angle of the column in degrees)
     front_screws: list = field(default_factory=list)      # (x, z) of the inserts in the front wall
     front_y: float = 0.0           # outside of the front wall
+    front_tapped: bool = False     # slotted M3 screws cutting their own thread instead of M2 in inserts
     front_depth: float = 7.2       # front columns reach this far back from it
     wall: float = 2.0
     floor_t: float = 1.6
@@ -251,7 +255,8 @@ class Clamshell:
         for s in self.lid_screws:
             body -= insert_bore((s[0], s[1], self.lid_z), (0, 0, -1))
         for x, z in self.front_screws:
-            body -= insert_bore((x, self.front_y, z), (0, -1, 0))
+            size = {"depth": self.front_depth - self.pad_wall, "r": TAP_R} if self.front_tapped else {}
+            body -= insert_bore((x, self.front_y, z), (0, -1, 0), **size)
         for piece in cut:
             body -= piece
         return _single(body)
@@ -327,6 +332,16 @@ def screw(id, at, direction, through, into, length, grip, *, head="button", k=HE
                      "insert_d": 2 * (INSERT_R - INSERT_PRESS), "insert_len": INSERT_L}}
 
 
+def slotted(id, at, direction, through, into, length, grip, depth, d=3.0):
+    """A slotted cheese head screw that cuts its thread in the print `into`, `depth` of pilot hole."""
+    dk, k = fastener_catalog.head(d, "cheese")
+    return {"id": id, "designation": f"M{d:g}x{length}", "material": "steel", "at": rounded(at), "dir": rounded(direction),
+            "through": [through], "threads_into": into, "tool": "slotted", "removable": True, "head": "cheese",
+            "hole": {"d": d, "clearance_d": fastener_catalog.clearance(d), "into": "tapped", "side": "head", "length": float(length),
+                     "head": "cheese", "head_std": fastener_catalog.head_standard(d, "cheese"), "head_dk": dk, "head_k": k, "grip": grip,
+                     "tap_d": fastener_catalog.tap_drill(d), "thread_depth": depth}}
+
+
 def insert(id, host, at, rot=(0, 0, 0)):
     """(part, connection, allowed overlap) of one heat-set insert."""
     part = {"id": id, "kind": "insert", "catalog": "heatset_m2", "at": rounded(at), "rot": rounded(rot), "retained": "press_fit",
@@ -352,6 +367,10 @@ def records(c: Clamshell, wheel_x, *, front=None, front_t=0.0, front_screw_len=5
         add_insert(f"ins_lid{i}", tub, (s[0], s[1], c.lid_z - INSERT_L / 2))
         fasteners.append(screw(f"s_lid{i}", (s[0], s[1], c.z1), (0, 0, -1), lid, f"ins_lid{i}", 5, c.lid_t))
     for i, (x, z) in enumerate(c.front_screws if front else ()):
+        if c.front_tapped:
+            fasteners.append(slotted(f"s_front{i}", (x, c.front_y + front_t, z), (0, -1, 0), front, tub, front_screw_len, front_t,
+                                     c.front_depth - c.pad_wall))
+            continue
         add_insert(f"ins_front{i}", tub, (x, c.front_y - INSERT_L / 2, z), (90, 0, 0))
         fasteners.append(screw(f"s_front{i}", (x, c.front_y + front_t, z), (0, -1, 0), front, f"ins_front{i}", front_screw_len, front_t))
     for m in c.motors:

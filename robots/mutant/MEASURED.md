@@ -39,3 +39,9 @@ nearest the solve. This matters for the likeness check: the photo scores 0.76 at
   part and a red disc in the foot window. Read as: gearmotor, spur gears, camshaft with three eccentrics at 120 degrees, guide rod.
   `gait_check.py` turns that linkage through a full revolution and measures the clearances.
 - Electronics, battery and wiring positions, the weapon motor type.
+
+## Name label
+
+White strip with MUTANT in black on the left front plate, read from aws74 with the plate's four flat corners as the scale:
+strip 37.8 x 12.9 mm, 3.1 mm in from the slot side and 2.4 mm below the top edge; letters 5.7 mm tall, about 29.5 mm long.
+The font (DejaVu Sans) is a stand-in, the scratches in the photo are not copied.
