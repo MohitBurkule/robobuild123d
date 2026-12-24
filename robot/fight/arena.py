@@ -416,11 +416,11 @@ def _prep(model: RobotModel, prof: Profile) -> RobotModel:
         if g.name == CHASSIS:
             chassis = Group(CHASSIS, "chassis", list(g.parts))
             groups.append(chassis)
-    lock = set(prof.lifter.get("lock", [])) if prof.lifter else set()
+    lock = set(prof.lifter.get("lock", [])) - {prof.lifter["group"], *prof.lifter.get("others", [])} if prof.lifter else set()  # the lifting group is never its own lock
     for g in model.groups:
         if g.name == CHASSIS:
             continue
-        if g.name in lock or (g.kind == "other" and not (prof.lifter and g.name == prof.lifter["group"])):
+        if g.name in lock or (g.kind == "other" and not (prof.lifter and g.name in (prof.lifter["group"], *prof.lifter.get("others", [])))):
             chassis.parts.extend(g.parts)  # passive linkage parts ride on the chassis
             continue
         groups.append(g)
