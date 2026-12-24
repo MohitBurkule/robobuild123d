@@ -8,6 +8,7 @@ import numpy as np
 
 from .. import catalog, measure, xform
 from ..finding import BLOCKER, WARNING, MassLine, fail, ok
+from .waiver import sourced
 
 G = "mass"
 
@@ -16,7 +17,6 @@ FILL_MIN, FILL_MIN_SOFT = 0.3, 0.12  # a printed part's walls and floors alone w
 FILL_MAX = 1.05
 SLICER_MAX = 1.1  # of the solid part
 WEIGHED_TOL = 0.25  # a real part off its catalogue or computed mass by more than this needs `scale_source`
-SOURCE_MIN = 10  # characters
 OWN_SHAFT_MAX = 0.7  # of the motor half it belongs to; the 29 mm shaft of a GR1507 is 0.62 of its bell
 
 
@@ -61,13 +61,18 @@ def declared_mass_faults(r, w, p, rp, b, cal):
         want = (rp.cat.mass_g,) * 2 if rp.cat is not None else (solid * floor, solid) if solid else None
         if want and not want[0] * (1 - WEIGHED_TOL) <= p.scale_mass_g <= want[1] * (1 + WEIGHED_TOL):
             src = str(p._extra.get("scale_source") or p._extra.get("mass_source") or "").strip()
-            out.append((WARNING if len(src) >= SOURCE_MIN else BLOCKER,
+            out.append((WARNING if sourced(r.spec, src) else BLOCKER,
                         f"`scale_mass_g` {p.scale_mass_g:g} g against {want[1]:.1f} g by "
                         + ("the catalogue" if rp.cat is not None else "volume and density")
-                        + (f" (source: {src})" if src else "; give `scale_source` (photo or date of the weighing, or the shop page with the mass) or correct it")))
+                        + (f" (source: {src})" if src else "; give `scale_source` (a photo in the robot's folder, the date of the weighing as YYYY-MM-DD, or the shop page with the mass) or correct it")))
     elif p.slicer_mass_g is not None:
         if solid and not solid * floor <= p.slicer_mass_g <= solid * SLICER_MAX:
             out.append((BLOCKER, f"`slicer_mass_g` {p.slicer_mass_g:g} g, but the modelled part weighs {solid:.1f} g solid and at least {solid * floor:.1f} g"))
+    elif rp.cat is None and solid is None and p.mass_g is not None:
+        src = str(p._extra.get("mass_source") or "").strip()
+        out.append((WARNING if sourced(r.spec, src) else BLOCKER,
+                    f"`mass_g` {p.mass_g:g} g cannot be compared with the model, because `material` is {p.material!r}"
+                    + (f" (source: {src})" if src else "; give a known `material`, or `mass_source` (shop page, date of the weighing or photo)")))
     elif p.solid_fraction is not None and rp.cat is None and not floor <= p.solid_fraction <= FILL_MAX:
         inside, why = _counted_in(r, w, p, b)
         if not inside:
@@ -142,7 +147,17 @@ def run(ctx):
     total += allow
     tol = sum(l.tol_g for l in lines)
     roller = is_roller(r.spec)
-    limit = r.profile.mass_limit(roller)
+    rolls = [] if roller else rolling(ctx)
+    if rolls:
+        out.append(fail("mass.rolls", G, BLOCKER, "A robot on wheels is no walker",
+                        f"`locomotion` is `{r.spec.locomotion}`, but {', '.join(f'`{i}`' for i in rolls)} stand{'s' if len(rolls) == 1 else ''} on the floor, "
+                        f"round about an axle that turns it: a wheel, whatever its `kind`. The limit is {r.profile.mass_limit(True):.0f} g.").on(*rolls)
+                   .fix("Give those parts the kind `wheel` and remove `locomotion`."))
+    elif not roller:
+        out.append(fail("mass.non_roller", G, WARNING, "Judged at the limit for walkers",
+                        f"`locomotion: {r.spec.locomotion}` raises the limit to {r.profile.mass_limit(False):.0f} g; the event decides whether it counts.")
+                   .fix("Ask the event before building over the roller limit."))
+    limit = r.profile.mass_limit(roller or bool(rolls))
     lo, hi = total - tol, total + tol
     ctx.metrics.update({"mass_total_g": total, "mass_lo_g": lo, "mass_hi_g": hi, "mass_limit_g": limit})
     body = total - allow - wire_g
@@ -178,6 +193,53 @@ def is_roller(spec) -> bool:
     if loco in NON_ROLLER and any(p.kind in ("wheel", "tyre") for p in spec.parts):
         return True
     return loco not in NON_ROLLER
+
+
+TOUCH_MM = 1.0       # of the lowest point of the robot
+FULL_TURN_DEG = 300.0
+ROUND = 0.93         # of its largest radius a wheel reaches in every direction; a cam or a foot does not
+SECTORS = 12
+
+
+def rolling(ctx) -> list:
+    """Parts that stand on the floor and are round about an axle that turns them: their own joint, or a motor's shaft."""
+    r, w = ctx.r, ctx.world
+    parts = [(b, r.parts[b.part_idx]) for b in w.bodies if b.part_idx is not None]
+    if not parts:
+        return []
+    floor = min(float(b.aabb[0][2]) for b, _ in parts)
+    shafts = []
+    for b, rp in parts:
+        if rp.cat is not None and rp.cat.shaft and rp.part.kind in ("motor", "servo"):
+            shafts.append((xform.apply(b.M, rp.cat.shaft.get("at", [0, 0, 0])), b.M[:3, :3] @ np.asarray(rp.cat.shaft["dir"], float)))
+    out = []
+    for b, rp in parts:
+        p, axles = rp.part, list(shafts)
+        if p.weapon is not None or p.kind == "weapon" or float(b.aabb[0][2]) > floor + TOUCH_MM:
+            continue
+        j = p.joint
+        if j is not None and j.kind == "revolute" and abs(float(j.max) - float(j.min)) >= FULL_TURN_DEG:
+            host = w.body(p.parent) if p.parent else None
+            M = host.M if host is not None else np.eye(4)
+            axles.append((xform.apply(M, j.pivot), M[:3, :3] @ np.asarray(j.axis, float)))
+        if any(_round_about(b.mesh.vertices, o, a) for o, a in axles):
+            out.append(p.id)
+    return out
+
+
+def _round_about(V, origin, axis) -> bool:
+    a = xform.norm(axis)
+    if abs(a[2]) > 0.5:      # a turntable does not roll
+        return False
+    Q = np.asarray(V, float) - np.asarray(origin, float)
+    R = Q - np.outer(Q @ a, a)
+    rad = np.linalg.norm(R, axis=1)
+    u = np.cross(a, [0.0, 0.0, 1.0])
+    u /= np.linalg.norm(u)
+    k = ((np.arctan2(R @ np.cross(a, u), R @ u) / (2 * np.pi) % 1.0) * SECTORS).astype(int) % SECTORS
+    reach = np.zeros(SECTORS)
+    np.maximum.at(reach, k, rad)
+    return bool(rad.max() > 0 and reach.min() >= ROUND * rad.max())
 
 
 def estimate_wire_length(ctx):

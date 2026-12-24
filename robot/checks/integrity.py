@@ -28,13 +28,14 @@ from ..finding import BLOCKER, WARNING, fail, ok
 
 G = "integrity"
 DEFAULTS = {"tol": 0.10, "collapse": 0.50}
+LOOSEST = {"tol": 0.20, "collapse": 0.50}   # what a spec may set at most
 
 
 def params(raw):
     p = dict(DEFAULTS)
     c = (raw or {}).get("integrity") or {}
     if isinstance(c, dict):
-        p.update({k: float(v) for k, v in c.items() if k in DEFAULTS})
+        p.update({k: min(max(float(v), 0.0), LOOSEST[k]) for k, v in c.items() if k in DEFAULTS})
     return p
 
 

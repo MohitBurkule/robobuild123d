@@ -90,7 +90,7 @@ def test_small_part_with_two_leg_exit_assembles():
     assert {s.id for s in c.assembly} == {"nut"}
 
 
-def test_assembly_ok_waiver_claims_one_trapped_part():
+def test_assembly_ok_waiver_claims_one_trapped_part(reference_files):
     shell = {"id": "shell", "kind": "structure", "material": "pla",
              "shape": {"type": "subtract", "base": {"type": "box", "size": [30, 30, 30]}, "cut": [{"type": "box", "size": [20, 20, 20]}]}}
     why = {"reason": "RVRN RV12 N10 goes in tilted shaft-first through the closed keyhole"}

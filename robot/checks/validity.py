@@ -87,6 +87,7 @@ def run(r, out) -> bool:
     _keys(sp, out)
     good = _vocabulary(sp, out) and _joints(sp, out) and good
     _copies(sp, out)
+    _ratings(r, out)
     if good:
         out.append(ok("validity.ok", G, "Spec is well formed", f"{len(sp.parts)} parts, {len(sp.fasteners)} fasteners, {len(sp.wires)} wires."))
     for rp in r.parts:
@@ -164,6 +165,36 @@ def _vocabulary(sp, out) -> bool:
     return good
 
 
+MIN_TRAVEL = {"revolute": 1.0, "prismatic": 0.2}   # deg, mm: less is no travel but a joint kept out of the sweeps
+
+
+def _ratings(r, out):
+    """`ratings` are numbers, and one that says the same as a catalogue value under another key is judged like that value."""
+    from .electrical import max_cells
+
+    for rp in r.parts:
+        got = rp.part._extra.get("ratings")
+        if got is None:
+            continue
+        src, props = rp.part._extra.get("ratings_source"), rp.cat.props if rp.cat is not None else {}
+        bad = []
+        if not isinstance(got, dict):
+            bad.append(f"`ratings` is {got!r}, not an object")
+            got = {}
+        bad += [f"`ratings.{k}` is {v!r}, not a positive number" for k, v in got.items()
+                if isinstance(v, bool) or not isinstance(v, (int, float)) or not finite([v]) or v < 0]
+        page = bool(re.match(r"https?://[\w-]+(\.[\w-]+)+/?", str(src or "")))
+        if src and not page:
+            bad.append(f"`ratings_source` is {src!r}, not the address of a datasheet")
+        if not bad and not page and got.get("max_cells") is not None and props.get("max_cells") is None:
+            most = max_cells(props)
+            if most is not None and got["max_cells"] > most:
+                bad.append(f"`ratings.max_cells` {got['max_cells']:g} is above the maker's `{props['cells']}` and there is no `ratings_source`")
+        for why in bad:
+            out.append(fail("validity.ratings", G, BLOCKER, "Rating that proves nothing", f"`{rp.part.id}`: {why}.").on(rp.part.id)
+                       .fix("Remove it, or write the number from the datasheet and its address in `ratings_source`."))
+
+
 def _joints(sp, out) -> bool:
     """Every fault here blocks. Only one that would crash the other checks (a word or value they cannot read) ends the run;
     a joint without an axis, pivot or range is still judged by every group."""
@@ -188,8 +219,8 @@ def _joints(sp, out) -> bool:
             bad(p, "Joint has no pivot", f"`joint.pivot` is {j.pivot!r}.", "Give the pivot as three numbers in the parent's frame.", stop=True)
         elif not finite([j.min, j.max, j.default]):
             bad(p, "Joint range is not a number", f"min {j.min!r}, max {j.max!r}, default {j.default!r}.", "Give `min`, `max` and `default` as numbers.", stop=True)
-        elif j.kind != "fixed" and float(j.min) == float(j.max):
-            bad(p, "Joint has no range", "`joint.min` and `joint.max` are missing or equal, so no check would move it.",
+        elif j.kind != "fixed" and abs(float(j.max) - float(j.min)) < MIN_TRAVEL[j.kind]:
+            bad(p, "Joint has no range", "`joint.min` and `joint.max` are missing or (nearly) equal, so no check would move it.",
                 "Give the real travel in degrees (mm for `prismatic`); a wheel or spinner is 0 to 360.")
     return good
 

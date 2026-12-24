@@ -147,7 +147,7 @@ def test_tool_count():
 REVRON = SimpleNamespace(raw={"reference_cad": {"parts": {"RV01": "tub", "RV26": "base"}}})
 
 
-def test_fillet_exempt():
+def test_fillet_exempt(reference_files):
     found = [(2.0, 2.0)]
     cite = "RVRN STEP RV01 has a sharp inside corner here"
     b, m, s = I.fillet_exempt(found, [{"at": [2.2, 2.1], "reason": cite}], REVRON)
@@ -193,7 +193,7 @@ def test_wide_slot_roof_needs_support_at_any_angle():
         assert a > 0, (ang, a)
 
 
-def test_seat_locates_gap_ok_claims_one_bounded_shift():
+def test_seat_locates_gap_ok_claims_one_bounded_shift(reference_files):
     # boss located radially, but the floor stops the body only 0.25 mm below (RVRN N10 over the RV26 pad)
     motor = trimesh.creation.cylinder(2.1, 3, sections=64).union(_box((-5, -6, -6), (5, 6, -1.5)))
     walls = [_box((-8, 6.05, -7), (8, 8, -1.5)), _box((5.05, -8, -7), (8, 8, -1.5)), _box((-8, -8, -7), (-5.05, 8, -1.5))]

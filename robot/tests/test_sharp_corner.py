@@ -53,8 +53,8 @@ def test_filleted_bracket_passes():
 
 
 def test_sharp_with_reason_passes():
-    assert not _fails(S.run(_ctx(bracket(0), {"sharp_corners_ok": "TPU bumper, flexes"})))
-    raw = {"sharp_ok": [{"part": "br", "near": [3, 3, 5], "r_mm": 6, "reason": "relief slot, not loaded"}]}
+    assert not _fails(S.run(_ctx(bracket(0), {"sharp_corners_ok": "soft TPU bumper, it flexes instead of cracking"})))
+    raw = {"sharp_ok": [{"part": "br", "near": [3, 3, 5], "r_mm": 6, "reason": "relief slot that carries no load"}]}
     assert not _fails(S.run(_ctx(bracket(0), raw=raw)))
 
 

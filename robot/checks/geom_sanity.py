@@ -40,6 +40,7 @@ import numpy as np
 from ..finding import BLOCKER, WARNING, fail, note, ok
 from ._review import BOUNDS as _RB
 from ._review import override_findings, params
+from .waiver import reasoned
 
 G = "geom"
 DEFAULTS = {"min_edge_mm": 0.05, "max_tiny_edges": 10, "min_face_width_mm": 0.05, "min_face_ratio": 2e-4,
@@ -54,7 +55,6 @@ _RB.setdefault("geom", BOUNDS)
 BREP_CHECKS = ("tiny_edge", "sliver_face", "near_coplanar_step", "near_miss_hole", "off_axis_face")
 MESH_CHECKS = ("open_shell", "zero_thickness")
 CHECKS = BREP_CHECKS + MESH_CHECKS
-MIN_REASON = 20
 SHEET = ("sheet_cut", "sheet_bent")
 
 ZERO_LEN = 1e-7      # an edge this short is a degenerate one (sphere pole, cone apex), not a modelling leftover
@@ -78,7 +78,7 @@ def opted(p, check):
     """Reason string when part `p` opts `check` (suffix, e.g. "tiny_edge") out with a usable reason, else None."""
     ok_ = (getattr(p, "_extra", None) or {}).get("geom_ok") or {}
     why = str(ok_.get(check) or "").strip() if isinstance(ok_, dict) else ""
-    return why if len(why) >= MIN_REASON else None
+    return why if reasoned(why) else None
 
 
 # ------------------------------------------------------------------------------------------------ B-rep readers

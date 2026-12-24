@@ -8,6 +8,7 @@ from scipy.spatial import ConvexHull, Delaunay, QhullError
 
 from .. import measure, meshq
 from ..finding import BLOCKER, WARNING, fail, note, ok
+from .waiver import reference_on_file
 
 G = "contain"
 ELECTRONICS = {"battery", "esc", "receiver", "motor", "weapon_motor", "servo"}
@@ -61,7 +62,7 @@ PROVEN_KEYS = ("proven_design", "reference_copy", "reference_cad", "reference_do
 def proven(spec) -> bool:
     """A replica of a robot that already fights (its source declared): its as-built exposures are accepted as found."""
     raw = getattr(spec, "raw", {}) or {}
-    return any(raw.get(k) for k in PROVEN_KEYS[2:]) or any(documented(spec, raw.get(k)) for k in PROVEN_KEYS[:2])
+    return reference_on_file(spec) or any(documented(spec, raw.get(k)) for k in PROVEN_KEYS)
 
 
 def documented(spec, claim) -> bool:
