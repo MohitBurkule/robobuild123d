@@ -9,7 +9,7 @@ for _p in (os.path.abspath(os.path.join(HERE, "..", "..")), os.path.join(HERE, "
 
 from mini_e import params as P  # noqa: E402
 from robot.cad.clamshell import Box, Clamshell, merge, records  # noqa: E402
-from robot.specgen import MODEL_FIRST, maker, write_spec  # noqa: E402
+from robot.specgen import MODEL_FIRST, maker, rounded, write_spec  # noqa: E402
 
 SOURCE = "AWS photos of Mini E (AWS 43, 72, 76), in reference/"
 PHOTOS = ("aws72", "aws76")
@@ -43,7 +43,11 @@ spec = {
 PLACES = Clamshell(None, None, P.Z0, P.Z1, [P.DRIVE], Box(P.BATTERY, *P.BATTERY_AT), Box(P.ESC, *P.ESC_AT), Box(P.SWITCH, *P.SWITCH_AT),
                    P.LID_SCREWS, [(-P.SCREW_X, P.SCREW_Z), (P.SCREW_X, P.SCREW_Z)], P.FRONT_Y, front_tapped=True, front_depth=P.SCREW_DEPTH,
                    pad_wall=P.BORE_WALL, wall=P.WALL, floor_t=P.FLOOR_T, lid_t=P.LID_T, clear=2 * P.SWITCH_PLAY)
-merge(spec, records(PLACES, P.WHEEL_X, front="front_plate", front_t=P.PLATE_T, front_screw_len=P.SCREW_LEN, wheel_color=P.WHEEL_COLOR))
+RECORDS = records(PLACES, P.WHEEL_X, front="front_plate", front_t=P.PLATE_T, front_screw_len=P.SCREW_LEN, wheel_color=P.WHEEL_COLOR)
+for part in RECORDS["parts"]:                   # a motor that lies on its other side turns, and the wheel's D bore with it
+    if part["kind"] in ("motor", "wheel"):
+        part["rot"] = rounded(P.MOT.spec_rot(1 if part["at"][0] > 0 else -1))
+merge(spec, RECORDS)
 
 merge(spec, {"connections": [{"a": "name", "b": "front_plate", "method": "tape",
                               "reason": "letters of self-adhesive film where the real robot has its painted name; decoration, carries no load"}]})
