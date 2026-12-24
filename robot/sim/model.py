@@ -118,10 +118,29 @@ def extract(world, resolved, name=None) -> RobotModel:
     parts = [rp.part for rp in resolved.parts]
     by_id = {b.id: b for b in world.bodies}
     # a rotating group is named by `rotates_with`; its hinge is the jointed part carrying that label
+    # a jointed part with no `rotates_with` label is its own hinge group (named by its id); an unlabelled part whose
+    # `parent` chain reaches a jointed part moves with it. Without this, specs that only declare `joint` lose the
+    # hinge (flippers, lifters, wheels welded into the chassis in the fight sim).
+    pid = {q.id: q for q in parts}
+    label_of = {}
+
+    def label(q, depth=0):
+        if q.id in label_of:
+            return label_of[q.id]
+        lab = q.rotates_with if q.rotates_with and q.rotates_with != "fixed" else None
+        if lab is None and q.rotates_with != "fixed":
+            if q.joint is not None:
+                lab = q.id
+            elif q.parent and q.parent in pid and depth < 8:
+                lab = label(pid[q.parent], depth + 1)
+        label_of[q.id] = lab
+        return lab
+
     hinges = {}
     for p in parts:
-        if p.joint is not None and p.rotates_with and p.rotates_with != "fixed":
-            hinges.setdefault(p.rotates_with, p)
+        lab = label(p)
+        if p.joint is not None and lab:
+            hinges.setdefault(lab, p)
     groups = {CHASSIS: Group(CHASSIS, "chassis")}
     skipped = []
     for rp in resolved.parts:
@@ -133,7 +152,8 @@ def extract(world, resolved, name=None) -> RobotModel:
         if mg is None or mg <= 0:
             skipped.append((p.id, "no mass"))
             continue
-        gname = _group_of(p, hinges)
+        lab = label(p)
+        gname = lab if lab in hinges else CHASSIS
         if gname == CHASSIS and p.kind == "wheel" and p.joint is None:
             gname = p.id  # un-jointed wheel: spins about its own symmetry axis
             if gname not in groups:
@@ -148,7 +168,7 @@ def extract(world, resolved, name=None) -> RobotModel:
             axis = Mp[:3, :3] @ np.asarray(j.axis, float)
             axis = axis / np.linalg.norm(axis)
             piv = (Mp @ np.append(np.asarray(j.pivot, float), 1.0))[:3] * MM
-            kinds = {q.kind for q in parts if hinges.get(q.rotates_with) is hp}
+            kinds = {q.kind for q in parts if hinges.get(label(q)) is hp}
             kind = "weapon" if "weapon" in kinds else "wheel" if "wheel" in kinds or "tyre" in kinds else "other"
             groups[gname] = Group(gname, kind, pivot=piv, axis=axis)
         com, I = part_inertia(b.mesh, mg * 1e-3)
