@@ -1,5 +1,7 @@
 """Process-aware manufacturability (checks/process.py) on the exact B-rep."""
 
+import pytest
+
 from robot import spec
 from robot.checks import Options, verify
 
@@ -60,6 +62,31 @@ def test_bent_plate_radius():
     assert not _fails(good), [f.message for f in _fails(good)]
     tight = _fails(_rep([{"id": "b", "kind": "bracket", "material": "aluminium", "process": "sheet_bent", "shape": _bent(0.5)}]))
     assert any("bend radius" in x.message for x in tight)
+
+
+def _arc_with_hole(r_in, flange):
+    """A 1 mm strip bent a quarter turn at r_in with a radial 2.4 mm hole in the middle of the arc."""
+    shape = _bent(r_in, flange=flange) if flange else _bent(r_in)["items"][0]
+    m = (r_in + 0.5) / 2 ** 0.5
+    return {"type": "subtract", "base": shape, "cut": [_cyl(1.2, 6, (m, m, 10), (90, 0, -45))]}
+
+
+def _bent_msgs(shape):
+    return [x.message for x in _fails(_rep([{"id": "b", "kind": "bracket", "material": "aluminium", "process": "sheet_bent", "shape": shape}]))]
+
+
+@pytest.mark.parametrize("flange", [None, 5.0])
+def test_rolled_strip_may_have_short_ends_and_a_hole_in_the_arc(flange):
+    assert not _bent_msgs(_arc_with_hole(22.0, flange))
+
+
+def test_rolled_strip_still_needs_3t_of_straight_end():
+    assert any("flange 2.00 mm < 3t" in m for m in _bent_msgs(_bent(22.0, flange=2.0)))
+
+
+def test_folded_strip_keeps_the_press_brake_limits():
+    msgs = _bent_msgs(_arc_with_hole(8.0, 5.0))
+    assert any("flange" in m for m in msgs) and any("from a bend" in m for m in msgs), msgs
 
 
 def test_turned_shaft_with_flat():
