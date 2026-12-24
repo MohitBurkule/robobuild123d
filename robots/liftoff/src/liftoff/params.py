@@ -69,7 +69,7 @@ BOSS_D = 2 * INSERT_D
 R_BOSS = BOSS_D / 2
 
 # --- wedge
-TIP_Z0, TIP_Z1 = 0.3, 1.3       # plate toe: just off the floor, blunt enough to print
+TIP_Z0, TIP_Z1 = 0.3, 1.6       # toe: just off the floor, thick enough that 300 N on its edge does not bend it
 W = math.atan2(DECK_Z - TIP_Z1, TOE_Y)
 WEDGE_DEG = math.degrees(W)
 WEDGE_IN = (0.0, -math.sin(W), -math.cos(W))

@@ -1,0 +1,111 @@
+{
+ "method": "One least-squares solve over hand-marked corners in all three photos: one left/right symmetric shape, one pinhole camera per photo, principal point near the photo centre. The clear-fork photos (aws72, aws74) share the forks; the body is shared by all three. Information only: no check reads this file.",
+ "frame": "+X robot right, +Y forward, +Z up, floor at Z = 0, millimetres. A point p lands at pixel focal_px * (R p + t)[:2] / (R p + t)[2] + centre_px.",
+ "cameras": {
+  "shark_attack.aws72.webp": {
+   "R": [
+    [
+     -0.81117,
+     -0.57734,
+     -0.09314
+    ],
+    [
+     -0.28502,
+     0.52937,
+     -0.79908
+    ],
+    [
+     0.51065,
+     -0.62165,
+     -0.59397
+    ]
+   ],
+   "t": [
+    39.01,
+    -5.07,
+    381.22
+   ],
+   "focal_px": 3447.0,
+   "centre_px": [
+    427.6,
+    544.4
+   ],
+   "position_mm": [
+    -164.5,
+    262.2,
+    226.0
+   ],
+   "elevation_deg": 36.4
+  },
+  "shark_attack.aws74.webp": {
+   "R": [
+    [
+     -0.94109,
+     0.32617,
+     0.08923
+    ],
+    [
+     0.08737,
+     0.48943,
+     -0.86766
+    ],
+    [
+     -0.32668,
+     -0.80875,
+     -0.48909
+    ]
+   ],
+   "t": [
+    -4.84,
+    6.34,
+    465.93
+   ],
+   "focal_px": 3842.6,
+   "centre_px": [
+    447.1,
+    381.6
+   ],
+   "position_mm": [
+    147.1,
+    375.3,
+    233.8
+   ],
+   "elevation_deg": 29.3
+  },
+  "shark_attack.aws76.webp": {
+   "R": [
+    [
+     -0.78431,
+     0.61892,
+     0.04249
+    ],
+    [
+     0.25975,
+     0.38981,
+     -0.88351
+    ],
+    [
+     -0.56338,
+     -0.6819,
+     -0.46649
+    ]
+   ],
+   "t": [
+    6.1,
+    -9.24,
+    293.06
+   ],
+   "focal_px": 3052.1,
+   "centre_px": [
+    437.4,
+    618.0
+   ],
+   "position_mm": [
+    172.3,
+    199.7,
+    128.3
+   ],
+   "elevation_deg": 27.8
+  }
+ }
+}

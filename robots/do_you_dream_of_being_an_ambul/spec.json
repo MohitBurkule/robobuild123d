@@ -71,7 +71,7 @@
   {
    "id": "module",
    "kind": "wedge",
-   "material": "petg",
+   "material": "nylon",
    "process": "fdm",
    "color": "#7a3fb0",
    "at": [
@@ -92,8 +92,8 @@
      "part": "module"
     }
    },
-   "solid_fraction": 0.5,
-   "label": "Purple front module: beam and two prongs, 3 perimeters and 20 % infill"
+   "solid_fraction": 0.62,
+   "label": "Purple front module: nylon beam and two prongs, 5 perimeters, 2.2 mm solid top and bottom, 20 % infill"
   },
   {
    "id": "tape",

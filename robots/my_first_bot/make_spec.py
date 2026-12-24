@@ -21,6 +21,7 @@ OUT = os.path.join(HERE, "spec_blade.json" if BLADE else "spec.json")
 WHITE, GREY, BLACK = "#eceee6", "#4d4f58", "#17191a"
 SHELL, ARM = ("#d9b445", "#1f2b29") if BLADE else (WHITE, WHITE)
 PLASTIC = "abs"
+NOSE = "petg"             # stronger than ABS across the layers, where a hit on the wedge tip bends it
 POSE = P.ARM67_DEG if BLADE else 0.0
 UNTIL = " [expires 2028-12-31]"
 parts, fasteners, connections, overlaps = [], [], [], []
@@ -61,7 +62,7 @@ made("tub", "structure", "printed tub: floor, side walls, rounded rear, motor cr
                       "and the feet of 1.2 mm locating fences that carry no weight")
 made("lid", "structure", "flat lid with arm slot; its ribs clamp motors, battery and servo", "-z", SHELL,
      sharp_corners_ok="ribs are r 1.1 at the root and only pressed on; what is left are the 0.3 mm deep eye recesses and rib ends in compression")
-made("wedge", "wedge", "front wedge, one plane with the lid", "-z", SHELL, part="wedge67" if BLADE else None)
+made("wedge", "wedge", "front wedge, one plane with the lid", "-z", SHELL, material=NOSE, part="wedge67" if BLADE else None)
 for tag, side in (("r", "right"), ("l", "left")):
     made(f"eye_{tag}", "other", f"{side} eye dome, glued into the lid", "+z", "#f4f3f8")
     made(f"pupil_{tag}", "other", f"{side} pupil, dark second colour of the eye print", "+z", GREY, fused_with=f"eye_{tag}")

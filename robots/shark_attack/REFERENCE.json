@@ -1,0 +1,27 @@
+{
+ "robot_type": "other",
+ "wheels": 2,
+ "weapon": {
+  "kind": "axe",
+  "axis": "x"
+ },
+ "photos": [
+  "shark_attack.aws72.webp",
+  "shark_attack.aws74.webp",
+  "shark_attack.aws76.webp"
+ ],
+ "view": {
+  "shark_attack.aws72.webp": "front_left_iso",
+  "shark_attack.aws74.webp": "front_right_iso",
+  "shark_attack.aws76.webp": "front_right_iso"
+ },
+ "view_source": {
+  "shark_attack.aws72.webp": "user camera pick (azimuth 120, elevation 35); replaces the automatic label"
+ },
+ "build": {
+  "shark_attack.aws76.webp": {
+   "spec": "spec_barb.json",
+   "why": "two grey barbed forks and a blue printed fin are fitted in place of the four clear forks and the clear fin"
+  }
+ }
+}
