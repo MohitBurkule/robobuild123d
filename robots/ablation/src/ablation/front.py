@@ -63,20 +63,23 @@ def fork(n, k):
     return b.Solid.extrude(f.fillet_2d(FORK_FILLET, inner), b.Vector(n.fork_t[k], 0, 0))
 
 
-# eye outline and pupil in the plane of the sloped face, u to the viewer's right, v up (traced from the AWS 72 photo):
-# corner, then a point on the arc to the next corner
-EYE = ((-2.4, 6.2), (2.2, 5.0), (5.9, 2.4), (4.4, -2.9), (-0.6, -6.2), (-3.5, -5.4), (-5.9, -4.1), (-5.2, 1.3))
-PUPIL = ((-2.4, 4.6), (0.8, 1.9), (1.4, -1.5), (-0.4, -2.8), (-2.4, -1.5), (-2.9, 1.7))
+# Eye sticker of the right wedge in the plane of its sloped face: u to the viewer's right, v up. Traced from the AWS 72 photo squared up
+# on the wedge corners (AWS 76 shows the same eye), three quarters as wide so that it fits between the face screws.
+# Each outline: corner, then a point on the arc to the next corner.
+EYE_OUT = ((-6.4, -1.71), (-3.86, -4.8), (-0.42, -5.89), (3.81, -4.61), (6.4, -0.94), (4.7, 3.11), (0.9, 6.39), (-3.33, 3.11))
+EYE_RING = ((-5.02, -2.04), (-3.07, -3.96), (-0.32, -4.8), (3.01, -3.84), (5.5, -0.94), (3.96, 2.72), (0.48, 5.68), (-2.54, 2.72))
+EYE_WHITE = ((-0.53, 4.39), (-2.8, 1.44), (-4.23, -1.91), (-2.54, -3.45), (-0.32, -3.84), (2.48, -3), (4.6, -0.94), (3.28, 2.27), (1.43, 4.39), (1.85, 0.99), (0.26, -2.04), (-1.11, 0.99))
 
 
-def eye(side, depth=P.EYE_T + P.FUSE):
-    """White eye inlaid flush in the sloped face; the pupil is the black wedge showing through."""
+def eye(side, piece, depth=P.EYE_T + P.FUSE):
+    """White `piece` of the eye, inlaid flush in the sloped face: the "rim" or the "eye" inside the black ring. Ring and pupil are the
+    black wedge showing through."""
     x, z = P.EYE_AT
     pl = b.Plane(origin=(side * x, P.face_y(z), z), x_dir=(-1, 0, 0), z_dir=(0, 1, P.SLOPE))
 
-    def face(pts):
-        w = [pl.from_local_coords(q) for q in pts]
-        return b.Face(b.Wire([b.Edge.make_three_point_arc(w[k], w[k + 1], w[(k + 2) % len(w)]) for k in range(0, len(w), 2)]))
+    def plug(pts):
+        w = [pl.from_local_coords((side * u, v)) for u, v in pts]
+        f = b.Face(b.Wire([b.Edge.make_three_point_arc(w[k], w[k + 1], w[(k + 2) % len(w)]) for k in range(0, len(w), 2)]))
+        return b.Solid.extrude(f, pl.z_dir * -depth)
 
-    into = pl.z_dir * -depth
-    return cut(b.Solid.extrude(face(EYE), into), b.Solid.extrude(face(PUPIL), into))
+    return cut(plug(EYE_OUT), plug(EYE_RING)) if piece == "rim" else plug(EYE_WHITE)

@@ -8,7 +8,7 @@ from robot.cad.parts_lib import BlindBore, both, Fence, mirrored as flip, OVERRU
 from robot.cad import rounding
 from robot.cad.rounding import somewhere
 
-from . import params as P
+from . import params as P, print_face
 
 soften = partial(rounding.soften, refind=True)
 
@@ -329,6 +329,16 @@ def face(teeth=True):
     return p
 
 
+def face_print(name):
+    """One colour of the fox print, lying on the face plate, in the plate's own frame."""
+    o = print_face.outline(name)
+    ring = lambda r: slab(list(r.coords)[:-1], 0, print_face.SHEET_T)  # noqa: E731
+    p = ring(o.exterior)
+    for hole in o.interiors:
+        p -= ring(hole)
+    return p
+
+
 def to_face(p):
     """Body frame point in the face plate's own frame."""
     v = bd.Vector(*p) - bd.Vector(*P.face_pt(0, 0))
@@ -402,6 +412,7 @@ def local(name):
 PARTS = {
     "tub": tub, "lid": lid, "arm": arm, "hinge_pin": hinge_pin, "side_rod": side_rod,
     "face": face, "face_plain": lambda: face(False),
+    **{n: partial(face_print, n) for n in print_face.LAYERS},
     "cap_r": lambda: cap(1), "cap_l": lambda: cap(-1), "guard_r": lambda: guard(1), "guard_l": lambda: guard(-1),
     "wheel_r": lambda: wheel(1), "wheel_l": lambda: wheel(-1),
 }

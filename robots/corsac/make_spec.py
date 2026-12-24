@@ -13,9 +13,10 @@ for _p in (os.path.abspath(os.path.join(HERE, "..", "..")), os.path.join(HERE, "
 
 from corsac import params as P  # noqa: E402
 from corsac import parts as G  # noqa: E402
+from corsac.print_face import LAYERS  # noqa: E402
 from robot.specgen import connector, revolute, rounded, write_spec  # noqa: E402
 
-BLACK, WHITE, CLEAR, SILVER, GREY, BRASS = "#1b1c20", "#f2efe4", "#8fd6a4", "#c9cdd3", "#8d9096", "#c9a24b"
+BLACK, WHITE, CLEAR, SILVER, BRASS = "#1b1c20", "#f2efe4", "#8fd6a4", "#c9cdd3", "#c9a24b"
 PLASTIC = "abs"
 parts, fasteners, connections, overlaps = [], [], [], []
 BODY_AT, BODY_ROT = P.world((0.0, 0.0, 0.0)), [-P.PITCH_DEG, 0.0, 0.0]
@@ -106,7 +107,11 @@ def build(plain):
          joint=revolute(pivot, [1.0, 0.0, 0.0], low=0.0, high=P.LIFT_MAX_DEG, default=0.0))
     on_arm = {"parent": "arm", "rotates_with": "arm"}
     face_label = "plain fox face plate (AWS 72)" if plain else "fox face plate with saw teeth along the chin (AWS 74, AWS 76)"
-    made("face", "armor", face_label, "-z", GREY, "pc", part="face_plain" if plain else "face", at=W(P.face_pt(0, 0)), rot=[-P.PITCH_DEG - P.FACE_DEG, 0.0, 0.0], **on_arm)
+    on_face = {"at": W(P.face_pt(0, 0)), "rot": [-P.PITCH_DEG - P.FACE_DEG, 0.0, 0.0], **on_arm}
+    made("face", "armor", face_label, "-z", BLACK, "pc", part="face_plain" if plain else "face", **on_face)
+    for name, (color, what) in LAYERS.items():
+        made(name, "other", f"paper fox print on the face, {what}", None, color, "tape", "laser", retained="adhesive", **on_face)
+        connect(name, "face", "tape", "self-adhesive printed sheet, stuck flat on the face plate; decoration, carries no load")
     made("hinge_pin", "pin", "3 mm steel dowel, idler side of the arm hinge", None, SILVER, "steel", "cots", stock="3 mm dowel pin",
          retained="press_fit", at=(0, 0, 0), rot=(0, 0, 0), parent="arm")
     length = math.dist(P.ROD_AT, P.ROD_TIP)
@@ -192,13 +197,13 @@ def build(plain):
         "parts": parts, "fasteners": fasteners, "wires": wires, "connections": connections, "allow_overlap": overlaps,
         "teardown": [{"parts": [f"motor_{t}", f"wheel_{t}"], "dir": rounded(D(Z)),
                       "reason": "wheel is pressed on the shaft on the bench, then the pair drops into the open cradle"} for t in "rl"]
-        + [{"parts": ["servo", "arm", "hinge_pin", "face", "side_rod"], "dir": rounded(D(Z)),
+        + [{"parts": ["servo", "arm", "hinge_pin", "face", "side_rod", *LAYERS], "dir": rounded(D(Z)),
             "reason": "arm and pin go on the servo on the bench, then the three drop into the open bay"}]
         + [{"parts": ["lid"], "path": [rounded(v * P.LID_UP for v in D(Z)), rounded(D((0.0, 1.0, 0.0)))],
             "reason": "with the arm up the lid rises off the servo and slides out to the front"}]
         + [{"parts": [pid], "dir": rounded(D(Z)), "reason": "goes in square to the deck, which stands nose down"}
            for pid in ("cap_r", "cap_l", "battery", "esc", "switch", "insert_lid_r0", "insert_lid_l0", "insert_tail")],
-        "service_pose": [{"parts": ["arm", "face", "side_rod", "hinge_pin", *(p["id"] for p in parts if p["id"].startswith("insert_face")),
+        "service_pose": [{"parts": ["arm", "face", "side_rod", "hinge_pin", *LAYERS, *(p["id"] for p in parts if p["id"].startswith("insert_face")),
                                     *(f["id"] for f in fasteners if f["id"].startswith("bolt_face"))],
                           "axis_at": rounded(pivot), "axis_dir": [1.0, 0.0, 0.0], "deg": P.SERVICE_DEG,
                           "reason": "the arm is lifted by hand so that the lid comes out from under it"}],

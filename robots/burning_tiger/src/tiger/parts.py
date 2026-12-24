@@ -255,7 +255,31 @@ def _fork_slot(s):
 
 
 def nose_wedge():
-    return _nose_holes(_nose_shell(P.BIG_X + P.BIG_R)) + both(_ramp)
+    return _nose_holes(_nose_shell(P.BIG_X + P.BIG_R) - both(_over_ramp)) + both(_ramp)
+
+
+def _ramp_face(s, x0, x1, high):
+    """Space from the sloped top face of a ramp up to `high`, over its whole length."""
+    (ty, tz), toe = P.RAMP_TOP, (P.RAMP_TOE, P.GROUND + P.FIT * 2 + P.RAMP_LIP)
+    return yz([(ty, tz), toe, (toe[0], toe[1] + high), (ty, tz + high)], s * x0, s * x1)
+
+
+def _over_ramp(s):
+    """The bar ends at the ramps: their faces run up to the top edge in one plane."""
+    return _ramp_face(s, P.RAMP_X[0], P.THRU, P.THRU)
+
+
+def _ramp_tape(s):
+    """Clear tape on a ramp, where it has lifted and gone pale."""
+    (x0, x1), run = P.RAMP_X, P.RAMP_TOE - P.RAMP_TOP[0]
+    y0 = P.RAMP_TOP[0] + P.TAPE_IN
+    sheet = _ramp_face(s, x0 + P.TAPE_IN, x1 - P.TAPE_IN, P.TAPE_T / cos(P.RAMP_SLOPE))
+    return sheet & box(-P.THRU, P.THRU, y0, y0 + P.TAPE_SHARE * run, -P.THRU, P.THRU)
+
+
+def tape_scoop():
+    d0, d1 = P.SCOOP_TAPE_D
+    return _sloped(d0, d1, 0, P.TAPE_T) & box(-P.SCOOP_TAPE_HX, P.SCOOP_TAPE_HX, 0, P.THRU, -P.THRU, P.THRU)
 
 
 def _ramp(s):
@@ -402,7 +426,8 @@ def wheel(s, ay):
 
 
 PARTS = {f.__name__: f for f in (body, lid, nose_fork, nose_wedge, arm, scoop_plate, clamp_strip, tube_front, tube_rear_r,
-                                 tube_rear_l, link, link_pin, horn)}
+                                 tube_rear_l, link, link_pin, horn, tape_scoop)}
+PARTS |= {"tape_r": lambda: _ramp_tape(1), "tape_l": lambda: _ramp_tape(-1)}
 PARTS |= {"fork_r": lambda: fork(1), "fork_l": lambda: fork(-1)}
 PARTS |= {f"wheel_{a}{b}": (lambda s=s, y=y: wheel(s, y)) for a, y in (("f", P.AXLE_F), ("r", P.AXLE_R))
           for b, s in (("r", 1), ("l", -1))}

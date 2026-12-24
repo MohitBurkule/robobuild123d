@@ -175,11 +175,263 @@
     0.0,
     0.0
    ],
-   "color": "#8d9096",
+   "color": "#1b1c20",
    "label": "fox face plate with saw teeth along the chin (AWS 74, AWS 76)",
    "parent": "arm",
    "rotates_with": "arm",
    "print_orientation": "-z"
+  },
+  {
+   "id": "print_fur",
+   "kind": "other",
+   "material": "tape",
+   "process": "laser",
+   "shape": {
+    "type": "model",
+    "file": "src/build_corsac.py",
+    "params": {
+     "part": "print_fur"
+    }
+   },
+   "at": [
+    0.0,
+    27.1728,
+    37.6084
+   ],
+   "rot": [
+    -42.6,
+    0.0,
+    0.0
+   ],
+   "color": "#8c8d92",
+   "label": "paper fox print on the face, grey fur",
+   "retained": "adhesive",
+   "parent": "arm",
+   "rotates_with": "arm"
+  },
+  {
+   "id": "print_muzzle_r",
+   "kind": "other",
+   "material": "tape",
+   "process": "laser",
+   "shape": {
+    "type": "model",
+    "file": "src/build_corsac.py",
+    "params": {
+     "part": "print_muzzle_r"
+    }
+   },
+   "at": [
+    0.0,
+    27.1728,
+    37.6084
+   ],
+   "rot": [
+    -42.6,
+    0.0,
+    0.0
+   ],
+   "color": "#cfc9bd",
+   "label": "paper fox print on the face, cream muzzle",
+   "retained": "adhesive",
+   "parent": "arm",
+   "rotates_with": "arm"
+  },
+  {
+   "id": "print_ear_r",
+   "kind": "other",
+   "material": "tape",
+   "process": "laser",
+   "shape": {
+    "type": "model",
+    "file": "src/build_corsac.py",
+    "params": {
+     "part": "print_ear_r"
+    }
+   },
+   "at": [
+    0.0,
+    27.1728,
+    37.6084
+   ],
+   "rot": [
+    -42.6,
+    0.0,
+    0.0
+   ],
+   "color": "#cfc9bd",
+   "label": "paper fox print on the face, cream inner ear",
+   "retained": "adhesive",
+   "parent": "arm",
+   "rotates_with": "arm"
+  },
+  {
+   "id": "print_tuft_r",
+   "kind": "other",
+   "material": "tape",
+   "process": "laser",
+   "shape": {
+    "type": "model",
+    "file": "src/build_corsac.py",
+    "params": {
+     "part": "print_tuft_r"
+    }
+   },
+   "at": [
+    0.0,
+    27.1728,
+    37.6084
+   ],
+   "rot": [
+    -42.6,
+    0.0,
+    0.0
+   ],
+   "color": "#f1f0ec",
+   "label": "paper fox print on the face, white ear tuft",
+   "retained": "adhesive",
+   "parent": "arm",
+   "rotates_with": "arm"
+  },
+  {
+   "id": "print_eye_r",
+   "kind": "other",
+   "material": "tape",
+   "process": "laser",
+   "shape": {
+    "type": "model",
+    "file": "src/build_corsac.py",
+    "params": {
+     "part": "print_eye_r"
+    }
+   },
+   "at": [
+    0.0,
+    27.1728,
+    37.6084
+   ],
+   "rot": [
+    -42.6,
+    0.0,
+    0.0
+   ],
+   "color": "#f1f0ec",
+   "label": "paper fox print on the face, white of the eye",
+   "retained": "adhesive",
+   "parent": "arm",
+   "rotates_with": "arm"
+  },
+  {
+   "id": "print_muzzle_l",
+   "kind": "other",
+   "material": "tape",
+   "process": "laser",
+   "shape": {
+    "type": "model",
+    "file": "src/build_corsac.py",
+    "params": {
+     "part": "print_muzzle_l"
+    }
+   },
+   "at": [
+    0.0,
+    27.1728,
+    37.6084
+   ],
+   "rot": [
+    -42.6,
+    0.0,
+    0.0
+   ],
+   "color": "#cfc9bd",
+   "label": "paper fox print on the face, cream muzzle",
+   "retained": "adhesive",
+   "parent": "arm",
+   "rotates_with": "arm"
+  },
+  {
+   "id": "print_ear_l",
+   "kind": "other",
+   "material": "tape",
+   "process": "laser",
+   "shape": {
+    "type": "model",
+    "file": "src/build_corsac.py",
+    "params": {
+     "part": "print_ear_l"
+    }
+   },
+   "at": [
+    0.0,
+    27.1728,
+    37.6084
+   ],
+   "rot": [
+    -42.6,
+    0.0,
+    0.0
+   ],
+   "color": "#cfc9bd",
+   "label": "paper fox print on the face, cream inner ear",
+   "retained": "adhesive",
+   "parent": "arm",
+   "rotates_with": "arm"
+  },
+  {
+   "id": "print_tuft_l",
+   "kind": "other",
+   "material": "tape",
+   "process": "laser",
+   "shape": {
+    "type": "model",
+    "file": "src/build_corsac.py",
+    "params": {
+     "part": "print_tuft_l"
+    }
+   },
+   "at": [
+    0.0,
+    27.1728,
+    37.6084
+   ],
+   "rot": [
+    -42.6,
+    0.0,
+    0.0
+   ],
+   "color": "#f1f0ec",
+   "label": "paper fox print on the face, white ear tuft",
+   "retained": "adhesive",
+   "parent": "arm",
+   "rotates_with": "arm"
+  },
+  {
+   "id": "print_eye_l",
+   "kind": "other",
+   "material": "tape",
+   "process": "laser",
+   "shape": {
+    "type": "model",
+    "file": "src/build_corsac.py",
+    "params": {
+     "part": "print_eye_l"
+    }
+   },
+   "at": [
+    0.0,
+    27.1728,
+    37.6084
+   ],
+   "rot": [
+    -42.6,
+    0.0,
+    0.0
+   ],
+   "color": "#f1f0ec",
+   "label": "paper fox print on the face, white of the eye",
+   "retained": "adhesive",
+   "parent": "arm",
+   "rotates_with": "arm"
   },
   {
    "id": "hinge_pin",
@@ -1159,6 +1411,60 @@
  ],
  "connections": [
   {
+   "a": "print_fur",
+   "b": "face",
+   "method": "tape",
+   "reason": "self-adhesive printed sheet, stuck flat on the face plate; decoration, carries no load"
+  },
+  {
+   "a": "print_muzzle_r",
+   "b": "face",
+   "method": "tape",
+   "reason": "self-adhesive printed sheet, stuck flat on the face plate; decoration, carries no load"
+  },
+  {
+   "a": "print_ear_r",
+   "b": "face",
+   "method": "tape",
+   "reason": "self-adhesive printed sheet, stuck flat on the face plate; decoration, carries no load"
+  },
+  {
+   "a": "print_tuft_r",
+   "b": "face",
+   "method": "tape",
+   "reason": "self-adhesive printed sheet, stuck flat on the face plate; decoration, carries no load"
+  },
+  {
+   "a": "print_eye_r",
+   "b": "face",
+   "method": "tape",
+   "reason": "self-adhesive printed sheet, stuck flat on the face plate; decoration, carries no load"
+  },
+  {
+   "a": "print_muzzle_l",
+   "b": "face",
+   "method": "tape",
+   "reason": "self-adhesive printed sheet, stuck flat on the face plate; decoration, carries no load"
+  },
+  {
+   "a": "print_ear_l",
+   "b": "face",
+   "method": "tape",
+   "reason": "self-adhesive printed sheet, stuck flat on the face plate; decoration, carries no load"
+  },
+  {
+   "a": "print_tuft_l",
+   "b": "face",
+   "method": "tape",
+   "reason": "self-adhesive printed sheet, stuck flat on the face plate; decoration, carries no load"
+  },
+  {
+   "a": "print_eye_l",
+   "b": "face",
+   "method": "tape",
+   "reason": "self-adhesive printed sheet, stuck flat on the face plate; decoration, carries no load"
+  },
+  {
    "a": "motor_r",
    "b": "wheel_r",
    "method": "press_fit",
@@ -1478,7 +1784,16 @@
     "arm",
     "hinge_pin",
     "face",
-    "side_rod"
+    "side_rod",
+    "print_fur",
+    "print_muzzle_r",
+    "print_ear_r",
+    "print_tuft_r",
+    "print_eye_r",
+    "print_muzzle_l",
+    "print_ear_l",
+    "print_tuft_l",
+    "print_eye_l"
    ],
    "dir": [
     0.0,
@@ -1601,6 +1916,15 @@
     "face",
     "side_rod",
     "hinge_pin",
+    "print_fur",
+    "print_muzzle_r",
+    "print_ear_r",
+    "print_tuft_r",
+    "print_eye_r",
+    "print_muzzle_l",
+    "print_ear_l",
+    "print_tuft_l",
+    "print_eye_l",
     "insert_face_r0",
     "insert_face_r1",
     "insert_face_l0",

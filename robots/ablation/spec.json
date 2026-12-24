@@ -466,7 +466,7 @@
    "kind": "belt",
    "material": "rubber",
    "process": "cots",
-   "color": "#2f8f4a",
+   "color": "#1b1d1c",
    "label": "O-ring drive to the front wheel",
    "shape": {
     "type": "model",
@@ -513,12 +513,29 @@
    "material": "nylon",
    "process": "fdm",
    "color": "#f1f2ee",
-   "label": "Eye badge inlaid in the wedge face",
+   "label": "White of the eye sticker, inlaid in the wedge face",
    "shape": {
     "type": "model",
     "file": "src/build_ablation.py",
     "params": {
      "part": "eye_r"
+    }
+   },
+   "print_orientation": "-y",
+   "fused_with": "wedge_r"
+  },
+  {
+   "id": "rim_r",
+   "kind": "other",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#f1f2ee",
+   "label": "White rim of the eye sticker, inlaid in the wedge face",
+   "shape": {
+    "type": "model",
+    "file": "src/build_ablation.py",
+    "params": {
+     "part": "rim_r"
     }
    },
    "print_orientation": "-y",
@@ -767,7 +784,7 @@
    "kind": "belt",
    "material": "rubber",
    "process": "cots",
-   "color": "#2f8f4a",
+   "color": "#1b1d1c",
    "label": "O-ring drive to the front wheel",
    "shape": {
     "type": "model",
@@ -814,12 +831,29 @@
    "material": "nylon",
    "process": "fdm",
    "color": "#f1f2ee",
-   "label": "Eye badge inlaid in the wedge face",
+   "label": "White of the eye sticker, inlaid in the wedge face",
    "shape": {
     "type": "model",
     "file": "src/build_ablation.py",
     "params": {
      "part": "eye_l"
+    }
+   },
+   "print_orientation": "-y",
+   "fused_with": "wedge_l"
+  },
+  {
+   "id": "rim_l",
+   "kind": "other",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#f1f2ee",
+   "label": "White rim of the eye sticker, inlaid in the wedge face",
+   "shape": {
+    "type": "model",
+    "file": "src/build_ablation.py",
+    "params": {
+     "part": "rim_l"
     }
    },
    "print_orientation": "-y",

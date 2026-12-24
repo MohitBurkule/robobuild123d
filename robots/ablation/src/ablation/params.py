@@ -155,12 +155,13 @@ class Build:
         return self.cheek[0] + FORK_SEAT
 
 
+BLACK, GREY, YELLOW, GREEN, STEEL, WHITE = "#1b1d1c", "#26292a", "#c9cf2e", "#23452f", "#a9aeb0", "#f1f2ee"
 PLATE_FORK, PRINT_FORK, LONG_FORK = 2.0, 4.0, 97.7   # tine thicknesses, y of the long fork tip
 # AWS 72 and 74 show the first; at AWS 76 it had wider wedges, long printed outer forks and a rest foot on the motor plate
 BUILDS = {"main": Build(hw=45.2, cheek=(10.5, 7.1), fork_x=(41.9, 14.5), fork_t=(PLATE_FORK, PLATE_FORK), fork_tip=(81.0, 81.0),
-                        outer_fork=("steel", "laser"), foot=0.0, wrap=0.0, arm_pose=0.0, hook_pose=0.0),
+                        outer_fork=("steel", "laser", STEEL), foot=0.0, wrap=0.0, arm_pose=0.0, hook_pose=0.0),
           "aws76": Build(hw=56.7, cheek=(8.9, 5.5), fork_x=(53.2, 12.9), fork_t=(PRINT_FORK, PLATE_FORK), fork_tip=(LONG_FORK, 79.8),
-                         outer_fork=("nylon", "fdm"), foot=15.5, wrap=3.0, arm_pose=-14.7, hook_pose=79.0)}
+                         outer_fork=("nylon", "fdm", BLACK), foot=21.0, wrap=3.0, arm_pose=-16.5, hook_pose=81.0)}
 FOOT_W, FOOT_TOE, FOOT_Y = 7.0, 9.0, 2.4        # shank width, toe length, shank forward of the weapon axis
 
 
@@ -178,5 +179,3 @@ SWITCH_AT = (25.4, 1.3, LID_Z - 1.05)
 SWITCH_HW, SWITCH_HL, SWITCH_BODY_HL = 3.1, 10.2, 5.5
 SWITCH_FLANGE_Z, SWITCH_FRAME, SWITCH_BOSS, SWITCH_SCREWS, SWITCH_SEAT = 1.75, 1.3, 3.6, (-7.5, 7.5), 0.5
 LEAD_HOLE, LEAD_HOLE_R = (-6.0, -10.2), 1.8
-
-BLACK, GREY, YELLOW, GREEN, STEEL, WHITE = "#1b1d1c", "#26292a", "#c9cf2e", "#23452f", "#a9aeb0", "#f1f2ee"

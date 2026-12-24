@@ -11,6 +11,7 @@ from .shapes import cut, flip, one
 
 MODEL = "src/build_ablation.py"
 SIDES = {"r": 1, "l": -1}
+EYE_PIECES = {"eye": "White of the eye sticker, inlaid in the wedge face", "rim": "White rim of the eye sticker, inlaid in the wedge face"}
 ROTOR = ("disc", "cup")            # modelled about the weapon axis, placed at P.WPN
 
 
@@ -27,11 +28,11 @@ def build(part, build="main"):
         return s.moved(b.Location([-v for v in P.WPN])) if part in ROTOR else s
     kind = part.split("_")[0]
     if kind == "wedge":
-        return one(cut(drill(part, flip(front.wedge(n), side), n), front.eye(side, P.EYE_T)))
+        return one(cut(drill(part, flip(front.wedge(n), side), n), *[front.eye(side, piece, P.EYE_T) for piece in EYE_PIECES]))
     if kind == "fork":
         return one(drill(part, flip(front.fork(n, "oi".index(part[-1])), side), n))
-    if kind == "eye":
-        return one(front.eye(side))
+    if kind in EYE_PIECES:
+        return one(front.eye(side, kind))
     turned = {"tyre": hardware.tyre, "belt": hardware.belt, "star": hardware.star,
               "pulleyf": lambda: hardware.pulley(False), "pulleyr": lambda: hardware.pulley(True)}
     if kind in turned:
@@ -121,13 +122,14 @@ def parts(name="main"):
                                parent=grp, rotates_with=grp, fused_with=grp))
             ps.append(_made(f"wheel_{end}{side}", "wheel", "rubber", "cast", P.YELLOW, "Cast yellow polyurethane tyre keyed on the hub lobes",
                             f"tyre_{side}", parent=grp, rotates_with=grp, tyre_of=hub))
-        ps.append(_made(f"belt_{side}", "belt", "rubber", "cots", "#2f8f4a", "O-ring drive to the front wheel", f"belt_{side}",
+        ps.append(_made(f"belt_{side}", "belt", "rubber", "cots", P.BLACK, "O-ring drive to the front wheel", f"belt_{side}",
                         belt={"pulleys": [f"pulley_r{side}", f"pulley_f{side}"], "kind": "o_ring",
                               "stock": {"id_mm": P.BELT_ID, "cs_mm": P.BELT_CS}, "length_mm": round(pi * P.BELT_ID, 1), "width_mm": P.BELT_CS}))
         ps.append(_printed(f"wedge_{side}", "wedge", "-y", P.BLACK, "Bolt-on wedge block, clamps two forks", sharp=False, sharp_corners_ok=SHARP["wedge"]))
-        ps.append(_printed(f"eye_{side}", "other", "-y", P.WHITE, "Eye badge inlaid in the wedge face", fused_with=f"wedge_{side}"))
+        for piece, label in EYE_PIECES.items():
+            ps.append(_printed(f"{piece}_{side}", "other", "-y", P.WHITE, label, fused_with=f"wedge_{side}"))
         for k in "oi":
-            ps.append(_made(f"fork_{side}{k}", "fork", *(n.outer_fork if k == "o" else ("steel", "laser")), P.STEEL, "Fork with barbed ground tip",
+            ps.append(_made(f"fork_{side}{k}", "fork", *(n.outer_fork if k == "o" else ("steel", "laser", P.STEEL)), "Fork with barbed ground tip",
                             **({"print_orientation": "+x"} if k == "o" and n.outer_fork[1] == "fdm" else {})))
         for k, (x, z) in enumerate(P.FACE_SCREWS):
             ps.append(_bought(f"ins_{side}{k}", "insert", "heatset_m2", (s * x, P.BODY_Y1 - P.INSERT_L / 2, z), (90, 0, 0), retained="press_fit"))

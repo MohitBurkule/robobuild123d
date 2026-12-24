@@ -164,7 +164,7 @@
    "kind": "other",
    "material": "fr4",
    "process": "laser",
-   "color": "#c0564a",
+   "color": "#a98a6c",
    "label": "1 mm sheet scoop, backed by the arm almost to its tip",
    "shape": {
     "type": "model",
@@ -185,6 +185,86 @@
    ],
    "parent": "arm",
    "rotates_with": "arm"
+  },
+  {
+   "id": "tape_scoop",
+   "kind": "other",
+   "material": "tape",
+   "process": "laser",
+   "color": "#dcc6b0",
+   "label": "clear tape, gone pale where it has lifted",
+   "shape": {
+    "type": "model",
+    "file": "src/build_tiger.py",
+    "params": {
+     "part": "tape_scoop"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "retained": "adhesive",
+   "parent": "arm",
+   "rotates_with": "arm"
+  },
+  {
+   "id": "tape_r",
+   "kind": "other",
+   "material": "tape",
+   "process": "laser",
+   "color": "#dcc6b0",
+   "label": "clear tape, gone pale where it has lifted",
+   "shape": {
+    "type": "model",
+    "file": "src/build_tiger.py",
+    "params": {
+     "part": "tape_r"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "retained": "adhesive"
+  },
+  {
+   "id": "tape_l",
+   "kind": "other",
+   "material": "tape",
+   "process": "laser",
+   "color": "#dcc6b0",
+   "label": "clear tape, gone pale where it has lifted",
+   "shape": {
+    "type": "model",
+    "file": "src/build_tiger.py",
+    "params": {
+     "part": "tape_l"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "retained": "adhesive"
   },
   {
    "id": "clamp_strip",
@@ -1671,6 +1751,24 @@
   }
  ],
  "connections": [
+  {
+   "a": "tape_scoop",
+   "b": "scoop_plate",
+   "method": "tape",
+   "reason": "self-adhesive film, stuck flat on the slope; it only makes the face slippery, carries no load"
+  },
+  {
+   "a": "tape_r",
+   "b": "nose_wedge",
+   "method": "tape",
+   "reason": "self-adhesive film, stuck flat on the slope; it only makes the face slippery, carries no load"
+  },
+  {
+   "a": "tape_l",
+   "b": "nose_wedge",
+   "method": "tape",
+   "reason": "self-adhesive film, stuck flat on the slope; it only makes the face slippery, carries no load"
+  },
   {
    "a": "link_pin",
    "b": "horn",
