@@ -12,7 +12,6 @@ NORMAL = (0, sin(P.A), cos(P.A))  # square to the wedge plate
 
 # seat of the wedge
 SEAT_GAP = 0.05  # wedge plate to its seat on the guards
-NOSE = 12.0  # guards stop this far behind the lip
 LUG_IN, LUG_T = 4.0, 1.8  # lug over the wedge tab: reach inboard, thickness
 LUG_Y0, LUG_Y1 = P.TAB_Y0, P.TAB_Y1 - 2.0
 LUG_Z = P.TAB_TOP + P.FIT
@@ -68,10 +67,10 @@ def _guard():
     """Right side guard: flat bottom, top edge carrying the wedge plate, then the lug over the wedge's rear tab and a
     round tail behind the wheel."""
     pl = Plane(origin=(P.GUARD_IN, 0, 0), x_dir=(0, 1, 0), z_dir=(1, 0, 0))
-    under = -P.PLATE_T - SEAT_GAP
-    nose = P.AXLE_TO_LIP - NOSE
-    side = Polyline((nose, P.CLEAR), (nose, P.plate_z(nose, under)), (LUG_Y1, P.plate_z(LUG_Y1, under)),
-                    (LUG_Y1, LUG_Z + LUG_T), (LUG_Y0, LUG_Z + LUG_T), (P.GUARD_Y, P.GUARD_Z + P.GUARD_R),
+    under, toe = -P.PLATE_T - SEAT_GAP, -P.TOE_T - SEAT_GAP
+    nose, end = P.AXLE_TO_LIP - P.NOSE, P.TOE_S + P.FIT  # step up behind the wedge's thick toe
+    side = Polyline((nose, P.CLEAR), (nose, P.plate_z(nose, toe)), P.on_plate(end, toe), P.on_plate(end, under),
+                    (LUG_Y1, P.plate_z(LUG_Y1, under)), (LUG_Y1, LUG_Z + LUG_T), (LUG_Y0, LUG_Z + LUG_T), (P.GUARD_Y, P.GUARD_Z + P.GUARD_R),
                     (P.GUARD_Y, P.CLEAR), close=True)
     tail = Pos(P.GUARD_Y, P.GUARD_Z) * Circle(P.GUARD_R)
     return extrude(pl * (make_face(side) + tail), P.GUARD_T) & block(0, P.HALF, -FAR, FAR, P.CLEAR, FAR)
