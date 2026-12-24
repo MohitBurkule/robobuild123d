@@ -400,8 +400,8 @@
     ],
     "pivot": [
      0.0,
-     26.4,
-     9.8003
+     26.0,
+     9.8029
     ],
     "min": 0.0,
     "max": 99.0,
@@ -415,7 +415,7 @@
    "catalog": "bbb_n10_1000rpm",
    "at": [
     16.1,
-    -1.8,
+    -2.2,
     9.0
    ],
    "rot": [
@@ -458,7 +458,7 @@
     ],
     "pivot": [
      32.1,
-     -1.8,
+     -2.2,
      9.0
     ],
     "min": 0.0,
@@ -473,7 +473,7 @@
    "catalog": "bbb_n10_1000rpm",
    "at": [
     -16.1,
-    -1.8,
+    -2.2,
     9.0
    ],
    "rot": [
@@ -516,7 +516,7 @@
     ],
     "pivot": [
      -32.1,
-     -1.8,
+     -2.2,
      9.0
     ],
     "min": 0.0,
@@ -530,9 +530,9 @@
    "kind": "servo",
    "catalog": "servo_cs07",
    "at": [
-    -18.3,
-    20.9,
-    9.8003
+    -20.1,
+    20.5,
+    9.8029
    ],
    "rot": [
     90.0,
@@ -547,7 +547,7 @@
    "catalog": "lipo_2s_180",
    "at": [
     16.7,
-    19.1,
+    18.7,
     8.8
    ],
    "rot": [
@@ -565,7 +565,7 @@
    "at": [
     -23.1,
     8.6,
-    21.8503
+    21.8529
    ],
    "rot": [
     0.0,
@@ -580,7 +580,7 @@
    "kind": "switch",
    "catalog": "switch_slide_12x4",
    "at": [
-    9.8,
+    13.6,
     36.5,
     6.6
    ],
@@ -746,8 +746,8 @@
    "catalog": "heatset_m2",
    "at": [
     12.4,
-    -11.3,
-    14.9003
+    -11.7,
+    14.9029
    ],
    "rot": [
     0.0,
@@ -762,9 +762,9 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -35.0,
+    -35.4,
     14.6,
-    14.9003
+    14.9029
    ],
    "rot": [
     0.0,
@@ -781,7 +781,7 @@
    "at": [
     32.6,
     14.6,
-    14.9003
+    14.9029
    ],
    "rot": [
     0.0,
@@ -1175,8 +1175,8 @@
    "material": "steel",
    "at": [
     12.4,
-    -11.3,
-    17.9003
+    -11.7,
+    17.9029
    ],
    "dir": [
     0.0,
@@ -1211,9 +1211,9 @@
    "designation": "M2x5",
    "material": "steel",
    "at": [
-    -35.0,
+    -35.4,
     14.6,
-    17.9003
+    17.9029
    ],
    "dir": [
     0.0,
@@ -1250,7 +1250,7 @@
    "at": [
     32.6,
     14.6,
-    17.9003
+    17.9029
    ],
    "dir": [
     0.0,
@@ -1492,82 +1492,90 @@
   },
   {
    "id": "bolt_servo0",
-   "designation": "M2x6",
-   "material": "steel",
-   "at": [
-    -12.65,
-    7.15,
-    9.8003
-   ],
-   "dir": [
-    1.0,
-    0.0,
-    0.0
-   ],
-   "through": [
-    "servo"
-   ],
-   "threads_into": "tub",
-   "tool": "hex1.3",
-   "removable": true,
-   "head": "button",
-   "hole": {
-    "d": 2.0,
-    "clearance_d": 2.4,
-    "into": "through",
-    "side": "head",
-    "length": 6,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "grip": 2.5
-   },
-   "reason": "servo ear screw: self-tapped along the layers into a 5.6 mm deep post, only undone to change the servo"
-  },
-  {
-   "id": "bolt_servo1",
-   "designation": "M2x6",
-   "material": "steel",
-   "at": [
-    -12.65,
-    34.65,
-    9.8003
-   ],
-   "dir": [
-    1.0,
-    0.0,
-    0.0
-   ],
-   "through": [
-    "servo"
-   ],
-   "threads_into": "tub",
-   "tool": "hex1.3",
-   "removable": true,
-   "head": "button",
-   "hole": {
-    "d": 2.0,
-    "clearance_d": 2.4,
-    "into": "through",
-    "side": "head",
-    "length": 6,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "grip": 2.5
-   },
-   "reason": "servo ear screw: self-tapped along the layers into a 5.6 mm deep post, only undone to change the servo"
-  },
-  {
-   "id": "bolt_gear",
    "designation": "M2x8",
    "material": "steel",
    "at": [
+    -14.45,
+    6.75,
+    9.8029
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "servo"
+   ],
+   "threads_into": "tub",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 8,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 2.5
+   },
+   "access_before": [
+    "wheel_l",
+    "motor_l"
+   ],
+   "reason": "servo ear screw: self-tapped along the layers into a post as deep as the screw is long, only undone to change the servo"
+  },
+  {
+   "id": "bolt_servo1",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    -14.45,
+    34.25,
+    9.8029
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "servo"
+   ],
+   "threads_into": "tub",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 8,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 2.5
+   },
+   "access_before": [
+    "wheel_l",
+    "motor_l"
+   ],
+   "reason": "servo ear screw: self-tapped along the layers into a post as deep as the screw is long, only undone to change the servo"
+  },
+  {
+   "id": "bolt_gear",
+   "designation": "M2x10",
+   "material": "steel",
+   "at": [
     -2.0,
-    26.4,
-    9.8003
+    26.0,
+    9.8029
    ],
    "dir": [
     -1.0,
@@ -1586,12 +1594,12 @@
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 8,
+    "length": 10,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
-    "grip": 4.95
+    "grip": 6.75
    },
    "rotates_with": "servo_gear",
    "access_before": [
@@ -1660,12 +1668,12 @@
     [
      -23.0,
      22.0,
-     19.2003
+     19.2029
     ],
     [
      -23.0,
-     -7.0,
-     19.2003
+     -8.7,
+     19.2029
     ],
     [
      -19.0,
@@ -1720,12 +1728,12 @@
     [
      -21.0,
      22.0,
-     19.2003
+     19.2029
     ],
     [
      -21.0,
-     -7.0,
-     19.2003
+     -8.7,
+     19.2029
     ],
     [
      -17.0,
@@ -2126,6 +2134,42 @@
     1
    ],
    "reason": "the sector is screwed to the servo on the bench; the pair drops in beside the arm post"
+  },
+  {
+   "parts": [
+    "pin"
+   ],
+   "path": [
+    [
+     15.549999999999999,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     1
+    ]
+   ],
+   "reason": "dowel driven out to the right above the inner deck, then lifted out"
+  },
+  {
+   "parts": [
+    "switch"
+   ],
+   "path": [
+    [
+     0,
+     -6.0,
+     0
+    ],
+    [
+     0,
+     0,
+     1
+    ]
+   ],
+   "reason": "with the battery out the switch slides back out of its open pocket and up"
   }
  ],
  "service_pose": [
@@ -2158,8 +2202,8 @@
    ],
    "axis_at": [
     0.0,
-    26.4,
-    9.8003
+    26.0,
+    9.8029
    ],
    "axis_dir": [
     1,

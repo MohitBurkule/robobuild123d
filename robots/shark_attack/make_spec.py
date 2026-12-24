@@ -136,9 +136,9 @@ for i, yz in enumerate((P.MID, P.REAR)):
     screw(f"bolt_blade{i}", (P.ARM_MID_X + P.ARM_X, *yz), (-1.0, 0.0, 0.0), ["arm", "blade"], f"insert_blade{i}", 16, 2 * P.ARM_X - P.INSERT_L, parent="arm", lock="threadlock")
     insert(f"insert_blade{i}", (P.ARM_MID_X - P.ARM_X + P.INSERT_L, *yz), (-1.0, 0.0, 0.0), "arm", X_AXIS, parent="arm")
 for i, yz in enumerate(G.servo_screws()):
-    screw(f"bolt_servo{i}", (P.SERVO_X + P.EAR_X0, *yz), (1.0, 0.0, 0.0), ["servo"], "tub", 6, P.EAR_X1 - P.EAR_X0,
-          reason="servo ear screw: self-tapped along the layers into a 5.6 mm deep post, only undone to change the servo")
-screw("bolt_gear", (P.SECTOR_X[1] - P.HEAD_SINK, P.AXIS_Y, P.AXIS_Z), (-1.0, 0.0, 0.0), ["servo_gear"], "servo", 8, P.SECTOR_X[1] - P.HEAD_SINK - P.SERVO_TOP_X,
+    screw(f"bolt_servo{i}", (P.SERVO_X + P.EAR_X0, *yz), (1.0, 0.0, 0.0), ["servo"], "tub", 8, P.EAR_X1 - P.EAR_X0, access_before=["wheel_l", "motor_l"],
+          reason="servo ear screw: self-tapped along the layers into a post as deep as the screw is long, only undone to change the servo")
+screw("bolt_gear", (P.SECTOR_X[1] - P.HEAD_SINK, P.AXIS_Y, P.AXIS_Z), (-1.0, 0.0, 0.0), ["servo_gear"], "servo", 10, P.SECTOR_X[1] - P.HEAD_SINK - P.SERVO_TOP_X,
       rotates_with="servo_gear", access_before=["battery"], reason="driven through the hole in the arm post; the servo's own centre screw holds the sector on the spline")
 
 # ----------------------------------------------------------------------------------------------- connections
@@ -176,7 +176,11 @@ spec = {
     "teardown": [{"parts": [f"motor_{t}", f"wheel_{t}"], "dir": [0, 0, 1],
                   "reason": "wheel is pressed on the shaft on the bench, then the pair drops into the open cradle"} for t in "rl"]
                 + [{"parts": ["servo", "servo_gear", "bolt_gear"], "dir": [0, 0, 1],
-                    "reason": "the sector is screwed to the servo on the bench; the pair drops in beside the arm post"}],
+                    "reason": "the sector is screwed to the servo on the bench; the pair drops in beside the arm post"},
+                   {"parts": ["pin"], "path": [[P.PIN_OUT, 0, 0], [0, 0, 1]],
+                    "reason": "dowel driven out to the right above the inner deck, then lifted out"},
+                   {"parts": ["switch"], "path": [[0, -P.SW_BACK, 0], [0, 0, 1]],
+                    "reason": "with the battery out the switch slides back out of its open pocket and up"}],
     "service_pose": [
         {"parts": ["arm", "blade", "bolt_blade0", "bolt_blade1", "insert_blade0", "insert_blade1"], "axis_at": [0, *P.HINGE],
          "axis_dir": [-1, 0, 0], "deg": P.STRIKE_DEG, "reason": "axe swung forward by hand so that the lid lifts off"},
