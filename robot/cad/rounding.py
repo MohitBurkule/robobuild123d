@@ -138,10 +138,10 @@ def closed_mesh(tolerance=0.05, angle=0.1, poles_ok=False):
     return check
 
 
-def combined(body, tool, cut=False, reaches=(0.0, 1e-5, 1e-4, 1e-3)):
+def combined(body, tool, cut=False, reaches=(0.0, 1e-5, 1e-4, 1e-3), poles_ok=False):
     """body + tool, or body - tool with `cut`. Faces that nearly lie on each other can leave an open mesh or nothing at all: then the
-    boolean is done again and takes faces within the next of `reaches` for one. The plain result if none closes."""
-    check, first = closed_mesh(), None
+    boolean is done again and takes faces within the next of `reaches` for one. The plain result if none closes. `poles_ok` as in closed_mesh, for tools with ball corners."""
+    check, first = closed_mesh(poles_ok=poles_ok), None
     for reach in reaches:
         operation = BRepAlgoAPI_Cut() if cut else BRepAlgoAPI_Fuse()
         operation.SetFuzzyValue(reach)

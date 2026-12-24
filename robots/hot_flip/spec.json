@@ -42,8 +42,8 @@
    "path": [
     [
      0,
-     -6.998405334436387,
-     20.85718875531725
+     -14.604754112400226,
+     16.452998429354103
     ],
     [
      0,
@@ -126,9 +126,9 @@
   },
   "lifter": {
    "group": "panel",
-   "up_rad": 0.471,
+   "up_rad": 0.419,
    "down_rad": 0,
-   "torque_Nm": 0.545,
+   "torque_Nm": 0.718,
    "lock": [
     "horn"
    ]
@@ -184,7 +184,7 @@
    "process": "fdm",
    "solid_fraction": 1.0,
    "color": "#17a085",
-   "label": "tub: bays, wheel guards, toe under the panel's lip",
+   "label": "tub: bays and toe under the panel's lip",
    "print_orientation": "+z",
    "shape": {
     "type": "model",
@@ -240,7 +240,7 @@
    "solid_fraction": 1.0,
    "color": "#2fe0b8",
    "serviceable": true,
-   "label": "faceted shell: top, sides, rear, rails beside the panel, hinge cheeks",
+   "label": "faceted shell: sides, roof facets, rear, rails beside the panel, hinge corners",
    "print_orientation": "-z",
    "shape": {
     "type": "model",
@@ -255,9 +255,9 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    40.6,
-    18.4,
-    24.8
+    35.0,
+    17.6,
+    21.8
    ],
    "rot": [
     0.0,
@@ -271,9 +271,9 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -40.6,
-    18.4,
-    24.8
+    -35.0,
+    17.6,
+    21.8
    ],
    "rot": [
     0.0,
@@ -287,9 +287,9 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    27.0,
-    -32.0,
-    24.8
+    31.0,
+    -11.3,
+    21.8
    ],
    "rot": [
     0.0,
@@ -303,9 +303,9 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -27.0,
-    -32.0,
-    24.8
+    -31.0,
+    -11.3,
+    21.8
    ],
    "rot": [
     0.0,
@@ -341,20 +341,20 @@
     ],
     "pivot": [
      0.0,
-     0.9452,
-     48.907
+     -24.1,
+     55.4
     ],
     "min": 0,
-    "max": 27.0,
+    "max": 24.0,
     "default": 0
    },
    "actuated_by": "servo",
    "weapon": {
     "kind": "lifter",
     "motor": "servo",
-    "reduction": 3.09
+    "reduction": 4.08
    },
-   "label": "front panel: wedge and flipper, with its hinge knuckle and the leg that the servo swings",
+   "label": "bent flipper panel: top and wedge in one plate, with its hinge knuckle and the leg that the servo swings",
    "print_orientation": "+y",
    "shape": {
     "type": "model",
@@ -442,12 +442,12 @@
      0
     ],
     "pivot": [
-     11.6,
-     28.0,
+     16.6,
+     34.2,
      10.0
     ],
     "min": 0,
-    "max": 83.54,
+    "max": 97.86,
     "default": 0
    },
    "label": "aluminium horn with its drive pin, milled in one piece, on the servo's splined hub",
@@ -464,8 +464,8 @@
    "kind": "servo",
    "catalog": "servo_cs07",
    "at": [
-    0.0,
-    22.5,
+    5.0,
+    28.7,
     10.0
    ],
    "rot": [
@@ -481,9 +481,9 @@
    "kind": "motor",
    "catalog": "bbb_n10_1000rpm",
    "at": [
-    26.45,
+    25.15,
     0.0,
-    13.0
+    12.0
    ],
    "rot": [
     0.0,
@@ -498,9 +498,9 @@
    "id": "hub_r",
    "kind": "pulley",
    "at": [
-    43.9,
+    42.6,
     0.0,
-    13.0
+    12.0
    ],
    "rot": [
     0.0,
@@ -520,9 +520,9 @@
      0
     ],
     "pivot": [
-     43.9,
+     42.6,
      0.0,
-     13.0
+     12.0
     ],
     "min": 0,
     "max": 360,
@@ -571,9 +571,9 @@
    "kind": "motor",
    "catalog": "bbb_n10_1000rpm",
    "at": [
-    -26.45,
+    -25.15,
     0.0,
-    13.0
+    12.0
    ],
    "rot": [
     0.0,
@@ -588,9 +588,9 @@
    "id": "hub_l",
    "kind": "pulley",
    "at": [
-    -43.9,
+    -42.6,
     0.0,
-    13.0
+    12.0
    ],
    "rot": [
     0.0,
@@ -610,9 +610,9 @@
      0
     ],
     "pivot": [
-     -43.9,
+     -42.6,
      0.0,
-     13.0
+     12.0
     ],
     "min": 0,
     "max": 360,
@@ -661,14 +661,14 @@
    "kind": "battery",
    "catalog": "lipo_2s_180",
    "at": [
-    0.0,
-    -27.15,
+    -17.2,
+    24.0,
     9.2
    ],
    "rot": [
     0.0,
     0.0,
-    0.0
+    90.0
    ],
    "retained": "pocket",
    "retained_reason": "printed stops on four sides, a rib of the screwed lid above"
@@ -678,9 +678,9 @@
    "kind": "esc",
    "catalog": "bbb_malenki_nano",
    "at": [
-    0.0,
-    -16.0,
-    25.85
+    -12.0,
+    4.6,
+    22.85
    ],
    "rot": [
     0.0,
@@ -695,12 +695,12 @@
    "kind": "switch",
    "catalog": "switch_bbb_ant_rvrn2",
    "at": [
-    -14.0,
-    -14.0,
-    55.25
+    -9.0,
+    -25.75,
+    37.0
    ],
    "rot": [
-    0.0,
+    90.0,
     0.0,
     0.0
    ],
@@ -718,11 +718,11 @@
  "fasteners": [
   {
    "id": "scr_shell0",
-   "designation": "M2x25",
+   "designation": "M2x22",
    "material": "steel",
    "at": [
-    40.6,
-    18.4,
+    35.0,
+    17.6,
     2.7
    ],
    "dir": [
@@ -744,21 +744,21 @@
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 25.0,
+    "length": 22.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
-    "grip": 20.6
+    "grip": 17.6
    }
   },
   {
    "id": "scr_shell1",
-   "designation": "M2x25",
+   "designation": "M2x22",
    "material": "steel",
    "at": [
-    -40.6,
-    18.4,
+    -35.0,
+    17.6,
     2.7
    ],
    "dir": [
@@ -780,21 +780,21 @@
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 25.0,
+    "length": 22.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
-    "grip": 20.6
+    "grip": 17.6
    }
   },
   {
    "id": "scr_shell2",
-   "designation": "M2x25",
+   "designation": "M2x22",
    "material": "steel",
    "at": [
-    27.0,
-    -32.0,
+    31.0,
+    -11.3,
     2.7
    ],
    "dir": [
@@ -816,21 +816,21 @@
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 25.0,
+    "length": 22.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
-    "grip": 20.6
+    "grip": 17.6
    }
   },
   {
    "id": "scr_shell3",
-   "designation": "M2x25",
+   "designation": "M2x22",
    "material": "steel",
    "at": [
-    -27.0,
-    -32.0,
+    -31.0,
+    -11.3,
     2.7
    ],
    "dir": [
@@ -852,12 +852,12 @@
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 25.0,
+    "length": 22.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
-    "grip": 20.6
+    "grip": 17.6
    }
   },
   {
@@ -865,14 +865,14 @@
    "designation": "M2x6",
    "material": "steel",
    "at": [
-    -6.5,
-    -14.0,
-    57.5
+    -1.5,
+    -28.0,
+    37.0
    ],
    "dir": [
     0.0,
-    0.0,
-    -1.0
+    1.0,
+    0.0
    ],
    "through": [
     "switch"
@@ -902,14 +902,14 @@
    "designation": "M2x6",
    "material": "steel",
    "at": [
-    -21.5,
-    -14.0,
-    57.5
+    -16.5,
+    -28.0,
+    37.0
    ],
    "dir": [
     0.0,
-    0.0,
-    -1.0
+    1.0,
+    0.0
    ],
    "through": [
     "switch"
@@ -937,22 +937,6 @@
  ],
  "wires": [
   {
-   "id": "w_bat_sw",
-   "from": "battery.xt30",
-   "to": "switch.in",
-   "kind": "power",
-   "awg": 22,
-   "slack_mm": 8.0
-  },
-  {
-   "id": "w_sw_esc",
-   "from": "switch.out",
-   "to": "rx_esc.bat",
-   "kind": "power",
-   "awg": 22,
-   "slack_mm": 8.0
-  },
-  {
    "id": "w_m_r",
    "from": "rx_esc.m1",
    "to": "motor_r.terminals",
@@ -974,6 +958,22 @@
    "to": "servo.signal",
    "kind": "signal",
    "awg": 28,
+   "slack_mm": 8.0
+  },
+  {
+   "id": "w_bat_sw",
+   "from": "battery.xt30",
+   "to": "switch.in",
+   "kind": "power",
+   "awg": 22,
+   "slack_mm": 8.0
+  },
+  {
+   "id": "w_sw_esc",
+   "from": "switch.out",
+   "to": "rx_esc.bat",
+   "kind": "power",
+   "awg": 22,
    "slack_mm": 8.0
   }
  ],
@@ -1010,7 +1010,7 @@
    "a": "shell",
    "b": "lid",
    "method": "screw",
-   "reason": "four M2 screws from below through tub and lid into inserts in the shell's pillars"
+   "reason": "four M2 screws from below through tub and lid into inserts in the shell's ledges"
   },
   {
    "a": "lid",
@@ -1022,7 +1022,7 @@
    "a": "pin_r",
    "b": "shell",
    "method": "press_fit",
-   "reason": "3 mm dowel pressed into the hinge cheek",
+   "reason": "3 mm dowel pressed into the hinge corner",
    "interference_mm": 0.06,
    "mechanical_key": true
   },
@@ -1037,7 +1037,7 @@
    "a": "pin_l",
    "b": "shell",
    "method": "press_fit",
-   "reason": "3 mm dowel pressed into the hinge cheek",
+   "reason": "3 mm dowel pressed into the hinge corner",
    "interference_mm": 0.06,
    "mechanical_key": true
   },
@@ -1188,13 +1188,13 @@
    "a": "pin_r",
    "b": "shell",
    "max_depth_mm": 0.4,
-   "reason": "dowel pressed into the cheek"
+   "reason": "dowel pressed into the shell"
   },
   {
    "a": "pin_l",
    "b": "shell",
    "max_depth_mm": 0.4,
-   "reason": "dowel pressed into the cheek"
+   "reason": "dowel pressed into the shell"
   },
   {
    "a": "horn",

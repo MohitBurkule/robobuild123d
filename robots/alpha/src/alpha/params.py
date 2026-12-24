@@ -11,17 +11,19 @@ HALF_W = 48.0                     # PHOTO scale: outside of the green side walls
 REAR_Y = -21.0
 LID_Z = 25.0
 HINGE = (-13.6, 33.0)             # PHOTO: ears at the rear corners, over the lids
-PLATE_TOP = (31.0, 33.0)          # PHOTO: underside of the plate's top edge (y, z)
-PLATE_DEG = 32.0                  # PHOTO: slope of the plate on the floor
+PLATE_TOP = (34.8, 30.6)          # PHOTO: underside of the plate's top edge (y, z)
+LIP = (83.2, 0.4)                 # PHOTO: underside of its lower edge (y, z), just over the floor
+LIP_L, LIP_DEG, BEND_R = 6.5, 18.0, 1.5      # PHOTO: the lower strip is bent flatter: length, slope, inside radius
 PLATE_HW, PLATE_T = 39.2, 1.5     # PHOTO: half width; aluminium sheet under the dragon sticker
-PLATE_CORNER = 7.0                # PHOTO: cut corners at the top
-LIP_Z = 0.4
+PLATE_CORNER = (6.2, 9.0)         # PHOTO: cut corners at the top, across and down
 ARM_X = (23.5, 31.0)              # PHOTO: the two side arms
-ARM_H = 7.0
+ARM_UP = 2.5                      # PHOTO: the arms stand this much over the hinge at the rear
+KNEE_X = 16.0                     # PHOTO: the cross bar climbs to the arms from here
 BAR_X = (-1.5, 1.5)               # PHOTO: flat bar in the middle, bolted between two lugs
 LUG_T, LUG_GAP, LUG_UP, LUG_R = 5.0, 0.1, 9.0, 3.4     # PHOTO: lugs, their gap to the bar, bolt over the hinge, their radius
 SKIRT_X = 40.3                    # PHOTO: inside of the side skirts that flank the plate
 SKIRT = ((30.2, 25.0), (31.8, 25.0), (37.0, 29.5), (39.5, 29.5), (64.0, 12.5))      # PHOTO: their top edge (y, z)
+REAR_NOTCH = (5.4, 22.7)          # PHOTO: round notch in the rear wall between the lids: radius, height of its middle
 SKIN_T = 0.8                      # green second colour of the side walls
 NOSE_Y = 74.0
 TOE_L = 4.0                       # solid front end of the tub
@@ -29,22 +31,29 @@ NOSE_RIB = (23.0, 62.0)           # rib behind the plate: x, rear end
 LANE_WALL = (5.0, 3.4, 43.6)      # wall ahead of the bar's end, left, right, rear face: covers the servo's lead
 SKIRT_NOSE = 5.0                  # solid front end of a skirt
 SKIRT_OPEN = 11.0                 # the skirts are open to the bay below this height
-SWITCH = (13.5, 13.5)
+LINK_Y, LINK_X0 = 7.0, 3.5         # PHOTO: red plug pair in the gap between the lids: middle, inner side
+LINK = (23.3, 4.0, 6.6)           # CAT jst_rcy_pair: length, thickness, depth
+LEAD_BATTERY = [[25.5, 20.0, 10.5], [12.0, 17.5, 11.5], [6.5, 16.8, 12.5], [5.5, 16.4, 15.5]]      # turns back under the plug pair and leaves under the right lid's shelf
+LEAD_ESC = [[8.5, -7.0, 23.2], [11.6, -5.4, 22.8], [14.0, 0.0, 22.0], [16.0, 7.5, 21.0], [25.0, 13.0, 20.0], [32.0, 19.0, 10.0]]
+LEAD_MOTOR_L = [[27.0, 58.0, 6.0], [0.0, 55.0, 6.0], [-28.5, 47.0, 6.0], [-29.0, 12.0, 19.0], [-13.0, 7.5, 20.0]]
+LEAD_MOTOR_R = [[28.0, 17.0, 6.0], [17.0, 9.0, 6.0], [11.5, 8.0, 9.0]]
 
 # ------------------------------------------------------------------------------------------------ works
 HORN_X1 = BAR_X[0] - 0.5
-CORE = Core(half_w=HALF_W, rear_y=REAR_Y, lid_z=LID_Z, servo=(HORN_X1 - 1.75 - 22.7 / 2, 20.0, 13.0), battery=(13.7, 32.5), esc=(34.1, 40.4),
+CORE = Core(half_w=HALF_W, rear_y=REAR_Y, lid_z=LID_Z, servo=(HORN_X1 - 1.75 - 22.7 / 2, 20.0, 13.0), battery=(13.7, 38.0), esc=(34.1, 40.4),
             hinge=HINGE, horn_r=17.0, horn_rest=-25.0, lift=22.0, wheel_d=26.0,
-            screws=((42.0, 18.7), (-42.0, 18.7), (17.0, -14.8), (-17.0, -14.8)))
+            screws=((42.0, 18.7), (-42.0, 18.7), (15.5, -15.0), (-15.5, -15.0)))
 LID_TOP = LID_Z + CORE.lid_t
 FIT, RUN, WALL, BLEND = CORE.fit, CORE.run, CORE.wall, CORE.blend
 
 # ------------------------------------------------------------------------------------------------ plate
-A = math.radians(PLATE_DEG)
+_lip = math.radians(LIP_DEG)
+BEND = (LIP[0] - LIP_L * math.cos(_lip), LIP[1] + LIP_L * math.sin(_lip))      # underside of the bend (y, z)
+A = math.atan2(PLATE_TOP[1] - BEND[1], BEND[0] - PLATE_TOP[0])
 TAN, SIN, COS = math.tan(A), math.sin(A), math.cos(A)
-LIP_Y = PLATE_TOP[0] + (PLATE_TOP[1] - LIP_Z) / TAN
+PLATE_L = math.dist(PLATE_TOP, BEND)
 PLATE_GAP = 0.5                   # to the ribs of the nose
-PLATE_SCREW = (32.0, 6.0)         # x; from the top edge down the slope
+PLATE_SCREW = (29.8, 4.0)         # x; from the top edge down the slope
 BLOCK_T, BLOCK_L = 6.0, 13.0      # arm end under the plate: thickness, length down the slope
 BLOCK_X = 36.5                    # outer side of the arm's end
 BLOCK_ROOT = 2.0                  # where its underside starts, down the slope
@@ -80,24 +89,35 @@ BAR_ROOT = 3.4
 # ------------------------------------------------------------------------------------------------ lid
 LID_FRONT, TONGUE = 29.0, (23.0, 39.0)      # front edge; tongue under the plate: half width, front edge
 TAB = (37.2, 40.1, 36.0)          # small tongues under the plate's cut corners: from, to, front edge
-SHIELD = (14.0, 16.0)             # wall beside the slot that covers pack and leads: rear end, lower edge
+SHIELD = (19.8, 16.0)             # wall beside the slot that covers pack and leads: rear end, lower edge
 EAR_ROOT = 1.6                    # the lid clears the rounded root of an ear
 EAR_GAP = 0.3                     # beside the rounded root of an ear
 LUG_ROOT = 1.2                    # the bar clears the rounded roots of the lugs
 ARM_LIFT = 0.6                    # arms over the lid
 ARM_BEND = 4.0                    # they bend down this far behind the lid's edge
 ARM_R = 3.2
-REAR_STRIP = 2.0                  # the lid is whole over the rear wall
-POD_REAR = -13.4                  # the lid covers the wheel pods behind this
-SLOT = (4.5, 2.6, HINGE[0] + 1.0, 21.0)     # opening round bar and horn: left, right, rear end, start of the wider part for the horn
+LID_REAR = ((18.6, -18.5), (27.0, -7.0))      # PHOTO: the lids' cut rear corners, from and to
+GAP = {1: ((7.7, 6.4), (14.0, 14.5), 28.5), -1: ((6.2, 6.4), (11.5, 13.6), 28.0)}        # PHOTO: open gap between the right and left lid: half width and where it widens; wide from; closed ahead of
+SCREEN_T = 1.2                    # walls under the lids' edges along the gap: they cover servo, motors and pack from the side
+SCREEN_Z = (CORE.servo_top + FIT, CORE.deck + CORE.pad + CORE.battery_size[2] + FIT)      # their lower edges, flush with the lids' ribs: left over the servo, right over the pack
+SCREEN_REAR = 1.5                 # the left one starts ahead of the motor's stop
+SLOT = (4.5, 2.6)                 # ahead of the gap the lids leave this much for horn and bar: left, right
+SHELF = {1: (LINK_X0 + LINK[1] + 0.7, 14.5, 20.0), -1: (SLOT[0], 9.3, 17.5)}      # shelves at the screens' feet: right over the battery lead, left over the servo's rear: x from, y from, to
+SCREEN_FRONT = (GAP[-1][2], CORE.battery[1] + CORE.rib / 2)          # and they end here: left, right
 NOTCH = 6.6                       # the lid's notch round an ear ends this far ahead of the hinge
-SW_WINDOW, SW_POST, SW_HOLE, TAP_R = (11.3, 6.5), 2.3, 7.5, 0.8      # window; post round a screw; screws; their thread hole
-SW_POST_L = LID_TOP - SHIELD[1]
+CLIP_X = (LINK_X0 - 1.0, LINK_X0 + LINK[1] + 1.2)               # walls that grip the plug pair
+CLIP_Y = ((3.2, 6.2), (11.0, 14.0))
+BAFFLE = ((CLIP_X[1], 14.5, 11.0, 12.2), (-14.5, -4.2, 7.65, 9.15))      # low walls in the gap that cover the right motor's leads and the servo's rear end: x from, to, y from, to
+LINK_Z = LID_Z - 0.7                # top of the plug pair, under the lids' top face
+CLIP_GRIP, CLIP_PRESS = 4.6, 0.05   # height of the grip; its walls stand this much too close on each side
 BOSS_WEB = 2.5                    # half thickness of the webs that tie the screw bosses to the walls
 
 # ------------------------------------------------------------------------------------------------ dragon sticker: eye in the plate's face (x, distance from the top edge)
-EYE = ((36.0, 12.0), (30.5, 10.5), (30.0, 21.0), (25.5, 22.5), (21.5, 19.5), (19.5, 26.0), (29.0, 27.5), (35.0, 23.5))      # PHOTO
+EYE = ((31.0, 10.5), (27.6, 11.9), (29.0, 18.8), (28.6, 24.3), (26.2, 26.4), (22.0, 25.9), (20.4, 23.0), (20.0, 18.3), (17.4, 23.7), (17.0, 28.6), (24.6, 29.9), (31.4, 28.5),
+       (35.3, 22.5), (35.6, 17.5), (33.9, 13.0))                      # PHOTO: open ring round the dark pupil
+GLINT = (26.7, 16.4, 1.7)                                             # PHOTO: middle and side of the white spot in the pupil
+NOSTRIL = (11.5, 36.8), (7.3, 39.5), (4.6, 42.0), 1.0                 # PHOTO: blue stroke, its width
 STICKER_T = 0.1
 
-EYE_GREEN = "#b9d36a"
+EYE_GREEN, WHITE, BLUE, RED = "#b9d36a", "#f2f2f2", "#4f78c8", "#d8322f"
 GREEN, BLACK, DARK, PLATE = "#17a35c", "#1b1c1f", "#26292d", "#3b3440"
