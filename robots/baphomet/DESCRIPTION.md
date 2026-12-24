@@ -12,7 +12,7 @@ Frame: +x robot right (weapon motor side), +y forward (drum), +z up, floor at z 
 - **Arms.** Two separate black horn-shaped side plates carry the drum high above the floor. The right one shows the four silver screws of the
   weapon motor's base, the left one a small flanged bearing.
 - **Drum.** On the robot's right a bare BE1806 motor bell, then a silver ring, a black drum body, a second silver ring and a short black end cup. Each
-  ring has one hooked tooth and a hump on the other side that balances it.
+  ring has one short hooked tooth with a steep front, a waist level with the drum, and a lower lobe on the other side that balances it.
 - **Spikes.** A thin needle spike on the inside of each arm, down to the floor.
 
 ## Guesses (not visible in any photo)
