@@ -1,0 +1,87 @@
+"""The outline of a tub seen from above: a polygon with a radius at every corner, the same left and right."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from itertools import groupby
+
+import build123d as bd
+
+SAME = 1e-6
+NEAR = 1e-3             # mm, finds a corner again after an earlier fillet
+MIN_R = 0.6             # mm, a corner that was round stays round when the outline is inset
+
+
+def _cross(a, b):
+    return a[0] * b[1] - a[1] * b[0]
+
+
+def _shifted(p, q, d):
+    """Line p -> q moved `d` to its left, as (point, direction)."""
+    dx, dy = q[0] - p[0], q[1] - p[1]
+    n = (dx * dx + dy * dy) ** 0.5
+    return (p[0] - dy / n * d, p[1] + dx / n * d), (dx / n, dy / n)
+
+
+def _meet(one, two):
+    (p, u), (q, v) = one, two
+    k = _cross(u, v)
+    if abs(k) < SAME:                                     # one straight run: no corner here
+        return q
+    t = _cross((q[0] - p[0], q[1] - p[1]), v) / k
+    return p[0] + t * u[0], p[1] + t * u[1]
+
+
+@dataclass(frozen=True)
+class Plan:
+    """`half`: the corners (x, y, radius) of the right half from the rear to the front; the left half is its mirror image."""
+
+    half: tuple
+
+    @classmethod
+    def rect(cls, half_width, y0, y1, r=0.0) -> Plan:
+        return cls(((half_width, y0, r), (half_width, y1, r)))
+
+    @classmethod
+    def tee(cls, rear, front, y0, step, y1, rear_r, front_r, blend) -> Plan:
+        """Two bays of different width that meet at y = `step`; `rear` and `front` are half widths, `blend` rounds the notch."""
+        wide_r, notch = (rear_r, "front") if rear > front else (front_r, "rear")
+        step_rear, step_front = (wide_r, blend) if notch == "front" else (blend, wide_r)
+        return cls(((rear, y0, rear_r), (rear, step, step_rear), (front, step, step_front), (front, y1, front_r)))
+
+    def corners(self, inset=0.0) -> list[tuple]:
+        """All corners (x, y, radius), counter-clockwise, of the outline moved in by `inset`."""
+        ring = [*self.half, *((-x, y, r) for x, y, r in reversed(self.half))]
+        n, out = len(ring), []
+        for i, (x, y, r) in enumerate(ring):
+            before, here, after = ring[i - 1][:2], (x, y), ring[(i + 1) % n][:2]
+            a, b = _shifted(before, here, inset), _shifted(here, after, inset)
+            convex = _cross(a[1], b[1]) > 0
+            out.append((*_meet(a, b), max(r - inset, MIN_R) if r and convex else r))
+        return out
+
+    def sketch(self, inset=0.0):
+        corners = self.corners(inset)
+        s = bd.Sketch() + bd.make_face(bd.Polyline(*(c[:2] for c in corners), close=True))
+        for r, group in groupby(sorted((c for c in corners if c[2]), key=lambda c: c[2]), key=lambda c: c[2]):
+            spots = [bd.Vector(x, y) for x, y, _ in group]
+            s = bd.fillet([v for v in s.vertices() if any((bd.Vector(v) - p).length < NEAR for p in spots)], r)
+        return s
+
+    def reach(self, x, y, axis, sign) -> float:
+        """Distance from (x, y) to the outline, going along X (0) or Y (1) in the direction of `sign`."""
+        ring, here = [c[:2] for c in self.corners()], (x, y)
+        hits = []
+        for p, q in zip(ring, ring[1:] + ring[:1]):
+            lo, hi = sorted((p[1 - axis], q[1 - axis]))
+            if lo <= here[1 - axis] <= hi and hi > lo:
+                t = (here[1 - axis] - p[1 - axis]) / (q[1 - axis] - p[1 - axis])
+                d = sign * (p[axis] + t * (q[axis] - p[axis]) - here[axis])
+                hits += [d] if d >= -SAME else []
+        if not hits:
+            raise ValueError(f"({x:g}, {y:g}) is outside the plan")
+        return min(hits)
+
+    def half_width(self, y) -> float:
+        return self.reach(0.0, y, 0, 1)
+

@@ -1,0 +1,174 @@
+"""What stands on a tub's floor or hangs from its lid to hold the bought parts. Each fitting is a few numbers round a part's box."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from robot.cad.bay import Box3
+from robot.shapes import box, rod_x
+
+from .bought import Gearmotor
+from .shell import OPEN, Lid
+
+FAR = 200.0             # mm, past any part
+ROOT = 0.2              # mm a fitting is sunk into the floor, so that it is one print with it
+
+
+def swept_up(body: Box3, top: float, gap=0.0, under=0.0):
+    """The way out: the part's box with its clearance, open to `top`."""
+    (x0, y0, z0), (x1, y1, _) = body.lo, body.hi
+    return box(x0 - gap, x1 + gap, y0 - gap, y1 + gap, z0 - under, top)
+
+
+@dataclass(frozen=True)
+class Stop:
+    """Post against one end (+1 or -1 along X) of a part, `half` wide each way, `up` high above the part's underside."""
+
+    end: int
+    half: float
+    t: float
+    up: float
+    play: float = 0.0
+
+    def solid(self, body: Box3, floor: float):
+        face = (body.hi if self.end > 0 else body.lo)[0] + self.end * self.play
+        y = body.center[1]
+        return box(face, face + self.end * self.t, y - self.half, y + self.half, floor - ROOT, body.lo[2] + self.up)
+
+
+@dataclass(frozen=True)
+class Cradle:
+    """Ribs across a part: they carry it off the floor and their cheeks grip its long sides.
+
+    `ribs` are (x0, x1) in the robot's frame. `cheek` 0 leaves plain pads. `grip` is the cheeks' height above the underside."""
+
+    name: str
+    body: Box3
+    ribs: tuple
+    cheek: float = 0.0
+    grip: float = 0.0
+    gap: float = 0.0
+    under: float = 0.0
+    stops: tuple = ()
+
+    def solids(self, floor: float) -> list:
+        (_, y0, z0), (_, y1, _) = self.body.lo, self.body.hi
+        side = self.gap + self.cheek if self.cheek else 0.0
+        top = z0 + self.grip if self.cheek else z0 - self.under
+        out = [box(a, b, y0 - side, y1 + side, floor - ROOT, top) for a, b in self.ribs]
+        if self.cheek:
+            way_out = box(-FAR, FAR, y0 - self.gap, y1 + self.gap, z0 - self.under, top + OPEN)
+            out = [rib - way_out for rib in out]
+        return out + [s.solid(self.body, floor) for s in self.stops]
+
+
+@dataclass(frozen=True)
+class Rails:
+    """Four low walls round a part that lies on the floor, open at the corners for its leads.
+    `share`: how much of each side has a wall."""
+
+    name: str
+    body: Box3
+    t: float
+    up: float
+    gap: float = 0.0
+    share: float = 0.5
+
+    def solids(self, floor: float) -> list:
+        (x, y, _), (sx, sy, _) = self.body.center, self.body.size
+        hx, hy = sx / 2 + self.gap, sy / 2 + self.gap
+        z, lx, ly = (floor - ROOT, floor + self.up), hx * self.share, hy * self.share
+        out = [box(x + s * hx, x + s * (hx + self.t), y - ly, y + ly, *z) for s in (-1, 1)]
+        return out + [box(x - lx, x + lx, y + s * hy, y + s * (hy + self.t), *z) for s in (-1, 1)]
+
+
+@dataclass(frozen=True)
+class MotorSeat:
+    """Right-hand gearmotor across the robot: saddles up to its axis, and a slot in the side wall, so motor and shaft drop in."""
+
+    name: str
+    motor: Gearmotor
+    x: float                # the motor's own origin
+    y: float
+    z: float                # shaft axis
+    ribs: tuple             # (x0, x1) of each saddle
+    cheek: float
+    gap: float              # printed pocket clearance, sideways
+    slip: float = 0.0       # and underneath and at the ends
+    stop: Stop | None = None
+
+    @staticmethod
+    def x_at_wall(motor: Gearmotor, outside: float, skin: float, slip: float) -> float:
+        """Motor origin that leaves `skin` of wall and `slip` of play in front of the gearbox."""
+        return outside - skin - slip - motor.face
+
+    def _box(self, x0, x1) -> Box3:
+        m = self.motor
+        return Box3((self.x + x0, self.y - m.width / 2, self.z - m.height / 2), (self.x + x1, self.y + m.width / 2, self.z + m.height / 2))
+
+    @property
+    def body(self) -> Box3:
+        """Gearbox and can."""
+        return self._box(self.motor.tail, self.motor.face)
+
+    @property
+    def room(self) -> Box3:
+        """Body and solder tabs."""
+        return self._box(self.motor.back, self.motor.face)
+
+    @property
+    def slot_half(self) -> float:
+        return self.motor.collar_r + self.gap
+
+    def solids(self, floor: float) -> list:
+        saddle = Cradle(self.name, self.body, self.ribs, self.cheek, self.motor.height / 2, self.gap, self.slip,
+                        (self.stop,) if self.stop else ())
+        return saddle.solids(floor)
+
+    def cuts(self, outside: float, top: float) -> list:
+        """The way out for the motor and, through the wall, for its shaft."""
+        (x0, y0, z0), (x1, y1, _) = self.room.lo, self.room.hi
+        inner, outer, h = x1 - self.slip, outside + OPEN, self.slot_half
+        pocket = box(x0, x1 + self.slip, y0 - self.gap, y1 + self.gap, z0 - self.slip, top)
+        return [pocket, rod_x(h, inner, outer, self.y, self.z), box(inner, outer, self.y - h, self.y + h, self.z, top)]
+
+
+@dataclass(frozen=True)
+class Clamp:
+    """What the lid adds over a motor: a rib on its back if there is room, a finger behind the can between the solder tabs,
+    and a tab that closes the shaft slot."""
+
+    t: float                # finger
+    half: float             # half width of finger and rib
+    reach: float = 0.0      # how far below the shaft axis the finger goes, as a share of the motor's height
+    min_rib: float = 0.5    # mm: with less room than this over the motor, the lid itself holds it
+
+    def solids(self, seat: MotorSeat, lid: Lid, outside: float) -> list:
+        m, body, slip = seat.motor, seat.body, max(seat.slip, ROOT / 2)
+        half = min(self.half, m.tab_gap / 2 - seat.gap)
+        y0, y1, back = seat.y - half, seat.y + half, body.lo[0] - slip
+        out = [box(back - self.t, back, y0, y1, seat.z - self.reach * m.height, lid.root)]
+        if lid.bottom - body.hi[2] >= self.min_rib:
+            out.append(box(back - self.t, max(b for _, b in seat.ribs), y0, y1, body.hi[2] + slip, lid.root))
+        w = seat.slot_half - slip
+        tab = box(body.hi[0] + 2 * slip, outside - slip, seat.y - w, seat.y + w, seat.z + m.collar_r + seat.gap, lid.root)
+        return [*out, tab]
+
+
+@dataclass(frozen=True)
+class Press:
+    """Two lid ribs that hold a part down: `t` thick, `length` long, `spread` (share of its width) from its middle."""
+
+    name: str
+    body: Box3
+    t: float
+    length: float
+    slip: float
+    spread: float = 0.25
+
+    def solids(self, lid: Lid) -> list:
+        x, y, _ = self.body.center
+        z, off = self.body.hi[2] + self.slip, self.spread * self.body.size[0]
+        if z >= lid.bottom:
+            return []
+        return [box(x + s * off - self.t / 2, x + s * off + self.t / 2, y - self.length / 2, y + self.length / 2, z, lid.root) for s in (-1, 1)]

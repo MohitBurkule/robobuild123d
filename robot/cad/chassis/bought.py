@@ -1,0 +1,119 @@
+"""What a tub needs to know of a bought part, measured once from its catalogue solid, so a swap is a new catalogue id."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from functools import lru_cache
+
+import build123d as bd
+
+from robot import shapes
+from robot.cad.bay import Box3, part_envelope
+
+FAR = 100.0             # mm, past any part
+DIGITS = 4              # a kernel measures 9.999999 for 10
+SKIM = 0.1              # mm, how far from a face a section is taken
+QUARTER_TURN = 90
+TAB_ZONE = 0.25         # share of the height, either side of the middle, where solder tabs leave the can
+
+
+def _box(solid) -> Box3:
+    b = solid.bounding_box()
+    return Box3(tuple(b.min), tuple(b.max))
+
+
+def _between(solid, axis, lo, hi) -> Box3 | None:
+    """Bounding box of the part of `solid` that lies between two limits on one axis (0..2); None if nothing does."""
+    a, b = [-FAR] * 3, [FAR] * 3
+    a[axis], b[axis] = lo, hi
+    cut = solid & Box3(tuple(a), tuple(b)).solid()
+    return _box(cut) if cut is not None and cut.solids() else None
+
+
+@dataclass(frozen=True)
+class Gearmotor:
+    """A gearmotor in its own frame: shaft along +X on the axis y = z = 0. `roll` turns it about its shaft."""
+
+    id: str
+    face: float         # x of the gearbox face
+    tail: float         # x of the can's back, without its solder tabs
+    back: float         # x of the end of the tabs
+    tip: float          # x of the shaft end
+    width: float        # across, in Y once rolled
+    height: float       # in Z once rolled
+    collar_r: float     # bushing round the shaft, the shaft's own radius if there is none
+    shaft_r: float
+    flat: float         # shaft axis to its D flat
+    tab_gap: float      # free width between the solder tabs
+    roll: int = 0
+
+    @classmethod
+    def of(cls, part_id: str, lying=True, roll=-QUARTER_TURN) -> Gearmotor:
+        """The catalogue motor; `lying` turns it, if need be by `roll`, until its broad side is down."""
+        m = _measured(part_id)
+        if lying and m.height > m.width:
+            return cls(**{**m.__dict__, "width": m.height, "height": m.width, "roll": roll})
+        return m
+
+    @property
+    def length(self) -> float:
+        return self.face - self.tail
+
+    def spec_rot(self, side: int) -> tuple:
+        """Its `rot` in the spec, for the motor on the right (1) or the left (-1)."""
+        return self.roll * side, 0, 0 if side > 0 else 2 * QUARTER_TURN
+
+    def d_bore(self, x0, x1, y, z, ease=0.0):
+        """Cutter for a hub on the shaft of the right motor: round, with its flat where the rolled shaft has it."""
+        r = self.shaft_r + ease
+        rod = shapes.rod_x(r, x0, x1)
+        rod = rod - shapes.box(x0, x1, -r, r, self.flat + ease, 2 * r)
+        return bd.Pos(0, y, z) * bd.Rot(self.roll, 0, 0) * rod
+
+
+@lru_cache(maxsize=None)
+def _measured(part_id: str) -> Gearmotor:
+    from robot.catalog import find
+
+    entry = find(part_id)
+    if not entry.shaft or tuple(entry.shaft["dir"]) != (1, 0, 0):
+        raise ValueError(f"`{part_id}` is no gearmotor with its shaft along +x")
+    solid = shapes.to_solid(entry.shape)
+    env = part_envelope(entry)
+    face, shaft_r = entry.shaft["at"][0], entry.shaft["dia"] / 2
+    width, height = env.body.size[1], env.body.size[2]
+    can = _between(solid, 2, height * TAB_ZONE, FAR)                       # above the tabs
+    collar = _between(solid, 0, face + SKIM, face + 2 * SKIM)
+    shaft = _between(solid, 0, env.full.hi[0] - 2 * SKIM, env.full.hi[0] - SKIM)
+    tail, back = can.lo[0], env.body.lo[0]
+    tab = solid & Box3((back, 0.0, -FAR), (tail - SKIM, FAR, FAR)).solid() if back < tail - 2 * SKIM else None
+    free = 2 * _box(tab).lo[1] if tab is not None and tab.solids() else width
+    collar_r = max(collar.hi[2], collar.hi[1], shaft_r)
+    return Gearmotor(part_id, *(round(v, DIGITS) for v in (face, tail, back, env.full.hi[0], width, height, collar_r, shaft_r, shaft.hi[2], free)))
+
+
+@dataclass(frozen=True)
+class Pack:
+    """A flat bought part (battery, board) lying on its broad side; `turned` puts its long side along Y."""
+
+    id: str
+    size: tuple
+    port: str           # its first lead, as named in the catalogue
+    turned: bool = False
+
+    @classmethod
+    def of(cls, part_id: str, turned=False) -> Pack:
+        from robot.catalog import find
+
+        entry = find(part_id)
+        x, y, z = (round(v, DIGITS) for v in part_envelope(entry).body.size)
+        return cls(part_id, (y, x, z) if turned else (x, y, z), next(iter(entry.ports), ""), turned)
+
+    @property
+    def spec_rot(self) -> tuple:
+        return 0, 0, QUARTER_TURN if self.turned else 0
+
+    def at(self, x, y, z0) -> Box3:
+        """Its box, standing on z0 with its middle at (x, y)."""
+        a, b, c = self.size
+        return Box3((x - a / 2, y - b / 2, z0), (x + a / 2, y + b / 2, z0 + c))
