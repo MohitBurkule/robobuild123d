@@ -13,8 +13,8 @@ from robot.cad.parts_lib import extrude_z, rect
 from robot.shapes import pair
 
 from .params import (HALF_W_TUB, HALF_L_TUB, CORNER_R, WELL_R, Z_BASE, Z_TOP, Z_TUB0, Z_TUB1, TUB_H, WALL, WALL_FDM_MIN, BOLT_SITES,
-                     COLUMN_R, TAP_D, TAP_OVERTURN, MOT, MOTOR_X, MOTOR_EASE, MOTOR_SLIP, MOTOR_STOP_T, MOTOR_PADS, SHAFT_GAP, TAB_HALF,
-                     RAIL_T, RAIL_UP, RAIL_IN, HALF_W_BAY, WELL,
+                     COLUMN_R, TAP_D, TAP_OVERTURN, MOT, MOTOR_X, MOTOR_EASE, MOTOR_SLIP, MOTOR_STOP_UP, MOTOR_PADS, SHAFT_GAP, WEB_T, LEAD_SLOT,
+                     RAIL_T, RAIL_UP, RAIL_IN, HALF_W_BAY, WELL, PACK_FIT, PACK_WALL_T, LEAD_ROOM, SIDE_RIB_X,
                      SKIRT_PAD_EMBED, SKIRT_PAD_T, SKIRT_PAD_W, SKIRT_PAD_Z0, SKIRT_PAD_Z1, SKIRT_PAD_Y, REAR_PAD_X,
                      CHEEK_T, CHEEK_HALF_X, CHEEK_REACH, PIN_Y, PIN_Z, PIN_CLEAR, EYE_R,
                      NUT_BOSS_R, NUT_BOSS_T, PIN_SCREW, X_MOTOR_BACK, Y_AXLE, Z_AXLE,
@@ -25,6 +25,8 @@ from .params import (HALF_W_TUB, HALF_L_TUB, CORNER_R, WELL_R, Z_BASE, Z_TOP, Z_
                      ESC_CAP_FIT, ESC_CAP_T, ESC_CAP_RISE, ESC_CAP_SINK)
 
 # ------------------------------------------------------------------------------------------------ the shared chassis
+CHEEK_MID = RAIL_IN + RAIL_T / 2
+PACK_WALL_SHARE = CHEEK_MID / (BATTERY_BOX.size[1] / 2 + PACK_FIT)
 PLATE_PLAN = Plan.rect(HALF_W_TUB, -HALF_L_TUB, HALF_L_TUB, CORNER_R)
 
 
@@ -34,13 +36,15 @@ def _well_plan():
     return Plan((*((x, -y, r) for x, y, r in half), *reversed(half)))
 
 
+WEB = (X_MOTOR_BACK - MOTOR_SLIP - WEB_T, X_MOTOR_BACK - MOTOR_SLIP)
+
+
 def _seat(name, sy):
-    """Motor between two long cheeks, a pad under its gearbox and a stop behind its can that runs on into the end wall."""
-    end = HALF_L_TUB - WALL + RAIL_T / 2                    # past the end wall's inner face
-    stop = Stop(-1, (end - RAIL_IN) / 2, MOTOR_STOP_T, RAIL_UP, MOTOR_SLIP, sy * ((end + RAIL_IN) / 2 - Y_AXLE))
+    """Motor between two long cheeks, a pad under its gearbox and a low stop behind its can that stands against the web."""
     tail = MOTOR_X + MOT.tail - MOTOR_SLIP
+    stop = Stop(-1, MOT.width / 2, tail - WEB[1], MOTOR_STOP_UP, MOTOR_SLIP)
     return MotorSeat(name, MOT, MOTOR_X, sy * Y_AXLE, Z_AXLE, (MOTOR_PADS,), RAIL_T, MOTOR_EASE, MOTOR_SLIP, stop, slot_gap=SHAFT_GAP,
-                     grip=RAIL_UP, walls=(tail - MOTOR_STOP_T, HALF_W_BAY - WALL / 2), tab_half=TAB_HALF)
+                     grip=RAIL_UP, walls=(WEB[0], HALF_W_BAY - WALL / 2))
 
 
 TUB_PLAN = _well_plan()
@@ -50,8 +54,10 @@ CHASSIS = Chassis(
     Lid(PLATE_PLAN, Z_TUB1, Z_TOP),
     motors=(_seat("front motor", 1), _seat("rear motor", -1)),
     # the motor's cheek and the stop close the switch pocket on the other two sides
-    bays=(Rails("switch", SWITCH_BOX, SW_POCKET_T, SW_POCKET_UP, SW_POCKET_FIT, SW_POCKET_SHARE, skip=("-x", "-y")),),
-    loose=(("battery", BATTERY_BOX), ("receiver", RX_BOX), ("esc", ESC_BOX)),
+    bays=(Rails("switch", SWITCH_BOX, SW_POCKET_T, SW_POCKET_UP, SW_POCKET_FIT, SW_POCKET_SHARE, skip=("-x", "-y")),
+          # the pack goes in from below; its walls end in the cheeks of the motors ahead of and behind it
+          Rails("battery", BATTERY_BOX, PACK_WALL_T, Z_TUB1 - Z_BASE, PACK_FIT, PACK_WALL_SHARE, skip=("+y", "-y"), lifts=False)),
+    loose=(("receiver", RX_BOX), ("esc", ESC_BOX)),
 )
 
 
@@ -59,6 +65,25 @@ CHASSIS = Chassis(
 def outline():
     """Plan outline of both plates, centred: a rounded rectangle over the wheel wells."""
     return PLATE_PLAN.sketch()
+
+
+def _webs():
+    """Behind each motor's solder tabs, with a window for its leads."""
+    end = HALF_L_TUB - WALL + RAIL_T / 2                    # past the end wall's inner face
+    y, z, w, h = Y_AXLE, Z_AXLE, LEAD_SLOT["w"] / 2, LEAD_SLOT["h"] / 2
+    web = extrude_z(rect(*WEB, CHEEK_MID, end), Z_TUB0, Z_TUB1) - extrude_z(rect(WEB[0] - WEB_T, WEB[1] + WEB_T, y - w, y + w), z - h, z + h)
+    return [half for w in (web, web.mirror(bd.Plane.XZ)) for half in pair(w)]
+
+
+def _side_rib():
+    """Wall right of the wires, from the rear motor's cheek to the front one's."""
+    return extrude_z(rect(SIDE_RIB_X, SIDE_RIB_X + PACK_WALL_T, -CHEEK_MID, CHEEK_MID), Z_TUB0, Z_TUB1)
+
+
+def _lead_window():
+    """Way in from below for the pack's lead, through the wall beside it."""
+    (half, up), x = LEAD_ROOM, BATTERY_BOX.hi[0]
+    return extrude_z(rect(x, x + PACK_FIT + 2 * PACK_WALL_T, -half, half), Z_BASE, BATTERY_BOX.center[2] + up)
 
 
 def _wall_ends():
@@ -166,4 +191,4 @@ def cheeks():
 
 def tub():
     # the shelf hangs over the receiver and the pack's lead, so it goes on after the ways out are cut
-    return CHASSIS.tub([*_wall_ends(), _pads(), cheeks()], [_column_taps(), _pad_taps()]) + _esc_shelf()
+    return CHASSIS.tub([*_wall_ends(), *_webs(), _side_rib(), _pads(), cheeks()], [_lead_window(), _column_taps(), _pad_taps()]) + _esc_shelf()

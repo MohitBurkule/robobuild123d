@@ -196,10 +196,17 @@ MOTOR_EASE = 0.1                   # cheek to can, each side: the least printed 
 RAIL_T = 1.0                       # cheek thickness
 RAIL_IN = Y_AXLE - MOT.width / 2 - MOTOR_EASE - RAIL_T          # inner face of the cheek nearest the middle
 RAIL_UP = MOT.height + MOTOR_FIT                                # cheeks and stop rise past the can
-MOTOR_STOP_T = 1.4                 # fits beside the solder tabs
+MOTOR_STOP_UP = 4.0                # low stop behind the can, under its solder tabs
 MOTOR_PADS = (X_GB_FACE - 5.0, X_GB_FACE - 3.0)                 # pad under the gearbox plates
 SHAFT_GAP = 0.5                    # shaft bushing to the slot in the well wall
-TAB_HALF = 5.0                     # lead slots through the stop end this far from the shaft axis
+WEB_T = 1.4                        # full-height web behind the tabs, from the inner cheek to the end wall: stiffens the frame front to rear
+LEAD_SLOT = dict(w=8.0, h=4.5)     # window in the web at the motor's terminals
+
+# full-height walls from the rear motors' cheeks to the front ones: they carry the top plate and stiffen the frame between the wheels
+PACK_FIT = 0.3                     # pack to the walls either side of it
+PACK_WALL_T = 1.0
+LEAD_ROOM = (4.6, 5.5)             # window for the pack's lead: half width, height over the lead
+SIDE_RIB_X = 30.6                  # inner face of the wall right of the wires
 
 # ------------------------------------------------------------------------------------------------------ fastening
 # Plate bolts: M2 csk screws from each plate into printed columns in the tub (nylon takes a thread-forming screw).
