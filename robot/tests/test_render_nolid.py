@@ -58,3 +58,40 @@ def test_section_z_keeps_below_height():
     v = render.with_section_z(render.named("top"), 17.0)
     n, h = v.section
     assert tuple(n) == (0.0, 0.0, 1.0) and h == 17.0 and v.name == "top_z17"
+
+
+def test_clear_ids_from_label_flag_and_reference():
+    raw = {"parts": [{"id": "lid", "label": "1 mm clear polycarbonate lid"}, {"id": "frame", "label": "frame under the clear lid"},
+                     {"id": "post", "label": "post with 2 mm clearance"}, {"id": "win", "clear": True},
+                     {"id": "tape", "label": "clear tape", "clear": False}]}
+    assert render.clear_ids(raw) == {"lid", "win"}
+    assert render.clear_ids(raw, {"clear": ["post"], "see_through": {"a.webp": ["frame"]}}) == {"lid", "win", "post", "frame"}
+
+
+def test_default_palette_is_the_real_colours_for_a_photo_copy():
+    assert render.default_palette({}, {}) == "material"
+    assert render.default_palette({}, {"photos": ["a.webp"]}) == "spec"
+
+
+def test_clear_part_shows_what_is_behind_it():
+    import trimesh
+
+    class B:
+        def __init__(self, id, z, color):
+            self.id, self.color, self.M = id, color, np.eye(4)
+            self.mesh = trimesh.creation.box((10, 10, 1), trimesh.transformations.translation_matrix((0, 0, z)))
+
+    class W:
+        bodies = [B("floor", 0, [200, 0, 0]), B("lid", 5, [240, 240, 240])]
+
+        def bounds(self):
+            return np.array([-5.0, -5, -1]), np.array([5.0, 5, 6])
+
+    view = render.named("top", 200)
+    solid = render.render_array(W(), view)
+    w = W()
+    w.clear = {"lid"}
+    seen = render.render_array(w, view)
+    mid = tuple(s // 2 for s in solid.shape[:2])
+    assert solid[mid][1] > 150  # the white lid hides the red floor
+    assert seen[mid][0] > seen[mid][1] + 30  # red shows through the clear lid
