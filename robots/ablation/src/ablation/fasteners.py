@@ -54,8 +54,9 @@ def _side_screws(side, s, n):
     y, z = P.FORK_SCREW
     (xo, xi), (to, ti), w = n.fork_x, n.fork_t, f"wedge_{side}"
     return out + [
-        Screw(f"s_fork_{side}o", "M2x12" if to > P.PLATE_FORK else "M2x10", (s * n.hw, y, z), (-s, 0, 0), (f"fork_{side}o",), w, grip=n.hw - xo + to / 2, clear=w),
-        Screw(f"s_fork_{side}i", "M2x10", (s * n.fork_seat, y, z), (s, 0, 0), (f"fork_{side}i",), w, grip=xi + ti / 2 - n.fork_seat,
+        Screw(f"s_fork_{side}o", f"M2x{P.FORK_SCREW_L:g}", (s * (n.hw - n.fork_sink), y, z), (-s, 0, 0), (f"fork_{side}o",), w,
+              grip=n.hw - n.fork_sink - xo + to / 2, clear=w, sunk=n.fork_sink),
+        Screw(f"s_fork_{side}i", f"M2x{P.FORK_SCREW_L:g}", (s * n.fork_seat, y, z), (s, 0, 0), (f"fork_{side}i",), w, grip=xi + ti / 2 - n.fork_seat,
               clear=w, sunk=n.fork_seat - n.cheek_x(z))]
 
 
@@ -66,7 +67,7 @@ def _arm_screws():
                  2 * P.BEAR_X1 - P.PIVOT_NUT_T, "through", reason="The pivot screw is the arm's axle")]
     out += [Screw(f"s_base{k}", "M2x4", (face, wy + u, wz + v), (-1, 0, 0), ("head_plate",), "wmotor", P.HEAD_T, "through")
             for k, (u, v) in enumerate(_ring(P.BASE_PCR, 4))]
-    out += [Screw(f"s_head{k}", "M2x8", (P.ARM_X0, *P.on_arm(d)), (1, 0, 0), ("arm", "head_plate"), f"nut_head{k}", face - P.ARM_X0, "through")
+    out += [Screw(f"s_head{k}", "M2x5", (face, *P.on_arm(d)), (-1, 0, 0), ("head_plate",), f"ins_head{k}", P.HEAD_T, "insert")
             for k, d in enumerate(P.TONGUE_SCREWS)]
     out += [Screw(f"s_cup{k}", "M2x3", (P.CUP_END - P.CUP_CAP, wy + u, wz + v), (1, 0, 0), ("cup",), "wmotor", P.CUP_CAP, "through",
                   extra={"grade": "12.9"}) for k, (u, v) in enumerate(_ring(P.CAP_PCR, 4))]
@@ -78,17 +79,19 @@ def table(n):
     return _lid_screws() + _side_screws("r", 1, n) + _side_screws("l", -1, n) + _arm_screws()
 
 
+def raised(y, z, deg):
+    """A point (y, z) of the lying arm after the arm has turned by `deg` about its pivot."""
+    c, k, dy, dz = cos(radians(deg)), sin(radians(deg)), y - P.ARM_Y, z - P.ARM_Z
+    return P.ARM_Y + dy * c - dz * k, P.ARM_Z + dy * k + dz * c
+
+
 def _posed(s, n):
-    """Screws on the swinging arm, moved to the joint angles of build `n` (the spec only moves parts)."""
-    if s.id.startswith(("s_disc", "s_cup")):
-        s = _turned(s, P.WPN, n.hook_pose)
-    return _turned(s, (0, P.ARM_Y, P.ARM_Z), n.arm_pose) if s.id.startswith(("s_disc", "s_cup", "s_base", "s_head")) else s
-
-
-def _turned(s, about, deg):
-    c, k = cos(radians(deg)), sin(radians(deg))
-    y, z = s.at[1] - about[1], s.at[2] - about[2]
-    return replace(s, at=(s.at[0], about[1] + y * c - z * k, about[2] + y * k + z * c))
+    """Screws on the swinging arm, moved to the start angle of build `n` (the spec only moves parts)."""
+    if not (n.arm_pose and s.id.startswith(("s_disc", "s_cup", "s_base", "s_head"))):
+        return s
+    c, k = cos(radians(n.arm_pose)), sin(radians(n.arm_pose))
+    x, y, z = s.axis
+    return replace(s, at=(s.at[0], *raised(*s.at[1:], n.arm_pose)), axis=(x, y * c - z * k, y * k + z * c))
 
 
 def _tapped(s):
@@ -106,7 +109,7 @@ def _insert_bore(s):
 def drill(part_id, solid, n):
     """Cut every hole of the table that passes through or threads into `part_id`."""
     rows = table(n)
-    hosted = [s.into for s in rows if s.thread == "insert"] if part_id == "tub" else ()
+    hosted = [s.into for s in rows if s.thread == "insert" and ("arm" if "head_plate" in s.through else "tub") == part_id]
     return fc.drill(solid, part_id, rows, hosted, passing=Screw.head_cutter, threaded=_tapped, hosting=_insert_bore)
 
 
