@@ -22,3 +22,6 @@ pack, a Malenki Nano, the switch under the right side, all screws except the bla
   2.2 mm: join the blocks or move them apart, and it works. A corner rounded on the cutting tool also works.
 - Knife edges: every sloped face that ends on a flat needs a square lip (`blunt`), 1.3 mm here.
 - Check that `git status` shows no `UU` files before `git add -A` in a merge; merge markers got committed once and were taken out again.
+- Front strength (check revision 58): the base's scoop bed bent at its front edge (92 MPa against 22). The bed now reaches 4 mm further under
+  the scoop and the scoop has a solid nose on it. The scoop and its pale band are two spec parts of one print, so the check sees each held by
+  the other; judged as one piece the scoop reads 6 MPa.
