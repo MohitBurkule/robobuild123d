@@ -396,7 +396,7 @@ def _mount_sharp_ok():
         foot = s * (MNT_IN + MNT_SLAB_T)                    # |X| of the slab's outer face, where the boss stands up
         r_mm = MNT_SLAB_T / 2
         why = f"matches original: {ref} measures r 0.0 here; the boss stands square on the 4 mm slab along this line, and an R1 fillet would stand 0.41 mm off it, past the 0.1 mm local tolerance"
-        out += [dict(part=part, near=[foot, TAB["y0"] - MNT_NOTCH_UP / 2, MNT_TOP_Z], r_mm=r_mm, reason=f"[boss foot behind the notch] {why}")]
+        out += [dict(part=part, near=[foot, TAB["y0"] - MNT_NOTCH_UP / 2, MNT_TOP_Z], r_mm=r_mm, reason=f"[boss foot behind the notch] {why}; the notch top's 45 deg rear edge it runs into is r 0.0 there too")]
         out += [dict(part=part, near=[foot, y, round(boss_line_z(y), 3)], r_mm=r_mm, reason=f"[boss foot over the {screw} screw] {why}") for (y, _), screw in ((SA, "axle standoff"), (SB, "nose standoff"))]
         out += [dict(part=part, near=[s * (MNT_IN + MNT_SLAB_T / 2), TAB["y0"], MNT_HEEL["z_lip"]], r_mm=r_mm,
                      reason=f"[heel lip under the tab] matches original: {ref} measures r 0.0 here; the lip is only {TAB['z0'] - MNT_HEEL['z_lip']:.2f} mm below the tab floor, so an R1 relief does not fit, and the lip bears flat on the tub"),

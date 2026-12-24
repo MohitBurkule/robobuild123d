@@ -7,7 +7,7 @@ import math
 from .params_drive import (FK_EYE_D, FK_PIN_D, FK_PIN_DIST, FK_PIN_ANG, FK_TIP, FK_RAIL, FK_FILLET, FK_T, FK_WEB, FK_KERF,
                            FK_BOT_ANG, FK_X0, FK_TILT)
 from .params_chassis import SB, SB_X, SB_X_STOCK
-from .common import _arc_face, _b, _solid
+from .common import _arc_face, _b, _meet, _solid
 
 
 def _tangent_top(t, r):
@@ -56,7 +56,14 @@ def fork_outline(window=True):
     e_up = (foot[0] - ut[0] * hu, foot[1] - ut[1] * hu)
     body = body - b.Circle(r_eye - FK_WEB) - b.Pos(*pin) * b.Circle(r_pin)
     if window:
-        win = _arc_face(v0, w0, ((0, 0), r_eye, deg(e_low) % 360, deg(e_up) % 360))
+        front = (v0, w0)
+        if w0[0] <= v0[0]:                                                # a small eye: the rails meet before the level run starts
+            v0 = _meet(n_low, FK_RAIL - r_eye, n_up, d_up)
+            front = (v0,)
+        elif e_low[0] - w0[0] < 2 * FK_FILLET:                            # a big eye: the ring leaves the lower rail no length to round, so the level run goes on to it
+            e_low = (-math.sqrt(r_eye ** 2 - w0[1] ** 2), w0[1])
+            front = (v0,)
+        win = _arc_face(*front, ((0, 0), r_eye, deg(e_low) % 360, deg(e_up) % 360))
         body -= win.fillet_2d(FK_FILLET, _corners(win, v0, e_low, e_up))   # Fillet1: r0.2 on the window's corners (w0 turns only FK_BOT_ANG: no corner to round)
     return body
 

@@ -227,6 +227,12 @@ def _face(poly, plane, arcs=False):
     return faces
 
 
+def _meet(n1, c1, n2, c2):
+    """Intersection of the lines n1.p = c1 and n2.p = c2."""
+    d = n1[0] * n2[1] - n1[1] * n2[0]
+    return ((c1 * n2[1] - c2 * n1[1]) / d, (n1[0] * c2 - n2[0] * c1) / d)
+
+
 def _arc_face(*run):
     """build123d face (sketch plane) of a closed outline given in order: points (u, v) and true arcs (centre, r, a0, a1 in deg). What does
     not already meet is joined by a straight line, so lines need no entry of their own and no arc is broken into facets."""
@@ -236,8 +242,11 @@ def _arc_face(*run):
     for e in run:
         if len(e) == 2:
             pieces.append((b.Vector(*e), b.Vector(*e), None))
+            continue
+        c, r, a0, a1 = e
+        if r * abs(math.radians(a1 - a0)) < ZERO_LEN:                        # an arc that closes to nothing (a swept master can do it) is its own point
+            pieces.append((on(c, r, a0), on(c, r, a0), None))
         else:
-            c, r, a0, a1 = e
             arc = b.Edge.make_three_point_arc(on(c, r, a0), on(c, r, (a0 + a1) / 2), on(c, r, a1))
             pieces.append((on(c, r, a0), on(c, r, a1), arc))
     edges = []

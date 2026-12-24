@@ -592,7 +592,7 @@
     19.5
    ],
    "r_mm": 2.0,
-   "reason": "[boss foot behind the notch] matches original: RV03_XALT__HD_Right_hand_weapon_mount_1.stl measures r 0.0 here; the boss stands square on the 4 mm slab along this line, and an R1 fillet would stand 0.41 mm off it, past the 0.1 mm local tolerance"
+   "reason": "[boss foot behind the notch] matches original: RV03_XALT__HD_Right_hand_weapon_mount_1.stl measures r 0.0 here; the boss stands square on the 4 mm slab along this line, and an R1 fillet would stand 0.41 mm off it, past the 0.1 mm local tolerance; the notch top's 45 deg rear edge it runs into is r 0.0 there too"
   },
   {
    "part": "mount_r",
@@ -642,7 +642,7 @@
     19.5
    ],
    "r_mm": 2.0,
-   "reason": "[boss foot behind the notch] matches original: RV02_XALT_HD_left_hand_weapon_mount_1.stl measures r 0.0 here; the boss stands square on the 4 mm slab along this line, and an R1 fillet would stand 0.41 mm off it, past the 0.1 mm local tolerance"
+   "reason": "[boss foot behind the notch] matches original: RV02_XALT_HD_left_hand_weapon_mount_1.stl measures r 0.0 here; the boss stands square on the 4 mm slab along this line, and an R1 fillet would stand 0.41 mm off it, past the 0.1 mm local tolerance; the notch top's 45 deg rear edge it runs into is r 0.0 there too"
   },
   {
    "part": "mount_l",

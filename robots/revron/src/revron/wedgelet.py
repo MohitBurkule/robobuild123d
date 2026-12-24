@@ -11,15 +11,9 @@ from .params import (GEO_EPS, FK_PIN_ANG, FK_PIN_DIST, FK_X, FLOOR_Z, LUG_SB_R, 
                      WG_SA_R, WG_SKIN_RUN, WG_SLIT_W, WG_SKIN_T, WG_SLAB, WG_TAB_LEAN_DEG, WG_TAB_LEAN_FOOT, WG_TAPER_DEG, WG_TOE_CHAMFER, WG_TOP_Z, WG_X0)
 from .params_chassis import SIZE_DW
 from .params import BELT_r, BELT_X, FH_LEN, FH_ORIGIN_X, O_RING
-from .common import _I, _S, _U, _arc_face, _b, _box, _cyl, _ext, _ext_yz, _mirror_x
+from .common import _I, _S, _U, _arc_face, _b, _box, _cyl, _ext, _ext_yz, _meet, _mirror_x
 
 _DOT = lambda a, c: a[0] * c[0] + a[1] * c[1]   # noqa: E731
-
-
-def _meet(n1, c1, n2, c2):
-    """Intersection of the lines n1.p = c1 and n2.p = c2."""
-    d = n1[0] * n2[1] - n1[1] * n2[0]
-    return ((c1 * n2[1] - c2 * n1[1]) / d, (n1[0] * c2 - n2[0] * c1) / d)
 
 
 @lru_cache(maxsize=None)
