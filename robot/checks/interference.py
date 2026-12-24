@@ -10,6 +10,8 @@ from scipy import ndimage
 from .. import catalog, geom, measure
 from .. import world as world_mod
 from ..finding import BLOCKER, WARNING, fail, note, ok
+from . import gears
+from .arm_sweep import SPIN_WEAPONS
 from .power import spin_axis  # one shared helper (also used by spinner)
 
 G = "interference"
@@ -28,6 +30,8 @@ def allowed_depth(r, a, b) -> float:
 
     pa, pb = part(a), part(b)
     if pa is not None and pb is not None:
+        if _own_bell(r, a, b) or _own_bell(r, b, a):
+            return INF  # an outrunner's bell round its own stator: the catalog models the 0.4 mm air gap (kin.* judge the pair)
         if pa.fused_with == pb.id or pb.fused_with == pa.id:
             return INF
         if pa.tyre_of == pb.id or pb.tyre_of == pa.id:
@@ -37,17 +41,26 @@ def allowed_depth(r, a, b) -> float:
                 allow = max(allow, 0.8)
             if x.weapon is not None and (x.weapon.motor == y.id or x.weapon.locking_bar == y.id):
                 allow = max(allow, 1.0e3)
-        # the fixed and rotating halves of one bought outrunner (catalog `rotor_part`) turn inside the motor's own gap
-        ca, cb = (r.parts[x.part_idx].cat if x.part_idx is not None and x.part_idx < len(r.parts) else None for x in (a, b))
-        for x, y in ((ca, cb), (cb, ca)):
-            if x is not None and y is not None and x.props.get("rotor_part") == y.id:
-                allow = max(allow, 1.0e3)
     for x, y in ((a, b), (b, a)):
         if x.fastener:
             f = next((f for f in r.spec.fasteners if f.id == x.id), None)
             if f is not None and f.threads_into == y.id:
-                return INF
+                return INF  # fastener_seat.pilot_open judges whether the pilot is there
     return allow
+
+
+def _own_bell(r, stator, bell) -> bool:
+    """`stator`'s catalog entry names `bell`'s catalog entry as its rotor half (gr1507 / gr1507_can, split outrunners):
+    the two are one COTS motor, and the bell turns round its stator by construction."""
+    rs = r.parts[stator.part_idx] if stator.part_idx is not None and stator.part_idx < len(r.parts) else None
+    rb = r.parts[bell.part_idx] if bell.part_idx is not None and bell.part_idx < len(r.parts) else None
+    if rs is None or rb is None or rs.cat is None or rb.cat is None:
+        return False
+    if not (rs.cat.props or {}).get("rotor_part") or rs.cat.props["rotor_part"] != rb.cat.id:
+        return False
+    # placed as one motor: same origin, same axis (local X); a bell placed off its stator is still judged
+    Ms, Mb = np.asarray(stator.M, float), np.asarray(bell.M, float)
+    return bool(np.linalg.norm(Ms[:3, 3] - Mb[:3, 3]) < 0.05 and abs(float(Ms[:3, 0] @ Mb[:3, 0])) > 0.9995)
 
 
 BLANKET_ALLOW_MM = 2.0  # an allow_overlap deeper than this is not a fit tolerance any more
@@ -348,6 +361,7 @@ def descendants(r, root):
 
 def joint_sweeps(ctx):
     r, w0 = ctx.r, ctx.world
+    mesh = gears.meshed(r.spec)  # turned together, at their ratio, by the gears group
     out, anyj = [], False
     for rp in r.parts:
         j = rp.part.joint
@@ -379,6 +393,8 @@ def joint_sweeps(ctx):
                     continue
                 for b in w.bodies:
                     if b.id in moved_all or not measure.aabb_overlap(a.aabb, b.aabb):
+                        continue
+                    if frozenset((a.id, b.id)) in mesh:
                         continue
                     allow = allowed_depth(r, a, b)
                     if math.isinf(allow):
@@ -461,11 +477,12 @@ def spin_sweeps(ctx):
     r, w = ctx.r, ctx.world
     out = []
     pad_close = max(int(math.ceil(r.profile.min_clearance_moving_mm / 0.5)), 1)
+    mesh = gears.meshed(r.spec)
     for i, b in enumerate(w.bodies):
         if b.part_idx is None:
             continue
         wd = r.parts[b.part_idx].part.weapon
-        if wd is None or wd.kind not in ("spinner", "drum", "disc", "bar"):
+        if wd is None or wd.kind not in SPIN_WEAPONS:
             continue
         sa = spin_axis(w, r, i)
         if sa is None:
@@ -505,6 +522,8 @@ def spin_sweeps(ctx):
             for m, rv in revs:
                 if m is not b and allowed_depth(r, m, o) > tol:
                     continue  # a declared running fit (shaft in its bearing, hub on the motor bell)
+                if frozenset((m.id, o.id)) in mesh:
+                    continue
                 if P is None:
                     occ, glo, h = geom.voxelize(o.mesh, 0.5, o.aabb[0], o.aabb[1])
                     idx = np.argwhere(occ)

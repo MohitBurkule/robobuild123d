@@ -4,9 +4,9 @@ faces when invertible), wires inside the chassis except declared external ports,
 from __future__ import annotations
 
 import numpy as np
-from scipy.spatial import Delaunay
+from scipy.spatial import ConvexHull, Delaunay, QhullError
 
-from .. import measure
+from .. import measure, meshq
 from ..finding import BLOCKER, WARNING, fail, note, ok
 
 G = "contain"
@@ -15,11 +15,15 @@ SHELL = {"structure", "armor", "armour", "plate", "wedge", "lid", "cover", "tub"
 DRIVEN = {"wheel", "tyre", "pulley", "weapon", "shaft"}
 TOL_MM = 0.5
 SWITCH_REACH_MM = 40.0
+MOTOR_KINDS = {"motor", "weapon_motor", "servo"}
 
 
 def _hull(bodies):
     V = np.vstack([b.mesh.vertices for b in bodies])
-    return Delaunay(V), V
+    try:
+        return Delaunay(V), V
+    except QhullError:   # many nearly flat points on a whole mesh: the corners of the hull enclose the same space
+        return Delaunay(V[ConvexHull(V, qhull_options="QJ").vertices], qhull_options="QJ"), V
 
 
 def _sample(b, n=600):
@@ -41,6 +45,28 @@ def _outside(hull, P, tol):
     return ~(inside | (hull.find_simplex(Q) >= 0))
 
 
+PROVEN_KEYS = ("proven_design", "reference_copy", "reference_cad", "reference_doc")
+
+
+def proven(spec) -> bool:
+    """A replica of a robot that already fights (its source declared): its as-built exposures are accepted as found."""
+    raw = getattr(spec, "raw", {}) or {}
+    return any(raw.get(k) for k in PROVEN_KEYS)
+
+
+def _exposed_ok(spec, p) -> bool:
+    """`exposed: true` is honoured for a motor only on a proven replica; a new design must armour its motors (user
+    2026-11-17: Disector, a real fighting robot, needs no added cover; a generated robot does)."""
+    if not p._extra.get("exposed"):
+        return False
+    return p.kind not in MOTOR_KINDS or proven(spec)
+
+
+def _exposed_severity(spec, p):
+    """A motor declared `exposed` without a proven original is a warning (armour it, or name the original); undeclared blocks."""
+    return WARNING if p._extra.get("exposed") else BLOCKER
+
+
 def run(ctx):
     r, w = ctx.r, ctx.world
     out = []
@@ -55,7 +81,7 @@ def run(ctx):
     bad = 0
     for b in w.bodies:
         p = r.spec.part(b.id) if b.part_idx is not None else None
-        if p is None or p.kind not in ELECTRONICS or p._extra.get("exposed"):
+        if p is None or p.kind not in ELECTRONICS or _exposed_ok(r.spec, p):
             continue
         P = _sample(b)
         o = _outside(hull, P, TOL_MM)
@@ -63,10 +89,11 @@ def run(ctx):
             o[o] = ~measure.inside_any(driven, P[o])  # a shaft inside its own wheel/hub/weapon is fine
         if o.any():
             bad += 1
-            out.append(fail("contain.electronics_exposed", G, BLOCKER, "Electronics outside the armour",
+            out.append(fail("contain.electronics_exposed", G, _exposed_severity(r.spec, p), "Electronics outside the armour",
                             f"`{p.id}` has {o.mean() * 100:.0f} % of its surface outside the chassis envelope; a hit lands on it directly.")
                        .on(p.id).here(P[o][0])
-                       .fix("Move it inside the chassis/armour, or declare `exposed: true` with a reason if it is a deliberately exposed drive/weapon part."))
+                       .fix("Move it inside the chassis/armour. `exposed: true` is accepted for a motor only on a replica of a robot that "
+                            "already fights (spec `proven_design: {robot, source}`); a new design must armour it."))
     if not bad:
         out.append(ok("contain.electronics", G, "Electronics are inside the armour", "Every battery, ESC, receiver and motor sits inside the chassis envelope."))
     # 2. wheels proud of the body
@@ -244,7 +271,7 @@ def _seen(shields, P, dirs):
             if not m.any():
                 continue
             j = idx[m]
-            esc[j[sb.mesh.ray.intersects_any(O[j], D[j])]] = False
+            esc[j[meshq.first_hit(sb.mesh, O[j], D[j])[1] >= 0]] = False
         any_out |= esc
         if esc.mean() > best[0]:
             best = (float(esc.mean()), d)
@@ -267,7 +294,7 @@ def line_of_sight(ctx):
     bad = 0
     for b in w.bodies:
         p = r.spec.part(b.id) if b.part_idx is not None else None
-        if p is None or p.kind not in SIGHT_KINDS or p._extra.get("exposed"):
+        if p is None or p.kind not in SIGHT_KINDS or _exposed_ok(r.spec, p):
             continue
         V = _sample(b, 200)
         c = b.mesh.centroid
@@ -275,7 +302,7 @@ def line_of_sight(ctx):
         frac, d, fd = _seen(shield_for({b.id}), P, dirs)
         if fd > SIGHT_FRAC:
             bad += 1
-            out.append(fail("contain.line_of_sight", G, BLOCKER, "Electronics visible through an opening",
+            out.append(fail("contain.line_of_sight", G, _exposed_severity(r.spec, p), "Electronics visible through an opening",
                             f"`{b.id}`: {fd * 100:.0f} % of its surface has a clear straight line out along "
                             f"({d[0]:+.1f}, {d[1]:+.1f}, {d[2]:+.1f}) ({frac * 100:.0f} % from some direction); nothing "
                             f"armours it there.").on(b.id).here(P[0])

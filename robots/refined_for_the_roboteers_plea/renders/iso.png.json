@@ -1,0 +1,146 @@
+{
+ "spec": "/home/user/robobuild123d/robots/refined_for_the_roboteers_plea/spec.json",
+ "rendered_at": 1798074259.2246287,
+ "bodies": [
+  "chassis",
+  "lid",
+  "plough",
+  "fork",
+  "arm",
+  "pinion",
+  "sleeve",
+  "saw",
+  "lock_pin",
+  "wheel_r",
+  "drive_r",
+  "wheel_l",
+  "drive_l",
+  "servo",
+  "battery",
+  "rx_esc",
+  "saw_esc",
+  "switch",
+  "saw_motor",
+  "ins_s1r",
+  "ins_s3r",
+  "ins_s2r",
+  "ins_s1l",
+  "ins_s3l",
+  "ins_s2l",
+  "axle_nut",
+  "bolt_s1r",
+  "bolt_s3r",
+  "bolt_s2r",
+  "bolt_s1l",
+  "bolt_s3l",
+  "bolt_s2l",
+  "axle",
+  "bolt_m0",
+  "bolt_m1",
+  "bolt_m2",
+  "bolt_m3",
+  "bolt_b0",
+  "bolt_b1",
+  "bolt_b2",
+  "bolt_b3",
+  "bolt_pinion"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    31.0,
+    -10.8,
+    -3.85
+   ],
+   "to": [
+    -4.0,
+    -45.3,
+    -4.9
+   ]
+  },
+  "w_sw_saw": {
+   "from": [
+    4.0,
+    -45.3,
+    -4.9
+   ],
+   "to": [
+    -31.0,
+    -23.5,
+    -5.35
+   ]
+  },
+  "w_saw": {
+   "from": [
+    -11.0,
+    -20.5,
+    -5.35
+   ],
+   "to": [
+    -4.999999999999999,
+    -1.3000000000000007,
+    90.7
+   ]
+  },
+  "w_sw_rx": {
+   "from": [
+    4.0,
+    -45.3,
+    -4.9
+   ],
+   "to": [
+    26.5,
+    -26.8,
+    2.95
+   ]
+  },
+  "w_dr": {
+   "from": [
+    14.5,
+    5.199999999999999,
+    2.95
+   ],
+   "to": [
+    13.05,
+    -33.6,
+    0.0
+   ]
+  },
+  "w_dl": {
+   "from": [
+    14.5,
+    -26.8,
+    2.95
+   ],
+   "to": [
+    -13.05,
+    -39.6,
+    0.0
+   ]
+  },
+  "w_servo": {
+   "from": [
+    26.5,
+    5.199999999999999,
+    2.95
+   ],
+   "to": [
+    -19.25,
+    -8.722999999999999,
+    -1.6
+   ]
+  },
+  "w_sig": {
+   "from": [
+    26.5,
+    5.199999999999999,
+    2.95
+   ],
+   "to": [
+    -31.0,
+    -17.5,
+    -5.35
+   ]
+  }
+ }
+}

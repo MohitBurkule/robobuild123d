@@ -10,7 +10,7 @@ from functools import reduce
 
 import numpy as np
 import trimesh
-from shapely.geometry import LineString, box
+from shapely.geometry import LineString, Polygon, box
 from shapely.geometry.polygon import orient
 from shapely.ops import polygonize, unary_union
 
@@ -114,7 +114,7 @@ def _host(ctx, bearing, origin, axis, t, od):
     ring = np.array([c + (od / 2 + 0.8) * (math.cos(k) * u + math.sin(k) * v) for k in np.linspace(0, 2 * math.pi, 16, endpoint=False)])
     best = None
     for b in ctx.world.bodies:
-        if b.fastener or b.kind not in ph.SUPPORT:
+        if b.fastener or b.kind not in ph.SUPPORT + ("caster",):  # a caster puck seats its own pivot bearing
             continue
         n = int(b.inside(ring).sum())
         if n and (best is None or n > best[0]):
@@ -130,7 +130,7 @@ def _section(mesh, z):
     polys = list(polygonize(unary_union(lines)))
     if not polys:
         return None
-    return reduce(lambda a, b: a.symmetric_difference(b), polys)
+    return reduce(lambda a, b: a.symmetric_difference(b), [Polygon(g.exterior) for g in polys])  # a hole stays a hole
 
 
 def _ring_moment(coords, vc):
@@ -217,6 +217,9 @@ def upright(ctx, host, c, axis, load, basis):
     return out
 
 
+THREAD_AT = 0.95  # of the major radius
+
+
 def bolt_pullout(ctx, F, basis):
     out = []
     w, spec = ctx.world, ctx.r.spec
@@ -251,7 +254,10 @@ def bolt_pullout(ctx, F, basis):
                 area, what, holder = math.pi * od * ln, f"insert `{tgt.id}` (Ø{od:.1f} x {ln:.1f} mm)", host
             else:
                 ts = np.arange(0.0, dl[1], 0.2)
-                eng = float(tgt.inside(at + np.outer(ts, ax)).sum()) * 0.2
+                # sampled just inside the thread's major radius: on the axis a modelled pilot hole is air
+                u = _perp(ax)
+                ring = [u, np.cross(ax, u), -u, -np.cross(ax, u)]
+                eng = float(np.mean([tgt.inside(at + np.outer(ts, ax) + THREAD_AT * dmaj / 2 * v) for v in ring])) * len(ts) * 0.2
                 area, what, holder = math.pi * dmaj * eng * THREAD_SHEAR_FACTOR, f"{eng:.1f} mm of thread in `{tgt.id}`", tgt
             mp = catalog.mech(ph.material_of(ctx, holder))
             if mp is None:

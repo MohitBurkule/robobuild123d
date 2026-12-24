@@ -57,7 +57,9 @@ REGISTRY = [
     _g("spinner", DESIGN, FULL, 19.8),
     _g("kinematics", DESIGN, FULL, 179.0),
     _g("tension", DESIGN, INNER, 0.0),
+    _g("gears", DESIGN, INNER, 0.0, note="gear.*: declared gear pairs turned together at their ratio (robot/checks/gears.py)"),
     _g("targets", DESIGN, INNER, 0.2, note="the spec's own declared target dimensions"),
+    _g("craft", DESIGN, INNER, 1.0, note="designer red flags: stray parts, bricks, box corners, tiny weapon, slabs"),
     _g("wobble", DESIGN, FULL, 45.0, note="MuJoCo weapon imbalance + mount flex + hit, real-mesh swept clearance"),
     _g("fight", DESIGN, INNER, 0.1, note="fight-sim readiness: spec `sim` block, weld break forces (robot/fight)"),
     _g("shape", DESIGN, INNER, 6.5),
@@ -69,7 +71,13 @@ REGISTRY = [
     _g("archetype", DESIGN, FULL, 14.9),
     _g("architecture", DESIGN, FULL, 100.0),
     _g("electrical", DESIGN, INNER, 1.1),
+    _g("combat", DESIGN, INNER, 2.6),
     _g("physics", DESIGN, INNER, 0.0, note="closed-form weapon/drive/power physics (robot/checks/physics), UNTESTED"),
+    _g("thermal", DESIGN, INNER, 0.0, note="thermal.*: pack sag / brownout at peak current (robot/checks/thermal)"),
+    _g("impact", DESIGN, INNER, 0.0, note="impact.*: gyro wheel-lift, hop, spin-out yaw from the weapon metrics"),
+    _g("rest", DESIGN, INNER, 0.0, note="rest.*: dead-pose weapon sweep vs the floor (robot/checks/rest)"),
+    _g("clearance", DESIGN, INNER, 0.0, note="clearance.*: ground clearance at rest with tyre squash and wedge deflection"),
+    _g("service", DESIGN, INNER, 0.0, note="service.*: straight-line extraction of battery / weapon / wheels between fights"),
     _g("assembly", DESIGN, FULL, 145.3, deep_only=True, proxy="assembly", note="greedy take-apart search"),
     _g("joints", DESIGN, FULL, 44.9),
     _g("material", DESIGN, FULL, 5.7),
@@ -81,6 +89,7 @@ REGISTRY = [
     _g("fit", DESIGN, INNER, 1.7),
     _g("contain", DESIGN, FULL, 23.7),
     _g("disasm", DESIGN, FULL, 11.2),
+    _g("coverage", DESIGN, FULL, 5.0),
     _g("bom", DESIGN, INNER, 0.9, note="lock part, O-ring stock, wire cut, switch; its reference.* findings are parity"),
     _g("support", DESIGN, FULL, 5.0),  # gravity in all 6 orientations (robot/checks/support.py)
     _g("threat", DESIGN, FULL, 311.1),  # combat failure modes CF-* (robot/checks/threat)
@@ -108,6 +117,13 @@ REGISTRY = [
     _g("dfm", DESIGN, INNER, note="dfm.*: per-process manufacturability not covered by printability / process"),
     _g("realworld", DESIGN, INNER, note="real-build/fight gaps: wire.outside, slip, gauge, strain relief, connector, screw lock, LiPo gaps, heat, RF, LED"),
     _g("harness", DESIGN, FULL, None, deep_only=True, note="robot/wiring: planned harness (opt-in: spec harness.enabled)"),
+    _g("requirements", DESIGN, INNER, 0.0, note="requirements.*: the spec's declared requirements vs measured metrics"),
+    _g("engagement", DESIGN, INNER, 0.0, note="engagement.*: screw length vs the clamped stack, engagement % of d (G3)"),
+    _g("tool_access", DESIGN, INNER, 0.0, note="tool_access.*: driver path for undeclared-tool screws, wrench clearance at nuts (G4)"),
+    _g("wire_care", DESIGN, INNER, 0.0, note="wire_care.*: wire chafe at hole edges, via bend radius, connector strain relief (G5)"),
+    _g("rf", DESIGN, INNER, 0.0, note="rf.*: receiver away from motor/ESC noise, antenna exit path (G6)"),
+    _g("traction", DESIGN, INNER, 0.0, note="traction.*: COM over the drive contact patch, push balance (G9)"),
+    _g("builder", DESIGN, INNER, 0.0, note="builder.*: design vs the builder's printer bed, shelf materials, tools, budget, skill (E3)"),
     _g("robust", DESIGN, NIGHTLY, 900.0, deep_only=True, note="one-at-a-time param / variant / COTS-swap sweep"),
 ]
 
@@ -138,7 +154,7 @@ class Selection:
     filtered: bool  # False: nothing was asked for, every group runs exactly as before
 
 
-def select(tier=None, parity="both", only=None, deep=True) -> Selection:
+def select(tier=None, parity="both", only=None, deep=True, skip_groups=None) -> Selection:
     """Which groups a run executes. `only` (explicit names) wins over `tier`; `parity` is "both" | "no" | "only"
     ("only" runs the parity groups whatever their tier)."""
     if parity not in ("both", "no", "only"):
@@ -151,7 +167,9 @@ def select(tier=None, parity="both", only=None, deep=True) -> Selection:
         not_run.append({"group": g.name, "kind": g.kind, "tier": g.tier, "reason": why})
 
     for g in REGISTRY:
-        if g.deep_only and not deep and not (tier == INNER and g.proxy and not only):
+        if skip_groups and g.name in skip_groups:
+            skip(g, "skipped by --skip")
+        elif g.deep_only and not deep and not (tier == INNER and g.proxy and not only):
             skip(g, "slow sweep skipped by --quick")
         elif only:
             (run.append(g.name) if g.name in only else skip(g, "not named by --only"))

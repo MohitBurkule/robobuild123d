@@ -129,3 +129,26 @@ def test_split_cover_panel_fails_unless_waived_or_single():
     one["parts"][1]["kind"] = "armor"
     assert run(one).get("connection.split_cover").passed
 
+
+
+def _decal(size=(20, 10, 0.1), kind="other", method="tape", extra=(), **p):
+    lid_on = {"a": "lid", "b": "chassis", "method": "interlock", "reason": REASON}
+    d = base(connections=[lid_on, {"a": "decal", "b": "lid", "method": method, "reason": REASON}, *extra])
+    d["parts"][1]["kind"] = "wedge"
+    lid = d["parts"][1]
+    at = [lid["at"][0], lid["at"][1], lid["at"][2] + lid["shape"]["size"][2] / 2 + size[2] / 2]
+    d["parts"].append({"id": "decal", "kind": kind, "material": "tape", "shape": {"type": "box", "size": list(size)}, "at": at, **p})
+    return run(d)
+
+
+def test_a_thin_sticker_on_a_wedge_is_a_warning():
+    for rep in (_decal(), _decal(method="glue"), _decal(retained="adhesive")):
+        assert rep.failed("connection.sticker") and rep.get("connection.sticker").severity == "warning"
+        assert not rep.failed("connection.glue_on_impact") and not rep.failed("connection.bond_no_face")
+        assert not any("`decal`" in f.message for f in rep.findings if f.id == "connection.floating" and not f.passed)
+
+
+def test_what_is_no_sticker_still_blocks():
+    hangs = {"a": "decal", "b": "chassis", "method": "tape", "reason": REASON}
+    for rep in (_decal(size=(20, 10, 0.5)), _decal(size=(110, 60, 0.1)), _decal(kind="armor"), _decal(extra=[hangs])):
+        assert rep.failed("connection.glue_on_impact")
