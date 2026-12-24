@@ -16,6 +16,7 @@ import build123d as bd
 
 from robot import catalog
 from robot.cad import bay as bay_lib
+from robot.cad.parts_lib import mirrored as mirror_x
 
 from .params import *  # noqa: F401,F403
 from .params import hw
@@ -42,11 +43,6 @@ def x_cyl(r, length):
 def catalog_solid(cid):
     """A catalogue part's own solid (cached conversion per id)."""
     return hw._solid(cid)
-
-
-def mirror_x(part):
-    """Right-hand (-X) mirror copy of a left-hand (+X) part across the YZ plane."""
-    return bd.mirror(part, bd.Plane.YZ)
 
 
 def _fillet_edges(part, r, cand):

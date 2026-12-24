@@ -18,7 +18,7 @@ pack, a Malenki Nano, the switch under the right side, all screws except the bla
 - The wheels sit inside the base, so they could not come off. The panel beside each wheel is now part of the shell print: lift the shell,
   pull the wheel, then undo the motor.
 - The shell only comes off with the arm swung upright and the blade out (`service_pose`).
-- `corners.py` rounds inside corners one connected group at a time. What made the kernel refuse was always two edges closer than about
+- `robot.cad.rounding.soften_strict` rounds inside corners one connected group at a time. What made the kernel refuse was always two edges closer than about
   2.2 mm: join the blocks or move them apart, and it works. A corner rounded on the cutting tool also works.
 - Knife edges: every sloped face that ends on a flat needs a square lip (`blunt`), 1.3 mm here.
 - Check that `git status` shows no `UU` files before `git add -A` in a merge; merge markers got committed once and were taken out again.

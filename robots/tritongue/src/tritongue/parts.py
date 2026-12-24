@@ -3,6 +3,8 @@ from math import atan2, cos, degrees, hypot, radians, sin
 
 import build123d as bd
 
+from robot.cad.parts_lib import mirrored as left, single as one, span as slab
+
 from . import params as P
 
 YZ = bd.Plane.YZ
@@ -12,10 +14,6 @@ YZ = bd.Plane.YZ
 def rod(r, x0, x1, at=(0.0, 0.0)):
     x0, x1 = sorted((x0, x1))
     return bd.Pos((x0 + x1) / 2, *at) * bd.Rot(0, 90, 0) * bd.Cylinder(r, x1 - x0)
-
-
-def slab(x0, x1, y0, y1, z0, z1):
-    return bd.Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * bd.Box(abs(x1 - x0), abs(y1 - y0), abs(z1 - z0))
 
 
 def along_x(sketch, x0, x1):
@@ -40,22 +38,12 @@ def near(sketch, at, tol=0.05):
     return [v for v in sketch.vertices() if abs(v.X - at[0]) < tol and abs(v.Y - at[1]) < tol]
 
 
-def one(shape):
-    s = shape.solids()
-    assert len(s) == 1, f"expected one solid, got {[round(v.volume, 2) for v in s]}"
-    return s[0]
-
-
 def sunk(size_r, head_r, face, side, at, depth):
     """Cutter for a countersunk screw entering at x = face and running to -side."""
     k = (head_r - size_r) / P.CSK
     s = side * P.EPS
     profile = [(face + s, 0), (face + s, head_r + P.EPS), (face - side * k, size_r), (face - side * depth, size_r), (face - side * depth, 0)]
     return bd.Pos(0, *at) * turned(*(profile if side < 0 else reversed(profile)))
-
-
-def left(part):
-    return bd.mirror(part, YZ)
 
 
 def turned(*profile):

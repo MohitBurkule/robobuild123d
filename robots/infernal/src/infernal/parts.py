@@ -1,10 +1,16 @@
 """Infernal manufactured parts, built in world coordinates at rest (floor Z = 0, lifter down)."""
 import math
+from functools import partial
 
 import build123d as bd
 
+from robot.cad.parts_lib import BlindBore, both, mirrored as flip, rod_along as rod, span as box, x_rod
+from robot.cad import rounding
+from robot.cad.rounding import somewhere
+
 from . import params as P
-from .soften import soften
+
+soften = partial(rounding.soften, refind=True)
 
 BIG = 300.0
 MIN = (bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)
@@ -12,10 +18,6 @@ DOWN, UP = (0, 0, -1), (0, 0, 1)
 
 
 # ------------------------------------------------------------------------------------------------------- helpers
-def box(x0, x1, y0, y1, z0, z1):
-    return bd.Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * bd.Box(abs(x1 - x0), abs(y1 - y0), abs(z1 - z0))
-
-
 def outline(points, radii=0.0):
     """Closed 2D polygon with rounded corners: one radius or one per point."""
     face = bd.make_face(bd.Polyline(*points, close=True))
@@ -31,29 +33,9 @@ def side_plate(face, x0, x1):
     return bd.extrude(bd.Plane(origin=(x0, 0, 0), x_dir=(0, 1, 0), z_dir=(1, 0, 0)) * face, amount=x1 - x0)
 
 
-def flip(part):
-    return bd.mirror(part, bd.Plane.YZ)
-
-
-def both(part):
-    return part + flip(part)
-
-
-def rod(at, direction, r, length, back=0.0):
-    """Cylinder starting `back` before `at` and running `length` along `direction`."""
-    d = bd.Vector(*direction)
-    return bd.Plane(origin=bd.Vector(*at) - d * back, z_dir=d) * bd.Cylinder(r, length + back, align=MIN)
-
-
-def x_rod(x0, x1, yz, r):
-    return rod((x0, *yz), (1, 0, 0), r, x1 - x0)
-
-
 def blind(at, direction, depth, d=P.BORE_D, fil=P.BORE_FIL):
     """Blind bore whose end is rounded so that it is no notch."""
-    bore = bd.Cylinder(d / 2, depth + 1, align=MIN)
-    bore = bd.fillet(bore.edges().sort_by(bd.Axis.Z)[-1], fil)
-    return bd.Plane(origin=at, z_dir=direction) * bd.Pos(0, 0, -1) * bore
+    return BlindBore(d / 2, depth, fil).at(at, direction)
 
 
 def insert_bore(at, direction):
@@ -183,7 +165,7 @@ def tub():
     t += rear_wall() + both(front_block() & hull()) + both(drive_bay()) + posts() + bulkhead()
     t += box(P.SW_X - P.SW_PAD, P.SW_X + P.SW_PAD, P.WELL_Y1 + P.WALL, P.TIP_Y + P.FUSE, P.BELLY_Z, P.SW_SEAT)     # switch seat, runs from block to boss
     t -= both(box(P.GEAR_WALL[1], P.SIDE_X, P.WELL_Y0, P.WELL_Y1, 0, P.TALL))
-    t = soften(t, P.FIL, loaded)
+    t = soften(t, P.FIL, somewhere(loaded))
     t += tray(P.BAT_X, P.BAT_Y, P.BAT_L, P.BAT_W, P.FENCE_BAT) + tray(P.ESC_X, P.ESC_Y, P.ESC_L, P.ESC_W, P.FENCE_ESC)
     # holes
     s = P.SHAFT_D / 2 + 0.85

@@ -1,10 +1,16 @@
 """Corsac manufactured parts, built in the body frame (deck level, see params) at rest."""
 import math
+from functools import partial
 
 import build123d as bd
 
+from robot.cad.parts_lib import BlindBore, both, Fence, mirrored as flip, OVERRUN, span as box, SwitchSeat
+from robot.cad import rounding
+from robot.cad.rounding import somewhere
+
 from . import params as P
-from .soften import soften
+
+soften = partial(rounding.soften, refind=True)
 
 BIG = P.BIG
 MIN = (bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)
@@ -31,19 +37,6 @@ def slab(xy, z0, z1):
     return bd.Pos(0, 0, z0) * bd.extrude(bd.make_face(bd.Polyline(*ccw(xy), close=True)), amount=z1 - z0)
 
 
-def box(x0, x1, y0, y1, z0, z1):
-    return bd.Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * bd.Box(abs(x1 - x0), abs(y1 - y0), abs(z1 - z0))
-
-
-def flip(part):
-    return bd.mirror(part, bd.Plane.YZ)
-
-
-def both(part):
-    """The part and its mirror image across the centre plane."""
-    return part + flip(part)
-
-
 def rod(at, direction, r, length, back=0.0):
     """Cylinder starting `back` before `at` and running `length` along `direction`."""
     d = bd.Vector(*direction).normalized()
@@ -67,9 +60,7 @@ def tile(at, w, h):
 
 def blind(at, direction, depth=P.INSERT_L + P.SCREW_ROOM):
     """Insert bore, its blind end rounded so that it is no notch."""
-    bore = bd.Cylinder(P.BORE_D / 2, depth + 1, align=MIN)
-    bore = bd.fillet(bore.edges().sort_by(bd.Axis.Z)[-1], P.BORE_FIL)
-    return bd.Plane(origin=at, z_dir=direction) * bd.Pos(0, 0, -1) * bore
+    return BlindBore(P.BORE_D / 2, depth, P.BORE_FIL).at(at, direction)
 
 
 # ------------------------------------------------------------------------------------------------------------ tub
@@ -198,21 +189,13 @@ def paws():
 
 def tray(x, y, sx, sy, h, z0):
     """Low rib frame on the floor round a flat component."""
-    inner = (sx + 2 * P.FENCE_GAP, sy + 2 * P.FENCE_GAP)
-    frame = bd.Rectangle(inner[0] + 2 * P.FENCE_T, inner[1] + 2 * P.FENCE_T) - bd.Rectangle(*inner)
-    return bd.extrude(bd.Pos(x, y, z0 - P.FUSE) * frame, amount=h + P.FUSE)
+    return Fence(P.FENCE_GAP, P.FENCE_T, P.FUSE).at(x, y, z0, sx, sy, h)
 
 
 def switch_seat():
     """Raised pad under the switch and the belly window that shows its slider."""
-    half, w, fl, m = P.SW_L / 2, P.SW_W / 2, P.FLOOR_FRONT_Z, P.SW_RELIEF[1]
-    top = fl + P.SW_LIFT
-    pad = box(-half - 1, half + 1, -w - 1, w + 1, fl - P.FUSE, top)
-    low = fl - P.FLOOR_T - 1
-    window = box(-P.SW_SLOT[0] / 2, P.SW_SLOT[0] / 2, -P.SW_SLOT[1] / 2, P.SW_SLOT[1] / 2, low, top + 1)
-    window += box(half + m - P.SW_RELIEF[0], half + m, -w - m, w + m, low, top + 1)
-    here = bd.Pos(P.SW_X, P.SW_Y, 0)
-    return here * pad, here * window
+    seat = SwitchSeat(P.SW_L, P.SW_W, P.SW_SLOT, P.SW_RELIEF, P.SW_LIFT, P.FUSE)
+    return seat.at(P.SW_X, P.SW_Y, P.FLOOR_FRONT_Z, P.FLOOR_FRONT_Z - P.FLOOR_T - OVERRUN)
 
 
 def loaded(p):
@@ -226,7 +209,7 @@ def tub():
     t = chamber() + screw_bosses() + rear() + guard_blocks() + ribs + post
     t -= servo_cut
     t -= box(-P.PASS_X, P.PASS_X, P.DIVIDE_Y - 1, P.DIVIDE_Y + P.WALL + 1, P.PASS_Z, BIG)       # wires and servo pass the divider
-    t = soften(t, P.FIL, loaded)
+    t = soften(t, P.FIL, somewhere(loaded))
     t += pads
     t += paws()
     t -= pin_slot
@@ -261,7 +244,7 @@ def lid():
     over = [(y1 + 1, P.DECK_Z), (y1, P.DECK_Z), (y1 - drop, top + t), (end - t, top + t), (end - t, foot + t), (P.TAIL_Y, foot + t), (P.TAIL_Y, foot),
             (end, foot), (end, top), (y1 - drop, top), (y1, P.LID_Z), (y1 + 1, P.LID_Z)]
     p += prism(over, -h, h)
-    p = soften(p, P.FIL, loaded)
+    p = soften(p, P.FIL, somewhere(loaded))
     p -= box(P.EAR_IN - P.GAP, BIG, -BIG, end + P.FOOT_GAP, -BIG, BIG)       # the servo's rear ear stands here
     roof = P.BAT_Z + P.HOLD
     for x in P.HOLD_X:          # ribs down onto the battery
@@ -278,7 +261,7 @@ def cap(side):
     p = box(x0, x1, P.CAP_REAR_Y, P.LID_REAR_Y - P.CAP_GAP, z0, P.CAP_Z)
     p -= box(-BIG, BIG, P.DIVIDE_Y - P.CAP_GAP, BIG, -BIG, z1 - P.FLANGE_T)
     p += box(x0, x1, P.DIVIDE_Y, P.LID_REAR_Y + P.FLANGE_IN, z1 - P.FLANGE_T, z1)
-    p = soften(p, P.FIL, loaded)
+    p = soften(p, P.FIL, somewhere(loaded))
     return p if side > 0 else flip(p)
 
 
@@ -306,7 +289,7 @@ def arm():
     plan = [(half, f), (half, P.WING_Y), (0, P.VEE_Y), (-half, P.WING_Y), (-half, f)]
     sheet = prism([(-BIG, rail_z(-BIG)), (BIG, rail_z(BIG)), (BIG, rail_z(BIG) - P.PLATE_T), (-BIG, rail_z(-BIG) - P.PLATE_T)], -BIG, BIG)
     a += slab(plan, -BIG, BIG) & sheet
-    a = soften(a, P.FIL, loaded)
+    a = soften(a, P.FIL, somewhere(loaded))
     a += x_rod(P.HUB_X, x0 + 1, HINGE, P.HUB_R)                                        # horn boss on the servo spline
     a -= x_rod(-x0 + 1, -P.PIN_ROOT, HINGE, P.PIN_D / 2 - P.SHAFT_FIT)
     for x, s in P.FACE_SCREWS:
@@ -338,7 +321,7 @@ def face(teeth=True):
     if teeth:
         tips = [e for e in p.edges().filter_by(bd.Axis.Z) if abs(e.center().X) > P.SIDE_TIP_X and any(abs(e.center().Y - y) < P.FUSE for _, y in side[1::2])]
         p = bd.fillet(tips, P.POINT_R)
-    p = soften(p + (jaw_pad(0.0, P.FACE_CHIN[0]) if teeth else jaw_pad(P.rest_angle(), P.PAD_HALF)), P.FIL, loaded)
+    p = soften(p + (jaw_pad(0.0, P.FACE_CHIN[0]) if teeth else jaw_pad(P.rest_angle(), P.PAD_HALF)), P.FIL, somewhere(loaded))
     if teeth:
         p += jaw()
     for x, s in P.FACE_SCREWS:

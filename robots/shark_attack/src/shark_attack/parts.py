@@ -1,12 +1,19 @@
 """Shark Attack manufactured parts, built in world coordinates at rest (floor Z = 0)."""
 import math
+from functools import partial
 
 import build123d as bd
 
 from robot.cad import gears
+from robot.cad.parts_lib import (
+    BlindBore, both, DShaftWheel, plan_profile as plan, rod_along as rod, side_profile as prism, span as box, x_rod,
+)
+from robot.cad import rounding
+from robot.cad.rounding import at_mid
 
 from . import params as P
-from .soften import soften
+
+soften = partial(rounding.soften, retry=(0.95, 1.35, 1.0), checks=(rounding.closed_mesh(poles_ok=True),))
 
 BIG = 200.0
 C, LOW = bd.Align.CENTER, bd.Align.MIN
@@ -14,42 +21,9 @@ DOWN = (0, 0, -1)
 
 
 # ------------------------------------------------------------------------------------------------------- helpers
-def prism(yz, x0, x1):
-    """Solid between x0 and x1 with the given (y, z) outline."""
-    face = bd.make_face(bd.Polyline(*[(0, y, z) for y, z in yz], close=True))
-    return bd.Pos(x0, 0, 0) * bd.extrude(face, amount=x1 - x0, dir=(1, 0, 0))
-
-
-def plan(xy, z0, z1):
-    """Solid between z0 and z1 with the given (x, y) outline."""
-    return bd.Pos(0, 0, z0) * bd.extrude(bd.make_face(bd.Polyline(*xy, close=True)), amount=z1 - z0, dir=(0, 0, 1))
-
-
-def box(x0, x1, y0, y1, z0, z1):
-    return bd.Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * bd.Box(x1 - x0, y1 - y0, z1 - z0)
-
-
-def both(part):
-    """The part and its mirror image across the centre plane."""
-    return part + bd.mirror(part, bd.Plane.YZ)
-
-
-def rod(at, direction, r, length, back=0.0):
-    """Cylinder from `back` before the point `at`, `length` along `direction`."""
-    d = bd.Vector(*direction)
-    return bd.Plane(origin=bd.Vector(*at) - d * back, z_dir=d) * bd.Cylinder(r, length + back, align=(C, C, LOW))
-
-
-def x_rod(x0, x1, yz, r):
-    return rod((x0, *yz), (1, 0, 0), r, x1 - x0)
-
-
 def bore(at, direction, extra=P.BORE_EXTRA):
     """Insert bore, its blind end rounded so that it is no notch."""
-    depth = P.INSERT_L + extra
-    b = bd.Cylinder(P.BORE_D / 2, depth + 1, align=(C, C, LOW))
-    b = bd.fillet(b.edges().sort_by(bd.Axis.Z)[-1], P.BORE_D / 3)
-    return bd.Plane(origin=at, z_dir=direction) * bd.Pos(0, 0, -1) * b
+    return BlindBore(P.BORE_D / 2, P.INSERT_L + extra, P.BORE_D / 3).at(at, direction)
 
 
 # --------------------------------------------------------------------------------------------------- screw tables
@@ -212,7 +186,7 @@ def tub():
     t = soften(t + arm_post(), P.FIL)
     t += both(cradle()) + battery_fence()
     y = P.WHEEL_Y - P.MOTOR_W / 2 - P.RIB
-    t = soften(t, P.FIL, lambda p: p.Y < y and p.Z > zf + P.SNUG)        # rear posts against the cradles
+    t = soften(t, P.FIL, at_mid(lambda p: p.Y < y and p.Z > zf + P.SNUG))        # rear posts against the cradles
     l, w = P.SW_L / 2 + P.SW_PLAY, P.SW_W / 2 + P.SNUG
     pocket = box(-l, l, -BIG, w, zf + P.SW_LIFT, BIG)        # open to the rear, front corners round
     pocket = bd.fillet(pocket.edges().filter_by(bd.Axis.Z).group_by(bd.Axis.Y)[-1], P.FIL)
@@ -498,11 +472,9 @@ def pin():
 # ------------------------------------------------------------------------------------------------------- wheels
 def wheel(side):
     """One-piece TPU wheel, D-bore on the 3 mm shaft."""
-    r, d = P.WHEEL_D / 2, P.SHAFT_D
-    sk = bd.Circle(r) - bd.PolarLocations(r, P.TEETH) * bd.Rectangle(P.TOOTH_GAP, P.TOOTH_D)
-    sk -= bd.PolarLocations(P.WHEEL_HOLE_PCR, P.WHEEL_HOLES) * bd.Circle(P.WHEEL_HOLE_R)
-    sk -= bd.Circle(d / 2 + P.SHAFT_FIT) & bd.Pos(0, -P.SHAFT_FLAT) * bd.Rectangle(2 * d, d)
-    return bd.Pos(side * P.WHEEL_X - P.WHEEL_W / 2, P.WHEEL_Y, P.AXLE_Z) * bd.extrude(bd.Plane.YZ * sk, amount=P.WHEEL_W)
+    w = DShaftWheel(P.WHEEL_D / 2, P.WHEEL_W, P.SHAFT_D, P.SHAFT_FLAT, P.SHAFT_FIT, P.WHEEL_HOLES, P.WHEEL_HOLE_R,
+                    P.WHEEL_HOLE_PCR, P.TEETH, P.TOOTH_GAP / 2, P.TOOTH_D)
+    return bd.Pos(side * P.WHEEL_X - P.WHEEL_W / 2, P.WHEEL_Y, P.AXLE_Z) * w.build()
 
 
 PARTS = {

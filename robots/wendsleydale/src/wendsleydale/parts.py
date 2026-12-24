@@ -5,6 +5,8 @@ import build123d as bd
 from OCP.BRepClass3d import BRepClass3d_SolidClassifier
 from OCP.TopAbs import TopAbs_IN
 
+from robot.cad.parts_lib import rod_x, span as slab
+
 from .params import *  # noqa: F401,F403
 
 EPS = 1e-3
@@ -17,18 +19,10 @@ def mirror_x(s):
     return s.mirror(bd.Plane.YZ)
 
 
-def slab(x0, x1, y0, y1, z0, z1):
-    return bd.Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * bd.Box(x1 - x0, y1 - y0, z1 - z0)
-
-
 def poly_yz(pts, x0, x1):
     """Closed (y, z) polygon extruded from x0 to x1."""
     f = bd.make_face(bd.Polyline(*[(x0, y, z) for y, z in pts], close=True))
     return bd.Solid.extrude(f.face(), bd.Vector(x1 - x0, 0, 0))
-
-
-def rod_x(r, x0, x1, y, z):
-    return bd.Pos((x0 + x1) / 2, y, z) * bd.Cylinder(r, x1 - x0, rotation=(0, 90, 0))
 
 
 def on_lid(x, y, up=0.0):

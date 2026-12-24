@@ -641,6 +641,18 @@ of a wall with no pocket: `"nut_fit": "surface"` in the `hole` record; the wall 
 depth, head clash with material, head bearing, thread bite / pilot open, insert bore, nut pocket. With a `hole`
 record a mismatch is a BLOCKER; without one, only head-type defaults are checked (WARNING).
 
+**Shared part builders** (`robot.cad.parts_lib`). WHY: each robot had its own copy of the same box, rod, profile, mirror
+and tyre code. Boxes, rods, profiles and mirrors live in `robot.shapes`; this module adds small parts described by their
+master numbers and names both: import `span`, `rod_x`, `side_profile`, `both`, `one`, ... or build a
+`Tyre(radius, width, bore_r, rib_h=, ribs=).build()`, `DShaftWheel`, `BlindBore`, `Fence`, `SwitchSeat`. Do not copy them.
+
+**Rounded inside corners** (`robot.cad.rounding`). WHY: a sharp inside corner is where a print cracks, and the kernel
+refuses or silently breaks many fillets, so each robot carried its own retry code. `soften(part, r, pick)` rounds every
+inside corner chain by chain and leaves what cannot take the radius; `ease(solid, radii, pick)` goes edge by edge with
+fallback radii; `round_inside` does the print axis first; `rounded(cutter, r)` and `round_notches(sketch, r)` round
+cutters and sketches. Choose edges with `at_mid`, `somewhere`, `everywhere`, `near`, `along`. Do not copy this code into
+a robot: bind its options once with `functools.partial`.
+
 **Assembly mates** (`robot.cad.mates`, applied on spec load). WHY: hand-typed world coordinates drift when the part
 they sit on moves. A part with `"mate": {"to": "plate", "constraints": [{"type": "face", "a": "top", "b": "face",
 "offset": 0}, {"type": "coaxial", "a": "bore", "b": "shaft"}]}` gets its `at`/`rot` solved from the target's

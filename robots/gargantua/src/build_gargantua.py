@@ -12,6 +12,7 @@ from OCP.TopAbs import TopAbs_IN
 
 from robot.cad.holes import hole_tool
 from robot.shapes import round_inside
+from robot.cad.parts_lib import extrude_z as prism, polar
 
 # ---------------------------------------------------------------- outside shape (photo proportions)
 BODY_W = 62.0
@@ -164,10 +165,6 @@ def outline(inset=0.0):
     s = bd.fillet(corners, CORNER_R - inset)
     blends = [v for v in s.vertices() if abs(v.Y - y1) < 1e-3 and abs(v.X) < LOBE_R]
     return bd.fillet(blends, LOBE_BLEND_R + inset)
-
-
-def prism(sketch, z0, z1):
-    return bd.Pos(0, 0, z0) * bd.extrude(sketch, z1 - z0)
 
 
 def one(shape):
@@ -409,11 +406,6 @@ def hatch():
 
 
 # ---------------------------------------------------------------- weapon
-def polar(r, deg):
-    a = math.radians(deg)
-    return (r * math.cos(a), r * math.sin(a))
-
-
 def ring_blank():
     """Rim whose radius climbs once round to a single tooth step."""
     pts = [polar(RIM_R0 + (RIM_R1 - RIM_R0) * (i / (SPIRAL_N - 1)) ** 2, TOOTH_ANGLE - 360 * (1 - i / (SPIRAL_N - 1)))

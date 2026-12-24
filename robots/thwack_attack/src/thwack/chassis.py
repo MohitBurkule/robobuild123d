@@ -5,12 +5,13 @@ from __future__ import annotations
 import math
 
 import build123d as bd
-
 from shapely.geometry import Point, box
 from shapely.ops import unary_union
 
+from robot.cad.rounding import at_mid, blend, rounded
+
 from . import params as P
-from .shapes import blend, rod_x, rod_z, rounded, slab_x, solid, span
+from .shapes import rod_x, rod_z, slab_x, solid, span
 
 
 def _sx(side, a, b):
@@ -134,7 +135,7 @@ def build_tub():
     px, py, pz = P.BLOCK_POCKET
     block = solid(block - rounded(span(px, py, pz), P.ROOT_R))
     tub = tub + block + block.mirror(bd.Plane.YZ)
-    tub = blend(tub, P.ROOT_R, lambda c: abs(c.Y - P.Y_FRONT) < P.RUN and min(abs(abs(c.X) - x) for x in P.BLOCK_X) < P.RUN)
+    tub = blend(tub, P.ROOT_R, at_mid(lambda c: abs(c.Y - P.Y_FRONT) < P.RUN and min(abs(abs(c.X) - x) for x in P.BLOCK_X) < P.RUN))
     # the arm motor drops in with its pinion on: its shaft needs a slot right up through the right cheek
     slot = P.AM_Y - P.SHAFT_SLOT, P.AM_Y + P.SHAFT_SLOT
     cheek = (P.CHANNEL_X[1] - 1, P.CHEEK_R_X[1] + 1)
@@ -174,11 +175,11 @@ def build_lid_r():
     x0 = P.LID_NOTCH_R[0]
     y0, y1 = P.FIN_Y
     fin = slab_x([(y0, P.Z_DECK), (y1, P.Z_DECK), (y1, P.Z_TOP + P.FIN_H), (y0 + P.FIN_ROUND, P.Z_TOP + P.FIN_H), (y0, P.Z_TOP + P.FIN_H - P.FIN_ROUND)], x0, x0 + P.FIN_T)
-    lid = blend(solid(lid + fin), P.ROOT_R, lambda c: abs(c.X - x0 - P.FIN_T) < P.RUN and abs(c.Z - P.Z_TOP) < P.RUN)
+    lid = blend(solid(lid + fin), P.ROOT_R, at_mid(lambda c: abs(c.X - x0 - P.FIN_T) < P.RUN and abs(c.Z - P.Z_TOP) < P.RUN))
     sx, sy, sz = P.SHELF_X, P.SHELF_Y, P.SHELF_Z
     well = rounded(span((sx[0] - P.WALL * 2, x0), (P.LID_NOTCH_R[1], sy[1] + P.WALL * 2), (sz[1], P.Z_TOP + 1)), P.ROOT_R, skip_top=True)
     lid = solid(lid + (span(sx, sy, (sz[0], P.Z_DECK + P.SEAT_GAP)) - well))
-    lid = blend(lid, P.ROOT_R, lambda c: abs(c.Z - P.Z_DECK) < P.RUN and (abs(c.X - sx[1]) < P.RUN or abs(c.Y - sy[0]) < P.RUN))
+    lid = blend(lid, P.ROOT_R, at_mid(lambda c: abs(c.Z - P.Z_DECK) < P.RUN and (abs(c.X - sx[1]) < P.RUN or abs(c.Y - sy[0]) < P.RUN)))
     lid = lid - rod_z(P.LEAD_HOLE[2], *P.LEAD_HOLE[:2], 0, P.Z_DECK)
     for x in P.RIB_X:
         lid = lid + span((x - P.RIB_T / 2, x + P.RIB_T / 2), (ARM_MOTOR_Y[0] + 1, ARM_MOTOR_Y[1] - 1), (P.AM_Z + P.N10_HALF_W + P.RIB_DROP_GAP, P.Z_DECK + P.RUN))
@@ -198,7 +199,7 @@ def build_side(side):
     s = slab_x(pts, *P.PLATE_X)
     for y in P.POST_Y:
         s = s + rod_x(P.PEG_R, P.POST_X1, P.PLATE_X[1], y, P.POST_Z)
-    s = blend(solid(s), P.ROOT_R, lambda c: abs(c.X - P.PLATE_X[0]) < P.RUN and min(abs(c.Y - y) for y in P.POST_Y) < P.PEG_R)
+    s = blend(solid(s), P.ROOT_R, at_mid(lambda c: abs(c.X - P.PLATE_X[0]) < P.RUN and min(abs(c.Y - y) for y in P.POST_Y) < P.PEG_R))
     return s if side > 0 else s.mirror(bd.Plane.YZ)
 
 

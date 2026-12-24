@@ -3,15 +3,12 @@ import math
 
 import build123d as bd
 
+from robot.cad.parts_lib import both, span
+
 from .params import *  # noqa: F401,F403
 
 STEPS = 20                         # samples along an edge when a corner filler is fitted
 UP = (bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)
-
-
-def span(x0, x1, y0, y1, z0, z1):
-    """Axis-aligned box between two corners."""
-    return bd.Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * bd.Box(abs(x1 - x0), abs(y1 - y0), abs(z1 - z0))
 
 
 def rod(axis, r, at, length):
@@ -89,11 +86,6 @@ def soften(part, points, reach, r=ROUND):
 def along(points, direction, length=6):
     """Load points every 1 mm down each screw."""
     return [tuple(c + d * i for c, d in zip(p, direction)) for p in points for i in range(length + 1)]
-
-
-def both(solid):
-    """The solid and its mirror image across the centre plane."""
-    return solid + bd.mirror(solid, bd.Plane.YZ)
 
 
 # ------------------------------------------------------------------------------------------------------------ tub

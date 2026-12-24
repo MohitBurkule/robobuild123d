@@ -2,6 +2,7 @@
 from build123d import Box, Circle, Location, Plane, Pos, Rot, Sketch, extrude, make_hull
 
 from robot import shapes as S
+from robot.cad.parts_lib import total  # noqa: F401
 from robot.shapes import both  # noqa: F401
 
 from . import params as P
@@ -45,14 +46,6 @@ def hull_x(circles, xs):
     x0, x1 = sorted(xs)
     sk = Sketch() + [Pos(y, z) * Rot(0, 0, 200) * Circle(r) for y, z, r in circles]
     return Pos(x0, 0, 0) * extrude(Plane.YZ * make_hull(sk.edges()), x1 - x0, dir=(1, 0, 0))
-
-
-def total(items):
-    items = list(items)
-    out = items[0]
-    for i in items[1:]:
-        out += i
-    return out
 
 
 def below(point, normal):

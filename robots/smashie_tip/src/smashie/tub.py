@@ -1,6 +1,8 @@
 """The purple-blue tub and the orange top plate."""
 import build123d as bd
 
+from robot.cad.parts_lib import extrude_z as slab
+
 from . import params as P
 from .shapes import box, ease, mirror_x, prism_x, rod_x, rod_z, round_notches, touches
 
@@ -16,10 +18,6 @@ def outline(inset=0.0):
     s = bd.fillet([v for v in s.vertices() if v.Y < P.REAR_Y + inset + P.SNUG], P.REAR_CORNER_R - inset)
     inner = [v for v in s.vertices() if abs(abs(v.X) - (P.HALF_WR - inset)) < P.SNUG and abs(v.Y - P.STEP_Y - inset) < P.SNUG]
     return bd.fillet(inner, P.BLEND) if inner else s
-
-
-def slab(sketch, z0, z1):
-    return bd.Pos(0, 0, z0) * bd.extrude(sketch, z1 - z0)
 
 
 def feet():
@@ -50,7 +48,7 @@ def boss_points():
 def block():
     """The outside: a solid block with the skids and the guard, their roots rounded into the front wall."""
     b = slab(outline(), P.CLEAR_Z, P.TUB_TOP) + feet() + guard()
-    return ease(b, (P.BLEND,), keep=lambda e: e.position_at(0.5).Y < P.FRONT_Y - P.SNUG)
+    return ease(b, (P.BLEND,), pick=lambda e: not (e.position_at(0.5).Y < P.FRONT_Y - P.SNUG))
 
 
 def slot_plan(grow=0.0):
@@ -149,5 +147,5 @@ def top_plate():
     grow = 2 * (P.SNUG + P.RIB)
     frame = bd.Rectangle(P.SW_L + grow, P.SW_W + grow) - hole
     p = p + bd.Pos(P.SW_X, P.SW_Y, P.TUB_TOP - P.SW_FRAME_H) * bd.extrude(frame, P.SW_FRAME_H + P.PLATE_T / 2)
-    p = ease(p, (P.BLEND,), keep=lambda e: _inside_frame(e) or e.position_at(0.5).Z < P.TUB_TOP - P.SNUG)
+    p = ease(p, (P.BLEND,), pick=lambda e: not (_inside_frame(e) or e.position_at(0.5).Z < P.TUB_TOP - P.SNUG))
     return p - rod_z(P.LEAD_HOLE_R, P.TUB_TOP - 1, P.PLATE_TOP + 1, P.LEAD_X, P.AXIS_Y)

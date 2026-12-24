@@ -6,29 +6,16 @@ import build123d as bd
 import numpy as np
 from scipy.spatial import ConvexHull
 
+from robot.cad.parts_lib import both, mirror_of as mirrored, one, plan_profile as plan, side_profile as side, span, Tyre
+
 from . import params as P
 
 
 # ------------------------------------------------------------------------------------------------ helpers
-def span(x0, x1, y0, y1, z0, z1):
-    """Box from its limits, in any order."""
-    return bd.Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * bd.Box(abs(x1 - x0), abs(y1 - y0), abs(z1 - z0))
-
-
 def rod(r, a, b):
     """Round bar between two points."""
     a, b = bd.Vector(*a), bd.Vector(*b)
     return bd.extrude(bd.Plane(a, z_dir=b - a) * bd.Circle(r), (b - a).length)
-
-
-def side(points, x0, x1):
-    """Extrude a (y, z) outline along X."""
-    return bd.Pos(x0, 0, 0) * bd.extrude(bd.Plane.YZ * bd.make_face(bd.Polyline(*points, close=True)), x1 - x0)
-
-
-def plan(points, z0, z1):
-    """Extrude an (x, y) outline along Z."""
-    return bd.Pos(0, 0, z0) * bd.extrude(bd.make_face(bd.Polyline(*points, close=True)), z1 - z0)
 
 
 def hull(points):
@@ -47,21 +34,6 @@ def hull(points):
         order = np.argsort(np.arctan2((q - c) @ w, (q - c) @ u))
         faces.append(bd.Face(bd.Wire.make_polygon([tuple(p) for p in q[order]], close=True)))
     return bd.Solid(bd.Shell(faces))
-
-
-def both(part):
-    return part + bd.mirror(part, bd.Plane.YZ)
-
-
-def one(shape):
-    """The single solid of a boolean result."""
-    s = shape.clean().solids()
-    assert len(s) == 1, f"expected one solid, got {[round(v.volume, 2) for v in s]}"
-    return s[0]
-
-
-def mirrored(fn):
-    return lambda: one(bd.mirror(fn(), bd.Plane.YZ))
 
 
 def concave(solid, eps=0.02):
@@ -560,13 +532,7 @@ def hub_r():
 
 def tyre():
     """Ribbed rubber tyre."""
-    r1, h = P.WHEEL_D / 2, P.WHEEL_W / 2
-    band = rod(r1 - P.RIB_H, (-h, 0, 0), (h, 0, 0))
-    w = math.pi * r1 / P.RIB_N
-    rib = span(-h, h, -w / 2, w / 2, r1 - 2 * P.RIB_H, r1) & rod(r1, (-h, 0, 0), (h, 0, 0))
-    for k in range(P.RIB_N):
-        band += bd.Rot(360 * k / P.RIB_N, 0, 0) * rib
-    return one(band - rod(P.HUB_R, (-h - 1, 0, 0), (h + 1, 0, 0)))
+    return Tyre(P.WHEEL_D / 2, P.WHEEL_W, P.HUB_R, rib_h=P.RIB_H, ribs=P.RIB_N).build()
 
 
 PARTS = {

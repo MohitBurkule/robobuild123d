@@ -3,6 +3,7 @@ import math
 
 import build123d as bd
 
+from robot.cad.parts_lib import mirror_of as left  # noqa: F401
 from robot.shapes import both, box as span, mirror_x, one, prism_x as side_profile, rod_x, rod_z  # noqa: F401
 
 from . import params as P
@@ -18,10 +19,6 @@ def plan(points, z0, z1, r=0.0):
     if r:
         face = bd.fillet(face.vertices(), r)
     return bd.Pos(0, 0, z0) * bd.extrude(face, z1 - z0, dir=(0, 0, 1))
-
-
-def left(part):
-    return lambda: one(mirror_x(part()))
 
 
 def pit(x0, x1, y0, y1, z0, z1, r=P.SOFT_R):

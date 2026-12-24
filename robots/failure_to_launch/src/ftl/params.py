@@ -5,17 +5,11 @@ outline. The fit gives ratios; the chassis length sets the scale: it makes the w
 """
 import math
 
-from robot import shapes
 from robot.catalog import find
+from robot.cad.parts_lib import catalog_size as size, polar_at as polar
 
 MOTOR_ID, SERVO_ID, BATTERY_ID = "bbb_n10_600rpm", "servo_cs07", "lipo_2s_180"
 ESC_ID, SWITCH_ID, NUT_ID = "malenki_nano", "switch_bbb_ant_rvrn2", "nut_m3_thin"
-
-
-def size(cid):
-    """(x, y, z) size of a catalogue part in its own frame."""
-    bb = shapes.to_solid(find(cid).shape).bounding_box()
-    return bb.size.X, bb.size.Y, bb.size.Z
 
 
 # ------------------------------------------------------------------------------------------------ photo masters
@@ -86,11 +80,6 @@ HORN_REST = -8.0                                              # deg, almost leve
 CAM_GAP = 0.1
 CAM_SLOPE = 0.0                                               # deg, sliding face of the cam fin at rest
 CAM_BACK, CAM_FRONT = 17.5, 2.0                               # length of the face behind / ahead of the roller at rest
-
-
-def polar(y, z, r, deg):
-    a = math.radians(deg)
-    return y + r * math.cos(a), z + r * math.sin(a)
 
 
 def to_flipper(y, z, angle=REST):

@@ -1,40 +1,26 @@
 """Orion manufactured parts, built in world coordinates at rest (floor Z = 0)."""
 import math
+from functools import partial
 
 import build123d as bd
 
+from robot.cad.parts_lib import (
+    BlindBore, both, DShaftWheel, rod_along as rod, side_profile as prism, span as box, x_rod,
+)
+from robot.cad import rounding
+from robot.cad.rounding import everywhere, somewhere
+
 from . import params as P
-from .soften import soften
+
+soften = partial(rounding.soften, refind=True, min_turn=rounding.NOTCH_TURN)
 
 BIG = 300.0
 MIN = (bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)
 
 
 # ------------------------------------------------------------------------------------------------------- helpers
-def box(x0, x1, y0, y1, z0, z1):
-    return bd.Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * bd.Box(x1 - x0, y1 - y0, z1 - z0)
-
-
-def prism(yz, x0, x1):
-    face = bd.make_face(bd.Polyline(*[(0, y, z) for y, z in yz], close=True))
-    return bd.Pos(x0, 0, 0) * bd.extrude(face, amount=x1 - x0, dir=(1, 0, 0))
-
-
-def rod(at, direction, r, length, back=0.0):
-    d = bd.Vector(*direction)
-    return bd.Plane(origin=bd.Vector(*at) - d * back, z_dir=d) * bd.Cylinder(r, length + back, align=MIN)
-
-
-def x_rod(x0, x1, yz, r):
-    return rod((x0, *yz), (1, 0, 0), r, x1 - x0)
-
-
 def post(xy, r, z0, z1):
     return rod((*xy, z0), (0, 0, 1), r, z1 - z0)
-
-
-def both(part):
-    return part + bd.mirror(part, bd.Plane.YZ)
 
 
 def plane3(a, b, c):
@@ -138,9 +124,7 @@ def shell_screws():
 
 def insert_bore(xy):
     """Heat-set bore from below with a rounded blind end."""
-    bore = bd.Cylinder(P.BORE_D / 2, P.INSERT_L + P.BORE_ROOM + P.CROSS, align=MIN)
-    bore = bd.fillet(bore.edges().sort_by(bd.Axis.Z)[-1], P.FIL)
-    return bd.Pos(*xy, P.FLOOR_Z - P.CROSS) * bore
+    return BlindBore(P.BORE_D / 2, P.INSERT_L + P.BORE_ROOM, P.FIL, lead=P.CROSS).at((*xy, P.FLOOR_Z), (0, 0, 1))
 
 
 def shell_half():
@@ -210,7 +194,7 @@ def shell():
     add += box(0, x, y + 1.5 * P.FIL, P.STRAP_Y1 - 1.5 * P.FIL, P.STRAP_Z, P.STRAP_Z + P.STRAP_T)
     s += add & (panel() + prism(rail_profile(P.REAR, 0), 0, P.RAIL_OUT))
     s = s - below(P.LIP_GROUND) - box(-BIG, BIG, P.TIP_Y, BIG, -BIG, BIG)
-    s = both(soften(s & box(0, BIG, -BIG, BIG, -BIG, BIG), P.FIL, loaded, all))
+    s = both(soften(s & box(0, BIG, -BIG, BIG, -BIG, BIG), P.FIL, everywhere(loaded)))
     for xy in shell_screws():
         s -= insert_bore(xy)
     s -= x_rod(-BIG / 2, BIG / 2, (P.PIN_Y, P.PIN_Z), P.HINGE_D / 2 - P.PIN_PRESS)
@@ -303,7 +287,7 @@ def floor():
     f += fence(0, P.BAT_Y, P.BAT_L, P.BAT_W, P.BAT_FENCE) + fence(0, P.ESC_Y, P.ESC_L, P.ESC_W, P.ESC_FENCE)
     lx, ly = P.SW_L / 2 + P.FENCE_T, P.SW_W / 2 + P.FENCE_T
     f += box(P.SW_X - lx, P.SW_X + lx, P.SW_Y - ly, P.SW_Y + ly, z1 - P.FUSE, z1 + P.SW_LIFT)
-    f = soften(f, P.FIL, clear_of_pockets) - switch_window()
+    f = soften(f, P.FIL, somewhere(clear_of_pockets)) - switch_window()
     for at in servo_screws():
         f -= rod(at, (-1, 0, 0), P.TAP_D / 2, P.TAP_DEEP)
     for xy in shell_screws():
@@ -435,11 +419,8 @@ def lug_pin():
 
 
 def wheel(s):
-    r, d = P.WHEEL_D / 2, P.SHAFT_D
-    sk = bd.Circle(r) - bd.PolarLocations(P.SPOKE_PCR, P.SPOKE_HOLES) * bd.Circle(P.SPOKE_R)
-    sk -= bd.Circle(d / 2 + P.PIN_PRESS) & bd.Pos(0, -P.SHAFT_FLAT) * bd.Rectangle(2 * d, d)
-    x0 = P.WHEEL_X0 if s > 0 else -P.WHEEL_X1
-    return bd.Pos(x0, P.WHEEL_Y, P.AXLE_Z) * bd.extrude(bd.Plane.YZ * sk, amount=P.WHEEL_W)
+    w = DShaftWheel(P.WHEEL_D / 2, P.WHEEL_W, P.SHAFT_D, P.SHAFT_FLAT, P.PIN_PRESS, P.SPOKE_HOLES, P.SPOKE_R, P.SPOKE_PCR)
+    return bd.Pos(P.WHEEL_X0 if s > 0 else -P.WHEEL_X1, P.WHEEL_Y, P.AXLE_Z) * w.build()
 
 
 PARTS = {"shell": shell, "floor": floor, "flipper": flipper, "horn": horn, "link": link, "hinge_pin": hinge_pin,

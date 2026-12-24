@@ -1,11 +1,19 @@
 """Printed, cut and bent parts of PLA-ST, each built in the robot frame (assembled position). Sizes live in params.py."""
+from functools import partial
 from math import sqrt
 
 from build123d import (Align, Axis, Box, Circle, Cylinder, Edge, Face, Plane, PolarLocations, Polygon, Polyline, Pos, Rectangle,
                        Rot, Side, Sketch, Spline, Vector, Wire, chamfer, extrude, fillet, make_face, make_hull, offset, revolve)
 
+from robot.cad.parts_lib import (
+    hull_yz, rect as _rect, rod_x as cyl_x, rod_y as cyl_y, rod_z as cyl_z, side_profile as yz, total,
+)
+from robot.cad import rounding
+from robot.cad.rounding import ease_many, near
+
 from . import params as P
-from .ease import ease, ease_many
+
+ease = partial(rounding.ease, upright=rounding.AXIS_R, passes=4, checks=(rounding.no_new_slivers,))     # neighbours change after each fillet: look again
 
 MIN3 = (Align.MIN,) * 3
 SIDES = (1, -1)
@@ -15,39 +23,6 @@ SIDES = (1, -1)
 def box(x0, x1, y0, y1, z0, z1):
     (x0, x1), (y0, y1), (z0, z1) = sorted((x0, x1)), sorted((y0, y1)), sorted((z0, z1))
     return Pos(x0, y0, z0) * Box(x1 - x0, y1 - y0, z1 - z0, align=MIN3)
-
-
-def yz(points, x0, x1):
-    """(y, z) outline extruded from x0 to x1."""
-    x0, x1 = sorted((x0, x1))
-    return Pos(x0, 0, 0) * extrude(Plane.YZ * Polygon(*points, align=None), x1 - x0, dir=(1, 0, 0))
-
-
-def hull_yz(circles, x0, x1):
-    """Convex outline round (y, z, r) circles, extruded from x0 to x1."""
-    x0, x1 = sorted((x0, x1))
-    sk = Sketch() + [Pos(y, z) * Rot(0, 0, 200) * Circle(r) for y, z, r in circles]      # seam away from the tangent points
-    return Pos(x0, 0, 0) * extrude(Plane.YZ * make_hull(sk.edges()), x1 - x0, dir=(1, 0, 0))
-
-
-def cyl_x(r, x0, x1, y, z):
-    return Pos((x0 + x1) / 2, y, z) * Rot(0, 90, 0) * Cylinder(r, abs(x1 - x0))
-
-
-def cyl_y(r, y0, y1, x, z):
-    return Pos(x, (y0 + y1) / 2, z) * Rot(90, 0, 0) * Cylinder(r, abs(y1 - y0))
-
-
-def cyl_z(r, z0, z1, x, y):
-    return Pos(x, y, (z0 + z1) / 2) * Cylinder(r, abs(z1 - z0))
-
-
-def total(items):
-    items = list(items)
-    out = items[0]
-    for i in items[1:]:
-        out += i
-    return out
 
 
 def both(fn):
@@ -211,7 +186,7 @@ def body():
     b -= total(cyl_z(P.INSERT_R, top - P.POST_H + 1, P.THRU, x, y) for _, x, y, top in lid_screws())
     b -= total(cyl_z(P.CORE_R, -1, top - P.POST_H - P.WALL, x, y) for _, x, y, top in lid_screws() if abs(x) < P.TOWER_SCREW_X)   # hollow from below
     b -= both(lambda s: total(cyl_x(P.M2_TAP_R, s * (P.TOWER_X - P.SKIRT_BOSS - 1), s * P.THRU, y, z) for y, z in P.SKIRT_SCREWS))
-    return ease_many(b, _loads(), P.EASE_REACH, P.EASE)
+    return ease_many(b, P.EASE, near(_loads(), P.EASE_REACH), checks=(rounding.no_new_slivers,))
 
 
 def _loads():
@@ -225,10 +200,6 @@ def _loads():
 def _sheet(outline, z, holes):
     s = extrude(outline, P.LID_T)
     return Pos(0, 0, z) * s - total(cyl_z(P.M2_CLEAR_R, z - 1, z + P.LID_T + 1, x, y) for x, y in holes)
-
-
-def _rect(x0, x1, y0, y1):
-    return Pos((x0 + x1) / 2, (y0 + y1) / 2) * Rectangle(abs(x1 - x0), abs(y1 - y0))
 
 
 def _holes(lid):
@@ -372,7 +343,7 @@ def wedge_mount():
     sx, sd = P.ARM_SCREW
     m -= both(lambda s: _slope_cyl(s * sx, sd, P.INSERT_R, 0, -P.WEDGE_LEN))
     spots = [P.slope(d, -t - P.MOUNT_T / 2, a) for a, d in P.WEDGE_SCREWS] + [P.slope(sd, under - P.TONGUE_T / 2, s * sx) for s in SIDES]
-    return ease(m, spots, P.EASE_REACH, P.EASE)
+    return ease(m, P.EASE, near(spots, P.EASE_REACH))
 
 
 # ------------------------------------------------------------------------------------------------ arm
@@ -396,14 +367,14 @@ def arm():
     sx, sd = P.ARM_SCREW
     a -= both(lambda s: _slope_cyl(s * sx, sd, P.M2_CLEAR_R, 1, -P.THRU / 8))
     spots = [(s * x, *P.PIVOT) for s in SIDES for x in (P.RAIL_IN, P.RAIL_OUT)] + [P.slope(sd, P.CROSS_N, s * sx) for s in SIDES]
-    return ease(a, spots, P.EASE_REACH, P.EASE)
+    return ease(a, P.EASE, near(spots, P.EASE_REACH))
 
 
 def link():
     b = hull_yz([(*P.ARM_PIN, P.BAR_R), (*P.HORN_PIN, P.BAR_R)], *P.LINK_X)
     b += cyl_x(P.EYE_R, -P.EYE_X, P.EYE_X, *P.ARM_PIN) + cyl_x(P.PIN_EYE_R, *P.LINK_X, *P.HORN_PIN)
     b -= cyl_x(P.M2_CLEAR_R, -P.THRU, P.THRU, *P.ARM_PIN) + cyl_x(P.PIN_R + P.FIT / 2, -P.THRU, P.THRU, *P.HORN_PIN)
-    return ease(b, [(P.LINK_X[0], *P.ARM_PIN)], P.EASE_REACH, P.EASE)
+    return ease(b, P.EASE, near([(P.LINK_X[0], *P.ARM_PIN)], P.EASE_REACH))
 
 
 def horn():

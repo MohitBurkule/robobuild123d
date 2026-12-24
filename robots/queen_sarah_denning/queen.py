@@ -18,6 +18,7 @@ from OCP.gp import gp_Pnt
 from OCP.TopAbs import TopAbs_IN
 
 from robot.cad.holes import hole_tool
+from robot.cad.parts_lib import both as pair, span as bx
 
 # ---- masters read from the photos ---------------------------------------------------------------------------------
 LENGTH, HEIGHT = 110.0, 45.0
@@ -85,10 +86,6 @@ def ramp_z(y, drop=0.0):
 
 
 # ---- small builders -------------------------------------------------------------------------------------------------
-def bx(x0, x1, y0, y1, z0, z1):
-    return bd.Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * bd.Box(abs(x1 - x0), abs(y1 - y0), abs(z1 - z0))
-
-
 def _faces(poly):
     polys = getattr(poly, "geoms", [poly])
     out = []
@@ -133,10 +130,6 @@ def front(poly, y0, y1):
 def rod(p, d, r, length):
     """Cylinder from point p along direction d."""
     return bd.Plane(origin=p, z_dir=d) * bd.Cylinder(r, length, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
-
-
-def pair(s):
-    return s + bd.mirror(s, bd.Plane.YZ)
 
 
 def place(s):

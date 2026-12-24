@@ -1,18 +1,9 @@
 """Small CAD helpers: boxes, bars along x, plan and side outlines, and rounding of a print's inside corners."""
 import build123d as bd
 
+from robot.cad.parts_lib import extrude_z as plan, rod_x as cyl_x, span as cbox  # noqa: F401
+
 from . import params as P
-
-
-def cbox(x0, x1, y0, y1, z0, z1):
-    x0, x1 = sorted((x0, x1))
-    y0, y1 = sorted((y0, y1))
-    return bd.Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * bd.Box(x1 - x0, y1 - y0, z1 - z0)
-
-
-def cyl_x(r, x0, x1, y=0.0, z=0.0):
-    x0, x1 = sorted((x0, x1))
-    return bd.Pos((x0 + x1) / 2, y, z) * bd.Rot(0, 90, 0) * bd.Cylinder(r, x1 - x0)
 
 
 def side_plate(sketch, x0, x1):
@@ -23,10 +14,6 @@ def side_plate(sketch, x0, x1):
 
 def polygon(*pts):
     return bd.make_face(bd.Polyline(*pts, close=True))
-
-
-def plan(sketch, z0, z1):
-    return bd.extrude(bd.Pos(0, 0, z0) * sketch, z1 - z0, dir=(0, 0, 1))
 
 
 def corners(face, outside):
