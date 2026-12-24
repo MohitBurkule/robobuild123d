@@ -295,6 +295,12 @@ def wire_cut(ctx):
 
 
 # ------------------------------------------------------------------------------------------------ switch direction
+def _slides(p):
+    """A slide switch of the catalogue (named so, or with a lever travel): its lever moves along the body, never out."""
+    e = catalog.find(p.catalog) if p.catalog else None
+    return e is not None and e.kind == "switch" and ("slide" in f"{e.id} {e.name}".lower() or bool((e.props or {}).get("lever_travel_mm")))
+
+
 def switch_direction(ctx):
     r, w = ctx.r, ctx.world
     out = []
@@ -325,11 +331,12 @@ def switch_direction(ctx):
         n = np.asarray(face, float)
         if float(v @ n) >= SWITCH_DIR_COS:
             out.append(ok("electrical.switch_direction", G, "Switch pulls outward to OFF", f"`{p.id}` switches off when pulled out through its face."))
-        elif n[2] != 0.0 and abs(float(v @ n)) < 1.0 - SWITCH_DIR_COS:
-            # deck/top (or belly) mount: the lever is reached through the face and slides in its plane; the declared
-            # direction is the OFF throw, and with no "outward" in that plane any declared in-plane throw is accepted
-            out.append(ok("electrical.switch_direction", G, "Switch OFF throw declared on an exposed deck",
-                          f"`{p.id}` is reached from {'+z' if n[2] > 0 else '-z'} and slides to OFF along {[round(float(x), 2) for x in v]}."))
+        elif (n[2] != 0.0 or _slides(p)) and abs(float(v @ n)) < 1.0 - SWITCH_DIR_COS:
+            # deck/top (or belly) mount, or a slide switch flat in a side wall: the lever is reached through the face and
+            # slides in its plane; the declared direction is the OFF throw, and with no "outward" in that plane any
+            # declared in-plane throw is accepted
+            out.append(ok("electrical.switch_direction", G, "Switch OFF throw declared in an exposed face",
+                          f"`{p.id}` is reached from {'-' if n.sum() < 0 else '+'}{'xyz'[int(np.argmax(np.abs(n)))]} and slides to OFF along {[round(float(x), 2) for x in v]}."))
         else:
             out.append(fail("electrical.switch_direction", G, BLOCKER, "Switch turns off the wrong way",
                             f"`{p.id}` switches off along {list(np.round(v, 2))}, not outward through its face ({list(n)}): pulling the slider out from the outside must turn it off.")

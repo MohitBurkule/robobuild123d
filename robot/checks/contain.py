@@ -4,7 +4,7 @@ faces when invertible), wires inside the chassis except declared external ports,
 from __future__ import annotations
 
 import numpy as np
-from scipy.spatial import Delaunay
+from scipy.spatial import ConvexHull, Delaunay, QhullError
 
 from .. import measure, meshq
 from ..finding import BLOCKER, WARNING, fail, note, ok
@@ -19,7 +19,10 @@ SWITCH_REACH_MM = 40.0
 
 def _hull(bodies):
     V = np.vstack([b.mesh.vertices for b in bodies])
-    return Delaunay(V), V
+    try:
+        return Delaunay(V), V
+    except QhullError:   # many nearly flat points on a whole mesh: the corners of the hull enclose the same space
+        return Delaunay(V[ConvexHull(V, qhull_options="QJ").vertices], qhull_options="QJ"), V
 
 
 def _sample(b, n=600):

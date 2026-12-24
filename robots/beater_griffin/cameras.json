@@ -1,0 +1,75 @@
+{
+ "about": "Cameras solved together with the robot's main sizes from landmarks seen in both photos (lid and screw corners, pod corners, legs, beater corners, motor bell outline), scaled by the BE1806 motor's 23 mm bell. Frame: x robot right, y forward, z up from the floor. For a point p: q = p - eye, z = -q.back, pixel = centre + focal/z * (q.right, -q.up).",
+ "cameras": {
+  "beater_griffin.aws67.webp": {
+   "size_px": [
+    1260,
+    1152
+   ],
+   "eye_mm": [
+    81.52,
+    163.18,
+    197.84
+   ],
+   "right": [
+    -0.90164,
+    0.43141,
+    -0.03041
+   ],
+   "up": [
+    -0.32837,
+    -0.63713,
+    0.69731
+   ],
+   "back": [
+    0.28145,
+    0.63871,
+    0.71613
+   ],
+   "focal_px": 2600.9,
+   "centre_px": [
+    540.0,
+    513.4
+   ],
+   "azimuth_deg": 66.2,
+   "elevation_deg": 45.7,
+   "roll_deg": -2.5,
+   "distance_mm": 257.8
+  },
+  "beater_griffin.aws70.webp": {
+   "size_px": [
+    444,
+    377
+   ],
+   "eye_mm": [
+    -100.54,
+    307.98,
+    298.25
+   ],
+   "right": [
+    -0.97115,
+    -0.2064,
+    -0.11943
+   ],
+   "up": [
+    0.05174,
+    -0.67129,
+    0.73939
+   ],
+   "back": [
+    -0.23279,
+    0.71188,
+    0.6626
+   ],
+   "focal_px": 1705.4,
+   "centre_px": [
+    222.9,
+    190.2
+   ],
+   "azimuth_deg": 108.1,
+   "elevation_deg": 41.5,
+   "roll_deg": -9.2,
+   "distance_mm": 426.3
+  }
+ }
+}

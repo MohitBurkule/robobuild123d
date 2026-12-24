@@ -1,0 +1,1923 @@
+{
+ "name": "Slipper",
+ "profile": "aws2025",
+ "robot_type": "flipper",
+ "locomotion": "roller",
+ "generator": "make_spec.py",
+ "reference_copy": {
+  "robot": "Slipper",
+  "source": "AWS fan wiki photos aws62, aws63, aws64"
+ },
+ "electronics": {
+  "failsafe": true,
+  "weapon_remote_disable": true,
+  "radio": "2.4 GHz",
+  "cells": 2
+ },
+ "weapon_lock": {
+  "type": "external_pin",
+  "note": "flap rests shut under gravity and stores no energy; the switch isolates the servo"
+ },
+ "can_run_inverted": false,
+ "reference": [
+  {
+   "image": "reference/slipper.aws62.webp",
+   "mask": "reference/slipper.aws62_mask.png",
+   "view": "iso",
+   "approximate": true
+  }
+ ],
+ "claims": [
+  {
+   "id": "c_mass",
+   "text": "150 g or less",
+   "metric": "mass_total_g",
+   "op": "<=",
+   "value": 150.0
+  },
+  {
+   "id": "c_fit",
+   "text": "fits the 150 mm square",
+   "metric": "footprint_mm",
+   "op": "<=",
+   "value": 150.0
+  }
+ ],
+ "parts": [
+  {
+   "id": "tray",
+   "kind": "structure",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "+z",
+   "color": "#ecebe4",
+   "label": "white block inside: motors, battery, ESC, servo, switch",
+   "shape": {
+    "type": "model",
+    "file": "src/build_slipper.py",
+    "params": {
+     "part": "tray"
+    }
+   }
+  },
+  {
+   "id": "shell",
+   "kind": "structure",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "+y",
+   "color": "#8f9196",
+   "label": "silver body, rounded cone sides and rolled heel, printed standing on the heel",
+   "shape": {
+    "type": "model",
+    "file": "src/build_slipper.py",
+    "params": {
+     "part": "shell"
+    }
+   }
+  },
+  {
+   "id": "floor",
+   "kind": "structure",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "aluminium",
+   "process": "laser",
+   "secondary_ops": [
+    "countersink"
+   ],
+   "color": "#b4b6ba",
+   "label": "1.5 mm perforated aluminium floor",
+   "shape": {
+    "type": "model",
+    "file": "src/build_slipper.py",
+    "params": {
+     "part": "floor_plate"
+    }
+   }
+  },
+  {
+   "id": "toe",
+   "kind": "wedge",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "+z",
+   "color": "#8f9196",
+   "label": "toe: front edge that slides on the arena floor",
+   "shape": {
+    "type": "model",
+    "file": "src/build_slipper.py",
+    "params": {
+     "part": "toe"
+    }
+   }
+  },
+  {
+   "id": "strap",
+   "kind": "structure",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "-x",
+   "color": "#ecebe4",
+   "serviceable": true,
+   "label": "white cover over motors, battery, ESC and switch",
+   "shape": {
+    "type": "model",
+    "file": "src/build_slipper.py",
+    "params": {
+     "part": "strap"
+    }
+   }
+  },
+  {
+   "id": "foam",
+   "kind": "other",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "rubber",
+   "process": "molded",
+   "color": "#1b1b1d",
+   "label": "black foam rubber bar on the heel",
+   "shape": {
+    "type": "model",
+    "file": "src/build_slipper.py",
+    "params": {
+     "part": "foam"
+    }
+   }
+  },
+  {
+   "id": "hinge_pin",
+   "kind": "pin",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "steel",
+   "process": "cots",
+   "stock": "2 mm steel rod",
+   "color": "#8a8c90",
+   "retained": "press_fit",
+   "label": "hinge pin",
+   "shape": {
+    "type": "model",
+    "file": "src/build_slipper.py",
+    "params": {
+     "part": "pin"
+    }
+   }
+  },
+  {
+   "id": "flap",
+   "kind": "weapon",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "aluminium",
+   "process": "laser",
+   "secondary_ops": [
+    "countersink"
+   ],
+   "color": "#77797e",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     0.0,
+     -37.7047,
+     39.2163
+    ],
+    "min": 0.0,
+    "max": 47.0,
+    "default": 0.0
+   },
+   "rotates_with": "flap",
+   "weapon": {
+    "kind": "flipper",
+    "motor": "servo"
+   },
+   "actuated_by": "servo",
+   "label": "1 mm aluminium flap, 4 x 5 windows",
+   "shape": {
+    "type": "model",
+    "file": "src/build_slipper.py",
+    "params": {
+     "part": "flap"
+    }
+   }
+  },
+  {
+   "id": "hinge_bar",
+   "kind": "other",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "+x",
+   "color": "#ecebe4",
+   "parent": "flap",
+   "rotates_with": "flap",
+   "label": "white hinge bar under the flap",
+   "shape": {
+    "type": "model",
+    "file": "src/build_slipper.py",
+    "params": {
+     "part": "hinge_bar"
+    }
+   }
+  },
+  {
+   "id": "strip",
+   "kind": "other",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "+z",
+   "color": "#ecebe4",
+   "parent": "flap",
+   "rotates_with": "flap",
+   "label": "white strip under the front of the flap",
+   "shape": {
+    "type": "model",
+    "file": "src/build_slipper.py",
+    "params": {
+     "part": "strip"
+    }
+   }
+  },
+  {
+   "id": "horn",
+   "kind": "other",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "+x",
+   "color": "#1b1b1d",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     0.0,
+     -21.6836,
+     26.4267
+    ],
+    "min": 0.0,
+    "max": 100.0,
+    "default": 0.0
+   },
+   "rotates_with": "horn",
+   "label": "servo horn, its round end rolls along the flap's solid centre strip",
+   "shape": {
+    "type": "model",
+    "file": "src/build_slipper.py",
+    "params": {
+     "part": "horn"
+    }
+   }
+  },
+  {
+   "id": "nut_big_r",
+   "kind": "nut",
+   "catalog": "nut_m3_thin",
+   "at": [
+    12.4,
+    32.722,
+    5.656
+   ],
+   "rot": [
+    -22.82565831702669,
+    12.624230325950546,
+    27.441631800888164
+   ],
+   "retained": "adhesive",
+   "parent": "flap",
+   "rotates_with": "flap"
+  },
+  {
+   "id": "nut_big_l",
+   "kind": "nut",
+   "catalog": "nut_m3_thin",
+   "at": [
+    -12.4,
+    32.722,
+    5.656
+   ],
+   "rot": [
+    -22.82565831702669,
+    12.624230325950546,
+    27.441631800888164
+   ],
+   "retained": "adhesive",
+   "parent": "flap",
+   "rotates_with": "flap"
+  },
+  {
+   "id": "hub_r",
+   "kind": "pulley",
+   "at": [
+    30.2,
+    -37.0,
+    11.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "+x",
+   "color": "#ecebe4",
+   "rotates_with": "hub_r",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     30.2,
+     -37.0,
+     11.0
+    ],
+    "min": 0.0,
+    "max": 360.0,
+    "default": 0.0
+   },
+   "label": "white printed hub, D bore",
+   "shape": {
+    "type": "model",
+    "file": "src/build_slipper.py",
+    "params": {
+     "part": "hub"
+    }
+   }
+  },
+  {
+   "id": "wheel_r",
+   "kind": "wheel",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "rubber",
+   "process": "molded",
+   "color": "#1b1b1d",
+   "tyre_of": "hub_r",
+   "parent": "hub_r",
+   "rotates_with": "hub_r",
+   "label": "rubber tyre",
+   "shape": {
+    "type": "model",
+    "file": "src/build_slipper.py",
+    "params": {
+     "part": "tyre"
+    }
+   }
+  },
+  {
+   "id": "motor_r",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    13.5,
+    -37.0,
+    11.0
+   ],
+   "rot": [
+    90.0,
+    0.0,
+    0.0
+   ],
+   "retained": "clamp",
+   "retained_reason": "drops into the cradle; the screwed strap closes it from above",
+   "rotates_with": "fixed"
+  },
+  {
+   "id": "hub_l",
+   "kind": "pulley",
+   "at": [
+    -30.2,
+    -37.0,
+    11.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "+x",
+   "color": "#ecebe4",
+   "rotates_with": "hub_l",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     -30.2,
+     -37.0,
+     11.0
+    ],
+    "min": 0.0,
+    "max": 360.0,
+    "default": 0.0
+   },
+   "label": "white printed hub, D bore",
+   "shape": {
+    "type": "model",
+    "file": "src/build_slipper.py",
+    "params": {
+     "part": "hub"
+    }
+   }
+  },
+  {
+   "id": "wheel_l",
+   "kind": "wheel",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "rubber",
+   "process": "molded",
+   "color": "#1b1b1d",
+   "tyre_of": "hub_l",
+   "parent": "hub_l",
+   "rotates_with": "hub_l",
+   "label": "rubber tyre",
+   "shape": {
+    "type": "model",
+    "file": "src/build_slipper.py",
+    "params": {
+     "part": "tyre"
+    }
+   }
+  },
+  {
+   "id": "motor_l",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    -13.5,
+    -37.0,
+    11.0
+   ],
+   "rot": [
+    90.0,
+    0.0,
+    180.0
+   ],
+   "retained": "clamp",
+   "retained_reason": "drops into the cradle; the screwed strap closes it from above",
+   "rotates_with": "fixed"
+  },
+  {
+   "id": "servo",
+   "kind": "servo",
+   "catalog": "servo_cs07",
+   "at": [
+    -14.95,
+    -16.7369,
+    24.0226
+   ],
+   "rot": [
+    90.0,
+    25.91975190374735,
+    90.0
+   ],
+   "retained": "screws"
+  },
+  {
+   "id": "battery",
+   "kind": "battery",
+   "catalog": "lipo_2s_180",
+   "at": [
+    15.0,
+    -8.2,
+    9.75
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    90.0
+   ],
+   "retained": "pocket",
+   "retained_reason": "walled bay, a rib of the strap holds it down"
+  },
+  {
+   "id": "rx_esc",
+   "kind": "esc",
+   "catalog": "malenki_nano",
+   "at": [
+    26.9,
+    -10.7,
+    12.75
+   ],
+   "rot": [
+    90.0,
+    0.0,
+    -90.0
+   ],
+   "retained": "pocket",
+   "retained_reason": "stands on edge between battery and wall, the strap closes the bay"
+  },
+  {
+   "id": "switch",
+   "kind": "switch",
+   "catalog": "switch_bbb_ant_rvrn2",
+   "at": [
+    7.5,
+    13.35,
+    7.65
+   ],
+   "rot": [
+    180.0,
+    0.0,
+    0.0
+   ],
+   "tool_free": true,
+   "marked": true,
+   "label": "POWER ON/OFF",
+   "off_dir": [
+    1,
+    0,
+    0
+   ],
+   "retained": "screws"
+  }
+ ],
+ "fasteners": [
+  {
+   "id": "scr_shell_rear_r",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    8.0,
+    -47.2,
+    1.8
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "floor"
+   ],
+   "threads_into": "shell",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 8.0,
+    "head": "csk",
+    "head_std": "ISO 14582",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "grip": 1.5,
+    "csk_angle": 90.0,
+    "csk_d": 4.6,
+    "sink": 0.0,
+    "pilot_d": 1.6
+   },
+   "reason": "thread-forming screw into a solid printed column, engagement at least 2.5 diameters"
+  },
+  {
+   "id": "scr_shell_mid_r",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    25.4,
+    14.6,
+    1.8
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "floor"
+   ],
+   "threads_into": "shell",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 8.0,
+    "head": "csk",
+    "head_std": "ISO 14582",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "grip": 1.5,
+    "csk_angle": 90.0,
+    "csk_d": 4.6,
+    "sink": 0.0,
+    "pilot_d": 1.6
+   },
+   "reason": "thread-forming screw into a solid printed column, engagement at least 2.5 diameters"
+  },
+  {
+   "id": "scr_shell_arm_r",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    25.4,
+    24.2,
+    1.8
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "floor"
+   ],
+   "threads_into": "shell",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 8.0,
+    "head": "csk",
+    "head_std": "ISO 14582",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "grip": 1.5,
+    "csk_angle": 90.0,
+    "csk_d": 4.6,
+    "sink": 0.0,
+    "pilot_d": 1.6
+   },
+   "reason": "thread-forming screw into a solid printed column, engagement at least 2.5 diameters"
+  },
+  {
+   "id": "scr_toe_r",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    24.6,
+    31.4,
+    1.8
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "floor"
+   ],
+   "threads_into": "toe",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 8.0,
+    "head": "csk",
+    "head_std": "ISO 14582",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "grip": 1.5,
+    "csk_angle": 90.0,
+    "csk_d": 4.6,
+    "sink": 0.0,
+    "pilot_d": 1.6
+   },
+   "reason": "thread-forming screw into a solid printed column, engagement at least 2.5 diameters"
+  },
+  {
+   "id": "scr_shell_rear_l",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    -8.0,
+    -47.2,
+    1.8
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "floor"
+   ],
+   "threads_into": "shell",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 8.0,
+    "head": "csk",
+    "head_std": "ISO 14582",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "grip": 1.5,
+    "csk_angle": 90.0,
+    "csk_d": 4.6,
+    "sink": 0.0,
+    "pilot_d": 1.6
+   },
+   "reason": "thread-forming screw into a solid printed column, engagement at least 2.5 diameters"
+  },
+  {
+   "id": "scr_shell_mid_l",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    -25.4,
+    14.6,
+    1.8
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "floor"
+   ],
+   "threads_into": "shell",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 8.0,
+    "head": "csk",
+    "head_std": "ISO 14582",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "grip": 1.5,
+    "csk_angle": 90.0,
+    "csk_d": 4.6,
+    "sink": 0.0,
+    "pilot_d": 1.6
+   },
+   "reason": "thread-forming screw into a solid printed column, engagement at least 2.5 diameters"
+  },
+  {
+   "id": "scr_shell_arm_l",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    -25.4,
+    24.2,
+    1.8
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "floor"
+   ],
+   "threads_into": "shell",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 8.0,
+    "head": "csk",
+    "head_std": "ISO 14582",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "grip": 1.5,
+    "csk_angle": 90.0,
+    "csk_d": 4.6,
+    "sink": 0.0,
+    "pilot_d": 1.6
+   },
+   "reason": "thread-forming screw into a solid printed column, engagement at least 2.5 diameters"
+  },
+  {
+   "id": "scr_toe_l",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    -24.6,
+    31.4,
+    1.8
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "floor"
+   ],
+   "threads_into": "toe",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 8.0,
+    "head": "csk",
+    "head_std": "ISO 14582",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "grip": 1.5,
+    "csk_angle": 90.0,
+    "csk_d": 4.6,
+    "sink": 0.0,
+    "pilot_d": 1.6
+   },
+   "reason": "thread-forming screw into a solid printed column, engagement at least 2.5 diameters"
+  },
+  {
+   "id": "scr_tray_0",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    19.0,
+    -46.6,
+    1.8
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "floor"
+   ],
+   "threads_into": "tray",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 8.0,
+    "head": "csk",
+    "head_std": "ISO 14582",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "grip": 1.5,
+    "csk_angle": 90.0,
+    "csk_d": 4.6,
+    "sink": 0.0,
+    "pilot_d": 1.6
+   },
+   "reason": "thread-forming screw into a solid printed column, engagement at least 2.5 diameters"
+  },
+  {
+   "id": "scr_tray_1",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    -19.0,
+    -46.6,
+    1.8
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "floor"
+   ],
+   "threads_into": "tray",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 8.0,
+    "head": "csk",
+    "head_std": "ISO 14582",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "grip": 1.5,
+    "csk_angle": 90.0,
+    "csk_d": 4.6,
+    "sink": 0.0,
+    "pilot_d": 1.6
+   },
+   "reason": "thread-forming screw into a solid printed column, engagement at least 2.5 diameters"
+  },
+  {
+   "id": "scr_tray_2",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    19.0,
+    -28.55,
+    1.8
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "floor"
+   ],
+   "threads_into": "tray",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 8.0,
+    "head": "csk",
+    "head_std": "ISO 14582",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "grip": 1.5,
+    "csk_angle": 90.0,
+    "csk_d": 4.6,
+    "sink": 0.0,
+    "pilot_d": 1.6
+   },
+   "reason": "thread-forming screw into a solid printed column, engagement at least 2.5 diameters"
+  },
+  {
+   "id": "scr_tray_3",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    -13.05,
+    -4.37,
+    1.8
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "floor"
+   ],
+   "threads_into": "tray",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 8.0,
+    "head": "csk",
+    "head_std": "ISO 14582",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "grip": 1.5,
+    "csk_angle": 90.0,
+    "csk_d": 4.6,
+    "sink": 0.0,
+    "pilot_d": 1.6
+   },
+   "reason": "thread-forming screw into a solid printed column, engagement at least 2.5 diameters"
+  },
+  {
+   "id": "scr_strap_0",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    19.0,
+    -46.6,
+    22.5
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "strap"
+   ],
+   "threads_into": "tray",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 1.6,
+    "pilot_d": 1.6
+   },
+   "access_before": [
+    "shell",
+    "flap",
+    "hinge_bar",
+    "foam",
+    "servo"
+   ],
+   "reason": "thread-forming screw into a solid printed post; the strap goes on before the servo and before the shell with the flap"
+  },
+  {
+   "id": "scr_strap_1",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    -19.0,
+    -46.6,
+    22.5
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "strap"
+   ],
+   "threads_into": "tray",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 1.6,
+    "pilot_d": 1.6
+   },
+   "access_before": [
+    "shell",
+    "flap",
+    "hinge_bar",
+    "foam",
+    "servo"
+   ],
+   "reason": "thread-forming screw into a solid printed post; the strap goes on before the servo and before the shell with the flap"
+  },
+  {
+   "id": "scr_strap_2",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    19.0,
+    -28.55,
+    22.5
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "strap"
+   ],
+   "threads_into": "tray",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 1.6,
+    "pilot_d": 1.6
+   },
+   "access_before": [
+    "shell",
+    "flap",
+    "hinge_bar",
+    "foam",
+    "servo"
+   ],
+   "reason": "thread-forming screw into a solid printed post; the strap goes on before the servo and before the shell with the flap"
+  },
+  {
+   "id": "scr_hinge_r",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    15.0,
+    -31.503,
+    40.5384
+   ],
+   "dir": [
+    0.0,
+    -0.4371,
+    -0.8994
+   ],
+   "through": [
+    "flap"
+   ],
+   "threads_into": "hinge_bar",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 6.0,
+    "head": "csk",
+    "head_std": "ISO 14582",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "grip": 1.0,
+    "csk_angle": 90.0,
+    "csk_d": 4.6,
+    "sink": 0.0,
+    "pilot_d": 1.6
+   },
+   "reason": "thread-forming screw into a solid printed column, engagement at least 2.5 diameters"
+  },
+  {
+   "id": "scr_hinge_l",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    -15.0,
+    -31.503,
+    40.5384
+   ],
+   "dir": [
+    0.0,
+    -0.4371,
+    -0.8994
+   ],
+   "through": [
+    "flap"
+   ],
+   "threads_into": "hinge_bar",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 6.0,
+    "head": "csk",
+    "head_std": "ISO 14582",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "grip": 1.0,
+    "csk_angle": 90.0,
+    "csk_d": 4.6,
+    "sink": 0.0,
+    "pilot_d": 1.6
+   },
+   "reason": "thread-forming screw into a solid printed column, engagement at least 2.5 diameters"
+  },
+  {
+   "id": "scr_small_r",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    18.1,
+    32.0059,
+    9.6731
+   ],
+   "dir": [
+    0.0,
+    -0.4371,
+    -0.8994
+   ],
+   "through": [
+    "flap"
+   ],
+   "threads_into": "strip",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 6.0,
+    "head": "csk",
+    "head_std": "ISO 14582",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "grip": 1.0,
+    "csk_angle": 90.0,
+    "csk_d": 4.6,
+    "sink": 0.0,
+    "pilot_d": 1.6
+   },
+   "reason": "thread-forming screw into a solid printed column, engagement at least 2.5 diameters"
+  },
+  {
+   "id": "scr_small_l",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    -18.1,
+    32.0059,
+    9.6731
+   ],
+   "dir": [
+    0.0,
+    -0.4371,
+    -0.8994
+   ],
+   "through": [
+    "flap"
+   ],
+   "threads_into": "strip",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 6.0,
+    "head": "csk",
+    "head_std": "ISO 14582",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "grip": 1.0,
+    "csk_angle": 90.0,
+    "csk_d": 4.6,
+    "sink": 0.0,
+    "pilot_d": 1.6
+   },
+   "reason": "thread-forming screw into a solid printed column, engagement at least 2.5 diameters"
+  },
+  {
+   "id": "scr_big_r",
+   "designation": "M3x4",
+   "material": "steel",
+   "at": [
+    12.4,
+    34.1645,
+    8.6241
+   ],
+   "dir": [
+    0.0,
+    -0.4371,
+    -0.8994
+   ],
+   "through": [
+    "flap",
+    "strip"
+   ],
+   "threads_into": "nut_big_r",
+   "tool": "hex2",
+   "removable": true,
+   "head": "countersunk",
+   "hole": {
+    "d": 3.0,
+    "clearance_d": 3.4,
+    "into": "through",
+    "side": "head",
+    "length": 4.0,
+    "head": "csk",
+    "head_std": "DIN 7991",
+    "head_dk": 6.0,
+    "head_k": 1.7,
+    "grip": 2.4,
+    "csk_angle": 90.0,
+    "csk_d": 6.4,
+    "sink": 0.0
+   },
+   "thread_lock": "loctite 243",
+   "access_before": [
+    "shell",
+    "toe",
+    "floor",
+    "tray",
+    "strap"
+   ]
+  },
+  {
+   "id": "scr_big_l",
+   "designation": "M3x4",
+   "material": "steel",
+   "at": [
+    -12.4,
+    34.1645,
+    8.6241
+   ],
+   "dir": [
+    0.0,
+    -0.4371,
+    -0.8994
+   ],
+   "through": [
+    "flap",
+    "strip"
+   ],
+   "threads_into": "nut_big_l",
+   "tool": "hex2",
+   "removable": true,
+   "head": "countersunk",
+   "hole": {
+    "d": 3.0,
+    "clearance_d": 3.4,
+    "into": "through",
+    "side": "head",
+    "length": 4.0,
+    "head": "csk",
+    "head_std": "DIN 7991",
+    "head_dk": 6.0,
+    "head_k": 1.7,
+    "grip": 2.4,
+    "csk_angle": 90.0,
+    "csk_d": 6.4,
+    "sink": 0.0
+   },
+   "thread_lock": "loctite 243",
+   "access_before": [
+    "shell",
+    "toe",
+    "floor",
+    "tray",
+    "strap"
+   ]
+  },
+  {
+   "id": "scr_servo_0",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    -6.8,
+    -29.1037,
+    30.0329
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "servo"
+   ],
+   "threads_into": "tray",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 2.5,
+    "pilot_d": 1.6
+   },
+   "reason": "thread-forming screw into a solid printed column, engagement at least 2.5 diameters"
+  },
+  {
+   "id": "scr_servo_1",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    -6.8,
+    -4.37,
+    18.0123
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "servo"
+   ],
+   "threads_into": "tray",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 2.5,
+    "pilot_d": 1.6
+   },
+   "reason": "thread-forming screw into a solid printed column, engagement at least 2.5 diameters"
+  },
+  {
+   "id": "scr_switch_0",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    15.0,
+    13.35,
+    5.4
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "switch"
+   ],
+   "threads_into": "tray",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 0.5,
+    "pilot_d": 1.6
+   },
+   "reason": "thread-forming screw into a solid printed column, engagement at least 2.5 diameters"
+  },
+  {
+   "id": "scr_switch_1",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    0.0,
+    13.35,
+    5.4
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "switch"
+   ],
+   "threads_into": "tray",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 0.5,
+    "pilot_d": 1.6
+   },
+   "reason": "thread-forming screw into a solid printed column, engagement at least 2.5 diameters"
+  }
+ ],
+ "wires": [
+  {
+   "id": "w_bat_sw",
+   "from": "battery.xt30",
+   "to": "switch.in",
+   "kind": "power",
+   "awg": 22,
+   "slack_mm": 8.0
+  },
+  {
+   "id": "w_sw_esc",
+   "from": "switch.out",
+   "to": "rx_esc.bat",
+   "kind": "power",
+   "awg": 22,
+   "slack_mm": 8.0
+  },
+  {
+   "id": "w_m_r",
+   "from": "rx_esc.m1",
+   "to": "motor_r.terminals",
+   "kind": "motor",
+   "awg": 26,
+   "slack_mm": 8.0,
+   "via": [
+    [
+     21.0,
+     -20.7,
+     17.75
+    ],
+    [
+     8.0,
+     -20.7,
+     17.75
+    ],
+    [
+     2.0,
+     -30.65,
+     16.75
+    ]
+   ]
+  },
+  {
+   "id": "w_m_l",
+   "from": "rx_esc.m2",
+   "to": "motor_l.terminals",
+   "kind": "motor",
+   "awg": 26,
+   "slack_mm": 8.0,
+   "via": [
+    [
+     21.0,
+     5.8,
+     17.75
+    ],
+    [
+     2.2,
+     5.8,
+     17.75
+    ],
+    [
+     2.2,
+     -20.7,
+     16.75
+    ],
+    [
+     0.0,
+     -30.65,
+     16.75
+    ]
+   ]
+  },
+  {
+   "id": "w_servo",
+   "from": "rx_esc.wpn",
+   "to": "servo.signal",
+   "kind": "signal",
+   "awg": 26,
+   "slack_mm": 8.0,
+   "via": [
+    [
+     21.0,
+     -20.7,
+     17.75
+    ],
+    [
+     2.2,
+     -25.8,
+     18.75
+    ],
+    [
+     0.0,
+     -30.45,
+     23.4
+    ]
+   ]
+  }
+ ],
+ "connections": [
+  {
+   "a": "nut_big_r",
+   "b": "strip",
+   "method": "glue",
+   "reason": "nut tacked to its flat seat with epoxy and clamped by the screw, thread locked"
+  },
+  {
+   "a": "nut_big_l",
+   "b": "strip",
+   "method": "glue",
+   "reason": "nut tacked to its flat seat with epoxy and clamped by the screw, thread locked"
+  },
+  {
+   "a": "hinge_pin",
+   "b": "shell",
+   "method": "press_fit",
+   "reason": "2 mm rod pushed in through the side wall and pressed into the two ribs beside the flap",
+   "interference_mm": 0.05,
+   "mechanical_key": true
+  },
+  {
+   "a": "hinge_bar",
+   "b": "hinge_pin",
+   "method": "shaft",
+   "reason": "the bar turns on the pin with 0.15 mm of running clearance",
+   "clearance_mm": 0.15
+  },
+  {
+   "a": "flap",
+   "b": "hinge_pin",
+   "method": "shaft",
+   "reason": "the flap is screwed to the hinge bar, which turns on the pin",
+   "clearance_mm": 0.15
+  },
+  {
+   "a": "foam",
+   "b": "shell",
+   "method": "glue",
+   "reason": "foam rubber bar glued over the full width of the heel; soft bumper, carries no drive or weapon load",
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_r",
+   "b": "tray",
+   "method": "interlock",
+   "reason": "gearbox sits between two ribs, the end wall and the middle divider, so the tray takes the drive torque",
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_r",
+   "b": "strap",
+   "method": "interlock",
+   "reason": "a rib of the screwed strap sits 0.15 mm above the gearbox, so the motor cannot lift out",
+   "mechanical_key": true
+  },
+  {
+   "a": "hub_r",
+   "b": "motor_r",
+   "method": "press_fit",
+   "reason": "D bore pressed on the 3 mm D shaft; the flat carries the drive torque",
+   "interference_mm": 0.1,
+   "mechanical_key": true
+  },
+  {
+   "a": "wheel_r",
+   "b": "hub_r",
+   "method": "press_fit",
+   "reason": "rubber tyre stretched over the hub rim and glued",
+   "interference_mm": 0.2,
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_l",
+   "b": "tray",
+   "method": "interlock",
+   "reason": "gearbox sits between two ribs, the end wall and the middle divider, so the tray takes the drive torque",
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_l",
+   "b": "strap",
+   "method": "interlock",
+   "reason": "a rib of the screwed strap sits 0.15 mm above the gearbox, so the motor cannot lift out",
+   "mechanical_key": true
+  },
+  {
+   "a": "hub_l",
+   "b": "motor_l",
+   "method": "press_fit",
+   "reason": "D bore pressed on the 3 mm D shaft; the flat carries the drive torque",
+   "interference_mm": 0.1,
+   "mechanical_key": true
+  },
+  {
+   "a": "wheel_l",
+   "b": "hub_l",
+   "method": "press_fit",
+   "reason": "rubber tyre stretched over the hub rim and glued",
+   "interference_mm": 0.2,
+   "mechanical_key": true
+  },
+  {
+   "a": "horn",
+   "b": "servo",
+   "method": "shaft",
+   "reason": "horn on the servo's splined output with its centre screw; the spline carries the torque",
+   "mechanical_key": true,
+   "interference_mm": 0.05
+  },
+  {
+   "a": "battery",
+   "b": "tray",
+   "method": "interlock",
+   "reason": "bay walls on all four sides take the pack's weight in a hit along X and Y; it drops in from above"
+  },
+  {
+   "a": "battery",
+   "b": "strap",
+   "method": "interlock",
+   "reason": "a rib of the screwed strap sits 0.15 mm above the pack"
+  },
+  {
+   "a": "rx_esc",
+   "b": "tray",
+   "method": "interlock",
+   "reason": "slot between the battery and the bay wall locates the board in X and Y"
+  },
+  {
+   "a": "rx_esc",
+   "b": "strap",
+   "method": "interlock",
+   "reason": "the screwed strap sits 0.15 mm above the board"
+  }
+ ],
+ "allow_overlap": [
+  {
+   "a": "hub_r",
+   "b": "motor_r",
+   "max_depth_mm": 2.0,
+   "reason": "D bore pressed on the D shaft: the turning hub's flat passes the round side of the shaft in the sweep"
+  },
+  {
+   "a": "hub_l",
+   "b": "motor_l",
+   "max_depth_mm": 2.0,
+   "reason": "D bore pressed on the D shaft: the turning hub's flat passes the round side of the shaft in the sweep"
+  },
+  {
+   "a": "horn",
+   "b": "flap",
+   "max_depth_mm": 24.0,
+   "reason": "the horn pushes the flap: it only turns while it lifts the flap, but the sweep turns the horn with the flap held shut"
+  }
+ ]
+}

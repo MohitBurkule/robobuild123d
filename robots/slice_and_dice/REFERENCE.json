@@ -1,0 +1,29 @@
+{
+ "robot_type": "horizontal_spinner",
+ "wheels": 2,
+ "weapon": {
+  "kind": "bar",
+  "axis": "z",
+  "position": "front"
+ },
+ "photos": [
+  "slice_and_dice.aws72.webp"
+ ],
+ "crop": {
+  "slice_and_dice.aws72.webp": [
+   0,
+   0,
+   0.5,
+   1
+  ]
+ },
+ "view": {
+  "slice_and_dice.aws72.webp": "front_right_iso"
+ },
+ "elevation": {
+  "slice_and_dice.aws72.webp": 35
+ },
+ "view_source": {
+  "slice_and_dice.aws72.webp": "Corrected from the photo: left half is the black triangular horizontal spinner (TB). Apex with the blue motor cap points toward the camera and slightly right, about 35 deg down: front_right_iso, elevation 35."
+ }
+}
