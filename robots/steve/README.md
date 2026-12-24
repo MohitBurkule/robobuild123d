@@ -7,6 +7,8 @@ UK 150 g servo flipper, copied from the AWS wiki photo (`reference/stewie.png`).
 - **Weapon:** a printed arm in a slot in the arched top plate, lifting an aluminium scoop with folded side wings (0 to 45 deg).
 - **Drive:** two N10 gearmotors, one wheel per side behind a green guard on two brackets.
 - **Edit:** dimensions in `src/steve/params.py`, shapes in `src/steve/parts.py`, then `python robots/steve/make_spec.py`.
+- **Tub and top plate** come from `robot/cad/chassis`: motor, battery, servo, receiver and switch are catalogue ids and `BODY_W` is the body
+  width, all at the top of `params.py`. Try a change with `python -m robot.cad.chassis.variant robots/steve BODY_W=74 --tier full`.
 
 ## Read off the photo
 Camera and corner positions: `reference/cameras.json`. Plate width, arch, slot, arm width, scoop outline, wings, wheel size and place,

@@ -1,5 +1,7 @@
 """Stewie dimensions. MASTERS come from the photo, the catalogue or the rules; RELATIONS follow from them.
 
+Swap a bought part by its catalogue id, or widen the body with BODY_W: tub, plate and spec follow (robot/cad/chassis).
+
 Frame: +X robot right, +Y forward, +Z up, floor at Z = 0. Millimetres, degrees.
 PHOTO values come from a one-photo camera solve (reference/cameras.json): 27 marked corners, left/right symmetry, lip on the
 floor. One photo leaves the scale free; it is set so that the wheel guards are 100 mm apart (old 4 inch cube rule).
@@ -8,8 +10,15 @@ import math
 
 from robot import catalog
 from robot.cad import fastener_catalog as fc
+from robot.cad.chassis import Gearmotor, MotorSeat, Pack, Servo
 
 # ================================================================================================= MASTERS
+MOTOR = "bbb_n10_1000rpm"
+BATTERY = "lipo_2s_180"
+SERVO = "servo_cs07"
+ESC = "bbb_malenki_nano"
+SWITCH = "switch_slide_12x4"
+
 BODY_W = 72.0           # PHOTO: body and top plate width
 REAR_Y = -22.8          # PHOTO: rear face
 PLATE_Y1 = 47.6         # PHOTO: front edge of the green top plate
@@ -26,15 +35,12 @@ SHOULDER_Y = 60.9       # PHOTO
 WING = (47.1, 53.1, 1.0)        # PHOTO: rear lower corner of the side wing
 WHEEL_D, WHEEL_W = 29.0, 8.8    # PHOTO
 WHEEL_Y = -4.5          # PHOTO
-GUARD_X = 48.4          # PHOTO: inner face of the wheel guard
+GUARD_OFF = 12.4        # PHOTO: body side to the inner face of the wheel guard
 GUARD_T = 1.5
 GUARD_FRONT = ((17.6, 5.6), (18.4, 19.6))               # PHOTO: straight front edge, bottom and top
 GUARD_TOP = (3.0, 27.4)         # PHOTO: point on the top arc
 GUARD_REAR = (-23.0, 30.2)      # top rear corner over the rear bracket
 GUARD_LOW = (-13.6, 9.6)       # PHOTO: point on the round lower rear edge
-
-MOTOR_ID, SERVO_ID = "bbb_n10_1000rpm", "servo_cs07"
-BATTERY_ID, ESC_ID, SWITCH_ID = "lipo_2s_180", "bbb_malenki_nano", "switch_slide_12x4"
 
 BELLY_Z = 2.0           # PHOTO: belly line
 FLOOR_T = 1.5
@@ -45,12 +51,14 @@ SHEET_T = 1.2           # aluminium scoop
 GAP = 0.3               # printed slip gap per side
 POCKET_GAP = 0.36       # gearbox to the rounded corner of its pocket
 RUN = 1.1               # running clearance
+ESC_GAP = 3.4           # receiver to the side wall
 FLIP_MAX_DEG = 45.0
 HINGE_Y, HINGE_Z = 12.5, 16.4       # servo axis: the arm's rear end then sweeps just clear of the slot end
 
 # =============================================================================================== RELATIONS
 HALF_W = BODY_W / 2
 IN_X = HALF_W - WALL
+GUARD_X = HALF_W + GUARD_OFF
 FLOOR_Z = BELLY_Z + FLOOR_T
 
 
@@ -100,15 +108,15 @@ BEND_R = 2.0            # inside bend radius of the wings
 SCOOP_SCREWS = [(x, SCOOP_L - d) for d in (3.4, 11.6) for x in (-3.1, 3.1)]      # PHOTO: four in a square at the top
 
 # --- bought parts
-MOTOR = catalog.find(MOTOR_ID)
-SHAFT_ROOT, SHAFT_L, SHAFT_D = MOTOR.shaft["at"][0], MOTOR.shaft["len"], MOTOR.shaft["dia"]
-MOTOR_W, MOTOR_H, MOTOR_BACK, MOTOR_TAIL = 12.0, 10.0, 11.25, 13.0      # CAT
-SERVO_L, SERVO_W, SERVO_H = 23.0, 12.0, 22.7            # CAT: body
+MOT, PACK, BOARD, TOGGLE = Gearmotor.of(MOTOR), Pack.of(BATTERY, 270), Pack.of(ESC), Pack.of(SWITCH)
+LIFT_SERVO = Servo.of(SERVO, (90, 0, -90))              # output along -X, ears in front of and behind the body
+SHAFT_D = 2 * MOT.shaft_r
+SERVO_H, SERVO_L, SERVO_W = LIFT_SERVO.body.size
 SERVO_OUT = SERVO_L / 2 - SERVO_W / 2                   # output axis one half width in from the body end
-EAR_PITCH, EAR_X0, EAR_X1 = 13.75, 5.65, 8.15           # CAT: hole from centre, ear slab along the output axis
-BAT_L, BAT_W, BAT_H = 28.0, 18.0, 10.0
-ESC_L, ESC_W, ESC_H = 32.0, 19.0, 2.5
-SW_L, SW_W, SW_H = 11.8, 3.8, 4.0
+EAR_PITCH = catalog.find(SERVO).props["mount_holes_mm"][0][0]           # ear hole from the middle
+EAR_X1, EAR_X0 = -LIFT_SERVO.ears[0].lo[0], -LIFT_SERVO.ears[0].hi[0]   # ear slab along the output axis
+BAT_W, BAT_L, BAT_H = PACK.size
+SW_L, SW_W, SW_H = TOGGLE.size
 
 M2, CLEAR_D, TAP_D = 2.0, 2.4, 1.7
 BTN_D, BTN_H = fc.head(M2, "button")
@@ -120,7 +128,7 @@ WASHER_T = 0.3
 # --- wheels, motors, guards
 AXLE_Z = WHEEL_D / 2
 WHEEL_X = HALF_W + RUN + WHEEL_W / 2
-MOTOR_X = IN_X - POCKET_GAP - SHAFT_ROOT
+MOTOR_X = MotorSeat.x_at_wall(MOT, HALF_W, WALL, POCKET_GAP)
 GUARD_OUT = GUARD_X + GUARD_T
 FRONT_BR_Y = (WHEEL_Y + AXLE_Z + RUN + 0.2, 17.6)       # front bracket ahead of the wheel
 FRONT_BR_Z = 19.0                                       # PHOTO: its flat top
@@ -141,8 +149,8 @@ IDLER_X = (-ARM_HALF - 0.6, -ARM_HALF - 5.0)            # post, inner and outer 
 IDLER_NECK, IDLER_HORN, IDLER_R = 2.8, 2.8, 3.8
 
 # --- electronics
-BAT_X, BAT_Y = -(IN_X - 0.6 - BAT_W / 2), WHEEL_Y + MOTOR_W / 2 + RIB + 1.6 + BAT_L / 2
-ESC_X, ESC_Y = 14.6, SERVO_Y
+BAT_X, BAT_Y = -(IN_X - 0.6 - BAT_W / 2), WHEEL_Y + MOT.width / 2 + RIB + 1.6 + BAT_L / 2
+ESC_X, ESC_Y = IN_X - ESC_GAP - BOARD.size[0] / 2, SERVO_Y
 SW_X, SW_Y, SW_LIFT = -21.0, 42.0, 1.0
 
 # --- top plate screws
@@ -153,7 +161,7 @@ FUSE = 0.5
 TALL = 60.0
 FIL = 1.1
 SEAM = 0.25             # plate to nose
-CRADLE_GAP, CRADLE_LOW = 0.15, 1.5
+CRADLE_GAP, CRADLE_LOW, CHEEK_LOW = 0.15, 1.5, 1.0      # under the motor; stop and cheeks below the shaft axis
 SHAFT_CLEAR = 0.85
 HOLD_CLEAR = 0.1
 PEG_R = 2.2
@@ -174,6 +182,7 @@ PAD_L, PAD_T = 17.0, 7.0        # solid pad under the scoop, for the four insert
 HOOD_T, HOOD_Z = 1.4, 11.8       # under the swing of the arm's rear end
 STEEP = 1.15            # a little steeper than 45 deg
 SEAT = PLATE_T + 0.12   # plate underside to tub rim
+CROWN = arch_z(REAR_Y)  # highest point of the plate
 GROOVES, GROOVE_W, GROOVE_D = 5, 0.6, 0.6               # PHOTO: rings in the tyre
 WHEEL_HOLES, WHEEL_HOLE_PCR, WHEEL_HOLE_R = 6, 8.2, 3.0
 SHAFT_FIT, SHAFT_FLAT = 0.05, 0.5

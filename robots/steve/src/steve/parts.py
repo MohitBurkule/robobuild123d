@@ -1,12 +1,17 @@
-"""Stewie's manufactured parts, built in world coordinates at rest (floor Z = 0)."""
+"""Stewie's manufactured parts, built in world coordinates at rest (floor Z = 0).
+
+Tub and top plate come from robot.cad.chassis, with this robot's own arched outside, nose, wheel-guard brackets and hinge posts."""
 import math
+from dataclasses import dataclass
 
 import build123d as bd
 
 from robot.cad.parts_lib import (
-    BlindBore, both, Fence, rod_along as rod, span as box, SwitchSeat, x_rod,
+    BlindBore, both, rod_along as rod, span as box, SwitchSeat, x_rod,
 )
+from robot.cad.chassis import Chassis, Lid, MotorSeat, Plan, Post, Rails, Shell, Stop
 from robot.cad.rounding import at_mid, soften
+from robot.shapes import pair
 
 from . import params as P
 
@@ -49,14 +54,15 @@ def outer():
     return body + nose
 
 
-def cavity():
+def room():
+    """What bounds the hollow: straight walls, the arch, and the roof of the nose one wall thick."""
     y0, y1, roof = P.PLATE_Y1 - P.WALL, P.NOSE[0] - P.WALL, P.WALL * math.sqrt(2)
     slope = (P.arch_z(P.PLATE_Y1) - P.NOSE[1]) / (P.NOSE[0] - P.PLATE_Y1)
     main = box(-P.IN_X, P.IN_X, P.REAR_Y + P.WALL, y0, P.FLOOR_Z, P.TALL)
     z1 = P.NOSE[1] + P.WALL * slope - roof
     cap = P.arch_z(P.PLATE_Y1, -P.SEAT) - P.WALL      # keeps a full wall under the seat of the plate's front edge
     front = prism([(y0 - 1, P.FLOOR_Z), (y1, P.FLOOR_Z), (y1, z1), (y1 - (cap - z1) / slope, cap), (y0 - 1, cap)], -P.IN_X, P.IN_X)
-    return main + front
+    return (main & under_arch(-P.PLATE_T)) + front
 
 
 def brackets():
@@ -71,32 +77,26 @@ def brackets():
     return front + head + bd.extrude(face, amount=rib_y - y0, dir=(0, 1, 0))
 
 
-def bosses():
-    """Columns for the plate screws, tied into the walls."""
-    r, out = P.BOSS_D / 2, None
+def boss_spans():
+    """(x0, x1, y0, y1) of the column round each plate screw, run into the walls beside it."""
+    r, out = P.BOSS_D / 2, []
     for x, y in P.PLATE_SCREWS:
-        rear = y < 0
         lean = P.arch(y, -P.SEAT - P.INSERT_L - P.SCREW_ROOM)[0]      # the bore follows the plate normal
-        ys = (P.REAR_Y + 1, P.WHEEL_Y - P.MOTOR_W / 2 - P.POCKET_GAP) if rear else (min(y, lean) - r, P.PLATE_Y1)
-        b = box(x - r, P.IN_X + P.FUSE, *ys, P.FLOOR_Z - P.FUSE, P.TALL) if x > 0 else box(-P.IN_X - P.FUSE, x + r, *ys, P.FLOOR_Z - P.FUSE, P.TALL)
-        out = b if out is None else out + b
-    return out & under_arch(-P.SEAT)
+        ys = (P.REAR_Y, P.WHEEL_Y - P.MOT.width / 2 - P.POCKET_GAP) if y < 0 else (min(y, lean) - r, P.PLATE_Y1)
+        out.append((x - r, P.HALF_W, *ys) if x > 0 else (-P.HALF_W, x + r, *ys))
+    return tuple(out)
 
 
-def cradle():
-    """Motor cradle: front and rear walls, two saddles, end stop below the solder tabs."""
-    z0, rib = P.FLOOR_Z - P.FUSE, P.RIB
-    y0, y1 = P.WHEEL_Y - P.MOTOR_W / 2 - P.POCKET_GAP, P.WHEEL_Y + P.MOTOR_W / 2 + P.POCKET_GAP
-    back, face, bed = P.MOTOR_X - P.MOTOR_BACK - P.GAP, P.IN_X + P.FUSE, P.AXLE_Z - P.MOTOR_H / 2 - P.CRADLE_GAP
-    c = box(P.EAR_FACE + P.POST_W - P.FUSE, face, y1, y1 + rib, z0, P.AXLE_Z - 1) + box(back - rib, face, y0 - rib, y0, z0, P.AXLE_Z - 1)
-    for x in (P.EAR_FACE + P.POST_W + 1, P.IN_X - P.POST_T):
-        c += box(x, x + rib, y0 - P.FUSE, y1 + P.FUSE, z0, bed)
-    return c + box(back - rib, back, y0 - P.FUSE, y1 - 1, z0, P.AXLE_Z - P.CRADLE_LOW)
+def cheek_walls():
+    """The cheeks of the right motor's saddles run on as walls; the front one ties into the servo's post."""
+    b, z0, z1 = MOTOR.body, P.FLOOR_Z - P.FUSE, P.AXLE_Z - P.CHEEK_LOW
+    y0, y1, x1 = b.lo[1] - P.POCKET_GAP, b.hi[1] + P.POCKET_GAP, P.IN_X + P.FUSE
+    return box(P.EAR_FACE + P.POST_W - P.FUSE, x1, y1, y1 + P.RIB, z0, z1) + box(b.lo[0] - P.GAP - P.RIB, x1, y0 - P.RIB, y0, z0, z1)
 
 
 def wire_hood():
     """Shelf between the motor stops: the wires under the open rear end of the arm slot stay covered."""
-    x, top, y = P.MOTOR_X - P.MOTOR_BACK - P.GAP - P.RIB / 2, P.HOOD_Z, P.MOTOR_W / 2 + P.POCKET_GAP
+    x, top, y = MOTOR.body.lo[0] - P.GAP - P.RIB / 2, P.HOOD_Z, P.MOT.width / 2 + P.POCKET_GAP
     return box(-x, x, P.WHEEL_Y - y, P.WHEEL_Y + y - 1, top - P.HOOD_T, top)
 
 
@@ -115,12 +115,7 @@ def servo_posts():
     rear, front = P.SERVO_Y - h, P.SERVO_Y + h
     z = P.HINGE_Z + P.SERVO_W / 2 - 1
     x0, x1 = P.EAR_FACE + P.HOLD_CLEAR / 2, P.EAR_FACE + P.POST_W
-    return box(x0, x1, P.WHEEL_Y + P.MOTOR_W / 2 + P.POCKET_GAP, rear, P.FLOOR_Z - P.FUSE, z) + box(x0, x1, front, front + P.POST_T, P.FLOOR_Z - P.FUSE, z)
-
-
-def fence(x, y, sx, sy, h=P.FENCE_H):
-    """Low rib frame on the floor round a flat component."""
-    return Fence(P.FENCE_GAP, P.FENCE_T, P.FUSE).at(x, y, P.FLOOR_Z, sx, sy, h)
+    return box(x0, x1, P.WHEEL_Y + P.MOT.width / 2 + P.POCKET_GAP, rear, P.FLOOR_Z - P.FUSE, z) + box(x0, x1, front, front + P.POST_T, P.FLOOR_Z - P.FUSE, z)
 
 
 def switch_seat():
@@ -128,38 +123,70 @@ def switch_seat():
     return SwitchSeat(P.SW_L, P.SW_W, P.SW_SLOT, P.SW_RELIEF, P.SW_LIFT, P.FUSE).at(P.SW_X, P.SW_Y, P.FLOOR_Z)
 
 
-def tub():
-    t = outer() - cavity() + (bosses() & outer()) + both(brackets())
-    # the arm leaves through the nose
-    t -= box(-P.SLOT_HALF, P.SLOT_HALF, P.PLATE_Y1 - P.TALL / 2, P.NOSE[0] + 1, P.BELLY_Z + P.WALL * 2, P.TALL) - box(-BIG, BIG, -BIG, P.PLATE_Y1 - P.WALL, -1, BIG)
-    y = P.MOTOR_W / 2 + P.POCKET_GAP
+@dataclass(frozen=True)
+class ArchedLid(Lid):
+    """The top plate: a sheet bent to the arch over the plan, its front edge bevelled below."""
+
+    def plate(self):
+        (_, y0, _), (_, y1, _) = self.plan.half
+        p = (under_arch(0) - under_arch(-P.PLATE_T)) & box(-P.HALF_W, P.HALF_W, y0, y1, 0, P.TALL)
+        y, z = P.arch(y1, -P.PLATE_T)       # bevel: clears the rounded corner behind the nose ridge
+        c = P.PLATE_BEVEL
+        return p - prism([(y - c, z - c), (y + 2 * c, z - c), (y + 2 * c, z + 2 * c)], -BIG, BIG)
+
+
+MOTOR = MotorSeat(
+    "motor", P.MOT, P.MOTOR_X, P.WHEEL_Y, P.AXLE_Z, ribs=tuple((x, x + P.RIB) for x in (P.EAR_FACE + P.POST_W + 1, P.IN_X - P.POST_T)),
+    cheek=P.RIB, gap=P.POCKET_GAP, under=P.CRADLE_GAP, grip=P.MOT.height / 2 - P.CHEEK_LOW,
+    stop=Stop(-1, P.MOT.width / 2 + P.POCKET_GAP - P.FUSE, P.RIB, P.MOT.height / 2 - P.CRADLE_LOW, P.GAP, -P.FUSE),
+    slot_gap=P.SHAFT_D / 2 + P.SHAFT_CLEAR - P.MOT.collar_r, way=0.0)
+BATTERY = Rails("battery", P.PACK.at(P.BAT_X, P.BAT_Y, P.FLOOR_Z), P.FENCE_T, P.FENCE_H, P.FENCE_GAP, lap="ring")
+SWITCH = Rails("switch", P.TOGGLE.at(P.SW_X, P.SW_Y, P.FLOOR_Z + P.SW_LIFT), P.FENCE_T, P.SW_LIFT + 2, P.FENCE_GAP, lap="ring")
+CHASSIS = Chassis(
+    # `soften` rounds the inside corners all together, so the plan leaves them square
+    Shell(Plan.rect(P.HALF_W, P.REAR_Y, P.NOSE[0]), P.WALL, P.BELLY_Z, P.FLOOR_Z, P.CROWN - P.PLATE_T,
+          posts=tuple(Post(x, y, P.BOSS_D / 2, square=True) for x, y in P.PLATE_SCREWS), keep=boss_spans(), corner_r=0.0, notch_r=0.0),
+    ArchedLid(Plan.rect(P.HALF_W, P.REAR_Y, P.PLATE_Y1), P.CROWN - P.PLATE_T, P.CROWN),
+    motors=(MOTOR,), bays=(BATTERY, SWITCH),
+    loose=(("receiver", P.BOARD.at(P.ESC_X, P.ESC_Y, P.FLOOR_Z)),
+           *((f"servo{part}", b) for part, b in P.LIFT_SERVO.at(P.SERVO_X, P.SERVO_Y, P.HINGE_Z).items())))
+
+
+def railed(p):
+    """Whether a point is on the fence of the battery or the switch, whose feet stay square."""
+    for bay in (BATTERY, SWITCH):
+        b = bay.body.grown(bay.gap + bay.t + P.HOLD_CLEAR)
+        if b.lo[0] < p.X < b.hi[0] and b.lo[1] < p.Y < b.hi[1] and p.Z < P.FLOOR_Z + bay.up + P.HOLD_CLEAR:
+            return True
+    return False
+
+
+def rounded_corners(t):
+    """The arm's way out through the nose, all inside corners round, then what stands with square feet."""
+    y1 = P.PLATE_Y1 - P.WALL
+    t = t - box(-P.SLOT_HALF, P.SLOT_HALF, y1, P.NOSE[0] + 1, P.BELLY_Z + P.WALL * 2, P.TALL)
+    y = P.MOT.width / 2 + P.POCKET_GAP
 
     def pocket(p):
-        return abs(p.Y - P.WHEEL_Y) < y + P.FUSE and P.MOTOR_X - P.MOTOR_BACK - P.RIB - P.GAP < abs(p.X) < P.IN_X + P.FUSE
+        return abs(p.Y - P.WHEEL_Y) < y + P.FUSE and MOTOR.body.lo[0] - P.RIB - P.GAP < abs(p.X) < P.IN_X + P.FUSE
 
     def bracket_arm(p):
         return p.Y < P.REAR_BR_Y1 + P.FUSE and abs(p.X) > P.HALF_W + P.FUSE
 
     def outside_pocket(p):
-        return not pocket(p) and not bracket_arm(p)
-    t += servo_posts() + both(cradle())
+        return not pocket(p) and not bracket_arm(p) and not railed(p)
     # the tall corner behind the gearbox takes only a small radius
     t = soften(t, P.POCKET_FIL, at_mid(lambda p: pocket(p) and p.Y < P.WHEEL_Y and p.Z > P.AXLE_Z))
     for r in (P.FIL, P.FIL_TIGHT):
         t = soften(t, r, at_mid(outside_pocket))
-    t += idler_post() + wire_hood()
-    slot = P.SHAFT_D / 2 + P.SHAFT_CLEAR
-    t -= both(x_rod(P.IN_X - 1, P.HALF_W + 1, (P.WHEEL_Y, P.AXLE_Z), slot)
-              + box(P.IN_X - 1, P.HALF_W + 1, P.WHEEL_Y - slot, P.WHEEL_Y + slot, P.AXLE_Z, P.TALL))
-    for y in P.SERVO_SCREWS:
-        t -= x_rod(P.EAR_FACE - 1, P.EAR_FACE + P.POST_W + 1, (y, P.HINGE_Z), P.TAP_D / 2)
-    for x, y in P.PLATE_SCREWS:
-        t -= bore((x, *P.arch(y, -P.SEAT)), P.neg(P.arch_normal(y)))
-    for y, z in P.GUARD_SCREWS:
-        t -= both(bore((P.GUARD_X, y, z), (-1, 0, 0)))
-    pad, window = switch_seat()
-    t += fence(P.BAT_X, P.BAT_Y, P.BAT_W, P.BAT_L) + fence(P.SW_X, P.SW_Y, P.SW_L, P.SW_W, P.SW_LIFT + 2) + pad
-    return t - window
+    return t + idler_post() + wire_hood() + switch_seat()[0]
+
+
+def tub():
+    cuts = [x_rod(P.EAR_FACE - 1, P.EAR_FACE + P.POST_W + 1, (y, P.HINGE_Z), P.TAP_D / 2) for y in P.SERVO_SCREWS]
+    cuts += [bore((x, *P.arch(y, -P.SEAT)), P.neg(P.arch_normal(y))) for x, y in P.PLATE_SCREWS]
+    cuts += [half for y, z in P.GUARD_SCREWS for half in pair(bore((P.GUARD_X, y, z), (-1, 0, 0)))]
+    return CHASSIS.tub([*pair(brackets()), servo_posts(), *pair(cheek_walls())], [*cuts, switch_seat()[1]], outer(), room(), rounded_corners)
 
 
 # --------------------------------------------------------------------------------------------------------- plate
@@ -170,29 +197,19 @@ def hold_down(x, y, z):
 
 def slot_curtain():
     """Side wall of the slot's open rear end (deep in the photo too): hides the motor behind it."""
-    y1 = P.WHEEL_Y + P.MOTOR_W / 2 + P.POCKET_GAP
+    y1 = P.WHEEL_Y + P.MOT.width / 2 + P.POCKET_GAP
     return box(P.SLOT_HALF, P.SLOT_HALF + P.CURTAIN_T, P.SLOT_Y0 - P.WALL, y1, P.CURTAIN_Z, P.TALL) & under_arch(-P.FUSE)
 
 
 def plate(ink=True):
-    """Green arched top plate with the arm slot; ribs under it clamp motors and battery."""
-    shell = under_arch(0) - under_arch(-P.PLATE_T)
-    p = shell & box(-P.HALF_W, P.HALF_W, P.REAR_Y, P.PLATE_Y1, 0, P.TALL)
-    y, z = P.arch(P.PLATE_Y1, -P.PLATE_T)       # bevel: clears the rounded corner behind the nose ridge
-    c = P.PLATE_BEVEL
-    p -= prism([(y - c, z - c), (y + 2 * c, z - c), (y + 2 * c, z + 2 * c)], -BIG, BIG)
-    p += both(hold_down(P.MOTOR_X + P.PEG_R, P.WHEEL_Y, P.AXLE_Z + P.MOTOR_H / 2 + P.HOLD_CLEAR))
-    p += hold_down(P.BAT_X, P.BAT_Y, P.FLOOR_Z + P.BAT_H + P.HOLD_CLEAR)
-    p += both(slot_curtain())
-    p = soften(p, P.FIL)
+    """Green arched top plate with the arm slot; pegs under it clamp motors and battery."""
+    adds = [*pair(hold_down(P.MOTOR_X + P.PEG_R, P.WHEEL_Y, P.AXLE_Z + P.MOT.height / 2 + P.HOLD_CLEAR)),
+            hold_down(P.BAT_X, P.BAT_Y, P.FLOOR_Z + P.BAT_H + P.HOLD_CLEAR), *pair(slot_curtain())]
     slot = bd.fillet(bd.Rectangle(2 * P.SLOT_HALF, P.TALL + P.PLATE_Y1 - P.SLOT_Y0).vertices(), P.FIL)
-    p -= bd.extrude(bd.Pos(0, (P.TALL + P.PLATE_Y1 + P.SLOT_Y0) / 2, 0) * slot, amount=P.TALL)
-    for x, y in P.PLATE_SCREWS:
-        p -= rod((x, *P.arch(y)), P.neg(P.arch_normal(y)), P.CLEAR_D / 2, P.BOSS_D, back=1)
-    if ink:
-        for name in INKS:
-            p -= sticker(name, 0)
-    return p
+    cuts = [bd.extrude(bd.Pos(0, (P.TALL + P.PLATE_Y1 + P.SLOT_Y0) / 2, 0) * slot, amount=P.TALL)]
+    cuts += [rod((x, *P.arch(y)), P.neg(P.arch_normal(y)), P.CLEAR_D / 2, P.BOSS_D, back=1) for x, y in P.PLATE_SCREWS]
+    cuts += [sticker(name, 0) for name in INKS] if ink else []
+    return CHASSIS.lid(adds, cuts, lambda p: soften(p, P.FIL))
 
 
 # param: organic devil sticker drawn by eye from the photo: (x, y) round its middle, forward is down
