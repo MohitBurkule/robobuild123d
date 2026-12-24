@@ -1,0 +1,1549 @@
+{
+ "name": "elevron red aws72",
+ "profile": "aws2025",
+ "robot_type": "lifter",
+ "locomotion": "roller",
+ "reference_copy": {
+  "robot": "Elevron Red",
+  "source": "AWS wiki photos aws72, aws74"
+ },
+ "proven_design": {
+  "robot": "Elevron Red",
+  "source": "https://aws.fandom.com/wiki/Elevron_Red"
+ },
+ "teardown": [
+  {
+   "parts": [
+    "lid",
+    "el_switch"
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ],
+   "reason": "the switch hangs in hooks under the lid and comes off with it"
+  }
+ ],
+ "parts": [
+  {
+   "id": "chassis",
+   "kind": "structure",
+   "material": "nylon",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/elevron_red/parts.py",
+    "params": {
+     "part": "chassis"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "color": "#202226",
+   "print_orientation": "+z"
+  },
+  {
+   "id": "lid",
+   "kind": "structure",
+   "material": "nylon",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/elevron_red/parts.py",
+    "params": {
+     "part": "lid"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "color": "#202226",
+   "print_orientation": "+z"
+  },
+  {
+   "id": "cover_r",
+   "kind": "structure",
+   "material": "nylon",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/elevron_red/parts.py",
+    "params": {
+     "part": "cover_r"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "color": "#e8322f",
+   "print_orientation": "+z"
+  },
+  {
+   "id": "cover_l",
+   "kind": "structure",
+   "material": "nylon",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/elevron_red/parts.py",
+    "params": {
+     "part": "cover_l"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "color": "#e8322f",
+   "print_orientation": "+z"
+  },
+  {
+   "id": "arm",
+   "kind": "weapon",
+   "material": "nylon",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/elevron_red/parts.py",
+    "params": {
+     "part": "arm"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "color": "#202226",
+   "print_orientation": "+x",
+   "weapon": {
+    "kind": "lifter",
+    "motor": "servo"
+   },
+   "actuated_by": "servo",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "pivot": [
+     0,
+     -19.4,
+     23.4
+    ],
+    "min": 0,
+    "max": 25.0,
+    "default": 0
+   }
+  },
+  {
+   "id": "arm_rail",
+   "kind": "other",
+   "material": "nylon",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/elevron_red/parts.py",
+    "params": {
+     "part": "arm_rail",
+     "front": "short"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "color": "#e8322f",
+   "print_orientation": "+x",
+   "parent": "arm",
+   "fused_with": "arm"
+  },
+  {
+   "id": "horn",
+   "kind": "other",
+   "material": "nylon",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/elevron_red/parts.py",
+    "params": {
+     "part": "horn"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "color": "#f2f2f2",
+   "print_orientation": "+x"
+  },
+  {
+   "id": "pushrod",
+   "kind": "other",
+   "material": "nylon",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/elevron_red/parts.py",
+    "params": {
+     "part": "pushrod"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "color": "#c9ccd0",
+   "print_orientation": "-x"
+  },
+  {
+   "id": "pivot_cap",
+   "kind": "other",
+   "material": "nylon",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/elevron_red/parts.py",
+    "params": {
+     "part": "pivot_cap"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "color": "#e8322f",
+   "print_orientation": "+x"
+  },
+  {
+   "id": "side_l",
+   "kind": "armor",
+   "material": "tpu",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/elevron_red/parts.py",
+    "params": {
+     "part": "side_l",
+     "front": "short"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "color": "#e8322f",
+   "print_orientation": "-z"
+  },
+  {
+   "id": "side_r",
+   "kind": "armor",
+   "material": "tpu",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/elevron_red/parts.py",
+    "params": {
+     "part": "side_r",
+     "front": "short"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "color": "#e8322f",
+   "print_orientation": "-z"
+  },
+  {
+   "id": "wheel_r0",
+   "kind": "wheel",
+   "material": "tpu",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/elevron_red/parts.py",
+    "params": {
+     "part": "tyre",
+     "sx": 1,
+     "sy": -1
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "color": "#202226",
+   "print_orientation": "+x",
+   "tyre_of": "hub_r0"
+  },
+  {
+   "id": "hub_r0",
+   "kind": "other",
+   "material": "nylon",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/elevron_red/parts.py",
+    "params": {
+     "part": "hub",
+     "sx": 1,
+     "sy": -1
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "color": "#3a3b3e",
+   "print_orientation": "+x"
+  },
+  {
+   "id": "motor_r0",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    17.9,
+    -26.4,
+    0.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "retained": "press_fit",
+   "retained_reason": "drops into an open-top cradle in the tub, 0.33 mm per side; a pad under the screwed lid clamps it"
+  },
+  {
+   "id": "wheel_r1",
+   "kind": "wheel",
+   "material": "tpu",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/elevron_red/parts.py",
+    "params": {
+     "part": "tyre",
+     "sx": 1,
+     "sy": 1
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "color": "#202226",
+   "print_orientation": "+x",
+   "tyre_of": "hub_r1"
+  },
+  {
+   "id": "hub_r1",
+   "kind": "other",
+   "material": "nylon",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/elevron_red/parts.py",
+    "params": {
+     "part": "hub",
+     "sx": 1,
+     "sy": 1
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "color": "#3a3b3e",
+   "print_orientation": "+x"
+  },
+  {
+   "id": "motor_r1",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    17.9,
+    26.4,
+    0.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "retained": "press_fit",
+   "retained_reason": "drops into an open-top cradle in the tub, 0.33 mm per side; a pad under the screwed lid clamps it"
+  },
+  {
+   "id": "wheel_l0",
+   "kind": "wheel",
+   "material": "tpu",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/elevron_red/parts.py",
+    "params": {
+     "part": "tyre",
+     "sx": -1,
+     "sy": -1
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "color": "#202226",
+   "print_orientation": "-x",
+   "tyre_of": "hub_l0"
+  },
+  {
+   "id": "hub_l0",
+   "kind": "other",
+   "material": "nylon",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/elevron_red/parts.py",
+    "params": {
+     "part": "hub",
+     "sx": -1,
+     "sy": -1
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "color": "#3a3b3e",
+   "print_orientation": "-x"
+  },
+  {
+   "id": "motor_l0",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    -17.9,
+    -26.4,
+    0.0
+   ],
+   "rot": [
+    0,
+    0,
+    180
+   ],
+   "retained": "press_fit",
+   "retained_reason": "drops into an open-top cradle in the tub, 0.33 mm per side; a pad under the screwed lid clamps it"
+  },
+  {
+   "id": "wheel_l1",
+   "kind": "wheel",
+   "material": "tpu",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/elevron_red/parts.py",
+    "params": {
+     "part": "tyre",
+     "sx": -1,
+     "sy": 1
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "color": "#202226",
+   "print_orientation": "-x",
+   "tyre_of": "hub_l1"
+  },
+  {
+   "id": "hub_l1",
+   "kind": "other",
+   "material": "nylon",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/elevron_red/parts.py",
+    "params": {
+     "part": "hub",
+     "sx": -1,
+     "sy": 1
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "color": "#3a3b3e",
+   "print_orientation": "-x"
+  },
+  {
+   "id": "motor_l1",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    -17.9,
+    26.4,
+    0.0
+   ],
+   "rot": [
+    0,
+    0,
+    180
+   ],
+   "retained": "press_fit",
+   "retained_reason": "drops into an open-top cradle in the tub, 0.33 mm per side; a pad under the screwed lid clamps it"
+  },
+  {
+   "id": "servo",
+   "kind": "servo",
+   "catalog": "servo_cs07",
+   "at": [
+    -0.05,
+    0.0,
+    -0.87
+   ],
+   "rot": [
+    90,
+    0,
+    90
+   ],
+   "retained": "pocket",
+   "retained_reason": "body and ear plate drop between posts in the tub, 0.33 mm per side; the screwed lid closes it"
+  },
+  {
+   "id": "el_battery",
+   "kind": "battery",
+   "catalog": "lipo_2s_180",
+   "at": [
+    -21.22,
+    0.0,
+    -1.25
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "retained": "pocket",
+   "retained_reason": "ribs round the pack, 0.33 mm per side; two lid posts hold it down"
+  },
+  {
+   "id": "el_rx_esc",
+   "kind": "esc",
+   "catalog": "malenki_nano",
+   "at": [
+    22.22,
+    0.0,
+    -3.75
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "retained": "pocket",
+   "retained_reason": "corner stops, 0.33 mm per side; two lid posts hold it down"
+  },
+  {
+   "id": "el_switch",
+   "kind": "switch",
+   "catalog": "switch_slide_12x4",
+   "at": [
+    28.32,
+    -1.0,
+    3.07
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "retained": "pocket",
+   "retained_reason": "hangs in two hooks under the lid, 0.33 mm play; it slides in from the outside and the tub wall stops it there; the lever stands in the lid slot",
+   "tool_free": true,
+   "marked": true,
+   "label": "POWER ON/OFF",
+   "off_dir": [
+    0,
+    -1,
+    0
+   ]
+  },
+  {
+   "id": "pivot_nut",
+   "kind": "nut",
+   "catalog": "nut_m3_thin",
+   "at": [
+    -13.9,
+    -19.4,
+    23.4
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "retained": "fastener",
+   "retained_reason": "on the pivot screw, outside the left lug"
+  },
+  {
+   "id": "stud_nut",
+   "kind": "nut",
+   "catalog": "nut_m3_thin",
+   "at": [
+    16.9,
+    -17.6,
+    14.6
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "retained": "fastener",
+   "retained_reason": "on the stud, against the cover's inner wall"
+  },
+  {
+   "id": "arm_nut0",
+   "kind": "nut",
+   "catalog": "nut_m3_thin",
+   "at": [
+    -9.2,
+    22.4,
+    15.2
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "retained": "fastener",
+   "retained_reason": "on the arm's cross bolt, against the left cheek",
+   "parent": "arm"
+  },
+  {
+   "id": "arm_nut1",
+   "kind": "nut",
+   "catalog": "nut_m3_thin",
+   "at": [
+    -10.4,
+    56.3,
+    -4.6
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "retained": "fastener",
+   "retained_reason": "on the arm's cross bolt, against the left cheek",
+   "parent": "arm"
+  },
+  {
+   "id": "blade",
+   "kind": "other",
+   "material": "steel",
+   "process": "laser",
+   "shape": {
+    "type": "model",
+    "file": "src/elevron_red/parts.py",
+    "params": {
+     "part": "blade"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "color": "#6b5444",
+   "parent": "arm"
+  }
+ ],
+ "fasteners": [
+  {
+   "id": "fs_pivot",
+   "designation": "M3x30",
+   "at": [
+    14.0,
+    -19.4,
+    23.4
+   ],
+   "dir": [
+    -1,
+    0,
+    0
+   ],
+   "through": [
+    "pivot_cap",
+    "lid",
+    "arm"
+   ],
+   "threads_into": "pivot_nut",
+   "head": "button",
+   "tool": "hex2",
+   "removable": true,
+   "reason": "photo: red M3 button head at the rear of the arm; the arm turns on it between two lugs",
+   "hole": {
+    "d": 3.0,
+    "length": 30.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 5.7,
+    "head_k": 1.65,
+    "clearance_d": 3.4,
+    "into": "nut",
+    "side": "both",
+    "cbore_d": 6.1,
+    "cbore_depth": 0.0,
+    "grip": 27.0,
+    "nut": "hex",
+    "nut_std": "ISO 4032",
+    "nut_af": 5.5,
+    "nut_m": 1.8,
+    "nut_pocket_af": 5.55,
+    "nut_z": 27.0,
+    "nut_fit": "surface",
+    "nut_entry": "axial"
+   }
+  },
+  {
+   "id": "fs_stud",
+   "designation": "M3x12",
+   "at": [
+    10.0,
+    -17.6,
+    14.6
+   ],
+   "dir": [
+    1,
+    0,
+    0
+   ],
+   "through": [
+    "lid",
+    "cover_r"
+   ],
+   "threads_into": "stud_nut",
+   "head": "countersunk",
+   "tool": "hex2",
+   "removable": true,
+   "reason": "photo: threaded end and nut at the rear of the cover; ties the right lug to the cover wall; done up before the arm goes in",
+   "access_before": [
+    "arm"
+   ],
+   "hole": {
+    "d": 3.0,
+    "length": 12.0,
+    "head": "csk",
+    "head_std": "DIN 7991",
+    "head_dk": 6.0,
+    "head_k": 1.86,
+    "clearance_d": 3.4,
+    "into": "nut",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 6.3,
+    "csk_depth": 1.45,
+    "sink": 0.0,
+    "grip": 6.0,
+    "nut": "hex",
+    "nut_std": "ISO 4032",
+    "nut_af": 5.5,
+    "nut_m": 1.8,
+    "nut_pocket_af": 5.55,
+    "nut_z": 6.0,
+    "nut_fit": "surface",
+    "nut_entry": "axial"
+   }
+  },
+  {
+   "id": "fs_arm0",
+   "designation": "M3x20",
+   "at": [
+    9.5,
+    22.4,
+    15.2
+   ],
+   "dir": [
+    -1,
+    0,
+    0
+   ],
+   "through": [
+    "arm"
+   ],
+   "threads_into": "arm_nut0",
+   "head": "button",
+   "tool": "hex2",
+   "removable": true,
+   "reason": "photo: red button heads low on the arm; they tie the two cheeks together against side hits",
+   "access_before": [
+    "side_r",
+    "side_l"
+   ],
+   "hole": {
+    "d": 3.0,
+    "length": 20.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 5.7,
+    "head_k": 1.65,
+    "clearance_d": 3.4,
+    "into": "nut",
+    "side": "both",
+    "cbore_d": 6.1,
+    "cbore_depth": 0.0,
+    "grip": 17.8,
+    "nut": "hex",
+    "nut_std": "ISO 4032",
+    "nut_af": 5.5,
+    "nut_m": 1.8,
+    "nut_pocket_af": 5.55,
+    "nut_z": 17.8,
+    "nut_fit": "surface",
+    "nut_entry": "axial"
+   }
+  },
+  {
+   "id": "fs_arm1",
+   "designation": "M3x25",
+   "at": [
+    9.5,
+    56.3,
+    -4.6
+   ],
+   "dir": [
+    -1,
+    0,
+    0
+   ],
+   "through": [
+    "arm"
+   ],
+   "threads_into": "arm_nut1",
+   "head": "button",
+   "tool": "hex2",
+   "removable": true,
+   "reason": "photo: red button heads low on the arm; they tie the two cheeks together against side hits",
+   "access_before": [
+    "side_r",
+    "side_l"
+   ],
+   "hole": {
+    "d": 3.0,
+    "length": 25.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 5.7,
+    "head_k": 1.65,
+    "clearance_d": 3.4,
+    "into": "nut",
+    "side": "both",
+    "cbore_d": 6.1,
+    "cbore_depth": 0.0,
+    "grip": 19.0,
+    "nut": "hex",
+    "nut_std": "ISO 4032",
+    "nut_af": 5.5,
+    "nut_m": 1.8,
+    "nut_pocket_af": 5.55,
+    "nut_z": 19.0,
+    "nut_fit": "surface",
+    "nut_entry": "axial"
+   }
+  },
+  {
+   "id": "fs_cover_r0",
+   "designation": "M2x12",
+   "at": [
+    25.3,
+    -17.0,
+    8.2
+   ],
+   "dir": [
+    0,
+    0,
+    -1
+   ],
+   "through": [
+    "cover_r",
+    "lid"
+   ],
+   "threads_into": "chassis",
+   "head": "button",
+   "tool": "hex1.3",
+   "removable": true,
+   "reason": "photo: button head on the cover's outer edge; clamps cover and lid to the tub",
+   "hole": {
+    "d": 2.0,
+    "length": 12.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.1,
+    "grip": 2.9,
+    "tap_d": 1.6,
+    "thread_depth": 9.7
+   }
+  },
+  {
+   "id": "fs_cover_r1",
+   "designation": "M2x12",
+   "at": [
+    25.3,
+    17.0,
+    8.2
+   ],
+   "dir": [
+    0,
+    0,
+    -1
+   ],
+   "through": [
+    "cover_r",
+    "lid"
+   ],
+   "threads_into": "chassis",
+   "head": "button",
+   "tool": "hex1.3",
+   "removable": true,
+   "reason": "photo: button head on the cover's outer edge; clamps cover and lid to the tub",
+   "hole": {
+    "d": 2.0,
+    "length": 12.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.1,
+    "grip": 2.9,
+    "tap_d": 1.6,
+    "thread_depth": 9.7
+   }
+  },
+  {
+   "id": "fs_side_r0",
+   "designation": "M2x8",
+   "at": [
+    38.7,
+    -6.6,
+    -1.4
+   ],
+   "dir": [
+    -1,
+    0,
+    0
+   ],
+   "through": [
+    "side_r"
+   ],
+   "threads_into": "chassis",
+   "head": "button",
+   "tool": "hex1.3",
+   "removable": true,
+   "reason": "photo: button head in the waist of the side panel, into the tub flank",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 1.3,
+    "grip": 2.65,
+    "tap_d": 1.6,
+    "thread_depth": 7.15
+   }
+  },
+  {
+   "id": "fs_side_r1",
+   "designation": "M2x8",
+   "at": [
+    38.7,
+    6.4,
+    -1.4
+   ],
+   "dir": [
+    -1,
+    0,
+    0
+   ],
+   "through": [
+    "side_r"
+   ],
+   "threads_into": "chassis",
+   "head": "button",
+   "tool": "hex1.3",
+   "removable": true,
+   "reason": "photo: button head in the waist of the side panel, into the tub flank",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 1.3,
+    "grip": 2.65,
+    "tap_d": 1.6,
+    "thread_depth": 7.15
+   }
+  },
+  {
+   "id": "fs_cover_l0",
+   "designation": "M2x12",
+   "at": [
+    -25.3,
+    -17.0,
+    8.2
+   ],
+   "dir": [
+    0,
+    0,
+    -1
+   ],
+   "through": [
+    "cover_l",
+    "lid"
+   ],
+   "threads_into": "chassis",
+   "head": "button",
+   "tool": "hex1.3",
+   "removable": true,
+   "reason": "photo: button head on the cover's outer edge; clamps cover and lid to the tub",
+   "hole": {
+    "d": 2.0,
+    "length": 12.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.1,
+    "grip": 2.9,
+    "tap_d": 1.6,
+    "thread_depth": 9.7
+   }
+  },
+  {
+   "id": "fs_cover_l1",
+   "designation": "M2x12",
+   "at": [
+    -25.3,
+    17.0,
+    8.2
+   ],
+   "dir": [
+    0,
+    0,
+    -1
+   ],
+   "through": [
+    "cover_l",
+    "lid"
+   ],
+   "threads_into": "chassis",
+   "head": "button",
+   "tool": "hex1.3",
+   "removable": true,
+   "reason": "photo: button head on the cover's outer edge; clamps cover and lid to the tub",
+   "hole": {
+    "d": 2.0,
+    "length": 12.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.1,
+    "grip": 2.9,
+    "tap_d": 1.6,
+    "thread_depth": 9.7
+   }
+  },
+  {
+   "id": "fs_side_l0",
+   "designation": "M2x8",
+   "at": [
+    -38.7,
+    -6.6,
+    -1.4
+   ],
+   "dir": [
+    1,
+    0,
+    0
+   ],
+   "through": [
+    "side_l"
+   ],
+   "threads_into": "chassis",
+   "head": "button",
+   "tool": "hex1.3",
+   "removable": true,
+   "reason": "photo: button head in the waist of the side panel, into the tub flank",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 1.3,
+    "grip": 2.65,
+    "tap_d": 1.6,
+    "thread_depth": 7.15
+   }
+  },
+  {
+   "id": "fs_side_l1",
+   "designation": "M2x8",
+   "at": [
+    -38.7,
+    6.4,
+    -1.4
+   ],
+   "dir": [
+    1,
+    0,
+    0
+   ],
+   "through": [
+    "side_l"
+   ],
+   "threads_into": "chassis",
+   "head": "button",
+   "tool": "hex1.3",
+   "removable": true,
+   "reason": "photo: button head in the waist of the side panel, into the tub flank",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 1.3,
+    "grip": 2.65,
+    "tap_d": 1.6,
+    "thread_depth": 7.15
+   }
+  }
+ ],
+ "wires": [
+  {
+   "id": "w_motor_r0",
+   "from": "el_rx_esc.m2",
+   "to": "motor_r0.terminals",
+   "kind": "motor",
+   "awg": 28,
+   "slack_mm": 8
+  },
+  {
+   "id": "w_motor_r1",
+   "from": "el_rx_esc.m1",
+   "to": "motor_r1.terminals",
+   "kind": "motor",
+   "awg": 28,
+   "slack_mm": 8
+  },
+  {
+   "id": "w_motor_l0",
+   "from": "el_rx_esc.m2",
+   "to": "motor_l0.terminals",
+   "kind": "motor",
+   "awg": 28,
+   "slack_mm": 8
+  },
+  {
+   "id": "w_motor_l1",
+   "from": "el_rx_esc.m1",
+   "to": "motor_l1.terminals",
+   "kind": "motor",
+   "awg": 28,
+   "slack_mm": 8
+  },
+  {
+   "id": "w_bat_sw",
+   "from": "el_battery.xt30",
+   "to": "el_switch.in",
+   "kind": "power",
+   "awg": 24,
+   "slack_mm": 8
+  },
+  {
+   "id": "w_sw_esc",
+   "from": "el_switch.out",
+   "to": "el_rx_esc.bat",
+   "kind": "power",
+   "awg": 24,
+   "slack_mm": 8
+  },
+  {
+   "id": "w_servo",
+   "from": "el_rx_esc.wpn",
+   "to": "servo.signal",
+   "kind": "signal",
+   "awg": 28,
+   "slack_mm": 8
+  }
+ ],
+ "connections": [
+  {
+   "a": "motor_r0",
+   "b": "chassis",
+   "method": "press_fit",
+   "reason": "N10 gearbox in its open-top cradle; the screwed lid's pad clamps it down",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "hub_r0",
+   "b": "motor_r0",
+   "method": "press_fit",
+   "reason": "hub bore pressed on the 3 mm D-shaft",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "wheel_r0",
+   "b": "hub_r0",
+   "method": "press_fit",
+   "reason": "tyre stretched over the hub, 0.1 mm interference",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "motor_r1",
+   "b": "chassis",
+   "method": "press_fit",
+   "reason": "N10 gearbox in its open-top cradle; the screwed lid's pad clamps it down",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "hub_r1",
+   "b": "motor_r1",
+   "method": "press_fit",
+   "reason": "hub bore pressed on the 3 mm D-shaft",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "wheel_r1",
+   "b": "hub_r1",
+   "method": "press_fit",
+   "reason": "tyre stretched over the hub, 0.1 mm interference",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "motor_l0",
+   "b": "chassis",
+   "method": "press_fit",
+   "reason": "N10 gearbox in its open-top cradle; the screwed lid's pad clamps it down",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "hub_l0",
+   "b": "motor_l0",
+   "method": "press_fit",
+   "reason": "hub bore pressed on the 3 mm D-shaft",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "wheel_l0",
+   "b": "hub_l0",
+   "method": "press_fit",
+   "reason": "tyre stretched over the hub, 0.1 mm interference",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "motor_l1",
+   "b": "chassis",
+   "method": "press_fit",
+   "reason": "N10 gearbox in its open-top cradle; the screwed lid's pad clamps it down",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "hub_l1",
+   "b": "motor_l1",
+   "method": "press_fit",
+   "reason": "hub bore pressed on the 3 mm D-shaft",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "wheel_l1",
+   "b": "hub_l1",
+   "method": "press_fit",
+   "reason": "tyre stretched over the hub, 0.1 mm interference",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "cover_r",
+   "b": "lid",
+   "method": "screw",
+   "reason": "2 M2 screws through cover and lid into the tub"
+  },
+  {
+   "a": "side_r",
+   "b": "chassis",
+   "method": "screw",
+   "reason": "2 M2 screws through the waist into the tub flank; the waist wraps the flank and the tongue hooks over the tub front",
+   "mechanical_key": true
+  },
+  {
+   "a": "cover_l",
+   "b": "lid",
+   "method": "screw",
+   "reason": "2 M2 screws through cover and lid into the tub"
+  },
+  {
+   "a": "side_l",
+   "b": "chassis",
+   "method": "screw",
+   "reason": "2 M2 screws through the waist into the tub flank; the waist wraps the flank and the tongue hooks over the tub front",
+   "mechanical_key": true
+  },
+  {
+   "a": "lid",
+   "b": "chassis",
+   "method": "screw",
+   "reason": "4 M2 screws through covers and lid into columns in the tub"
+  },
+  {
+   "a": "servo",
+   "b": "chassis",
+   "method": "interlock",
+   "reason": "ear plate between posts, closed by the lid"
+  },
+  {
+   "a": "el_battery",
+   "b": "chassis",
+   "method": "interlock",
+   "reason": "ribs, 0.33 mm per side; lid posts on top"
+  },
+  {
+   "a": "el_rx_esc",
+   "b": "chassis",
+   "method": "interlock",
+   "reason": "corner stops, 0.33 mm per side; lid posts on top"
+  },
+  {
+   "a": "el_switch",
+   "b": "lid",
+   "method": "interlock",
+   "reason": "two hooks under the lid; the tub wall closes their open side"
+  },
+  {
+   "a": "horn",
+   "b": "servo",
+   "method": "press_fit",
+   "reason": "the printed nylon hub is pressed on the servo spline and carries only the rod push of about 10 N; a nylon horn on a splined brass output is the normal servo joint and goes on by hand before the lid closes",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "pushrod",
+   "b": "horn",
+   "method": "pin",
+   "reason": "moulded pin through the horn's hole; the cover's wall stands 0.2 mm beside it"
+  },
+  {
+   "a": "pushrod",
+   "b": "arm",
+   "method": "shaft",
+   "reason": "pin in the notch of the arm's hook; the rod pushes, the arm's weight brings it back"
+  },
+  {
+   "a": "arm",
+   "b": "lid",
+   "method": "shaft",
+   "reason": "turns on the M3 pivot screw between the two lugs"
+  },
+  {
+   "a": "pivot_cap",
+   "b": "lid",
+   "method": "screw",
+   "reason": "washer under the pivot screw head"
+  },
+  {
+   "a": "blade",
+   "b": "arm_rail",
+   "method": "interlock",
+   "reason": "laid into the paused print: plastic above, below and through its two holes"
+  }
+ ],
+ "reference": [
+  {
+   "image": "reference/elevron_red.aws72.webp",
+   "mask": "reference/elevron_red.aws72_mask.png",
+   "view": "iso",
+   "approximate": true
+  },
+  {
+   "image": "reference/elevron_red.aws74.webp",
+   "mask": "reference/elevron_red.aws74_mask.png",
+   "view": "iso",
+   "approximate": true
+  }
+ ],
+ "electronics": {
+  "failsafe": true,
+  "weapon_remote_disable": true,
+  "radio": "2.4 GHz",
+  "cells": 2
+ }
+}
