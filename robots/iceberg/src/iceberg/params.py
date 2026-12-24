@@ -22,7 +22,8 @@ CORNER_GAP = 0.35                        # play beside a square-edged part, so i
 
 # --- wheels and drive
 AXLE_Z, WHEEL_R = 10.3, 10.3             # (photo) 20.6 mm wheels; puts the gearboxes right under the deck
-FRONT_Y, REAR_Y = 21.5, -28.5            # (photo)
+FRONT_Y = 21.5                           # (photo)
+REAR_Y = -28.5                           # (photo)
 WHEEL_X0, WHEEL_X1 = 38.5, 45.0          # (photo)
 HUB_X0 = 35.5                            # inner end of the hub sleeve
 STAR_R, LOBE_R, CORE_R = 7.6, 2.3, 6.2
@@ -54,7 +55,7 @@ PLATE_R = 1.1
 
 # --- gearmotors
 MOTOR_X = MotorSeat.x_at_wall(MOT, SIDE_X, WALL, CORNER_GAP)
-MOTOR_UNDER = (FIT + PLAY) / 2           # gearbox to the pads under it
+MOTOR_UNDER = PLAY                       # gearbox to the pads under it, clear of the round corner beside them
 TAG_Y = 4.2                              # the solder tags on the motor's tail end inside this
 
 POST_R, SIDE_POST_R = 2.1, 1.7           # printed posts the plate screws bite into

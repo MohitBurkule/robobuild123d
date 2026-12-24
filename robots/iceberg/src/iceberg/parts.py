@@ -59,11 +59,10 @@ CHASSIS = Chassis(
           posts=(Post(*P.REAR_POST, P.POST_R), *(Post(s * P.SIDE_POST[0], P.SIDE_POST[1], P.SIDE_POST_R, square=True) for s in SIDES))),
     Lid(PLAN, P.FRAME_Z1, P.DECK_Z),
     motors=(MotorSeat("drive", P.MOT, P.MOTOR_X, P.REAR_Y, P.AXLE_Z, _PADS, P.RIB, P.CORNER_GAP, P.CORNER_GAP, slot_gap=P.PLAY,
-                      grip=-P.MOTOR_UNDER, under=P.MOTOR_UNDER, way=0.0, tab_half=P.TAG_Y),),
-    # the pack goes in from below, under the tabs that hold it down; its rear posts reach the beam
-    bays=(Rails("battery", _BATTERY, _BATTERY.lo[1] - P.CORNER_GAP - P.MOTOR_RIB_Y[1], P.FRAME_Z1 - P.FLOOR_Z0, P.CORNER_GAP,
-                lap=P.STOP_W, lifts=False),),
-    loose=(("receiver", _hung(P.RX, P.RX_AT)), ("weapon ESC", _hung(P.ESC, P.ESC_AT)), ("switch", _hung(P.SWITCH_BODY, P.SWITCH_AT))),
+                      grip=-P.MOTOR_UNDER, under=P.MOTOR_UNDER, way=0.0, tab_half=P.TAG_Y - P.EASE),),
+    # the pack goes in from below, under the tabs that hold it down
+    bays=(Rails("battery", _BATTERY, P.RIB, P.FRAME_Z1 - P.FLOOR_Z0, P.CORNER_GAP, lap=P.STOP_W, lifts=False),),
+    loose=(("receiver", _hung(P.RX, P.RX_AT)), ("weapon ESC", _hung(P.ESC, P.ESC_AT))),
 )
 
 
@@ -74,10 +73,11 @@ def _tail_stops():
 
 
 def _battery_bay():
-    """Beam behind the pack, and tabs that hold it down on the floor plate."""
+    """Beam behind the pack, joined to its rear posts, and tabs that hold it down on the floor plate."""
     ys, front, x1, lo, top = P.MOTOR_RIB_Y, P.CENTRE_Y1 - P.WALL, P.BATT_X1, P.FRAME_Z0, P.FRAME_Z1
     (bx0, bx1, under), back, tab = P.BEAM, _BATTERY.lo[1] - P.CORNER_GAP, _BATTERY.hi[2] + P.CORNER_GAP
     out = [box((-IN_X, bx0), ys, (lo, top)), box((bx0, bx1), ys, (under, top)), box((P.TAIL_STOP - P.RIB, bx1), ys, (lo, top))]
+    out += [box(xs, (ys[1], back), (lo, top)) for xs in ((-IN_X, P.TAB_L - IN_X), (x1 - P.TAB_L, x1 + P.RIB))]
     out += [box((x1 - P.TAB_L, x1), (a, a + P.STOP_W), (tab, top)) for a in (back, front - P.STOP_W)]
     return out + [box((-IN_X, P.TAB_L - IN_X), (front - P.STOP_W, front), (tab, top))]
 
