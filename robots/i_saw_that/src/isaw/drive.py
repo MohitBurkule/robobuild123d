@@ -37,7 +37,7 @@ def build_tyre(side):
     y, z, x0, x1 = P.AXLE_Y, P.WHEEL_R, P.WHEEL_X0, P.WHEEL_X1 - P.LIP_T
     pts = []
     for k in range(P.TREAD_N):
-        for r, f in ((P.WHEEL_R - P.TREAD_H, -0.3), (P.WHEEL_R, -0.2), (P.WHEEL_R, 0.2), (P.WHEEL_R - P.TREAD_H, 0.3)):
+        for r, f in ((P.WHEEL_R - P.TREAD_H, -P.TREAD_ROOT), (P.WHEEL_R, -P.TREAD_TIP), (P.WHEEL_R, P.TREAD_TIP), (P.WHEEL_R - P.TREAD_H, P.TREAD_ROOT)):
             a = -math.pi / 2 + 2 * math.pi * (k + f) / P.TREAD_N
             pts.append((y + r * math.cos(a), z + r * math.sin(a)))
     return mirrored(solid(slab_x(pts, x0, x1) - rod_x(P.RIM_R, x0 - 1, x1 + 1, y, z)), side)

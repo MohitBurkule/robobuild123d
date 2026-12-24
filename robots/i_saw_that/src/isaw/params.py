@@ -16,6 +16,8 @@ FIT = 0.45                                # room round bought parts, per side (c
 SEAT = 0.2                                # and under them
 RUN = 0.12                                # radial running clearance of a bore on its pin
 TOUCH = 0.05                              # parts that rest on each other
+EMBED = 0.1                               # added blocks start this far inside the wall they grow from
+OVER = 1.0                                # cutters run past the face
 FAR = 200.0                               # past every face of the robot
 ROOT_R = 1.05                             # blend of inside corners
 
@@ -40,12 +42,12 @@ AXLE_Y = IN_REAR + FIT + MOTOR_HALF_Y
 MOTOR_X = IN_X - SEAT - MOTOR_L
 SHAFT_SLOT = 1.9
 MOTOR_RIB_T = 1.0
-MOTOR_RIB_X = (36.0, 49.0)                # floor ribs under the motor
-MOTOR_FRONT_Z = 17.0                      # front stop
+MOTOR_RIB_X = (34.4, 53.4)                # floor ribs under its ends; boards and wires pass between them
+MOTOR_FRONT_Z, MOTOR_STOP_L = 17.0, 2.0   # front stops, one at each rib
 MOTOR_TAIL_T, MOTOR_TAIL_OPEN = 1.4, 2.6  # stops behind it, either side of its solder tabs
 RIM_R = 12.9                              # tyre seat on the hub
 LIP_R, LIP_T = 13.9, 0.9
-TREAD_H, TREAD_N = 0.9, 40
+TREAD_H, TREAD_N, TREAD_ROOT, TREAD_TIP = 0.9, 40, 0.3, 0.2                # tooth half widths, share of the pitch
 RIM_T, WEB_T, HUB_BOSS_R = 1.8, 1.8, 3.6
 SHAFT_R, D_FLAT, SHAFT_END = 1.5, 1.0, MOTOR_X + 19.75
 LENS_R, LENS_L, LENS_W, LENS_AT = 9.4, 13.0, 4.6, (80.0, 200.0, 320.0)      # three swept windows (photo)
@@ -78,7 +80,7 @@ DISC_X0 = DISC_X1 - DISC_T
 SLOTS, SLOT_PHASE, SLOT_W, KEY_R, KEY_AT = 6, -5.5, 1.9, 1.75, 18.5
 CLAMP_R, CLAMP_T, CLAMP_EDGE = 10.6, 3.3, 0.6
 CLAMP_X0 = DISC_X0 - CLAMP_T
-SPIGOT_R, SPIGOT_GAP = DISC_BORE - 0.05, 0.1
+SPIGOT_R, SPIGOT_TIP_R, SPIGOT_H = DISC_BORE - 0.03, 4.5, 0.45      # shallow cone, centres the bore edge
 STATOR_BC_R, BELL_BC_R, SCREW_PHASE = 4.5, 2.5, 38.0        # tc1404 drawing
 MOTOR_TAIL_R = 2.2
 LOCK_ANGLE = SLOT_PHASE - 120.0           # the keyhole beside the arm takes the lock pin
@@ -88,21 +90,23 @@ LOCK_R, LOCK_EAR_R, LOCK_EAR_X0 = 1.55, 3.6, -1.0
 LOCK_KNOB_R, LOCK_KNOB_T, LOCK_OUT = 3.4, 2.5, 1.0
 
 # --- Arm outline (y, z) in the parked pose; the visible part is traced from the photo ----------------------------------
-ARM_FRONT = [(-6.6, 18.0), (-3.0, 27.6), (-1.2, 29.6), (0.8, 38.1), (3.6, 47.0), (7.4, 60.0), (13.0, 73.0), (20.0, 79.0)]
+ARM_FRONT = [(-6.6, 18.0), (-3.0, 27.6), (-1.2, 29.6), (0.8, 38.1), (3.6, 47.0), (7.4, 60.0), (10.8, 69.0), (14.2, 78.0), (19.0, 82.0)]
 ARM_BACK = [(8.0, 82.0), (4.6, 70.0), (1.6, 58.0), (-1.1, 50.4), (-3.5, 43.9), (-6.2, 35.2), (-9.4, 27.0), (-17.6, 19.0)]
 ARM_EDGE_R = 1.5
+NECK_TOP = 74.2                           # the thick part of the arm ends here; above it only the motor pad
 
 # --- Black jaw -------------------------------------------------------------------------------------------------------
 JAW_HALF = 57.0
 JAW_T = 3.4                               # side walls
-JAW_FRONT_T, JAW_FRONT_Z = 2.3, 24.9
+JAW_FRONT_T = 2.3
 JAW_FLOOR_T, JAW_FLOOR_Y, JAW_FLOOR_X = 1.4, 26.7, 47.0
-POST_X, POST_Y, POST_Z, POST_CHAMFER = 49.5, 8.0, 25.7, 3.4
+POST_X, POST_Y, POST_Z, POST_CHAMFER = 49.5, 8.0, 25.4, 3.3   # also the height of the back wall
 SLOT_X, SLOT_Z = (-5.0, 5.7), 15.4        # opening for the arm
 # side wall outline (y, z): flat, slope, five rip teeth, toe
 JAW_SIDE = [(0, FOOT_Z), (66.4, FOOT_Z), (67.4, 1.2), (64.6, 1.9), (51.3, 6.9), (50.2, 6.9), (50.2, 5.3), (46.6, 9.0), (45.6, 9.0),
             (45.6, 6.7), (41.0, 11.0), (39.9, 11.0), (39.9, 8.4), (33.9, 13.9), (32.8, 13.9), (32.8, 10.6), (25.8, 17.0), (24.7, 17.0),
             (24.7, 10.8), (9.6, 21.6), (8.0, 22.2), (0, 22.2)]
+VALLEY_R = 0.55                           # between the teeth
 # --- Barbed steel forks (standing strips) ----------------------------------------------------------------------------
 FORK_T = 1.2
 FORK_X1 = 50.0
@@ -110,36 +114,37 @@ FORK_X0 = FORK_X1 - FORK_T
 FORK_BOTTOM = 0.3
 FORK = [(69.6, FORK_BOTTOM), (54.0, 10.0), (54.0, 6.3), (25.6, 5.2), (17.0, 13.0), (7.4, 13.0), (7.4, 4.6), (20.0, 4.6), (24.5, FORK_BOTTOM)]
 FORK_SCREW = (13.8, 8.7)
-BLOCK_X0, BLOCK_Y, BLOCK_Z = 43.4, (6.6, 16.0), 12.9
-FORK_HEAD_SINK = 1.5                      # its screw head sits in the wall
+FORK_TIPS, FORK_TIP_R, FORK_CORNER_R = (0, 1), 0.4, 0.5
+BLOCK_X0, BLOCK_Y, BLOCK_Z = 40.9, (6.6, 16.0), 12.9
 
 # --- Lid -------------------------------------------------------------------------------------------------------------
 LID_SCREWS = [(-51.2, -4.0), (51.2, -4.0), (-30.6, -17.0), (-7.0, -41.4)]
-LID_SLOT_X, LID_SLOT_Y0 = (-5.6, 6.0), -14.5
+LID_SLOT_X = (-5.6, 6.0)
 WINDOW_X, WINDOW_Y = (-4.6, 8.3), (-30.5, -14.0)
-TRI_ROWS = [(-5.9, -1), (-11.0, 1), (-18.6, -1), (-25.2, 1), (-32.9, -1), (-39.3, 1)]        # row y, apex direction
+TRI_ROWS = [(-5.9, -1), (-11.0, 1), (-18.6, -1), (-25.2, 1), (-32.2, -1), (-40.0, 1)]        # row y, apex direction
 TRI_X = [-45.3, -37.5, -29.5, -21.7, -13.9, 17.4, 25.4, 33.4, 41.4, 49.0]
 TRI_W, TRI_H, TRI_R = 5.0, 4.4, 0.4
 TRI_KEEP = 4.6                            # no window this close to a screw or a pad
-CLIP_X, CLIP_Y, CLIP_H, CLIP_HOLE = (-11.0, -5.6), (-10.2, -4.2), 6.4, 1.7
-MOTOR_PAD_X, MOTOR_PAD_Y = (37.0, 50.5), (AXLE_Y - 3.6, AXLE_Y + 3.6)
-PAD_T = 1.6
+CLIP_X, CLIP_Y, CLIP_H, CLIP_HOLE = (-10.8, -6.9), (-9.6, -4.2), 6.4, 1.7
+MOTOR_PAD_X, MOTOR_PAD_Y = (36.0, 53.0), (-36.7, -35.5)     # rib on the gearmotor, between two rows of windows
 
 # --- Electronics -----------------------------------------------------------------------------------------------------
 BATTERY_HALF = (14.0, 9.0, 5.0)           # catalog lipo_2s_180
-BATTERY_AT = [20.7, IN_FRONT - FIT - BATTERY_HALF[0], Z_FLOOR + SEAT + BATTERY_HALF[2]]     # long side along y
+BATTERY_AT = [22.4, IN_FRONT - FIT - BATTERY_HALF[0], Z_FLOOR + SEAT + BATTERY_HALF[2]]     # long side along y
 RX_HALF = (11.5, 8.0, 2.5)                # catalog malenki_nano, long side along y
-RX_AT = [-44.4, -19.5, Z_FLOOR + SEAT + RX_HALF[2]]
+RX_AT = [-43.9, -19.3, Z_FLOOR + SEAT + RX_HALF[2]]
 ESC_HALF = (11.0, 5.5, 2.0)               # catalog bbb_ant_esc, long side along y
-ESC_AT = [39.6, -19.3, Z_FLOOR + SEAT + ESC_HALF[2]]
+ESC_AT = [41.7, -19.4, Z_FLOOR + SEAT + ESC_HALF[2]]
 SWITCH_AT = [12.3, -34.4, Z_LID + 2.0]     # stands on the lid (photo)
-SWITCH_EAR, SWITCH_UNDER, SWITCH_TOP, SWITCH_POST = 7.5, 1.75, 2.25, (5.6, 9.9)
+# ear hole pitch, ear underside and top above the switch origin, and how far each post reaches from it
+SWITCH_EAR, SWITCH_UNDER, SWITCH_TOP, SWITCH_POST = 7.5, 1.75, 2.25, (5.6, 10.3)
+SWITCH_HALF_W, SWITCH_HOLE_HALF = 2.9, 3.4
 TIE_HALF, TIE_T, TIE_OUT = 1.6, 1.4, 0.4
 
 # --- Screws ----------------------------------------------------------------------------------------------------------
-JAW_SCREWS = [(46.4, 19.2), (39.4, 6.6)]
-CORNER_X, CORNER_Y = 43.0, -7.6           # corner columns of the box
-LOW_BOSS_X, LOW_BOSS_Z = 36.2, 10.0
+JAW_SCREWS = [(46.0, 19.2), (35.0, 6.8)]
+CORNER_X, CORNER_Y, CORNER_Z = 43.0, -7.6, 8.0        # corner columns of the box; below this height they lean back at 45 degrees
+LOW_BOSS_Z, LOW_BOSS_Y = 10.0, -7.2       # short enough to leave the receiver its room
 BOSS_HALF = 2.9
 
 BLUE, SAW_BLUE, BLACK, DARK, STEEL = "#1668c4", "#2733a8", "#16201d", "#1b1c1f", "#8c9096"

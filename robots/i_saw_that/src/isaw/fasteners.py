@@ -41,7 +41,7 @@ def table():
     for s, v in (("l", -1), ("r", 1)):
         out += [Screw(f"f_jaw_{s}{i}", "M2x8", (v * jx, P.JAW_FRONT_T, jz), (0, -1, 0), ("jaw",), "tub", P.JAW_FRONT_T)
                 for i, (jx, jz) in enumerate(P.JAW_SCREWS, 1)]
-        out.append(Screw(f"f_fork_{s}", "M2x12", (v * (P.JAW_HALF - P.FORK_HEAD_SINK), *P.FORK_SCREW), (-v, 0, 0), ("jaw", f"fork_{s}"), "jaw", P.JAW_HALF - P.FORK_HEAD_SINK - P.FORK_X0,
+        out.append(Screw(f"f_fork_{s}", "M2x16", (v * P.JAW_HALF, *P.FORK_SCREW), (-v, 0, 0), ("jaw", f"fork_{s}"), "jaw", P.JAW_HALF - P.FORK_X0,
                          reason="clamps the fork tail between the side wall and the block inside the jaw; the slot keeps it from turning"))
     ear = P.SERVO_X + P.SERVO_EAR_Z1
     out += [Screw(f"f_servo_{i}", "M2x8", (ear, P.SERVO_Y + d, P.PIVOT_Z), (-1, 0, 0), ("servo",), "tub", P.SERVO_EAR_Z1 - P.SERVO_EAR_Z0,
@@ -56,13 +56,12 @@ def table():
 def cut(part, s):
     off = FRAMES.get(part, np.zeros(3))
     for f in table():
-        ax = np.asarray(f.axis, float)
         at = np.asarray(f.at, float) - off
+        kw = {"axis": f.axis, "fastener": f.size, "head": "button"}
         if part in f.through:
-            s, _ = hole(s, at=tuple(at), axis=f.axis, fastener=f.size, head="button", into="through", side="head", grip=f.grip + (0 if part == f.into else 2))
+            s, _ = hole(s, at=tuple(at), into="through", side="head", grip=f.grip + (0 if part == f.into else P.OVER), **kw)
         if part == f.into:
-            s, _ = hole(s, at=tuple(at + f.grip * ax), axis=f.axis, fastener=f.size, head="button", into=f.thread, side="thread",
-                        engage=f.length - f.grip + 0.5)
+            s, _ = hole(s, at=tuple(at + f.grip * np.asarray(f.axis, float)), into=f.thread, side="thread", engage=f.length - f.grip, **kw)
     return s
 
 

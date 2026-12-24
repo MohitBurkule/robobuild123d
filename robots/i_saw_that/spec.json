@@ -321,14 +321,16 @@
     0,
     90
    ],
-   "retained": "screws"
+   "retained": "screws",
+   "exposed": true,
+   "exposed_reason": "the real robot's lid is a lattice of open triangles with a window behind the arm; the parts show through it in the photo"
   },
   {
    "id": "battery",
    "kind": "battery",
    "catalog": "lipo_2s_180",
    "at": [
-    20.7,
+    22.4,
     -15.85,
     8.9
    ],
@@ -338,15 +340,17 @@
     -90
    ],
    "retained": "strap",
-   "retained_reason": "cable tie through two floor slots, the front wall and a printed fence stop its ends"
+   "retained_reason": "cable tie through two floor slots, the front wall and a printed fence stop its ends",
+   "exposed": true,
+   "exposed_reason": "the real robot's lid is a lattice of open triangles with a window behind the arm; the parts show through it in the photo"
   },
   {
    "id": "rx",
    "kind": "esc",
    "catalog": "malenki_nano",
    "at": [
-    -44.4,
-    -19.5,
+    -43.9,
+    -19.3,
     6.4
    ],
    "rot": [
@@ -355,15 +359,17 @@
     90
    ],
    "retained": "strap",
-   "retained_reason": "cable tie through two floor slots"
+   "retained_reason": "cable tie through two floor slots",
+   "exposed": true,
+   "exposed_reason": "the real robot's lid is a lattice of open triangles with a window behind the arm; the parts show through it in the photo"
   },
   {
    "id": "wesc",
    "kind": "esc",
    "catalog": "bbb_ant_esc",
    "at": [
-    39.6,
-    -19.3,
+    41.7,
+    -19.4,
     5.9
    ],
    "rot": [
@@ -372,7 +378,9 @@
     -90
    ],
    "retained": "strap",
-   "retained_reason": "cable tie through two floor slots"
+   "retained_reason": "cable tie through two floor slots",
+   "exposed": true,
+   "exposed_reason": "the real robot's lid is a lattice of open triangles with a window behind the arm; the parts show through it in the photo"
   },
   {
    "id": "switch",
@@ -438,7 +446,9 @@
     0,
     180
    ],
-   "retained": "pocket"
+   "retained": "pocket",
+   "exposed": true,
+   "exposed_reason": "the bare shaft runs out to the wheel and the lid above is an open lattice, as on the real robot"
   },
   {
    "id": "hub_l",
@@ -532,7 +542,9 @@
     0,
     0
    ],
-   "retained": "pocket"
+   "retained": "pocket",
+   "exposed": true,
+   "exposed_reason": "the bare shaft runs out to the wheel and the lid above is an open lattice, as on the real robot"
   },
   {
    "id": "hub_r",
@@ -817,7 +829,7 @@
    "id": "f_jaw_l1",
    "designation": "M2x8",
    "at": [
-    -46.4,
+    -46.0,
     2.3,
     19.2
    ],
@@ -854,9 +866,9 @@
    "id": "f_jaw_l2",
    "designation": "M2x8",
    "at": [
-    -39.4,
+    -35.0,
     2.3,
-    6.6
+    6.8
    ],
    "dir": [
     0.0,
@@ -889,9 +901,9 @@
   },
   {
    "id": "f_fork_l",
-   "designation": "M2x12",
+   "designation": "M2x16",
    "at": [
-    -55.5,
+    -57.0,
     13.8,
     8.7
    ],
@@ -908,7 +920,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 12.0,
+    "length": 16.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -918,9 +930,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 6.7,
+    "grip": 8.2,
     "tap_d": 1.6,
-    "thread_depth": 5.8
+    "thread_depth": 8.3
    },
    "tool": "hex1.3",
    "removable": true,
@@ -930,7 +942,7 @@
    "id": "f_jaw_r1",
    "designation": "M2x8",
    "at": [
-    46.4,
+    46.0,
     2.3,
     19.2
    ],
@@ -967,9 +979,9 @@
    "id": "f_jaw_r2",
    "designation": "M2x8",
    "at": [
-    39.4,
+    35.0,
     2.3,
-    6.6
+    6.8
    ],
    "dir": [
     0.0,
@@ -1002,9 +1014,9 @@
   },
   {
    "id": "f_fork_r",
-   "designation": "M2x12",
+   "designation": "M2x16",
    "at": [
-    55.5,
+    57.0,
     13.8,
     8.7
    ],
@@ -1021,7 +1033,7 @@
    "head": "button",
    "hole": {
     "d": 2.0,
-    "length": 12.0,
+    "length": 16.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1031,9 +1043,9 @@
     "side": "both",
     "cbore_d": 3.9,
     "cbore_depth": 0.0,
-    "grip": 6.7,
+    "grip": 8.2,
     "tap_d": 1.6,
-    "thread_depth": 5.8
+    "thread_depth": 8.3
    },
    "tool": "hex1.3",
    "removable": true,
@@ -1541,7 +1553,7 @@
   {
    "a": "fork_l",
    "b": "jaw",
-   "method": "screw",
+   "method": "interlock",
    "reason": "fork tail sits in a slot in the jaw and an M2 screw clamps it there, so it cannot turn or pull out"
   },
   {
@@ -1567,7 +1579,7 @@
   {
    "a": "fork_r",
    "b": "jaw",
-   "method": "screw",
+   "method": "interlock",
    "reason": "fork tail sits in a slot in the jaw and an M2 screw clamps it there, so it cannot turn or pull out"
   },
   {

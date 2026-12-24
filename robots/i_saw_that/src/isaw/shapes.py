@@ -40,6 +40,13 @@ def slab_z(points, z0, z1, fillet=0.0, only=None):
     return _slab([bd.Vector(x, y, z0) for x, y in points], bd.Vector(0, 0, z1 - z0), fillet, only)
 
 
+def slot_y(x, y, z0, z1, r):
+    """Upright slot through a wall that faces y, its two bottom corners rounded."""
+    b = span(x, y, (z0, z1))
+    low = [e for e in b.edges().filter_by(bd.Axis.Y) if e.center().Z < z0 + r]
+    return b.fillet(r, low)
+
+
 def solid(s):
     """The one solid of a boolean result (loud when a part fell apart)."""
     out = s.solids()

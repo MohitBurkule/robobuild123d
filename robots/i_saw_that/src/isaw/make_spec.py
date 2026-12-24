@@ -29,6 +29,9 @@ def _made(pid, kind, material, process, color, label, **kw):
     return d
 
 
+LATTICE = {"exposed": True, "exposed_reason": "the real robot's lid is a lattice of open triangles with a window behind the arm; the parts show through it in the photo"}
+
+
 def _parts():
     head = [P.HEAD_Y, P.HEAD_Z]
     disc = [P.DISC_X1, *head]
@@ -51,11 +54,11 @@ def _parts():
          "at": [P.WM_X - P.DISC_X1, 0, 0], "rot": [0, 0, 180], "exposed": True, "exposed_reason": bare},
         _made("clamp", "other", "petg", "fdm", P.SAW_BLUE, "Blue blade clamp with centring spigot", parent="blade", rotates_with="blade", print_orientation="+x"),
         _made("blade_lock", "locking_bar", "petg", "fdm", "#d23a2a", "Blade lock pin, removed before a fight", print_orientation="-x", parent="arm", tethered=True),
-        {"id": "servo", "kind": "servo", "catalog": "servo_cs07", "at": [P.SERVO_X, P.SERVO_Y, P.PIVOT_Z], "rot": [90, 0, 90], "retained": "screws"},
+        {"id": "servo", "kind": "servo", "catalog": "servo_cs07", "at": [P.SERVO_X, P.SERVO_Y, P.PIVOT_Z], "rot": [90, 0, 90], "retained": "screws", **LATTICE},
         {"id": "battery", "kind": "battery", "catalog": "lipo_2s_180", "at": P.BATTERY_AT, "rot": [0, 0, -90], "retained": "strap",
-         "retained_reason": "cable tie through two floor slots, the front wall and a printed fence stop its ends"},
-        {"id": "rx", "kind": "esc", "catalog": "malenki_nano", "at": P.RX_AT, "rot": [0, 0, 90], "retained": "strap", "retained_reason": "cable tie through two floor slots"},
-        {"id": "wesc", "kind": "esc", "catalog": "bbb_ant_esc", "at": P.ESC_AT, "rot": [0, 0, -90], "retained": "strap", "retained_reason": "cable tie through two floor slots"},
+         "retained_reason": "cable tie through two floor slots, the front wall and a printed fence stop its ends", **LATTICE},
+        {"id": "rx", "kind": "esc", "catalog": "malenki_nano", "at": P.RX_AT, "rot": [0, 0, 90], "retained": "strap", "retained_reason": "cable tie through two floor slots", **LATTICE},
+        {"id": "wesc", "kind": "esc", "catalog": "bbb_ant_esc", "at": P.ESC_AT, "rot": [0, 0, -90], "retained": "strap", "retained_reason": "cable tie through two floor slots", **LATTICE},
         {"id": "switch", "kind": "switch", "catalog": "switch_bbb_ant_rvrn2", "at": P.SWITCH_AT, "rot": [0, 0, 90], "tool_free": True, "marked": True,
          "label": "POWER ON/OFF", "off_dir": [0, -1, 0], "exposed": True, "exposed_reason": "the real robot's switch stands on top of the lid"},
     ]
@@ -63,7 +66,8 @@ def _parts():
         parts += [
             _made(f"fork_{s}", "fork", "steel", "laser", "#8d9284", "Barbed steel fork, stands on edge"),
             {"id": f"motor_{s}", "kind": "motor", "catalog": "n10_2200rpm_6v", "at": [v * P.MOTOR_X, P.AXLE_Y, P.WHEEL_R],
-             "rot": [0, 0, 0] if v > 0 else [0, 0, 180], "retained": "pocket"},
+             "rot": [0, 0, 0] if v > 0 else [0, 0, 180], "retained": "pocket",
+             "exposed": True, "exposed_reason": "the bare shaft runs out to the wheel and the lid above is an open lattice, as on the real robot"},
             _made(f"hub_{s}", "other", "nylon", "fdm", P.DARK, "Wheel hub with three swept windows", print_orientation="-x" if v > 0 else "+x"),
             _made(f"tyre_{s}", "wheel", "tpu", "fdm", "#26292a", "Ribbed tyre", tyre_of=f"hub_{s}", print_orientation="+x"),
         ]
@@ -90,7 +94,7 @@ def _connections():
         ("switch", "lid", "screw", "both switch ears are screwed down on two posts printed on the lid"),
     ]
     for s in SIDE:
-        c += [(f"fork_{s}", "jaw", "screw", "fork tail sits in a slot in the jaw and an M2 screw clamps it there, so it cannot turn or pull out"),
+        c += [(f"fork_{s}", "jaw", "interlock", "fork tail sits in a slot in the jaw and an M2 screw clamps it there, so it cannot turn or pull out"),
               (f"motor_{s}", "tub", "interlock", "gearmotor drops between the rear wall and a front stop; the lid pads clamp it down"),
               (f"hub_{s}", f"motor_{s}", "press_fit", "D-bore pressed on the 3 mm D-shaft; the flat carries the drive torque"),
               (f"tyre_{s}", f"hub_{s}", "press_fit", "TPU tyre stretched over the hub rim, stopped by the outer lip")]

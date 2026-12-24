@@ -10,6 +10,7 @@ EPS = 0.02          # probe distance beside an edge
 MESH_TOL = 0.05
 UPRIGHT = 0.99
 UPRIGHT_R = 1.25    # upright corners rounder than the feet: equal radii meet in a degenerate patch
+ROUNDS = 3
 MIN_SINE = 0.3      # faces flatter than this to each other are not a corner
 
 
@@ -65,23 +66,45 @@ def _chains(corners):
     return [mids for mids, _ in groups]
 
 
-def soften(part, r, wanted=lambda p: True):
-    """Fillet every concave edge whose midpoint is wanted, chain by chain; what cannot take r stays sharp."""
-    solid = max(part.solids(), key=lambda s: s.volume)
-    corners = [c for c in concave_edges(solid) if wanted(c[1])]
+def _key(p, radius):
+    return round(p.X, 2), round(p.Y, 2), round(p.Z, 2), radius
+
+
+def _pass(solid, r, upright_r, wanted, refused):
+    """One round over all inside corners; returns the solid and how many chains took their fillet.
+    `refused` remembers single edges the kernel turned down, so later rounds skip them."""
+    found = concave_edges(solid)
+    corners = [c for c in found if wanted(c[1]) and _key(c[1], r) not in refused]
     upright = [c for c in corners if abs((c[0] % 0.5).Z) > UPRIGHT]
     # upright corners first, then the edges that run round their feet
     feet = [c for c in corners if all(c is not u for u in upright)]
-    queue = [(mids, r) for mids in _chains(feet)] + [(mids, r * UPRIGHT_R) for mids in _chains(upright)]
+    queue = [(mids, r) for mids in _chains(feet)] + [(mids, upright_r) for mids in _chains(upright)]
+    done = 0
     while queue:
         mids, radius = queue.pop()
-        edges = [e for e, p in concave_edges(solid) if any((p - q).length < EPS for q in mids)]
+        edges = [e for e, p in found if any((p - q).length < EPS for q in mids)]
         out = _fillet(solid, edges, radius) if edges else None
         if out is not None:
-            solid = out
+            solid, found = out, concave_edges(out)
+            done += 1
         elif len(mids) > 1 and edges:
             half = len(mids) // 2
             queue += [(mids[:half], radius), (mids[half:], radius)]
-        elif edges and DEBUG:
-            print("sharp", [tuple(round(v, 1) for v in q) for q in mids])
+        elif edges:
+            refused.add(_key(mids[0], radius))
+            if DEBUG:
+                print("sharp", [tuple(round(v, 1) for v in q) for q in mids])
+    return solid, done
+
+
+def soften(part, r, wanted=lambda p: True):
+    """Fillet every concave edge whose midpoint is wanted, chain by chain; what cannot take r stays sharp.
+    A fillet trims its neighbours, so edges it moved are picked up in another round."""
+    solid = max(part.solids(), key=lambda s: s.volume)
+    upright_r, refused = r * UPRIGHT_R, set()
+    for _ in range(ROUNDS):
+        solid, done = _pass(solid, r, upright_r, wanted, refused)
+        if not done:
+            break
+        upright_r = r
     return bd.Part([solid])
