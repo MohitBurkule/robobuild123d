@@ -4,6 +4,8 @@ from math import cos, pi, radians, sin
 
 import build123d as b
 
+from robot.cad.chassis import Chassis, Lid, MotorSeat, Plan, Post, Rails, Shell
+
 from . import params as P
 from .screws import bolt_circle, ear_spots
 from .shapes import box, cut, flip, fuse, inside_corners, one, rod, soften, xy, yz, TURN
@@ -42,17 +44,26 @@ def floor():
 
 
 # ---------------------------------------------------------------- frame
-def _walls():
-    w = P.WALL
-    out = [(P.STEP_X, P.CENTRE_Y1), (P.STEP_X, P.CORNER_Y1), (P.SIDE_X, P.CORNER_Y1), (P.SIDE_X, P.REAR_Y0)]
-    room = [(P.STEP_X + w, P.CENTRE_Y1 - w), (P.STEP_X + w, P.CORNER_Y1 - w), (IN_X, P.CORNER_Y1 - w), (IN_X, IN_Y0)]
-    return cut(xy(_mirror_outline(out), P.FRAME_Z0, P.FRAME_Z1), xy(_mirror_outline(room), 0, FAR))
+PLAN = Plan(((P.SIDE_X, P.REAR_Y0, 0), (P.SIDE_X, P.CORNER_Y1, 0), (P.STEP_X, P.CORNER_Y1, 0), (P.STEP_X, P.CENTRE_Y1, 0)))
+_PADS = tuple((x, x + P.STOP_W) for x in (P.TAIL_STOP + P.STOP_W, IN_X - 2 * P.STOP_W))
+_BATTERY = P.BATT.at(*P.BATT_AT[:2], P.FRAME_Z0 + P.EASE)
 
 
-def _motor_seat(s):
-    """Two rails under the gearmotor."""
-    lo, hi = P.FRAME_Z0, P.AXLE_Z - P.MOTOR_HH - (P.FIT + P.PLAY) / 2
-    return [box(_span(s * x, s * (x + P.STOP_W)), (IN_Y0, P.MOTOR_RIB_Y[1]), (lo, hi)) for x in (P.TAIL_STOP + P.STOP_W, IN_X - 2 * P.STOP_W)]
+def _hung(pack, at):
+    return pack.at(*at[:2], at[2] - pack.size[2] / 2)
+
+
+CHASSIS = Chassis(
+    # no floor: the bolted carbon plate closes the frame from below
+    Shell(PLAN, P.WALL, P.FRAME_Z0, P.FLOOR_Z0, P.FRAME_Z1, corner_r=0.0, notch_r=0.0,
+          posts=(Post(*P.REAR_POST, P.POST_R), *(Post(s * P.SIDE_POST[0], P.SIDE_POST[1], P.SIDE_POST_R, square=True) for s in SIDES))),
+    Lid(PLAN, P.FRAME_Z1, P.DECK_Z),
+    motors=(MotorSeat("drive", P.MOT, P.MOTOR_X, P.REAR_Y, P.AXLE_Z, _PADS, P.RIB, P.CORNER_GAP, P.CORNER_GAP, slot_gap=P.PLAY,
+                      grip=-P.MOTOR_UNDER, under=P.MOTOR_UNDER, way=0.0, tab_half=P.TAG_Y - P.EASE),),
+    # the pack goes in from below, under the tabs that hold it down
+    bays=(Rails("battery", _BATTERY, P.RIB, P.FRAME_Z1 - P.FLOOR_Z0, P.CORNER_GAP, lap=P.STOP_W, lifts=False),),
+    loose=(("receiver", _hung(P.RX, P.RX_AT)), ("weapon ESC", _hung(P.ESC, P.ESC_AT))),
+)
 
 
 def _tail_stops():
@@ -62,14 +73,12 @@ def _tail_stops():
 
 
 def _battery_bay():
-    """Beam behind the pack, stops at its corners and tabs that hold it down on the floor plate."""
-    (y0, y1), front, x1, lo, top = P.MOTOR_RIB_Y, P.CENTRE_Y1 - P.WALL, P.BATT_X1, P.FRAME_Z0, P.FRAME_Z1
-    (bx0, bx1, under), back, tab = P.BEAM, P.BATT_AT[1] - P.BATT_W / 2 - P.CORNER_GAP, P.BATT_AT[2] + P.BATT_H / 2 + P.CORNER_GAP
-    reach = back + P.STOP_W
-    out = [box((-IN_X, bx0), (y0, y1), (lo, top)), box((bx0, bx1), (y0, y1), (under, top)), box((P.TAIL_STOP - P.RIB, bx1), (y0, y1), (lo, top))]
-    out += [box((P.PACK_POST_X - P.STOP_W, P.PACK_POST_X), (y1, back), (lo, top)), box((x1 - P.TAB_L, x1 + P.RIB), (y1, back), (lo, top))]
-    for a, c in ((back, reach), (front - P.STOP_W, front)):
-        out += [box((x1, x1 + P.RIB), (a, c), (lo, top)), box((x1 - P.TAB_L, x1), (a, c), (tab, top))]
+    """Beam behind the pack, joined to its rear posts, and tabs that hold it down on the floor plate."""
+    ys, front, x1, lo, top = P.MOTOR_RIB_Y, P.CENTRE_Y1 - P.WALL, P.BATT_X1, P.FRAME_Z0, P.FRAME_Z1
+    (bx0, bx1, under), back, tab = P.BEAM, _BATTERY.lo[1] - P.CORNER_GAP, _BATTERY.hi[2] + P.CORNER_GAP
+    out = [box((-IN_X, bx0), ys, (lo, top)), box((bx0, bx1), ys, (under, top)), box((P.TAIL_STOP - P.RIB, bx1), ys, (lo, top))]
+    out += [box(xs, (ys[1], back), (lo, top)) for xs in ((-IN_X, P.TAB_L - IN_X), (x1 - P.TAB_L, x1 + P.RIB))]
+    out += [box((x1 - P.TAB_L, x1), (a, a + P.STOP_W), (tab, top)) for a in (back, front - P.STOP_W)]
     return out + [box((-IN_X, P.TAB_L - IN_X), (front - P.STOP_W, front), (tab, top))]
 
 
@@ -83,17 +92,7 @@ def _switch_pocket():
 
 
 def frame():
-    posts = [rod(P.POST_R, (*P.REAR_POST, P.FRAME_Z0), Z, P.FRAME_Z1 - P.FRAME_Z0), box((-P.POST_R, P.POST_R), (P.REAR_Y0, P.REAR_POST[1]), (P.FRAME_Z0, P.FRAME_Z1))]
-    for s in SIDES:
-        x, y = P.SIDE_POST
-        posts += [box(_span(s * (x - P.SIDE_POST_R), s * IN_X), (P.MOTOR_RIB_Y[0], y + P.SIDE_POST_R), (P.FRAME_Z0, P.FRAME_Z1))]
-    ribs = [q for s in SIDES for q in _motor_seat(s)] + _tail_stops() + _battery_bay() + _switch_pocket()
-    body = fuse(_walls(), *posts, *ribs)
-    slots = []
-    for s in SIDES:
-        slots += [box(_span(s * (IN_X - 1), s * FAR), (P.REAR_Y - P.BOSS_SLOT_HW, P.REAR_Y + P.BOSS_SLOT_HW), (P.AXLE_Z, FAR)),
-                  rod(P.BOSS_SLOT_HW, (s * (IN_X - 1), P.REAR_Y, P.AXLE_Z), (s, 0, 0), FAR)]
-    return soften(one(cut(body, *slots)))
+    return CHASSIS.tub(_tail_stops() + _battery_bay() + _switch_pocket(), finish=lambda body: soften(one(body)))
 
 
 # ---------------------------------------------------------------- pods: upright, buttress and fork barrel in one print
@@ -200,7 +199,7 @@ def pulley(driven):
     trench = cut(rod(P.CORE_R, (P.GROOVE_X - g, 0, 0), X, 2 * g), rod(P.PULLEY_R, (P.GROOVE_X - 1, 0, 0), X, 2))
     s = cut(sleeve, trench, b.Solid.make_torus(P.PULLEY_R, g, b.Plane(origin=(P.GROOVE_X, 0, 0), z_dir=X)))
     if driven:
-        return cut(s, rod(P.SHAFT_BORE_R, (0, 0, 0), X, P.MOTOR_X + P.SHAFT_END + P.FIT))
+        return cut(s, rod(P.SHAFT_BORE_R, (0, 0, 0), X, P.MOTOR_X + P.MOT.tip + P.FIT))
     return cut(s, rod(P.AXLE_BORE_R, (0, 0, 0), X, FAR), rod(P.AXLE_HEAD_R, (P.AXLE_HEAD_X, 0, 0), X, FAR))
 
 

@@ -4,7 +4,7 @@
  "weapon": {
   "kind": "disc",
   "axis": "x",
-  "teeth": 2
+  "teeth": 4
  },
  "photos": [
   "verty_little_secret.aws72.webp",
@@ -23,6 +23,14 @@
   "verty_little_secret.aws72.webp": {
    "spec": "spec_aws72.json",
    "why": "earlier nose: no wheel guards, a small wedge outside each nose corner"
+  }
+ },
+ "pose": {
+  "verty_little_secret.aws76.webp": {
+   "weapon": 222
+  },
+  "verty_little_secret.aws72.webp": {
+   "weapon": 235
   }
  }
 }

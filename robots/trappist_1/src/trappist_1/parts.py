@@ -238,7 +238,7 @@ def pads():
 def tub():
     """Red print: floor, side walls, motor pockets, screw columns, bays."""
     half = side_wall() + motor_pocket(True) + motor_pocket(False) + screw_columns()
-    half += under_wedge(P.RED_Y1, P.BULK_X0, P.WALL_IN + P.EPS, y0=P.RED_Y)
+    half += span(P.BULK_X0, P.WALL_IN + P.EPS, P.RED_Y, P.RED_Y1, P.BELLY_Z, P.REST_Z)      # cross piece, trimmed under the wedge below
     body = floor() + both(half) + servo_seat() + bays()
     fx, fy = P.FLOOR_SCREW
     body += both(post(fx - P.PAD_HW, fx + P.PAD_HW, P.END_Y, P.PAD_Y1, P.LIP_TOP))
@@ -279,7 +279,7 @@ def deck():
     g = P.DECK_FIT
     flare = P.CUT_HW + P.HORN_FRONT + g - P.CUT_F
     right = [(P.CUT_HW - g, P.CUT_R + P.TONGUE_FIT + P.SKIN), (P.CUT_HW - g, P.CUT_F + g / 2), (flare - g, P.HORN_FRONT + g), (P.DECK_HW, P.HORN_FRONT + g),
-             (P.DECK_HW, P.END_Y - g), (P.BAR_HW, P.RED_Y - g), (P.BAR_HW, P.BAR_Y0 + 2 * P.SKIN)]
+             (P.DECK_HW, P.END_Y - g), (P.BAR_HW, min(P.RED_Y, P.SLOPE_Y) - g), (P.BAR_HW, P.BAR_Y0 + 2 * P.SKIN)]
     body = outline(flip(right), P.PLATE_Z0 + P.FIT / 2, P.TOP_Z)
     body -= span(P.OPEN_X0, P.OPEN_X1, P.OPEN_Y0, P.OPEN_Y1, 0, P.TOP_Z + P.EPS)
     # strap over the rear of the servo, standing on the rear of the deck
@@ -297,15 +297,16 @@ def deck():
     bar = bar.solids()[0].chamfer(P.BLEND_UP, None, foot)   # clears the rounded corners of the tub
     fx, room = P.FLOOR_SCREW[0], P.BLEND_UP
     sink = span(fx - P.PAD_HW - room, fx + P.PAD_HW + room, P.FRONT_Y - P.WALL, P.PAD_Y1 + room, 0, P.LIP_TOP + P.DECK_FIT)
-    y0, y1, y2 = P.BAR_Y0 + P.BLEND_UP + P.RUN, P.SLOPE_Y + P.BAR_SKIN / 2, P.BAR_NOSE - P.BAR_SKIN
+    y0, y2 = P.BAR_Y0 + P.BLEND_UP + P.RUN, P.BAR_NOSE - P.BAR_SKIN
+    y1 = max(P.SLOPE_Y + P.BAR_SKIN / 2, y0 + 2 * P.BLEND)          # a flat wide enough for the rounded corners
     z1, z2 = (slope - P.BAR_SKIN / P.C for slope in (P.slope_z(y1), P.slope_z(y2)))
     cell = side_profile([(y0, 0), (y0, z1), (y1, z1), (y2, z2), (y2, 0)], P.BOSS_R, fx - P.BOSS_R)
     bar -= both(soft(sink) + soft(cell))
-    body = blend(body + bar, everywhere=True)
+    body = blend(body + bar - under_wedge_cut(), everywhere=True)
     fr = wedge_frame()
     for x in (-P.WEDGE_SCREW_X, 0, P.WEDGE_SCREW_X):
         depth = P.WEDGE_SCREW_L - P.WEDGE_T + P.FIT
-        body -= fr * bd.Pos(x, P.WEDGE_SCREW_S, -depth / 2) * bd.Cylinder(P.M3_TAP / 2, depth)
+        body -= fr * bd.Pos(x, P.WEDGE_SCREW_S, -depth / 2) * bd.Cylinder(P.M25_TAP / 2, depth)
     body -= both(rod_z(P.M25_TAP / 2, 0, P.FLOOR_SEAT + P.FLOOR_SCREW_L + P.EPS, *P.FLOOR_SCREW))
     return one(body)
 
@@ -335,7 +336,7 @@ def wedge():
     body = sheet + both(side)
     body = body & span(-2 * top, 2 * top, 0, length, -length, length)
     for x in (-P.WEDGE_SCREW_X, 0, P.WEDGE_SCREW_X):
-        body -= bd.Pos(x, P.WEDGE_SCREW_S, 0) * bd.Cylinder(P.M3_CLEAR / 2, P.WALL)
+        body -= bd.Pos(x, P.WEDGE_SCREW_S, 0) * bd.Cylinder(P.M25_CLEAR / 2, P.WALL)
     under = span(-2 * top, 2 * top, 0, 2 * P.BAR_NOSE, -length, P.FLOOR_GAP)
     return one(wedge_frame() * body - under)
 

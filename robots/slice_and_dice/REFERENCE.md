@@ -7,8 +7,9 @@ Photos: AWS fan wiki, page `Slice and Dice` (https://aws.fandom.com/wiki/Slice_a
 | `robots/slice_and_dice` | `File:Slice and Dice.aws72.jpg` (left robot) | black, short nose, blue motor cap |
 | `robots/slice_and_dice_aws64` | `File:Slice and Dice.aws64.jpg` (right robot) | light blue, long nose, bare motor |
 
-Slice and Dice is a cluster of two different robots that share 150 g. Only the triangular horizontal spinner is modelled,
-at half the limit (`cluster: 2`, 75 g). The other robot, a box with a vertical spinner, is not.
+Slice and Dice is a cluster of two different robots that share 150 g. The triangular horizontal spinner is modelled,
+at half the limit (`cluster: 2`, 75 g), in these two folders. The other robot, a box with a vertical bar, is `robots/slice_and_dice_rb`
+(AWS72 build).
 
 `python3 robots/slice_and_dice/make_spec.py` writes both specs. Both use the solids in `src/slicedice`; the numbers that
 differ between the builds are the two rows of `BUILDS` in `params.py`.

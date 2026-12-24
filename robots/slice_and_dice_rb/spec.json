@@ -1,0 +1,1602 @@
+{
+ "name": "Slice and Dice, vertical bar robot (AWS72)",
+ "profile": "aws2025",
+ "robot_type": "vertical_spinner",
+ "locomotion": "roller",
+ "cluster": 2,
+ "generator": "make_spec.py",
+ "reference_copy": {
+  "robot": "Slice and Dice",
+  "source": "AWS wiki photo, AWS72 build, right-hand robot",
+  "printed_front": {
+   "fork_r": {
+    "photo": "slice_and_dice.aws72.webp",
+    "shows": "print layer lines run across the whole ramp of the black fork"
+   },
+   "fork_l": {
+    "photo": "slice_and_dice.aws72.webp",
+    "shows": "print layer lines run across the whole ramp of the black fork"
+   }
+  }
+ },
+ "proven_design": {
+  "robot": "Slice and Dice",
+  "source": "AWS fan wiki photo aws72"
+ },
+ "electronics": {
+  "failsafe": true,
+  "weapon_remote_disable": true,
+  "radio": "2.4 GHz",
+  "cells": 2
+ },
+ "reference": [
+  {
+   "image": "reference/slice_and_dice.aws72.webp",
+   "mask": "reference/slice_and_dice.aws72_mask.png",
+   "view": "iso",
+   "approximate": true
+  }
+ ],
+ "parts": [
+  {
+   "id": "tub",
+   "kind": "structure",
+   "material": "asa",
+   "process": "fdm",
+   "color": "#232527",
+   "label": "tub: box with the open weapon slot, one print",
+   "shape": {
+    "type": "model",
+    "file": "src/build_rb.py",
+    "params": {
+     "part": "tub"
+    }
+   },
+   "volume_mm3": 11276.4,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "+z"
+  },
+  {
+   "id": "lid",
+   "kind": "structure",
+   "material": "asa",
+   "process": "fdm",
+   "color": "#26352f",
+   "label": "lid sunk into the rim of the box",
+   "shape": {
+    "type": "model",
+    "file": "src/build_rb.py",
+    "params": {
+     "part": "lid"
+    }
+   },
+   "volume_mm3": 2365.3,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "-z"
+  },
+  {
+   "id": "motor_mount",
+   "kind": "structure",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#232527",
+   "label": "upright plate that carries the weapon motor",
+   "shape": {
+    "type": "model",
+    "file": "src/build_rb.py",
+    "params": {
+     "part": "motor_mount"
+    }
+   },
+   "volume_mm3": 1494.8,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "-x"
+  },
+  {
+   "id": "ink_r",
+   "kind": "other",
+   "material": "asa",
+   "process": "fdm",
+   "color": "#101112",
+   "label": "right eye ring and pupil, printed into the lid",
+   "shape": {
+    "type": "model",
+    "file": "src/build_rb.py",
+    "params": {
+     "part": "ink_r"
+    }
+   },
+   "volume_mm3": 77.3,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "-z",
+   "fused_with": "lid"
+  },
+  {
+   "id": "eye_r",
+   "kind": "other",
+   "material": "asa",
+   "process": "fdm",
+   "color": "#f4f4f2",
+   "label": "right eye white, printed into the lid",
+   "shape": {
+    "type": "model",
+    "file": "src/build_rb.py",
+    "params": {
+     "part": "eye_r"
+    }
+   },
+   "volume_mm3": 73.1,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "-z",
+   "fused_with": "ink_r"
+  },
+  {
+   "id": "fork_r",
+   "kind": "fork",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#232527",
+   "label": "right fork",
+   "shape": {
+    "type": "model",
+    "file": "src/build_rb.py",
+    "params": {
+     "part": "fork_r"
+    }
+   },
+   "volume_mm3": 1804.5,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "+z",
+   "solid_fraction": 0.7
+  },
+  {
+   "id": "tine_r",
+   "kind": "fork",
+   "material": "titanium",
+   "process": "waterjet",
+   "color": "#b9b5b8",
+   "label": "right ground tine in the fork's slot",
+   "shape": {
+    "type": "model",
+    "file": "src/build_rb.py",
+    "params": {
+     "part": "tine_r"
+    }
+   },
+   "volume_mm3": 274.3,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "secondary_ops": [
+    "drilled"
+   ]
+  },
+  {
+   "id": "ink_l",
+   "kind": "other",
+   "material": "asa",
+   "process": "fdm",
+   "color": "#101112",
+   "label": "left eye ring and pupil, printed into the lid",
+   "shape": {
+    "type": "model",
+    "file": "src/build_rb.py",
+    "params": {
+     "part": "ink_l"
+    }
+   },
+   "volume_mm3": 78.2,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "-z",
+   "fused_with": "lid"
+  },
+  {
+   "id": "eye_l",
+   "kind": "other",
+   "material": "asa",
+   "process": "fdm",
+   "color": "#f4f4f2",
+   "label": "left eye white, printed into the lid",
+   "shape": {
+    "type": "model",
+    "file": "src/build_rb.py",
+    "params": {
+     "part": "eye_l"
+    }
+   },
+   "volume_mm3": 72.2,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "-z",
+   "fused_with": "ink_l"
+  },
+  {
+   "id": "fork_l",
+   "kind": "fork",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#232527",
+   "label": "left fork",
+   "shape": {
+    "type": "model",
+    "file": "src/build_rb.py",
+    "params": {
+     "part": "fork_l"
+    }
+   },
+   "volume_mm3": 1804.5,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "+z",
+   "solid_fraction": 0.7
+  },
+  {
+   "id": "tine_l",
+   "kind": "fork",
+   "material": "titanium",
+   "process": "waterjet",
+   "color": "#b9b5b8",
+   "label": "left ground tine in the fork's slot",
+   "shape": {
+    "type": "model",
+    "file": "src/build_rb.py",
+    "params": {
+     "part": "tine_l"
+    }
+   },
+   "volume_mm3": 274.3,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "secondary_ops": [
+    "drilled"
+   ]
+  },
+  {
+   "id": "weapon",
+   "kind": "weapon",
+   "material": "titanium",
+   "process": "waterjet",
+   "color": "#8e8784",
+   "label": "two-ended bar",
+   "shape": {
+    "type": "model",
+    "file": "src/build_rb.py",
+    "params": {
+     "part": "weapon"
+    }
+   },
+   "volume_mm3": 1249.8,
+   "at": [
+    0,
+    14.0,
+    26.8
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "pivot": [
+     0,
+     14.0,
+     26.8
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 135.8
+   },
+   "weapon": {
+    "kind": "bar",
+    "spin_axis": [
+     1,
+     0,
+     0
+    ],
+    "teeth": 2,
+    "cells": 2,
+    "reduction": 1.0,
+    "motor": "weapon_motor_stator",
+    "supported_both_ends": false
+   },
+   "rotates_with": "weapon"
+  },
+  {
+   "id": "bar_hub",
+   "kind": "other",
+   "material": "aluminium",
+   "process": "turned",
+   "color": "#b9bdc0",
+   "label": "hub on the outside of the bar, screwed into the bell",
+   "shape": {
+    "type": "model",
+    "file": "src/build_rb.py",
+    "params": {
+     "part": "bar_hub"
+    }
+   },
+   "volume_mm3": 215.5,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "parent": "weapon",
+   "secondary_ops": [
+    "flat",
+    "drilled"
+   ],
+   "rotates_with": "weapon"
+  },
+  {
+   "id": "weapon_shaft",
+   "kind": "shaft",
+   "material": "steel",
+   "process": "cots",
+   "color": "#c9ced2",
+   "label": "the outrunner's own 1.5 mm shaft",
+   "shape": {
+    "type": "model",
+    "file": "src/build_rb.py",
+    "params": {
+     "part": "weapon_shaft"
+    }
+   },
+   "volume_mm3": 23.6,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "stock": "1.5 mm silver steel",
+   "shaft_of": "weapon_motor_can",
+   "parent": "weapon",
+   "rotates_with": "weapon"
+  },
+  {
+   "id": "weapon_motor_stator",
+   "kind": "weapon_motor",
+   "catalog": "dys_be1104_4000kv__fixed",
+   "at": [
+    -9.25,
+    14.0,
+    26.8
+   ],
+   "rot": [
+    75.0,
+    0,
+    0
+   ],
+   "rotates_with": "fixed",
+   "volume_mm3": 700,
+   "exposed": true,
+   "exposed_reason": "the real robot's outrunner stands open in its slot in the photo"
+  },
+  {
+   "id": "weapon_motor_can",
+   "kind": "other",
+   "catalog": "dys_be1104_4000kv__bell",
+   "at": [
+    -9.25,
+    0,
+    0
+   ],
+   "rot": [
+    45,
+    0,
+    0
+   ],
+   "parent": "weapon",
+   "color": "#18b9c4",
+   "exposed": true,
+   "exposed_reason": "the real robot's outrunner stands open in its slot in the photo",
+   "rotates_with": "weapon"
+  },
+  {
+   "id": "drive_r",
+   "kind": "motor",
+   "catalog": "n10_2200rpm_6v",
+   "at": [
+    33.95,
+    -16.2,
+    12.4
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "exposed": true,
+   "exposed_reason": "only the output shaft leaves the tub, through the end wall into the wheel, as on the real robot"
+  },
+  {
+   "id": "hub_r",
+   "kind": "other",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#1d2620",
+   "label": "star-shaped wheel hub",
+   "shape": {
+    "type": "model",
+    "file": "src/build_rb.py",
+    "params": {
+     "part": "hub_r"
+    }
+   },
+   "volume_mm3": 662.5,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "+x"
+  },
+  {
+   "id": "wheel_r",
+   "kind": "wheel",
+   "material": "tpu",
+   "process": "fdm",
+   "color": "#d9d43c",
+   "label": "soft yellow wheel",
+   "shape": {
+    "type": "model",
+    "file": "src/build_rb.py",
+    "params": {
+     "part": "wheel_r"
+    }
+   },
+   "volume_mm3": 2147.6,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "+x",
+   "tyre_of": "hub_r",
+   "solid_fraction": 0.45
+  },
+  {
+   "id": "drive_l",
+   "kind": "motor",
+   "catalog": "n10_2200rpm_6v",
+   "at": [
+    -33.95,
+    -16.2,
+    12.4
+   ],
+   "rot": [
+    0,
+    0,
+    180
+   ],
+   "exposed": true,
+   "exposed_reason": "only the output shaft leaves the tub, through the end wall into the wheel, as on the real robot"
+  },
+  {
+   "id": "hub_l",
+   "kind": "other",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#1d2620",
+   "label": "star-shaped wheel hub",
+   "shape": {
+    "type": "model",
+    "file": "src/build_rb.py",
+    "params": {
+     "part": "hub_l"
+    }
+   },
+   "volume_mm3": 662.5,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "-x"
+  },
+  {
+   "id": "wheel_l",
+   "kind": "wheel",
+   "material": "tpu",
+   "process": "fdm",
+   "color": "#d9d43c",
+   "label": "soft yellow wheel",
+   "shape": {
+    "type": "model",
+    "file": "src/build_rb.py",
+    "params": {
+     "part": "wheel_l"
+    }
+   },
+   "volume_mm3": 2147.6,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "-x",
+   "tyre_of": "hub_l",
+   "solid_fraction": 0.45
+  },
+  {
+   "id": "battery",
+   "kind": "battery",
+   "catalog": "lipo_2s_180",
+   "at": [
+    21.1,
+    4.4,
+    9.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "retained": "clamp",
+   "retained_reason": "ribs on every side, held down by the foam block that the screwed lid squeezes"
+  },
+  {
+   "id": "rx_esc",
+   "kind": "esc",
+   "catalog": "bbb_malenki_nano",
+   "at": [
+    21.1,
+    4.4,
+    18.95
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "retained": "clamp",
+   "retained_reason": "pressed against the lid by the foam block that stands on the battery"
+  },
+  {
+   "id": "weapon_esc",
+   "kind": "esc",
+   "catalog": "bbb_ant_esc",
+   "at": [
+    20.7,
+    -7.9,
+    9.5
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "retained": "pocket",
+   "retained_reason": "stands on edge between ribs on all four sides, a post of the screwed lid 0.1 mm above it"
+  },
+  {
+   "id": "foam_block",
+   "kind": "other",
+   "material": "foam_tape",
+   "process": "sheet_cut",
+   "color": "#3a3a3a",
+   "label": "foam block between the battery and the receiver board",
+   "shape": {
+    "type": "model",
+    "file": "src/build_rb.py",
+    "params": {
+     "part": "foam_block"
+    }
+   },
+   "volume_mm3": 296.0,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "retained": "clamp",
+   "retained_reason": "squeezed between the battery and the board by the closed lid"
+  },
+  {
+   "id": "switch",
+   "kind": "switch",
+   "catalog": "switch_slide_12x4",
+   "at": [
+    -43.3,
+    13.8,
+    9.6
+   ],
+   "rot": [
+    -90,
+    0,
+    90
+   ],
+   "retained": "pocket",
+   "retained_reason": "on two ribs between two end ribs under the lid boss, a post of the lid presses it against the end wall",
+   "tool_free": true,
+   "marked": true,
+   "label": "ON OFF",
+   "off_dir": [
+    0,
+    -1,
+    0
+   ]
+  }
+ ],
+ "fasteners": [
+  {
+   "id": "f_lid_front_r",
+   "designation": "M2x6",
+   "at": [
+    41.7,
+    17.9,
+    21.1
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 0.9,
+    "tap_d": 1.6,
+    "thread_depth": 5.6
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "f_lid_front_l",
+   "designation": "M2x6",
+   "at": [
+    -41.7,
+    17.9,
+    21.1
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 0.9,
+    "tap_d": 1.6,
+    "thread_depth": 5.6
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "f_lid_mid_r",
+   "designation": "M2x6",
+   "at": [
+    41.7,
+    -5.8,
+    21.1
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 0.9,
+    "tap_d": 1.6,
+    "thread_depth": 5.6
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "f_lid_mid_l",
+   "designation": "M2x6",
+   "at": [
+    -41.7,
+    -5.8,
+    21.1
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 0.9,
+    "tap_d": 1.6,
+    "thread_depth": 5.6
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "f_motor_0",
+   "designation": "M2x5",
+   "at": [
+    -18.0,
+    11.75,
+    30.6971
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "motor_mount"
+   ],
+   "threads_into": "weapon_motor_stator",
+   "head": null,
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "cap",
+    "head_std": "ISO 4762",
+    "head_dk": 3.8,
+    "head_k": 2.0,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 4.2,
+    "cbore_depth": 0.0,
+    "grip": 2.5,
+    "tap_d": 1.6,
+    "thread_depth": 3.0
+   },
+   "tool": "hex1.5",
+   "removable": true,
+   "access_before": [
+    "tub"
+   ],
+   "lock": "threadlock"
+  },
+  {
+   "id": "f_motor_1",
+   "designation": "M2x5",
+   "at": [
+    -18.0,
+    16.25,
+    22.9029
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "motor_mount"
+   ],
+   "threads_into": "weapon_motor_stator",
+   "head": null,
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "cap",
+    "head_std": "ISO 4762",
+    "head_dk": 3.8,
+    "head_k": 2.0,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 4.2,
+    "cbore_depth": 0.0,
+    "grip": 2.5,
+    "tap_d": 1.6,
+    "thread_depth": 3.0
+   },
+   "tool": "hex1.5",
+   "removable": true,
+   "access_before": [
+    "tub"
+   ],
+   "lock": "threadlock"
+  },
+  {
+   "id": "f_bar_0",
+   "designation": "M2x6",
+   "at": [
+    1.0,
+    12.2077,
+    28.5429
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "bar_hub",
+    "weapon"
+   ],
+   "threads_into": "weapon_motor_can",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 4.0,
+    "tap_d": 1.6,
+    "thread_depth": 2.5
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "access_before": [
+    "tub"
+   ],
+   "rotates_with": "weapon",
+   "lock": "threadlock"
+  },
+  {
+   "id": "f_bar_1",
+   "designation": "M2x6",
+   "at": [
+    1.0,
+    15.7923,
+    25.0571
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "bar_hub",
+    "weapon"
+   ],
+   "threads_into": "weapon_motor_can",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 4.0,
+    "tap_d": 1.6,
+    "thread_depth": 2.5
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "access_before": [
+    "tub"
+   ],
+   "rotates_with": "weapon",
+   "lock": "threadlock"
+  },
+  {
+   "id": "f_mount_0",
+   "designation": "M2x8",
+   "at": [
+    -23.2,
+    0.2,
+    9.8
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "motor_mount"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 2.0,
+    "tap_d": 1.6,
+    "thread_depth": 6.5
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "access_before": [
+    "lid"
+   ]
+  },
+  {
+   "id": "f_mount_1",
+   "designation": "M2x8",
+   "at": [
+    -23.2,
+    12.4,
+    9.8
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "motor_mount"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 2.0,
+    "tap_d": 1.6,
+    "thread_depth": 6.5
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "access_before": [
+    "lid"
+   ]
+  },
+  {
+   "id": "f_fork_r",
+   "designation": "M2x8",
+   "at": [
+    18.35,
+    24.7,
+    7.2
+   ],
+   "dir": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "through": [
+    "fork_r"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 2.2,
+    "tap_d": 1.6,
+    "thread_depth": 6.3
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "f_tine_r",
+   "designation": "M2x10",
+   "at": [
+    21.5,
+    30.4,
+    3.8
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "fork_r",
+    "tine_r"
+   ],
+   "threads_into": "fork_r",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 10.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 5.0,
+    "tap_d": 1.6,
+    "thread_depth": 5.5
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "f_fork_l",
+   "designation": "M2x8",
+   "at": [
+    -23.45,
+    24.7,
+    7.2
+   ],
+   "dir": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "through": [
+    "fork_l"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 2.2,
+    "tap_d": 1.6,
+    "thread_depth": 6.3
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "f_tine_l",
+   "designation": "M2x10",
+   "at": [
+    -37.1,
+    30.4,
+    3.8
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "fork_l",
+    "tine_l"
+   ],
+   "threads_into": "fork_l",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 10.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 5.0,
+    "tap_d": 1.6,
+    "thread_depth": 5.5
+   },
+   "tool": "hex1.3",
+   "removable": true
+  }
+ ],
+ "wires": [
+  {
+   "id": "w_bat_sw",
+   "from": "battery.xt30",
+   "to": "switch.in",
+   "kind": "power",
+   "awg": 24,
+   "slack_mm": 10,
+   "via": [
+    [
+     5.8,
+     -17.5,
+     4.7
+    ],
+    [
+     -10.2,
+     -17.5,
+     4.7
+    ],
+    [
+     -14.2,
+     -10.5,
+     4.7
+    ],
+    [
+     -38,
+     -5,
+     4.7
+    ]
+   ]
+  },
+  {
+   "id": "w_sw_rx",
+   "from": "switch.out",
+   "to": "rx_esc.bat",
+   "kind": "power",
+   "awg": 26,
+   "slack_mm": 10,
+   "via": [
+    [
+     -38,
+     -5,
+     7.7
+    ],
+    [
+     -14.2,
+     -10.5,
+     7.7
+    ],
+    [
+     -10.2,
+     -17.5,
+     7.7
+    ],
+    [
+     5.8,
+     -17.5,
+     7.7
+    ]
+   ]
+  },
+  {
+   "id": "w_sw_wesc",
+   "from": "switch.out",
+   "to": "weapon_esc.bat",
+   "kind": "power",
+   "awg": 24,
+   "slack_mm": 10,
+   "via": [
+    [
+     -38,
+     -5,
+     10.7
+    ],
+    [
+     -14.2,
+     -10.5,
+     10.7
+    ],
+    [
+     -10.2,
+     -17.5,
+     10.7
+    ],
+    [
+     5.8,
+     -17.5,
+     10.7
+    ]
+   ]
+  },
+  {
+   "id": "w_drive_l",
+   "from": "rx_esc.m1",
+   "to": "drive_l.terminals",
+   "kind": "motor",
+   "awg": 28,
+   "slack_mm": 10
+  },
+  {
+   "id": "w_drive_r",
+   "from": "rx_esc.m2",
+   "to": "drive_r.terminals",
+   "kind": "motor",
+   "awg": 28,
+   "slack_mm": 10
+  },
+  {
+   "id": "w_signal",
+   "from": "rx_esc.wpn",
+   "to": "weapon_esc.rx",
+   "kind": "signal",
+   "awg": 28,
+   "slack_mm": 10,
+   "via": [
+    [
+     7.2,
+     -7.9,
+     18.2
+    ]
+   ]
+  },
+  {
+   "id": "w_phases",
+   "from": "weapon_esc.motor",
+   "to": "weapon_motor_stator.phases",
+   "kind": "motor",
+   "awg": 24,
+   "slack_mm": 10,
+   "via": [
+    [
+     5.8,
+     -17.5,
+     17.0
+    ],
+    [
+     -10.2,
+     -17.5,
+     17.0
+    ],
+    [
+     -21.5,
+     -15.0,
+     13.5
+    ],
+    [
+     -21.5,
+     -9.0,
+     13.5
+    ]
+   ]
+  }
+ ],
+ "connections": [
+  {
+   "a": "lid",
+   "b": "tub",
+   "method": "screw",
+   "reason": "lid held by four M2 screws into bosses on the box walls; the rim round it takes side loads"
+  },
+  {
+   "a": "motor_mount",
+   "b": "tub",
+   "method": "screw",
+   "reason": "foot of the mount on two posts with two M2 screws 13 mm apart; the wide foot takes the pull of the bar"
+  },
+  {
+   "a": "weapon_motor_stator",
+   "b": "motor_mount",
+   "method": "screw",
+   "reason": "motor on the upright plate with two M2 screws across its 9 mm circle, as in the photo"
+  },
+  {
+   "a": "weapon_motor_stator",
+   "b": "weapon_motor_can",
+   "method": "shaft",
+   "reason": "the outrunner's own bearings carry its bell on the 1.5 mm shaft"
+  },
+  {
+   "a": "bar_hub",
+   "b": "weapon_motor_can",
+   "method": "screw",
+   "reason": "two M2 screws pull the hub and the bar against the bell face"
+  },
+  {
+   "a": "weapon",
+   "b": "bar_hub",
+   "method": "interlock",
+   "reason": "two flats on the hub's pilot drive the bar, the flange clamps it against the bell"
+  },
+  {
+   "a": "weapon_shaft",
+   "b": "weapon_motor_can",
+   "method": "press_fit",
+   "reason": "the motor's own shaft, supplied pressed in the bell",
+   "interference_mm": 0.05
+  },
+  {
+   "a": "switch",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "on two ribs between two end ribs, under the lid boss, closed from inside by a post of the lid"
+  },
+  {
+   "a": "weapon_esc",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "between the motor rib, the battery rib and two end stops; the lid's post closes it on top"
+  },
+  {
+   "a": "battery",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "ribs on four sides; the lid squeezes the foam block that presses the battery on its pads"
+  },
+  {
+   "a": "rx_esc",
+   "b": "lid",
+   "method": "interlock",
+   "reason": "the closed lid squeezes the foam block that presses the 2.3 g board against it"
+  },
+  {
+   "a": "foam_block",
+   "b": "battery",
+   "method": "interlock",
+   "reason": "foam squeezed between the battery and the board, friction keeps it in place"
+  },
+  {
+   "a": "fork_r",
+   "b": "tub",
+   "method": "screw",
+   "reason": "flange on the front wall with one M2 screw as in the photo; two pegs in the wall stop it turning",
+   "mechanical_key": true
+  },
+  {
+   "a": "tine_r",
+   "b": "fork_r",
+   "method": "interlock",
+   "reason": "root in a slot whose roof takes the ground load, together with one M2 cross screw that also stops it sliding out"
+  },
+  {
+   "a": "drive_r",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "gearbox boxed in by the end wall, ribs, floor pads and a post of the lid"
+  },
+  {
+   "a": "hub_r",
+   "b": "drive_r",
+   "method": "press_fit",
+   "reason": "D bore pressed on the 3 mm D shaft; the flat carries the torque",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "wheel_r",
+   "b": "hub_r",
+   "method": "press_fit",
+   "reason": "soft wheel stretched over the six arms of the hub, which carry the torque",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "fork_l",
+   "b": "tub",
+   "method": "screw",
+   "reason": "flange on the front wall with one M2 screw as in the photo; two pegs in the wall stop it turning",
+   "mechanical_key": true
+  },
+  {
+   "a": "tine_l",
+   "b": "fork_l",
+   "method": "interlock",
+   "reason": "root in a slot whose roof takes the ground load, together with one M2 cross screw that also stops it sliding out"
+  },
+  {
+   "a": "drive_l",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "gearbox boxed in by the end wall, ribs, floor pads and a post of the lid"
+  },
+  {
+   "a": "hub_l",
+   "b": "drive_l",
+   "method": "press_fit",
+   "reason": "D bore pressed on the 3 mm D shaft; the flat carries the torque",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "wheel_l",
+   "b": "hub_l",
+   "method": "press_fit",
+   "reason": "soft wheel stretched over the six arms of the hub, which carry the torque",
+   "interference_mm": 0.1
+  }
+ ],
+ "weapon_lock": {
+  "type": "external_pin",
+  "note": "3 mm pit pin through the outer hole of the bar's lower arm, across the slot in front of the wall; pulled before the fight"
+ }
+}
