@@ -75,8 +75,10 @@ def arm():
 
 def horn():
     """Right-hand horn blade, a flat plate in the (y, z) plane."""
-    face = bd.make_face(bd.Polyline(*HORN, close=True))
-    face = bd.fillet(face.vertices(), HORN_R)
+    edge = bd.Polyline(HORN_HOLLOW[-1], HORN_FOOT, *HORN_BACK, *HORN_TIP)
+    face = bd.make_face([edge, bd.Spline(HORN_TIP[-1], *HORN_HOLLOW, tangents=[(-2, -1), (0, -1)])])      # runs smoothly into the foot
+    corners = [v for v in face.vertices() if (bd.Vector(v.X, v.Y) - bd.Vector(*HORN_HOLLOW[-1])).length > HORN_R]
+    face = bd.fillet(corners, HORN_R)
     plate = bd.Pos(HORN_X - HORN_T / 2, 0, 0) * bd.extrude(bd.Plane.YZ * face, HORN_T, dir=(1, 0, 0))
     for h in _bolt_holes(BLOCK_HALF):
         plate -= h
