@@ -1,8 +1,9 @@
 """Solids of Alsoran, all in world coordinates at rest except the wheel parts (own axle at the origin)."""
-from build123d import (Align, Axis, Box, Cylinder, FontStyle, Location, Plane, Polygon, Pos, PolarLocations, RectangleRounded, Rot, Sketch,
+from build123d import (Align, Axis, Box, Cylinder, FontStyle, Location, Plane, Polygon, Pos, PolarLocations, RectangleRounded, Rot, Sketch, Solid,
                        Spline, Text, extrude, fillet, loft, make_face)
 from shapely.geometry import Polygon as ShapelyPolygon
 
+from robot.cad.rounding import at_mid, ease_many
 from robot.shapes import both, box, mirror_x, one, prism_x, prism_y, rod_x, rod_z
 
 from . import params as P
@@ -50,8 +51,13 @@ def wall_line():
 
 def back_block(inset, z0):
     x = P.BACK_X - inset
-    block = box(-x, x, P.BACK_Y0 + inset, P.BACK_Y1, z0, P.TOP_Z if not inset else P.FAR)
+    block = box(-x, x, P.BACK_Y0 + min(inset, P.REAR_WALL), P.BACK_Y1, z0, P.TOP_Z if not inset else P.FAR)
     return upright(block, P.BACK_R if not inset else P.BACK_IN_R, lambda e: e.center().Y < 0)
+
+
+def on_ledge(p):
+    """The nose's upper rear edge, an outside corner of the print."""
+    return abs(p.X) < P.BITE and abs(p.Y - P.NOSE_BACK) < P.BITE and p.Z > P.DECK_Z + P.BITE
 
 
 def shell():
@@ -62,8 +68,10 @@ def shell():
     seat = splayed(P.SIDE_WALL, P.STEP_WALL, P.DECK_Z, P.PLATE_Y1 + P.FIT) & prism_x(
         [(P.NOSE_BACK - 1, P.under(P.NOSE_BACK - 1)), (P.PLATE_Y1 + P.FIT, P.under(P.PLATE_Y1 + P.FIT)), (P.PLATE_Y1 + P.FIT, P.FAR), (P.NOSE_BACK - 1, P.FAR)],
         -P.FAR, P.FAR)
+    hollow = one(room + seat)
+    below_rim = [e for e in hollow.edges() if (e @ 0.5).Z < P.FAR / 2 - P.BITE and not on_ledge(e @ 0.5)]
     body = wedge + back_block(0, P.BELLY_Z)
-    return body - room - seat - back_block(P.BACK_WALL, P.DECK_Z)
+    return body - fillet(below_rim, P.ROUND) - back_block(P.BACK_WALL, P.DECK_Z)
 
 
 def under_line(y0, y1, drop=0.0):
@@ -73,8 +81,8 @@ def under_line(y0, y1, drop=0.0):
 
 
 def beam():
-    """Side beam (right): thin web on the inner face, wide cap on top, full width where the plate's screws bite."""
-    end = P.NOSE_BACK + P.BITE
+    """Side beam (right): thin web on the inner face, wide cap on top, a full-width block where the plate's screws bite."""
+    end = P.BEAM_BOSS[1]
     part = prism_x(under_line(P.BEAM_Y0, end), P.BEAM_X0, P.BEAM_X1)
     for y0, y1 in ((P.BEAM_Y0 - 1, P.PLATE_Y0), (P.PLATE_Y0, end + 1)):
         z0, z1 = P.beam_top(y0), P.beam_top(y1)
@@ -92,17 +100,16 @@ def door(y0, y1):
 
 
 def middle():
-    """Centre beam with the post that ends in the upright tab, and the yoke round the post."""
-    web = prism_x(under_line(P.POST_Y0, P.NOSE_BACK + P.BITE), -P.MID_WEB / 2, P.MID_WEB / 2)
+    """Thin centre beam, wider where the plate's screws bite, with the post that ends in the upright tab, and the yoke round the post."""
+    web = prism_x(under_line(P.POST_Y0, P.MID_BOSS[1]), -P.MID_WEB / 2, P.MID_WEB / 2)
     for gap in P.MID_DOORS:
         web -= door(*gap)
-    cap = prism_x(under_line(P.POST_Y0, P.NOSE_BACK + P.BITE), -P.MID_X, P.MID_X) - prism_x(under_line(0, P.FAR * 2, P.MID_X), -P.MID_X, P.MID_X)
     y0, y1 = P.MID_BOSS
     boss = prism_x([(y0, P.beam_top(y0) - P.MID_DEPTH), (y0, P.beam_top(y0)), (y1, P.beam_top(y1)), (y1, max(P.beam_top(y1) - P.MID_DEPTH, P.DECK_Z))], -P.MID_X, P.MID_X)
     post = box(-P.TAB_X, P.TAB_X, P.POST_Y0, P.YOKE_Y1, P.DECK_Z - P.BITE, P.YOKE_Z)
     legs = both(box(P.YOKE_X0, P.YOKE_X1, P.POST_Y0, P.YOKE_Y1, P.DECK_Z - P.BITE, P.YOKE_Z))
     tie = box(-P.YOKE_X1, P.YOKE_X1, P.YOKE_Y1 - P.RIB, P.YOKE_Y1, P.DECK_Z - P.BITE, P.YOKE_WEB_Z)
-    return web + cap + boss + post + legs + tie + tab()
+    return web + boss + post + legs + tie + tab()
 
 
 def tab():
@@ -120,7 +127,7 @@ def cradles():
     for x0, x1 in P.MOTOR_SHELVES:
         shelf = both(box(x0, x1, P.BACK_Y0 + P.BITE, P.CHEEK_Y0 + P.BITE, P.DECK_Z - P.BITE, P.AXLE_Z - P.MOTOR_HZ))
         part = shelf if part is None else part + shelf
-    return part + both(box(P.CHEEK_X0, P.BACK_IN + P.BITE, P.CHEEK_Y0, P.CHEEK_Y0 + P.RIB, P.DECK_Z - P.BITE, P.CHEEK_Z))
+    return part + both(box(P.CHEEK_X0, WEB_X, P.CHEEK_Y0, P.CHEEK_Y0 + P.RIB, P.DECK_Z - P.BITE, P.CHEEK_Z))
 
 
 def hook(x0, x1, y, top):
@@ -167,8 +174,6 @@ def motor_holes():
 
 
 def cone_x(y, xa, ra, xb, rb):
-    from build123d import Solid
-
     return Solid.make_cone(ra, rb, xa - xb, Plane(origin=(xa, y, P.AXLE_Z), z_dir=(-1, 0, 0)))
 
 
@@ -196,6 +201,19 @@ def screw_holes(radius, depth):
     return holes
 
 
+def loaded(p):
+    """Corners of the tub that carry load and touch no bought part: nose, side walls, screw blocks."""
+    clear_of_parts = p.Y > P.PLATE_Y0 or abs(p.X) > P.BEAM_X1 + P.BITE or p.Z > P.BEAM_Z0 - P.BEAM_CAP - ROOF
+    in_switch_box = abs(p.X - P.SW_X) < P.SW_W and abs(p.Y - P.SW_Y) < P.SW_L
+    in_bay = abs(p.X) < P.BEAM_X0 + P.BITE and p.Y < P.BAT_Y1 + P.POST_T and p.Z < P.DECK_Z + P.BITE
+    return clear_of_parts and not in_switch_box and not in_bay and p.Y < P.PLATE_Y1 + 2 * P.FIT
+
+
+def eased(solid, where=None):
+    """Inside corners rounded; the next smaller radius where the first finds no room."""
+    return ease_many(solid, (P.ROUND, P.ROUND * 0.95, P.ROUND / 2), where and at_mid(where))
+
+
 def tub():
     outside, inside = switch_box()
     keep = splayed(P.SIDE_WALL / 2, P.STEP_WALL / 2, P.BELLY_Z, P.NOSE_Y) + back_block(P.BACK_WALL - P.BITE, P.BELLY_Z)
@@ -203,7 +221,7 @@ def tub():
     part = shell() + fittings
     part -= inside + switch_slot() + motor_holes() + rod_holes() + screw_holes(P.M2_PILOT / 2, P.SCREW_L)
     part -= lip_slot() + both(pin_hole())
-    return one(part, clean="last")
+    return eased(one(part, clean="last"), loaded)
 
 
 # ---------------------------------------------------------------- top plate, label, tape
@@ -217,16 +235,15 @@ def plate_outline():
 def foot(x, y1, top, width=P.POST_W):
     """Foot under the plate that sits on top of a part and in front of its front end at y1."""
     lap = P.HOOK
-    solid = box(x - width / 2, x + width / 2, y1 - lap, y1 + P.FIT + P.POST_T, P.DECK_Z + P.FIT, P.FAR)
-    return solid - box(-P.FAR, P.FAR, 0, y1 + P.FIT, -P.FAR, top + P.SLIDE)
+    solid = box(x - width / 2, x + width / 2, y1 - lap, y1 + P.FOOT_GAP + P.POST_T, P.DECK_Z + P.FIT, P.FAR)
+    return solid - box(-P.FAR, P.FAR, 0, y1 + P.FOOT_GAP, -P.FAR, top + P.SLIDE)
 
 
 def feet():
     part = None
     esc_top, bat_top = P.ESC_Z + P.ESC_H / 2, P.BAT_Z + P.BAT_H / 2
-    spread = P.BAT_W / 2 - P.POST_W
-    for x, y1, top in ((P.ESC_X - spread, P.ESC_Y1, esc_top), (P.ESC_X + spread, P.ESC_Y1, esc_top),
-                       (P.BAT_X - spread, P.BAT_Y1, bat_top), (P.BAT_X + spread, P.BAT_Y1, bat_top)):
+    for x, y1, top in ((P.ESC_X - P.POST_X, P.ESC_Y1, esc_top), (P.ESC_X + P.POST_X, P.ESC_Y1, esc_top),
+                       (P.BAT_X - P.POST_X, P.BAT_Y1, bat_top), (P.BAT_X + P.POST_X, P.BAT_Y1, bat_top)):
         f = foot(x, y1, top)
         part = f if part is None else part + f
     half = P.SW_POST / 2
@@ -237,13 +254,14 @@ def feet():
 
 def plate():
     sheet = extrude(plate_plane() * plate_outline(), -P.PLATE_T)
-    return one(sheet + feet() - screw_holes(P.M2_CLEAR / 2, P.PLATE_T))
+    front = sheet.edges().filter_by(Axis.X).sort_by(Axis.Z)[0]
+    return eased(one(fillet(front, P.PLATE_NOSE_R) + feet() - screw_holes(P.M2_CLEAR / 2, P.PLATE_T)))
 
 
-def name_plane():
-    """Label's centre on the plate; the text reads from in front of the robot."""
-    mid = down_slope((P.LABEL_Y0 + P.LABEL_Y1) / 2)
-    return Plane(Location(plate_plane()) * Pos(0, mid, 0) * Rot(0, 0, 180))
+def label_mid():
+    """Label's centre on the plate, where the flat films `label` and `name` are placed with the plate's tilt."""
+    y = (P.LABEL_Y0 + P.LABEL_Y1) / 2
+    return 0, y, P.plate_z(y)
 
 
 def label_h():
@@ -271,15 +289,16 @@ def lettering():
     return lines
 
 
+READ = Rot(0, 0, 180)             # the text reads from in front of the robot
 SAMPLES, KNOTS = 400, 64          # points per contour: read from the font, and kept on the smooth curve
 
 
 def label():
-    return extrude(name_plane() * (RectangleRounded(2 * P.LABEL_X, label_h(), P.LABEL_R) - lettering()), P.LABEL_T)
+    return extrude(READ * (RectangleRounded(2 * P.LABEL_X, label_h(), P.LABEL_R) - lettering()), P.LABEL_T)
 
 
 def name():
-    return extrude(name_plane() * lettering(), P.LABEL_T)
+    return extrude(READ * lettering(), P.LABEL_T)
 
 
 def tape():
@@ -314,8 +333,17 @@ def pin_hole():
 UPX = Rot(0, 90, 0)
 
 
+def drum():
+    """Seat of the tyre: a cylinder that flares into the rim ring at each face."""
+    body = Cylinder(P.HUB_R, P.WHEEL_W)
+    for s in (1, -1):
+        flare = Solid.make_cone(P.HUB_R, P.HUB_RIM_R, P.HUB_FLARE, Plane((0, 0, s * (P.TYRE_W / 2 - P.HUB_FLARE)), z_dir=(0, 0, s)))
+        body += flare
+    return body
+
+
 def tyre():
-    body = Cylinder(P.WHEEL_R, P.TYRE_W) - Cylinder(P.HUB_R, 2 * P.TYRE_W)
+    body = Cylinder(P.WHEEL_R, P.TYRE_W) - drum()
     slot = Pos(P.WHEEL_R, 0, 0) * Box(2 * P.SLOT_DEPTH, P.SLOT_W, 2 * P.TYRE_W)
     for loc in PolarLocations(0, P.BLOCKS):
         body -= loc * slot
@@ -326,11 +354,11 @@ def hub(side=1):
     """White drum with a rim ring on each face; web and D bore on the motor side."""
     w = P.WHEEL_W
     ring = (w - P.TYRE_W) / 2
-    body = Cylinder(P.HUB_R, w)
+    body = drum()
     for s in (1, -1):
         body += Pos(0, 0, s * (w - ring) / 2) * Cylinder(P.HUB_RIM_R, ring)
     body -= Pos(0, 0, P.HUB_WALL) * Cylinder(P.HUB_R - P.HUB_WALL, w)
-    body += Cylinder(P.HUB_BOSS_R, w)
+    body = eased(one(body + Cylinder(P.HUB_BOSS_R, w)))
     bore = Cylinder(P.SHAFT_D / 2, 2 * w) - Pos(-P.SHAFT_FLAT - P.SHAFT_D, 0, 0) * Box(2 * P.SHAFT_D, 2 * P.SHAFT_D, 2 * w)
     right = UPX * (body - bore)            # local -X of the disc is the world's +Z, where the shaft has its flat
     return right if side > 0 else Rot(0, 0, 180) * right

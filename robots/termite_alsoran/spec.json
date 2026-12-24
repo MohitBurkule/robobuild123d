@@ -212,11 +212,11 @@
    "kind": "other",
    "at": [
     0.0,
-    0.0,
-    0.0
+    51.95,
+    18.9183
    ],
    "rot": [
-    0.0,
+    -22.5206,
     0.0,
     0.0
    ],
@@ -240,11 +240,11 @@
    "kind": "other",
    "at": [
     0.0,
-    0.0,
-    0.0
+    51.95,
+    18.9183
    ],
    "rot": [
-    0.0,
+    -22.5206,
     0.0,
     0.0
    ],
@@ -294,7 +294,7 @@
    "kind": "pin",
    "at": [
     0.0,
-    8.4,
+    8.6,
     18.3
    ],
    "rot": [
@@ -619,7 +619,7 @@
    "catalog": "switch_slide_12x4",
    "at": [
     -14.0,
-    51.0,
+    52.8,
     4.32
    ],
    "rot": [
@@ -1044,7 +1044,9 @@
    "to": "switch.in",
    "kind": "power",
    "awg": 24,
-   "slack_mm": 5.0
+   "slack_mm": 5.0,
+   "external": true,
+   "external_reason": "the rear bay has no lid on the real robot: its red, orange, green, yellow, blue and purple leads lie open to view in AWS 65, 68 and 69"
   },
   {
    "id": "w_sw_esc",
@@ -1052,7 +1054,9 @@
    "to": "rx_esc.bat",
    "kind": "power",
    "awg": 24,
-   "slack_mm": 5.0
+   "slack_mm": 5.0,
+   "external": true,
+   "external_reason": "the rear bay has no lid on the real robot: its red, orange, green, yellow, blue and purple leads lie open to view in AWS 65, 68 and 69"
   },
   {
    "id": "w_m_r",
@@ -1060,7 +1064,9 @@
    "to": "motor_r.terminals",
    "kind": "motor",
    "awg": 28,
-   "slack_mm": 5.0
+   "slack_mm": 5.0,
+   "external": true,
+   "external_reason": "the rear bay has no lid on the real robot: its red, orange, green, yellow, blue and purple leads lie open to view in AWS 65, 68 and 69"
   },
   {
    "id": "w_m_l",
@@ -1068,7 +1074,9 @@
    "to": "motor_l.terminals",
    "kind": "motor",
    "awg": 28,
-   "slack_mm": 5.0
+   "slack_mm": 5.0,
+   "external": true,
+   "external_reason": "the rear bay has no lid on the real robot: its red, orange, green, yellow, blue and purple leads lie open to view in AWS 65, 68 and 69"
   }
  ],
  "connections": [

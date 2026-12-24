@@ -6,7 +6,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, "src"), os.path.abspath(os.path.join(HERE, "..", ".."))]
 from alsoran import params as P  # noqa: E402
-from alsoran.parts import plate_screws  # noqa: E402
+from alsoran.parts import label_mid, plate_screws  # noqa: E402
 from robot.specgen import buyer, connector, maker, overlapper, revolute, rounded, screwer, wirer, write_spec  # noqa: E402
 
 ABS = {"material": "abs", "process": "fdm"}
@@ -25,8 +25,8 @@ wire = wirer(into=wires, slack_mm=5.0)
 # ------------------------------------------------------------------------------------------------ body
 made("tub", "structure", **ABS, print_orientation="+z", color=BLACK, label="tub with splayed side walls, plate beams, yoke and upright tab, one print")
 made("plate", "structure", **ABS, print_orientation="-z", color=PLATE, serviceable=True, label="sloped top plate, 6 x M2; feet below hold battery, board and switch")
-made("label", "other", **FILM, color=WHITE, label="white name strip", solids=7, solids_reason="the strip and the white inside the letters e, e, A, o, a, ...")
-made("name", "other", **FILM, color=INK, label="Termite Cluster / Alsoran in black print", solids=22, solids_reason="separate printed letters in the strip")
+made("label", "other", at=label_mid(), rot=[-P.PLATE_A, 0, 0], **FILM, color=WHITE, label="white name strip", solids=7, solids_reason="the strip and the white inside the letters e, e, A, o, a, ...")
+made("name", "other", at=label_mid(), rot=[-P.PLATE_A, 0, 0], **FILM, color=INK, label="Termite Cluster / Alsoran in black print", solids=22, solids_reason="separate printed letters in the strip")
 made("tape", "other", **FILM, color=GREY, label="grey tape over the joint of plate and nose")
 made("rod", "pin", at=[0, P.ROD_Y, P.ROD_Z], material="steel", process="cots", stock="2 mm steel rod", retained="press_fit", color=STEEL,
      label="2 mm steel tie rod through beams and yoke")
@@ -91,10 +91,11 @@ for pid, why in (("battery", "pack stands between beam and fence with 0.15 mm cl
     join(pid, "tub", "interlock", why, mechanical_key=True)
     join(pid, "plate", "interlock", "printed foot under the screwed plate sits 0.12 mm above it and keeps it seated", mechanical_key=True)
 
-wire("w_bat_sw", "battery.xt30", "switch.in", "power", 24)
-wire("w_sw_esc", "switch.out", "rx_esc.bat", "power", 24)
-wire("w_m_r", "rx_esc.m1", "motor_r.terminals", "motor", 28)
-wire("w_m_l", "rx_esc.m2", "motor_l.terminals", "motor", 28)
+IN_VIEW = {"external": True, "external_reason": "the rear bay has no lid on the real robot: its red, orange, green, yellow, blue and purple leads lie open to view in AWS 65, 68 and 69"}
+wire("w_bat_sw", "battery.xt30", "switch.in", "power", 24, **IN_VIEW)
+wire("w_sw_esc", "switch.out", "rx_esc.bat", "power", 24, **IN_VIEW)
+wire("w_m_r", "rx_esc.m1", "motor_r.terminals", "motor", 28, **IN_VIEW)
+wire("w_m_l", "rx_esc.m2", "motor_l.terminals", "motor", 28, **IN_VIEW)
 
 # ------------------------------------------------------------------------------------------------ taking it apart
 UP = [0, 0, 1]
