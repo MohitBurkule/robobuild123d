@@ -37,7 +37,7 @@ LID_X, LID_Y = BODY_X - WALL - LID_GAP, BODY_Y - WALL - LID_GAP         # half s
 
 WINDOW_R = 2.0                    # floor windows: corner radius
 WINDOW_RIB = 5.0                  # floor left between two windows
-MOTOR_WINDOW = (16.0, 9.0)        # floor opening under each motor, the case still rests on its rim
+MOTOR_WINDOW = (12.0, 7.0)        # floor opening under each motor, the case still rests on its rim
 
 # ------------------------------------------------------------------ drive
 MOTOR_X = LID_X - FIT - MOTOR_FACE          # gearbox face stays under the lid
@@ -50,7 +50,7 @@ HUB_WALL, HUB_BOSS_R = 1.2, 3.2
 
 # ------------------------------------------------------------------ wheel frames
 FRAME_X = 40.4                    # half width over the rails
-RAIL_T = 1.7
+RAIL_T = 1.6
 RAIL_X = FRAME_X - RAIL_T
 CROSS_T = 5.4                     # block that joins each rail to the body
 SKIN = 1.0

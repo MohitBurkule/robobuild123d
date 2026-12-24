@@ -5,30 +5,36 @@ rule (4 inch cube): the side guards are 100 mm apart over their outer faces.
 """
 import math
 
-from robot import catalog
 from robot.cad import fastener_catalog as fc
+from robot.cad.chassis import Gearmotor, MotorFace, Pack
 
 # ================================================================================================= PHOTO
-GUARD_X = 50.0                                  # outer face of the clear side guards
 GUARD_YZ = ((-29.5, 1.1), (43.2, 1.1), (43.4, 12.1), (26.7, 21.7), (-30.6, 21.7), (-34.2, 19.0), (-34.2, 8.2))
-BODY_X, BODY_Y0 = 34.0, -30.4                   # printed box between the wheels
+BODY_X = 34.0                                   # printed box between the wheels
+BODY_Y0 = -30.4                                 # and its rear face
+GUARD_X = BODY_X + 16.0                         # outer face of the clear side guards
 BODY_TOP = 25.0                                 # top of the clear cover
 FACE_TOP = (29.0, 28.0)                         # (y, z) of the face plate's upper and lower edge
 FACE_TOE = (53.6, 2.0)
 FACE_X = ((0.0, 42.3), (0.45, 48.3), (0.77, 48.3), (1.0, 37.8))     # half width at a fraction of the way down
 FACE_SCREW_X, FACE_SCREW_S = 15.2, 0.62         # three screws in the row of teeth
 WHEEL_Y = {"f": 18.6, "b": -21.5}
-WHEEL_D, WHEEL_X0, WHEEL_W = 26.0, 35.8, 9.6
+WHEEL_D, WHEEL_X0, WHEEL_W = 26.0, BODY_X + 1.8, 9.6
 RINGS = 3                                       # O-rings on every wheel
 MID_Y, MID_W, MID_TOP = -1.4, 12.0, 18.3        # white block between the wheels
 MID_SCREW = (-1.9, 9.8)                         # (y, z) of the guard screws
 NOSE_SCREW = (37.8, 5.6)
 NOSE_TOP = 11.0                                 # white corner block ahead of the front wheel
-COVER_SCREWS = ((30.2, 20.4), (30.2, 8.2), (30.2, -19.0))
+COVER_SCREW_X = BODY_X - 3.8
+COVER_SCREWS = tuple((COVER_SCREW_X, y) for y in (20.4, 8.2, -19.0))
 WINDOW_X, WINDOW_Y = 9.0, 4.0                   # opening over the red power link, open towards the face plate
 
 # ================================================================================================= CHOSEN
-MOTOR_ID, BATTERY_ID, RX_ID, LINK_ID = "bbb_n10_1000rpm", "lipo_2s_180", "malenki_nano", "link_jst_rcy"
+# bought parts, by catalogue id; swap one here and the box, the cradle and the spec follow (robot/cad/chassis)
+MOTOR = "bbb_n10_1000rpm"
+BATTERY = "lipo_2s_180"
+RECEIVER = "malenki_nano"
+POWER_LINK = "link_jst_rcy"
 BELLY = 1.5
 FLOOR_T = 1.6
 WALL = 1.6
@@ -76,20 +82,21 @@ SHELF_Z = 20.4                                  # roof ahead of the lip, up to t
 CORNER_Y0 = WHEEL_Y["f"] + WHEEL_D / 2 + 1.4
 
 # ---- motor, bolted through the box wall by its two face screws
-_m = catalog.find(MOTOR_ID)
-SHAFT_ROOT, SHAFT_L, SHAFT_R = _m.shaft["at"][0], _m.shaft["len"], _m.shaft["dia"] / 2
-MOTOR_X = IN_X - SHAFT_ROOT - 0.05
-GB_W2, GB_H2 = 6.0, 5.0
-BUSH_R, FLAT_Z, BORE_FIT = 2.0, 1.0, 0.05
-FACE_SCREW, M16_CLEAR, M16_CSK_D, M16_CSK_DEPTH = 4.5, 1.8, 3.3, 0.75
+MOT = Gearmotor.of(MOTOR)
+MOTOR_X = MotorFace.x_at_wall(MOT, BODY_X, WALL, 0.05)
+BORE_FIT = 0.05
+BUSH_ROOM = 2 * FIT                             # round the bush where it stands in the wall
+M16_CLEAR, M16_CSK_D, M16_CSK_DEPTH = 1.8, 3.3, 0.75
 
 # ---- wheel
 CORD_R = 1.6
 TYRE_BASE = 0.8
 HUB_R = WHEEL_D / 2 - 2 * CORD_R + 0.7
 RIM_T, WEB_T, BOSS_R = 1.3, 1.8, 3.6
-BORE_X = MOTOR_X + SHAFT_ROOT + SHAFT_L + 0.3   # blind end of the D bore, |x|
+BORE_X = MOTOR_X + MOT.tip + 0.3                # blind end of the D bore, |x|
 NUT_AF, NUT_H = 4.0, 1.5                        # hexagon on the hub's face, as in the photos
+
+GAP = 0.15                                      # round what a print holds
 
 # ---- M2 hardware
 M2_CLEAR = 2.4
@@ -97,20 +104,20 @@ BTN_D, BTN_H = fc.head(2.0, "button")
 CSK_D, CSK_H = fc.head(2.0, "csk")
 CSK_SEAT_D = 4.4
 INSERT_L, BORE_D, R_BOSS = 3.0, 3.0, 3.2
-MOTOR_OUT = 14.5                                # a motor slides this far inwards before it can lift out
+MOTOR_OUT = MOTOR_X + MOT.tip - (COVER_SCREW_X - R_BOSS) + GAP      # a motor slides in until its shaft can lift past the cover's bosses
 MOTOR_BACK = 2.6                                # and the front ones this far back
 ROOM = 1.2                                      # bore beyond the insert for the screw's tip
 SCREW_L = 5
 
 # ---- electronics, under one printed cradle that is screwed down from the belly
-BAT, RX, LINK = (28.0, 18.0, 10.0), (23.0, 16.0, 5.0), (7.0, 5.0)
-GAP = 0.15
+BAT_PACK, LINK_YAW = Pack.of(BATTERY), -90
+BAT, RX, LINK = BAT_PACK.size, Pack.of(RECEIVER).size, Pack.of(POWER_LINK, LINK_YAW).size
 CR_WALL = 1.2
-CR_Y0 = WHEEL_Y["b"] + GB_W2 + 0.4              # just ahead of the rear motors
+CR_Y0 = WHEEL_Y["b"] + MOT.width / 2 + 0.4              # just ahead of the rear motors
 BAY_Y = CR_Y0 + CR_WALL + GAP + BAT[1] / 2
 CR_X = IN_X - FIL - 2 * FIT                     # stays clear of the rounded foot of the box walls
 BAT_X = -(CR_X - GAP - BAT[0] / 2)              # its left end stops at the box wall
-RX_X = 14.5                                     # its leads leave at both ends
+RX_X = (BAT_X + BAT[0] / 2 + IN_X) / 2            # midway between battery and wall: its leads leave at both ends
 CR_CEIL = FLOOR_Z + BAT[2] + GAP + FIL          # headroom for the round roots of the hanging walls
 CR_TOP = CR_CEIL + CR_WALL
 STUB, STUB_X = 6.0, 5.2                                      # length of the hanging walls round the battery
