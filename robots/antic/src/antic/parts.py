@@ -6,6 +6,7 @@ import build123d as bd
 
 from robot.cad import rounding
 from robot.cad.gears import spur
+from robot.cad.parts_lib import both, side_profile as prism, span as box
 
 from . import params as P
 
@@ -15,19 +16,6 @@ BIG = 200.0
 
 
 # ------------------------------------------------------------------------------------------------------- helpers
-def prism(yz, x0, x1):
-    face = bd.make_face(bd.Polyline(*[(0, y, z) for y, z in yz], close=True))
-    return bd.Pos(x0, 0, 0) * bd.extrude(face, amount=x1 - x0, dir=(1, 0, 0))
-
-
-def box(x0, x1, y0, y1, z0, z1):
-    return bd.Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * bd.Box(x1 - x0, y1 - y0, z1 - z0)
-
-
-def both(part):
-    return part + bd.mirror(part, bd.Plane.YZ)
-
-
 def rod(p, d, r, length, back=0.0):
     d = bd.Vector(*d).normalized()
     return bd.extrude(bd.Plane(origin=bd.Vector(*p) - d * back, z_dir=d) * bd.Circle(r), amount=length + back)

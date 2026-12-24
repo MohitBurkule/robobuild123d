@@ -3,6 +3,8 @@ import build123d as bd
 
 from smashie.shapes import box, ease, mirror_x, prism_x, rod_x, rod_z, round_notches, touches
 
+from robot.cad.parts_lib import both as _both, rect as _rect
+
 from . import params as P
 
 BACK_IN = P.REAR_Y + P.RIB
@@ -44,14 +46,6 @@ def _hook():
 def _under_deck(y0, y1, x0, x1, z):
     """A block between height z and the underside of the deck."""
     return prism_x([(y0, z), (y1, z), (y1, P.deck_z(y1) - P.RIB / 2), (y0, P.deck_z(y0) - P.RIB / 2)], x0, x1)
-
-
-def _rect(x0, x1, y0, y1):
-    return bd.Pos((x0 + x1) / 2, (y0 + y1) / 2) * bd.Rectangle(x1 - x0, y1 - y0)
-
-
-def _both(sketch):
-    return sketch + bd.mirror(sketch, bd.Plane.YZ)
 
 
 def _outer():

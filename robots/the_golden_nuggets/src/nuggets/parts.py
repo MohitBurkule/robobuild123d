@@ -4,6 +4,7 @@ import math
 import build123d as bd
 
 from robot.cad import gears
+from robot.cad.parts_lib import BlindBore
 from robot.cad.rounding import along
 
 from . import params as P
@@ -98,9 +99,7 @@ def fence(x, y, sx, sy, h, t, gap=P.FIT):
 
 def insert_bore(x, y, top):
     """Blind bore for a heat-set insert with a rounded end."""
-    bore = bd.Cylinder(P.INSERT_R, P.INSERT_BORE + 1, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
-    bore = bd.fillet(bore.edges().sort_by(bd.Axis.Z)[0], P.INSERT_R * 0.8)
-    return bd.Pos(x, y, top - P.INSERT_BORE) * bore
+    return BlindBore(P.INSERT_R, P.INSERT_BORE, P.INSERT_R * 0.8).at((x, y, top), (0, 0, -1))
 
 
 def tub_inserts():
@@ -170,8 +169,6 @@ def plate():
     for sy in P.PLATE_SCREW_Y:
         body -= rod_z(P.CLEAR[2.0] / 2, 0, P.FAR, P.PLATE_SCREW_X, sy)
     return one(body)
-
-
 
 
 def strap():

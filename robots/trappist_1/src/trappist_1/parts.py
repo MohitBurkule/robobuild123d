@@ -7,6 +7,9 @@ import numpy as np
 import trimesh
 
 from robot import geom
+from robot.cad.parts_lib import (
+    both, mirrored, one, plan_profile as outline, rod_x, rod_y, rod_z, side_profile, span, Tyre,
+)
 
 from . import params as P
 
@@ -14,52 +17,9 @@ Z, X = bd.Axis.Z, bd.Axis.X
 
 
 # ------------------------------------------------------------------------------------------------ helpers
-def span(x0, x1, y0, y1, z0, z1):
-    """Box from its limits."""
-    return bd.Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * bd.Box(abs(x1 - x0), abs(y1 - y0), abs(z1 - z0))
-
-
-def rod_x(r, x0, x1, y=0.0, z=0.0):
-    return bd.Pos((x0 + x1) / 2, y, z) * bd.Rot(0, 90, 0) * bd.Cylinder(r, abs(x1 - x0))
-
-
-def rod_y(r, y0, y1, x=0.0, z=0.0):
-    return bd.Pos(x, (y0 + y1) / 2, z) * bd.Rot(90, 0, 0) * bd.Cylinder(r, abs(y1 - y0))
-
-
-def rod_z(r, z0, z1, x, y):
-    return bd.Pos(x, y, (z0 + z1) / 2) * bd.Cylinder(r, z1 - z0)
-
-
-def outline(points, z0, z1):
-    """Extrude an (x, y) outline from z0 to z1."""
-    return bd.Pos(0, 0, z0) * bd.extrude(bd.make_face(bd.Polyline(*points, close=True)), z1 - z0)
-
-
-def side_profile(points, x0, x1):
-    """Extrude a (y, z) outline along X."""
-    return bd.Pos(x0, 0, 0) * bd.extrude(bd.Plane.YZ * bd.make_face(bd.Polyline(*points, close=True)), x1 - x0)
-
-
-def mirrored(part):
-    return bd.mirror(part, bd.Plane.YZ)
-
-
-def both(part):
-    """The part and its mirror image left / right."""
-    return part + mirrored(part)
-
-
 def flip(points):
     """Right-hand outline (from the front centre round to the rear centre) closed by its mirror image."""
     return list(points) + [(-x, y) for x, y in reversed(points)]
-
-
-def one(shape):
-    """The single solid of a boolean result."""
-    s = shape.clean().solids()
-    assert len(s) == 1, f"expected one solid, got {[round(v.volume, 2) for v in s]}"
-    return s[0]
 
 
 def concave(solid, eps=0.02):
@@ -462,10 +422,7 @@ def hub_r():
 
 def tyre():
     """Thick rubber sleeve with soft edges."""
-    half = P.WHEEL_W / 2
-    body = rod_x(P.WHEEL_D / 2, -half, half)
-    body = body.solids()[0].fillet(P.BLEND, body.edges().filter_by(bd.GeomType.CIRCLE))
-    return one(body - rod_x(P.HUB_R, -half - 1, half + 1))
+    return Tyre(P.WHEEL_D / 2, P.WHEEL_W, P.HUB_R, edge_r=P.BLEND).build()
 
 
 def corner_pad():

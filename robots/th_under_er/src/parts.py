@@ -7,14 +7,11 @@ import build123d as bd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import th_params as P  # noqa: E402
+from robot.cad.parts_lib import both, extrude_z as plate, polar, rect, span as box  # noqa: E402
 
 MIN = (bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)
 BIG = 200.0
 EPS = 0.01
-
-
-def box(x0, x1, y0, y1, z0, z1):
-    return bd.Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * bd.Box(abs(x1 - x0), abs(y1 - y0), abs(z1 - z0))
 
 
 def cyl(r, z0, z1, x=0.0, y=0.0):
@@ -23,18 +20,6 @@ def cyl(r, z0, z1, x=0.0, y=0.0):
 
 def cylx(r, x0, x1, y=0.0, z=0.0):
     return bd.Pos(x0, y, z) * bd.Rot(0, 90, 0) * bd.Cylinder(r, x1 - x0, align=MIN)
-
-
-def plate(sketch, z0, z1):
-    return bd.Pos(0, 0, z0) * bd.extrude(sketch, z1 - z0)
-
-
-def polar(r, deg):
-    return r * math.cos(math.radians(deg)), r * math.sin(math.radians(deg))
-
-
-def both(shape):
-    return shape + bd.mirror(shape, about=bd.Plane.YZ)
 
 
 def one(shape):
@@ -122,10 +107,6 @@ def bay_ribs(at, size, sides="xy"):
     ring -= box(-hx / 2, hx / 2, -BIG, BIG, P.CAV_BOT - 1, P.CAV_TOP)
     ring -= box(-BIG, BIG, -hy / 2, hy / 2, P.CAV_BOT - 1, P.CAV_TOP)
     return bd.Pos(*at, 0) * ring
-
-
-def rect(x0, x1, y0, y1):
-    return bd.Pos((x0 + x1) / 2, (y0 + y1) / 2) * bd.Rectangle(abs(x1 - x0), abs(y1 - y0))
 
 
 def disc(r, x=0.0, y=0.0):

@@ -6,6 +6,7 @@ from pathlib import Path
 
 import build123d as bd
 
+from robot.cad.parts_lib import both, one, plan_profile as plan, rod_x, rod_y, rod_z, side_profile as side, span
 from robot.cad import rounding
 from robot.cad.rounding import closed_mesh, somewhere
 
@@ -15,44 +16,6 @@ soften = partial(rounding.soften, refind=True, checks=(closed_mesh(0.3, 0.6),))
 
 
 # ------------------------------------------------------------------------------------------------ helpers
-def span(x0, x1, y0, y1, z0, z1):
-    """Box from its limits, in any order."""
-    return bd.Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * bd.Box(abs(x1 - x0), abs(y1 - y0), abs(z1 - z0))
-
-
-def rod_x(r, x0, x1, y=0.0, z=0.0):
-    return bd.Pos((x0 + x1) / 2, y, z) * bd.Rot(0, 90, 0) * bd.Cylinder(r, abs(x1 - x0))
-
-
-def rod_z(r, z0, z1, x, y):
-    return bd.Pos(x, y, (z0 + z1) / 2) * bd.Cylinder(r, abs(z1 - z0))
-
-
-def rod_y(r, y0, y1, x, z):
-    return bd.Pos(x, (y0 + y1) / 2, z) * bd.Rot(90, 0, 0) * bd.Cylinder(r, abs(y1 - y0))
-
-
-def side(points, x0, x1):
-    """Extrude a (y, z) outline along X."""
-    return bd.Pos(x0, 0, 0) * bd.extrude(bd.Plane.YZ * bd.make_face(bd.Polyline(*points, close=True)), x1 - x0)
-
-
-def plan(points, z0, z1):
-    """Extrude an (x, y) outline along Z."""
-    return bd.Pos(0, 0, z0) * bd.extrude(bd.make_face(bd.Polyline(*points, close=True)), z1 - z0)
-
-
-def both(part):
-    return part + bd.mirror(part, bd.Plane.YZ)
-
-
-def one(shape):
-    """The single solid of a boolean result."""
-    s = shape.clean().solids()
-    assert len(s) == 1, f"expected one solid, got {[round(v.volume, 2) for v in s]}"
-    return s[0]
-
-
 def bore(x, y, z0, deep=P.INSERT_L + P.CHIP):
     """Blind heat-set bore going up from z0 with a rounded end."""
     z1 = z0 + deep

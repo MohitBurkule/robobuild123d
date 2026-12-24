@@ -19,6 +19,7 @@ from build123d import (Axis, Box, Circle, Cylinder, Face, Line, Plane, Polygon, 
 
 from robot.cad import fastener_catalog as FC  # noqa: E402
 from robot.cad.holes import hole_plan  # noqa: E402
+from robot.cad.parts_lib import both, polar, rod_x as cx, side_profile as pyz, single as one, span as bx  # noqa: E402
 
 # ------------------------------------------------------------------ measured shell corners (right side, x mirrored)
 Z_TOP = 30.3
@@ -129,32 +130,12 @@ def record(key):
 
 
 # ------------------------------------------------------------------ helpers
-def bx(x0, x1, y0, y1, z0, z1):
-    return Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * Box(abs(x1 - x0), abs(y1 - y0), abs(z1 - z0))
-
-
-def cx(r, x0, x1, y, z):
-    return Pos((x0 + x1) / 2, y, z) * Rot(0, 90, 0) * Cylinder(r, abs(x1 - x0))
-
-
 def cz(r, x, y, z0, z1):
     return Pos(x, y, (z0 + z1) / 2) * Cylinder(r, abs(z1 - z0))
 
 
-def pyz(pts, x0, x1):
-    return Plane((x0, 0, 0), x_dir=(0, 1, 0), z_dir=(1, 0, 0)) * extrude(Polygon(*pts, align=None), x1 - x0, dir=(0, 0, 1))
-
-
 def flip(s):
     return s.mirror(Plane.YZ)
-
-
-def both(s):
-    return s + flip(s)
-
-
-def polar(r, deg):
-    return (r * math.cos(math.radians(deg)), r * math.sin(math.radians(deg)))
 
 
 def through(a, b, c, inside=(0.0, -20.0, 10.0)):
@@ -307,13 +288,6 @@ def soften(body, r=FIL, keep=lambda e: True):
     if left:
         print(f"soften: {left} corners left square, {len(taken)} rounded", file=sys.stderr)
     return best
-
-
-def one(s):
-    sol = s.solids()
-    if len(sol) != 1:
-        raise ValueError(f"{len(sol)} solids: {[round(v.volume, 1) for v in sol]}")
-    return sol[0]
 
 
 # ------------------------------------------------------------------ tub

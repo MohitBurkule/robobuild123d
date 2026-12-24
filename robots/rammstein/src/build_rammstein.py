@@ -13,6 +13,7 @@ from __future__ import annotations
 import math
 
 import build123d as bd
+from robot.cad.parts_lib import both, plan_profile as prism_xy, span as slab
 
 # ---- masters (photo fit) ------------------------------------------------------------------------------------------
 HALF_W = 47.5                 # outside of the printed sides
@@ -119,19 +120,6 @@ TAB_Y = MOTOR_YS["f"] + WHEEL_R + WHEEL_GAP
 
 
 # ---- helpers ------------------------------------------------------------------------------------------------------
-def slab(x0, x1, y0, y1, z0, z1):
-    return bd.Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * bd.Box(abs(x1 - x0), abs(y1 - y0), abs(z1 - z0))
-
-
-def both(solid):
-    """The part and its mirror image across the centre plane."""
-    return solid + bd.mirror(solid, bd.Plane.YZ)
-
-
-def prism_xy(points, z0, z1):
-    return bd.Pos(0, 0, z0) * bd.extrude(bd.make_face(bd.Polyline(*points, close=True)), z1 - z0)
-
-
 def prism_yz(points, x0, x1):
     """(y, z) outline extruded from x0 to x1."""
     face = bd.make_face(bd.Polyline(*[(x0, y, z) for y, z in points], close=True))

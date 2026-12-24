@@ -1,6 +1,8 @@
 """The purple-blue tub and the orange top plate."""
 import build123d as bd
 
+from robot.cad.parts_lib import extrude_z as slab
+
 from . import params as P
 from .shapes import box, ease, mirror_x, prism_x, rod_x, rod_z, round_notches, touches
 
@@ -16,10 +18,6 @@ def outline(inset=0.0):
     s = bd.fillet([v for v in s.vertices() if v.Y < P.REAR_Y + inset + P.SNUG], P.REAR_CORNER_R - inset)
     inner = [v for v in s.vertices() if abs(abs(v.X) - (P.HALF_WR - inset)) < P.SNUG and abs(v.Y - P.STEP_Y - inset) < P.SNUG]
     return bd.fillet(inner, P.BLEND) if inner else s
-
-
-def slab(sketch, z0, z1):
-    return bd.Pos(0, 0, z0) * bd.extrude(sketch, z1 - z0)
 
 
 def feet():

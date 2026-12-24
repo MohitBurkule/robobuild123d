@@ -6,22 +6,11 @@ CAT numbers are read from robot/catalog.py. Everything else is a wall, a clearan
 """
 import math
 
-from robot import shapes
 from robot.catalog import find
+from robot.cad.parts_lib import catalog_size as size, polar_at as polar
 
 MOTOR_ID, SERVO_ID, BATTERY_ID = "n10_2200rpm_6v", "servo_cs07", "lipo_2s_180"
 ESC_ID, SWITCH_ID = "malenki_nano", "switch_bbb_ant_rvrn2"
-
-
-def size(cid):
-    """(x, y, z) size of a catalogue part in its own frame."""
-    bb = shapes.to_solid(find(cid).shape).bounding_box()
-    return bb.size.X, bb.size.Y, bb.size.Z
-
-
-def polar(y, z, r, deg):
-    a = math.radians(deg)
-    return y + r * math.cos(a), z + r * math.sin(a)
 
 
 # ------------------------------------------------------------------------------------------------ photo masters

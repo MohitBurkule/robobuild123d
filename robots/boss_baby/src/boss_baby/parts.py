@@ -4,51 +4,19 @@ import math
 
 import build123d as bd
 
+from robot.cad.parts_lib import (
+    mirrored as flip, one, plan_profile as extrude_xy, rod_x, rod_y, rod_z, side_profile as extrude_yz, span,
+)
 from robot.cad.rounding import soften_closed
 
 from . import params as P
 
 
 # ------------------------------------------------------------------------------------------------ helpers
-def span(x0, x1, y0, y1, z0, z1):
-    """Box from its limits."""
-    return bd.Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * bd.Box(abs(x1 - x0), abs(y1 - y0), abs(z1 - z0))
-
-
-def rod_x(r, x0, x1, y=0.0, z=0.0):
-    return bd.Pos((x0 + x1) / 2, y, z) * bd.Rot(0, 90, 0) * bd.Cylinder(r, abs(x1 - x0))
-
-
-def rod_y(r, y0, y1, x, z):
-    return bd.Pos(x, (y0 + y1) / 2, z) * bd.Rot(90, 0, 0) * bd.Cylinder(r, abs(y1 - y0))
-
-
-def rod_z(r, z0, z1, x=0.0, y=0.0):
-    return bd.Pos(x, y, (z0 + z1) / 2) * bd.Cylinder(r, abs(z1 - z0))
-
-
 def rod(r, a, b):
     """Round bar between two points."""
     a, b = bd.Vector(*a), bd.Vector(*b)
     return bd.extrude(bd.Plane(a, z_dir=b - a) * bd.Circle(r), (b - a).length)
-
-
-def extrude_yz(points, x0, x1):
-    return bd.Pos(x0, 0, 0) * bd.extrude(bd.Plane.YZ * bd.make_face(bd.Polyline(*points, close=True)), x1 - x0)
-
-
-def extrude_xy(points, z0, z1):
-    return bd.Pos(0, 0, z0) * bd.extrude(bd.make_face(bd.Polyline(*points, close=True)), z1 - z0)
-
-
-def flip(part):
-    return bd.mirror(part, bd.Plane.YZ)
-
-
-def one(shape):
-    s = shape.clean().solids()
-    assert len(s) == 1, f"expected one solid, got {[round(v.volume, 2) for v in s]}"
-    return s[0]
 
 
 def pod_block(inset, z0, z1, big):

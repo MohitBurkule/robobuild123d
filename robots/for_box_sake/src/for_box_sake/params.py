@@ -5,13 +5,7 @@ Everything else is a relation or a print / fit rule.
 """
 import math
 
-from robot.catalog import find
-
-
-def size(cid):
-    from robot import shapes
-    b = shapes.to_solid(find(cid).shape).bounding_box().size
-    return b.X, b.Y, b.Z
+from robot.cad.parts_lib import catalog_size as size
 
 
 MOTOR_ID, BATTERY_ID, ESC_ID = "n10_2200rpm_6v", "lipo_2s_180", "malenki_nano"

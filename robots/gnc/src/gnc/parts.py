@@ -3,6 +3,7 @@ import math
 
 import build123d as bd
 
+from robot.cad.parts_lib import BlindBore, mirrored as flip, side_profile as prism, span as box, x_rod
 from robot.cad.rounding import at_mid, soften
 
 from . import params as P
@@ -12,29 +13,9 @@ MIN = (bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)
 
 
 # ------------------------------------------------------------------------------------------------------- helpers
-def prism(yz, x0, x1):
-    """Solid between x0 and x1 with the given (y, z) outline."""
-    face = bd.make_face(bd.Polyline(*[(0, y, z) for y, z in yz], close=True))
-    return bd.Pos(x0, 0, 0) * bd.extrude(face, amount=x1 - x0, dir=(1, 0, 0))
-
-
-def box(x0, x1, y0, y1, z0, z1):
-    return bd.Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * bd.Box(abs(x1 - x0), y1 - y0, z1 - z0)
-
-
-def flip(part):
-    return bd.mirror(part, bd.Plane.YZ)
-
-
-def x_rod(x0, x1, yz, r):
-    return bd.Plane(origin=(x0, *yz), z_dir=(1, 0, 0)) * bd.Cylinder(r, x1 - x0, align=MIN)
-
-
 def bore(at, direction, r, length, back=P.OVER):
     """Round cutter from `back` before the point, `length` deep, with a rounded blind end."""
-    c = bd.Cylinder(r, length + back, align=MIN)
-    c = bd.fillet(c.edges().sort_by(bd.Axis.Z)[-1], P.FIL)
-    return bd.Plane(origin=at, z_dir=direction) * bd.Pos(0, 0, -back) * c
+    return BlindBore(r, length, P.FIL, lead=back).at(at, direction)
 
 
 def round_inside(sketch, r):

@@ -3,6 +3,7 @@ import math
 
 import build123d as bd
 
+from robot.cad.parts_lib import both, DShaftWheel, Fence, side_profile as prism, span as box, SwitchSeat, x_rod
 from robot.cad.rounding import soften
 
 from . import params as P
@@ -13,21 +14,6 @@ DIAG = math.sqrt(0.5)
 
 
 # ------------------------------------------------------------------------------------------------------- helpers
-def prism(yz, x0, x1):
-    """Solid between x0 and x1 with the given (y, z) outline."""
-    face = bd.make_face(bd.Polyline(*[(0, y, z) for y, z in yz], close=True))
-    return bd.Pos(x0, 0, 0) * bd.extrude(face, amount=x1 - x0, dir=(1, 0, 0))
-
-
-def box(x0, x1, y0, y1, z0, z1):
-    return bd.Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * bd.Box(x1 - x0, y1 - y0, z1 - z0)
-
-
-def both(part):
-    """The part and its mirror image across the centre plane."""
-    return part + bd.mirror(part, bd.Plane.YZ)
-
-
 def slab(b0, b1, v0, v1):
     """Outline of a rectangle in the deck frame, from b0 to b1 behind the front edge."""
     return [P.deck(b0, v0), P.deck(b1, v0), P.deck(b1, v1), P.deck(b0, v1)]
@@ -37,10 +23,6 @@ def rod(x, yz, direction, r, length, back=0.0):
     """Cylinder starting `back` before the point (x, y, z) and running `length` along `direction`."""
     d = bd.Vector(*direction)
     return bd.Plane(origin=bd.Vector(x, *yz) - d * back, z_dir=d) * bd.Cylinder(r, length + back, align=MIN)
-
-
-def x_rod(x0, x1, yz, r):
-    return rod(x0, yz, (1, 0, 0), r, x1 - x0)
 
 
 def deck_plane(back, v=0.0, x=0.0):
@@ -171,21 +153,12 @@ def servo_seat():
 
 def switch_seat():
     """Raised pad under the switch and the belly window that shows its slider."""
-    half_l, w = P.SW_L / 2, P.SW_W / 2
-    top = P.FLOOR_Z + P.SW_LIFT
-    pad = box(-half_l - 1, half_l + 1, -w - 1, w + 1, P.FLOOR_Z - P.FUSE, top)
-    window = box(-P.SW_SLOT[0] / 2, P.SW_SLOT[0] / 2, -P.SW_SLOT[1] / 2, P.SW_SLOT[1] / 2, 0, top + 1)
-    m = P.SW_RELIEF[1]
-    window += box(half_l + m - P.SW_RELIEF[0], half_l + m, -w - m, w + m, 0, top + 1)
-    here = bd.Pos(P.SW_X, P.SW_Y, 0)
-    return here * pad, here * window
+    return SwitchSeat(P.SW_L, P.SW_W, P.SW_SLOT, P.SW_RELIEF, P.SW_LIFT, P.FUSE).at(P.SW_X, P.SW_Y, P.FLOOR_Z)
 
 
 def fence(x, y, sx, sy, h):
     """Low rib frame on the floor round a flat component."""
-    inner = (sx + 2 * P.FENCE_GAP, sy + 2 * P.FENCE_GAP)
-    frame = bd.Rectangle(inner[0] + 2 * P.FENCE_T, inner[1] + 2 * P.FENCE_T) - bd.Rectangle(*inner)
-    return bd.extrude(bd.Pos(x, y, P.FLOOR_Z - P.FUSE) * frame, amount=h + P.FUSE)
+    return Fence(P.FENCE_GAP, P.FENCE_T, P.FUSE).at(x, y, P.FLOOR_Z, sx, sy, h)
 
 
 def tub():
@@ -373,12 +346,9 @@ def prop(span=P.PROP_SPAN):
 # ------------------------------------------------------------------------------------------------------- wheels
 def wheel(side):
     """One-piece TPU wheel with tread and lightening holes, D-bore on the 3 mm shaft."""
-    r, d = P.WHEEL_D / 2, P.SHAFT_D
-    sk = bd.Circle(r) - bd.PolarLocations(r, P.TEETH) * bd.Rectangle(P.TOOTH_D, P.TOOTH_GAP)
-    sk -= bd.PolarLocations(P.WHEEL_HOLE_PCR, P.WHEEL_HOLES) * bd.Circle(P.WHEEL_HOLE_R)
-    bore = bd.Circle(d / 2 + P.SHAFT_FIT) & bd.Pos(0, -P.SHAFT_FLAT) * bd.Rectangle(2 * d, d)
-    solid = bd.extrude(bd.Plane.YZ * (sk - bore), amount=P.WHEEL_W)
-    return bd.Pos(side * P.WHEEL_X - P.WHEEL_W / 2, P.WHEEL_Y, P.AXLE_Z) * solid
+    w = DShaftWheel(P.WHEEL_D / 2, P.WHEEL_W, P.SHAFT_D, P.SHAFT_FLAT, P.SHAFT_FIT, P.WHEEL_HOLES, P.WHEEL_HOLE_R,
+                    P.WHEEL_HOLE_PCR, P.TEETH, P.TOOTH_D / 2, P.TOOTH_GAP)
+    return bd.Pos(side * P.WHEEL_X - P.WHEEL_W / 2, P.WHEEL_Y, P.AXLE_Z) * w.build()
 
 
 # Parts that lie flat in the deck frame are handed to the spec in that frame, so they print flat.

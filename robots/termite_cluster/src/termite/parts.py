@@ -1,25 +1,18 @@
 """Solids of Defiant, all in world coordinates at rest except the wheel parts (own axle at the origin)."""
 from build123d import (Align, Axis, Box, Cylinder, Location, Plane, Polygon, Pos, PolarLocations, Rot, extrude, fillet, mirror)
 
+from robot.cad.parts_lib import both, span
+
 from . import params as P
 
 UPX = Rot(0, 90, 0)               # cylinder axis Z -> X
 LOW = (Align.CENTER, Align.CENTER, Align.MIN)
 
 
-def span(x0, x1, y0, y1, z0, z1):
-    return Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * Box(abs(x1 - x0), abs(y1 - y0), abs(z1 - z0))
-
-
 def side_prism(points, x0, x1):
     """Side profile [(y, z)] extruded from x0 to x1."""
     face = Plane.YZ * Polygon(*points, align=None)
     return Pos(x0, 0, 0) * extrude(face, x1 - x0, dir=(1, 0, 0))
-
-
-def both(part):
-    """The part and its left/right mirror image."""
-    return part + mirror(part, Plane.YZ)
 
 
 def four(part):

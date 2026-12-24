@@ -641,6 +641,11 @@ of a wall with no pocket: `"nut_fit": "surface"` in the `hole` record; the wall 
 depth, head clash with material, head bearing, thread bite / pilot open, insert bore, nut pocket. With a `hole`
 record a mismatch is a BLOCKER; without one, only head-type defaults are checked (WARNING).
 
+**Shared part builders** (`robot.cad.parts_lib`). WHY: each robot had its own copy of the same box, rod, profile, mirror
+and tyre code. Boxes, rods, profiles and mirrors live in `robot.shapes`; this module adds small parts described by their
+master numbers and names both: import `span`, `rod_x`, `side_profile`, `both`, `one`, ... or build a
+`Tyre(radius, width, bore_r, rib_h=, ribs=).build()`, `DShaftWheel`, `BlindBore`, `Fence`, `SwitchSeat`. Do not copy them.
+
 **Rounded inside corners** (`robot.cad.rounding`). WHY: a sharp inside corner is where a print cracks, and the kernel
 refuses or silently breaks many fillets, so each robot carried its own retry code. `soften(part, r, pick)` rounds every
 inside corner chain by chain and leaves what cannot take the radius; `ease(solid, radii, pick)` goes edge by edge with

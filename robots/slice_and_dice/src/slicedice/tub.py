@@ -3,22 +3,16 @@ import math
 
 import build123d as bd
 
+from robot.cad.parts_lib import both, extrude_z as slab
+
 from . import params as P
 from .shapes import box, ease, mirror_x, prism_x, rod_x, rod_z, round_notches
 
 FAR = 200.0
 
 
-def slab(sketch, z0, z1):
-    return bd.Pos(0, 0, z0) * bd.extrude(sketch, z1 - z0)
-
-
 def poly(*pts):
     return bd.make_face(bd.Polyline(*pts, close=True))
-
-
-def both(sketch):
-    return sketch + bd.mirror(sketch, bd.Plane.YZ)
 
 
 def plan(d, front, inset=0.0):

@@ -2,8 +2,12 @@
 from functools import partial
 from math import cos, pi, sin
 
-from build123d import (Align, Axis, Box, Circle, Cone, Cylinder, Plane, Polygon, Pos, Rectangle, Rot, Sketch, SlotCenterToCenter, chamfer,
-                       extrude, fillet, make_hull)
+from build123d import (
+    Align, Axis, Box, Circle, Cone, Cylinder, Polygon, Pos, Rectangle, Rot, SlotCenterToCenter, chamfer, extrude,
+    fillet,
+)
+
+from robot.cad.parts_lib import hull_yz, rod_x as cyl_x, rod_y as cyl_y, rod_z as cyl_z, side_profile as yz, total
 
 from robot.cad import rounding
 from robot.cad.rounding import near
@@ -23,31 +27,6 @@ def box(x0, x1, y0, y1, z0, z1):
     return Pos(x0, y0, z0) * Box(x1 - x0, y1 - y0, z1 - z0, align=MIN3)
 
 
-def yz(points, x0, x1):
-    """(y, z) outline extruded from x0 to x1."""
-    x0, x1 = sorted((x0, x1))
-    return Pos(x0, 0, 0) * extrude(Plane.YZ * Polygon(*points, align=None), x1 - x0, dir=(1, 0, 0))
-
-
-def hull_yz(circles, x0, x1):
-    """Convex outline round (y, z, r) circles, extruded from x0 to x1."""
-    x0, x1 = sorted((x0, x1))
-    sk = Sketch() + [Pos(y, z) * Rot(0, 0, 200) * Circle(r) for y, z, r in circles]      # seam away from the tangent points
-    return Pos(x0, 0, 0) * extrude(Plane.YZ * make_hull(sk.edges()), x1 - x0, dir=(1, 0, 0))
-
-
-def cyl_x(r, x0, x1, y, z):
-    return Pos((x0 + x1) / 2, y, z) * Rot(0, 90, 0) * Cylinder(r, abs(x1 - x0))
-
-
-def cyl_y(r, y0, y1, x, z):
-    return Pos(x, (y0 + y1) / 2, z) * Rot(90, 0, 0) * Cylinder(r, abs(y1 - y0))
-
-
-def cyl_z(r, z0, z1, x, y):
-    return Pos(x, y, (z0 + z1) / 2) * Cylinder(r, abs(z1 - z0))
-
-
 def drill_x(r, y, z):
     return cyl_x(r, -P.THRU, P.THRU, y, z)
 
@@ -61,14 +40,6 @@ def round_pocket(cutter, axis, mouth, corner=P.CORNER_R):
     ends = c.faces().filter_by(axis)
     ring = [e for e in (ends.edges() if axis != Axis.Z else c.faces().sort_by(Axis.Z)[0].edges()) if keep(e)]
     return fillet(ring, P.EASE[0])
-
-
-def total(items):
-    items = list(items)
-    out = items[0]
-    for i in items[1:]:
-        out += i
-    return out
 
 
 def both(fn):

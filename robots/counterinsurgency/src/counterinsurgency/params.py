@@ -7,17 +7,11 @@ CAT numbers are read from robot/catalog.py. Everything else is a clearance, a wa
 """
 import math
 
-from robot import shapes
 from robot.catalog import find
+from robot.cad.parts_lib import catalog_size as size
 
 MOTOR_ID, BATTERY_ID = "bbb_n10_1000rpm", "lipo_2s_180"
 ESC_ID, SWITCH_ID = "malenki_nano", "switch_bbb_ant_rvrn2"
-
-
-def size(cid):
-    """(x, y, z) size of a catalogue part in its own frame."""
-    bb = shapes.to_solid(find(cid).shape).bounding_box()
-    return bb.size.X, bb.size.Y, bb.size.Z
 
 
 # ------------------------------------------------------------------------------------------------ photo masters (FIT)

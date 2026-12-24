@@ -4,6 +4,10 @@ from functools import partial
 
 import build123d as bd
 
+from robot.cad.parts_lib import (
+    BlindBore, both, Fence, mirrored as flip, rod_along as rod, side_profile as prism, span as box, SwitchSeat,
+    x_rod,
+)
 from robot.cad import rounding
 from robot.cad.rounding import somewhere
 
@@ -16,20 +20,10 @@ MIN = (bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)
 
 
 # ------------------------------------------------------------------------------------------------------- helpers
-def prism(yz, x0, x1):
-    """Solid between x0 and x1 with the given (y, z) outline."""
-    face = bd.make_face(bd.Polyline(*[(0, y, z) for y, z in yz], close=True))
-    return bd.Pos(x0, 0, 0) * bd.extrude(face, amount=x1 - x0, dir=(1, 0, 0))
-
-
 def bar(xz, y0, y1):
     """Solid between y0 and y1 with the given (x, z) outline."""
     face = bd.make_face(bd.Polyline(*[(x, y0, z) for x, z in xz], close=True))
     return bd.extrude(face, amount=y1 - y0, dir=(0, 1, 0))
-
-
-def box(x0, x1, y0, y1, z0, z1):
-    return bd.Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * bd.Box(abs(x1 - x0), abs(y1 - y0), abs(z1 - z0))
 
 
 def csk_holes(part, seats, direction, length=P.INSERT_L):
@@ -41,30 +35,9 @@ def csk_holes(part, seats, direction, length=P.INSERT_L):
     return part
 
 
-def flip(part):
-    return bd.mirror(part, bd.Plane.YZ)
-
-
-def both(part):
-    """The part and its mirror image across the centre plane."""
-    return part + flip(part)
-
-
-def rod(at, direction, r, length, back=0.0):
-    """Cylinder starting `back` before `at` and running `length` along `direction`."""
-    d = bd.Vector(*direction)
-    return bd.Plane(origin=bd.Vector(*at) - d * back, z_dir=d) * bd.Cylinder(r, length + back, align=MIN)
-
-
-def x_rod(x0, x1, yz, r):
-    return rod((x0, *yz), (1, 0, 0), r, x1 - x0)
-
-
 def blind(at, direction, depth):
     """Insert bore, its blind end rounded so that it is no notch."""
-    bore = bd.Cylinder(P.BORE_D / 2, depth + 1, align=MIN)
-    bore = bd.fillet(bore.edges().sort_by(bd.Axis.Z)[-1], P.BORE_FIL)
-    return bd.Plane(origin=at, z_dir=direction) * bd.Pos(0, 0, -1) * bore
+    return BlindBore(P.BORE_D / 2, depth, P.BORE_FIL).at(at, direction)
 
 
 HINGE = (P.HINGE_Y, P.HINGE_Z)
@@ -131,9 +104,7 @@ def cradle():
 
 def tray(x, y, sx, sy, h):
     """Low rib frame on the floor round a flat component."""
-    inner = (sx + 2 * P.FENCE_GAP, sy + 2 * P.FENCE_GAP)
-    frame = bd.Rectangle(inner[0] + 2 * P.FENCE_T, inner[1] + 2 * P.FENCE_T) - bd.Rectangle(*inner)
-    return bd.extrude(bd.Pos(x, y, P.FLOOR_Z - P.FUSE) * frame, amount=h + P.FUSE)
+    return Fence(P.FENCE_GAP, P.FENCE_T, P.FUSE).at(x, y, P.FLOOR_Z, sx, sy, h)
 
 
 def battery_ribs():
@@ -145,12 +116,7 @@ def battery_ribs():
 
 def switch_seat():
     """Raised pad under the switch and the belly window that shows its slider."""
-    half, w, top, m = P.SW_L / 2, P.SW_W / 2, P.FLOOR_Z + P.SW_LIFT, P.SW_RELIEF[1]
-    pad = box(-half - 1, half + 1, -w - 1, w + 1, P.FLOOR_Z - P.FUSE, top)
-    window = box(-P.SW_SLOT[0] / 2, P.SW_SLOT[0] / 2, -P.SW_SLOT[1] / 2, P.SW_SLOT[1] / 2, 0, top + 1)
-    window += box(half + m - P.SW_RELIEF[0], half + m, -w - m, w + m, 0, top + 1)
-    here = bd.Pos(0, P.SW_Y, 0)
-    return here * pad, here * window
+    return SwitchSeat(P.SW_L, P.SW_W, P.SW_SLOT, P.SW_RELIEF, P.SW_LIFT, P.FUSE).at(0, P.SW_Y, P.FLOOR_Z)
 
 
 def servo_bay():
