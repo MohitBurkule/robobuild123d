@@ -664,3 +664,42 @@ def test_cut_breakout_ignores_a_bore_that_opens_into_the_mate_declared_slot():
             p["shape"] = sub(box(60, 60, 5, (0, 0, -2.5)), cyl(2, 12, (25, 0, 0), (0, 90, 0)), box(12, 16, 5, (25, 0, -2.5)))
     res, _ = run(d)
     assert passed(res, "arch.cut_breakout"), [(f.severity, f.message) for f in res.get("arch.cut_breakout", [])]
+
+
+# ----------------------------------------------------------------------------------- a blade is known by what it does
+
+def _with_lip(name, kind, size, at, copy_of=None):
+    """The wedge robot with its left blade turned into another thin aluminium part."""
+    d = wedge()
+    p = _part(d, "blade_l")
+    p.update(id=name, kind=kind, shape=box(*size, at), material="aluminium")
+    for f in d["fasteners"]:
+        if f["id"].startswith("bolt_bl"):
+            f["through"] = [name]
+            f["at"][0], f["at"][2] = at[0], at[2] + size[2] / 2 + 0.2
+    for c in d["connections"]:
+        c["a"] = name if c["a"] == "blade_l" else c["a"]
+    if copy_of:
+        d["reference_copy"] = {"robot": "X", "source": copy_of}
+    return [f for f in run(d)[0].get("arch.blade_root_stress", []) if name in f.message and not f.passed]
+
+
+@pytest.mark.parametrize("kind", ["wedge", "fork", "plate"])
+@pytest.mark.parametrize("name", ["blade_x", "fork_x", "nose"])
+def test_a_thin_front_lip_blocks_whatever_it_is_called(name, kind):
+    f = _with_lip(name, kind, (20, 80, 0.6), (15, 70, -5.7))
+    assert [x.severity for x in f] == ["blocker"]
+
+
+@pytest.mark.parametrize("name,kind", [("blade_x", "wedge"), ("fork_x", "fork")])
+def test_a_ground_fork_is_a_warning_only_on_a_sourced_copy(name, kind):
+    tine = ((3, 80, 2.0), (15, 70, -5))
+    assert [x.severity for x in _with_lip(name, kind, *tine)] == ["blocker"]
+    assert [x.severity for x in _with_lip(name, kind, *tine, copy_of="photo aws74")] == ["warning"]
+    wide = ((20, 80, 0.6), (15, 70, -5.7))
+    assert [x.severity for x in _with_lip(name, kind, *wide, copy_of="photo aws74")] == ["blocker"]
+
+
+def test_a_high_shelf_and_a_side_wall_are_no_lips():
+    assert not _with_lip("shelf", "plate", (20, 80, 0.6), (15, 70, 7.0))
+    assert not _with_lip("side", "plate", (1, 60, 14), (15, 60, 1.0))

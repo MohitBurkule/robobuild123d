@@ -1,0 +1,117 @@
+{
+ "spec": "/home/user/robobuild123d/robots/steve/spec.json",
+ "rendered_at": 1798070479.1384761,
+ "bodies": [
+  "tub",
+  "plate",
+  "ink_yellow",
+  "ink_red",
+  "ink_eye_a",
+  "ink_eye_b",
+  "scoop",
+  "arm",
+  "idler_pin",
+  "guard_r",
+  "guard_l",
+  "motor_r",
+  "wheel_r",
+  "motor_l",
+  "wheel_l",
+  "servo",
+  "battery",
+  "esc",
+  "switch",
+  "insert_plate0",
+  "insert_plate1",
+  "insert_plate2",
+  "insert_plate3",
+  "insert_scoop0",
+  "insert_scoop1",
+  "insert_scoop2",
+  "insert_scoop3",
+  "insert_guard_r0",
+  "insert_guard_r1",
+  "insert_guard_r2",
+  "insert_guard_l0",
+  "insert_guard_l1",
+  "insert_guard_l2",
+  "bolt_plate0",
+  "bolt_plate1",
+  "bolt_plate2",
+  "bolt_plate3",
+  "bolt_scoop0",
+  "bolt_scoop1",
+  "bolt_scoop2",
+  "bolt_scoop3",
+  "bolt_guard_r0",
+  "bolt_guard_r1",
+  "bolt_guard_r2",
+  "bolt_guard_l0",
+  "bolt_guard_l1",
+  "bolt_guard_l2",
+  "bolt_servo0",
+  "bolt_servo1"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    -13.399999999999999,
+    18.7,
+    8.5
+   ],
+   "to": [
+    -25.0,
+    42.0,
+    9.0
+   ]
+  },
+  "w_sw_esc": {
+   "from": [
+    -17.0,
+    42.0,
+    9.0
+   ],
+   "to": [
+    -1.4000000000000004,
+    12.0,
+    4.75
+   ]
+  },
+  "w_esc_mr": {
+   "from": [
+    30.6,
+    24.0,
+    4.75
+   ],
+   "to": [
+    9.64,
+    -1.5,
+    14.5
+   ]
+  },
+  "w_esc_ml": {
+   "from": [
+    -1.4000000000000004,
+    24.0,
+    4.75
+   ],
+   "to": [
+    -9.64,
+    -7.500000000000002,
+    14.5
+   ]
+  },
+  "w_esc_servo": {
+   "from": [
+    30.6,
+    12.0,
+    4.75
+   ],
+   "to": [
+    18.1,
+    29.5,
+    16.4
+   ]
+  }
+ }
+}

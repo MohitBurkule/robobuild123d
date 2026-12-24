@@ -5,7 +5,7 @@ sloped printed cone tub, a 1 mm PA-CF top disc, and a vertical rear pod carrying
 Design, load paths and the mass budget are in [BRIEF.md](BRIEF.md). `make_spec.py` writes `spec.json`; edit the
 masters in `src/scythe_classic/params.py` and regenerate, never the JSON.
 
-## Status (2026-12-23, check revision 54)
+## Status (2026-12-23, check revision 55)
 `python -m robot verify robots/scythe_classic/spec.json`: **full tier, 0 blockers, no opt-outs**, 144.5 g of the 150 g limit
 (catalogue uncertainty is about 14 g either way: weigh the real parts), 128.8 mm square. Weapon 23940 rpm, about 60 J, 2.08 s spin-up.
 
