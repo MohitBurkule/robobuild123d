@@ -10,7 +10,7 @@ CORNER_R = 1.05                          # inside corners of every print
 CORNER_GAP = 0.35                        # play beside a square-edged part, so it clears the rounded corner of its pocket
 
 # --- wheels and drive
-AXLE_Z, WHEEL_R = 10.0, 10.0             # (photo) 20 mm wheels
+AXLE_Z, WHEEL_R = 10.3, 10.3             # (photo) 20.6 mm wheels; puts the gearboxes right under the deck
 FRONT_Y, REAR_Y = 21.5, -28.5            # (photo)
 WHEEL_X0, WHEEL_X1 = 38.5, 45.0          # (photo)
 HUB_X0 = 35.5                            # inner end of the hub sleeve
@@ -114,15 +114,15 @@ BEARING_R, BEARING_FL_R, BEARING_T, BEARING_FL_T = 4.0, 4.6, 2.5, 0.6   # MF85ZZ
 # --- uprights (photo) y, z
 KNOB, KNOB_R = (6.6, 56.4), 3.3
 UPRIGHT = ((7.1, FRAME_Z0), (7.1, 16.0), (10.6, 27.0), (12.6, 36.4), (8.4, 45.4), (4.2, 53.4), (6.6, 60.2), (10.4, 56.8), (25.2, 46.6), (34.6, 40.6),
-           (37.4, 35.0), (37.4, 29.6), (31.0, 15.0), (27.0, FRAME_Z0))
+           (37.4, 35.0), (37.4, 29.6), (31.6, 15.0), (28.6, FRAME_Z0))
 UPRIGHT_R = 1.6
 PIN_AT, PIN_R = (13.3, 46.7), 2.0        # (photo) hole of the weapon lock bar
-HUB_WINDOW_R = 4.2
+HUB_WINDOW_R = 3.6
 ROD_R0, ROD_R1 = 1.15, 2.0
 
 # --- pod foot, buttress and the barrel the forks fold on
 FOOT_Y = (CORNER_Y1 + EASE, PLATE_POD_Y1 + 1.2)
-BUTTRESS_Y = (12.7, 24.0)
+BUTTRESS_Y = (12.7, 26.2)
 BUTTRESS_Z = (28.0, 18.0)                # roof height at the upright and at the barrel; low enough for the stator screws
 BUTTRESS_R = 1.5
 BUTTRESS_FALL = 0.9                      # roof slope towards the front (photo)
@@ -133,7 +133,7 @@ BARREL_R, NECK_R, DOME_EDGE = 8.4, 5.0, 1.2     # (photo)
 # --- fork clip (photo) y, z
 FORK_X = (CLIP_X0 + CLIP_X1) / 2
 FORK_T = 2.0
-CLIP = ((13.2, 1.9), (42.4, 1.9), (43.6, 3.8), (41.2, 12.4), (41.2, 14.4), (38.6, 16.6), (34.0, 18.0), (31.4, 17.6), (30.0, 18.1), (13.2, 18.1))
+CLIP = ((13.2, 1.9), (42.4, 1.9), (43.6, 3.8), (41.2, 12.4), (41.2, 15.2), (38.6, 17.0), (34.0, 18.0), (31.4, 17.6), (30.0, 18.1), (13.2, 18.1))
 CLIP_R = 1.0
 NECK_FLAT = 3.5                          # half width of the neck across its two flats: the clip slips on with the fork held straight up
 HOOK_AXIS = (22.6, 18.0)

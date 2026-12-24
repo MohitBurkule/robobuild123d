@@ -26,7 +26,7 @@ def _span(a, c):
 def _plate(z0):
     step, front, pod = P.SLOT_X, P.CORNER_Y1, P.PLATE_POD_X
     slot = P.STEP_X
-    right = [(slot, P.CENTRE_Y1), (slot, front), (step, front), (step, P.PLATE_POD_Y1), (pod, P.PLATE_POD_Y1), (pod, P.PLATE_Y1),
+    right = [(slot, P.CENTRE_Y1 - P.FIT), (slot, front), (step, front), (step, P.PLATE_POD_Y1), (pod, P.PLATE_POD_Y1), (pod, P.PLATE_Y1),
              (P.WING_X, P.PLATE_Y1), (P.WING_X, P.WING_Y[0]), (P.SIDE_X, P.WING_Y[0]), (P.SIDE_X, P.REAR_Y0)]
     return xy(_mirror_outline(right), z0, z0 + P.PLATE_T, P.PLATE_R)
 
@@ -64,7 +64,7 @@ def _tail_stops():
 def _battery_bay():
     """Beam behind the pack, stops at its corners and tabs that hold it down on the floor plate."""
     (y0, y1), front, x1, lo, top = P.MOTOR_RIB_Y, P.CENTRE_Y1 - P.WALL, P.BATT_X1, P.FRAME_Z0, P.FRAME_Z1
-    (bx0, bx1, under), back, tab = P.BEAM, P.BATT_AT[1] - P.BATT_W / 2 - P.CORNER_GAP, P.BATT_AT[2] + P.BATT_H / 2 + P.PLAY
+    (bx0, bx1, under), back, tab = P.BEAM, P.BATT_AT[1] - P.BATT_W / 2 - P.CORNER_GAP, P.BATT_AT[2] + P.BATT_H / 2 + P.CORNER_GAP
     reach = back + P.STOP_W
     out = [box(-IN_X, bx0, y0, y1, lo, top), box(bx0, bx1, y0, y1, under, top), box(P.TAIL_STOP - P.RIB, bx1, y0, y1, lo, top)]
     out += [box(P.PACK_POST_X - P.STOP_W, P.PACK_POST_X, y1, back, lo, top), box(x1 - P.TAB_L, x1 + P.RIB, y1, back, lo, top)]
@@ -76,7 +76,7 @@ def _battery_bay():
 def _switch_pocket():
     """Open frame round the switch with a bed between its solder pins; the deck closes it."""
     (x, y, z), hl, hi = P.SWITCH_AT, P.SWITCH_L / 2 + P.FIT, P.FRAME_Z1
-    bed, inner = z - P.SWITCH_H / 2 - P.FIT, P.SWITCH_W / 2 + P.CORNER_GAP
+    bed, inner = z - P.SWITCH_H / 2 - P.FIT, P.SWITCH_W / 2 + P.CORNER_GAP + P.EASE
     ring = box(x - hl - P.END_T, x + hl + P.END_T, y - inner - P.RIB, y + inner + P.RIB, bed - P.RIB, hi)
     out = [cut(ring, box(x - hl, x + hl, y - inner, y + inner, 0, FAR)), box(x - P.BED_W / 2, x + P.BED_W / 2, y - inner - P.RIB, y + inner + P.RIB, bed - P.RIB, bed)]
     return out + [box(x - P.STOP_W / 2, x + P.STOP_W / 2, y + inner, P.MOTOR_RIB_Y[0], bed - P.RIB, hi)]
