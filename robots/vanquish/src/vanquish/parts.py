@@ -483,8 +483,8 @@ def columns(key):
         inner += span(P.STRIP_X - P.EPS, P.POST_X1, rear_face, P.SW_FRONT + P.WALL - P.FIT, P.MOTOR_RIB_Z - P.EPS, P.LID_Z0)
     else:
         clear = P.FLAP_Y + P.SLIP        # the other half's flange ends here
-        inner = span(P.X0_R, P.FLAP_X1, clear, P.UP_NECK[0], floor, P.LID_Z0) & gusset(P.BELLY_Z, P.LID_Z0)     # fills up to the front wall
-        inner += span(P.X0_R, P.FLAP_X1, P.FLAP_Y - P.WALL, clear + P.EPS, floor, P.ROOF_Z0 - P.FIT / 3)
+        inner = span(P.X0_R, P.BOSS_L_X1, clear, P.UP_NECK[0], floor, P.LID_Z0) & gusset(P.BELLY_Z, P.LID_Z0)     # fills up to the front wall
+        inner += span(P.X0_R, P.POST_L_X1, P.FLAP_Y - P.WALL, clear + P.EPS, floor, P.ROOF_Z0 - P.FIT / 3)
     return rear + inner
 
 
@@ -495,8 +495,10 @@ def cradle(key):
     front, rear = P.AXLE_Y + P.MOTOR_HW + P.PACK_SLIP, P.REAR_Y + P.WALL - P.EPS
     face = P.SW_Y - P.SW_W / 2 - P.GAP if key == "r" else P.RX_Y - P.RX_W / 2 - P.PACK_SLIP      # the switch pocket or the receiver starts here
     top = P.MOTOR_RIB_Z if key == "r" else P.LAP_Z - P.LAP_GAP / 2         # flush with what stands beside it
-    body = span(P.FLAP_X1, x1, front, face, P.DECK_Z - P.EPS, top)
+    body = span(P.FLAP_X1 if key == "r" else P.BAT_HX, x1, front, face, P.DECK_Z - P.EPS, top)
     body += span(P.BAT_HX, P.MOTOR_BACK - P.FIT, rear, face, P.BELLY_Z, top)
+    if key == "r":
+        body -= span(P.BAT_HX - P.EPS, P.MOTOR_BACK, rear, P.AXLE_Y + P.LEAD_HW, P.LEAD_Z, top + P.EPS)
     for s in (1, -1):
         x = P.SW_X + s * P.PAD_X
         body += span(x - P.WALL, x + P.WALL, rear, front - 2 * P.WALL, P.DECK_Z - P.EPS, z)
@@ -549,9 +551,9 @@ def box_gap(lower):
     z0, z1 = (P.LAP_Z - g, P.TOP_Z + P.EPS) if lower else (0, P.LAP_Z + g)
     f0, f1 = (P.ROOF_Z0 - P.FIT / 3, P.TOP_Z + P.EPS) if lower else (0, P.BELLY_Z + P.FLAP_T + P.FIT / 3)
     y0 = P.BOX_Y0 - P.EPS
-    seam = P.SEAM if lower else 0.0
+    seam = P.BOSS_L_X1 - P.BAT_HX if lower else 0.0
     return span(0, P.BAT_HX + seam, y0, P.BOX_Y1 + P.SLIP, z0, z1) + span(0, P.BAT_HX + seam, y0, P.BOX_Y0 + P.WALL + P.FIT, z0, z1) + \
-        span(P.STRIP_X, P.FLAP_X1, P.WEB_BACK - P.SLIP, P.FLAP_Y + P.SLIP, f0, f1) + span(P.STRIP_X, P.FLAP_X1, P.WEB_BACK - P.SLIP, P.BOX_Y1 + P.SLIP, z0, z1)
+        span(P.STRIP_X, P.BOSS_L_X1 if lower else P.FLAP_X1, P.WEB_BACK - P.SLIP, P.FLAP_Y + P.SLIP, f0, f1) + span(P.STRIP_X, P.FLAP_X1, P.WEB_BACK - P.SLIP, P.BOX_Y1 + P.SLIP, z0, z1)
 
 
 def web_foot(gap):
@@ -567,7 +569,7 @@ def flap_posts(lower):
     y0, y1 = P.BOX_Y1 + P.SLIP, P.FLAP_Y
     x0, own = P.X0_R + P.EPS, P.LAP_Z - P.LAP_GAP / 2
     if lower:               # stands on a thick back to this half's layer of the box wall
-        x1, y2, floor = P.FLAP_X1, P.BOX_Y1 + P.WALL, P.DECK_Z - P.EPS
+        x1, y2, floor = P.POST_L_X1, P.BOX_Y1 + P.WALL, P.DECK_Z - P.EPS
         post = span(x0, x1, y0, y1, z0, z1) + span(x0, x1, y0, y2, own - P.EPS, z1)
         post += span(x0, x1, P.BOX_Y1 - P.EPS, y2, floor, own) + span(P.BAT_HX, x1, P.AXLE_Y + P.MOTOR_HW + P.PACK_SLIP, y2, floor, own)
     else:                   # hangs on a thick front to its own layer
@@ -595,18 +597,16 @@ def pod(key):
     shell += lane_turn(P.BELLY_Z, P.ROOF_Z1, P.WALL)
     shell += columns(key) + cradle(key) + fork_boss()
     shell += span(P.FORK_FACE - P.EPS, P.FIN_X, P.FIN_Y1, P.FIN_Y0, P.BELLY_Z, P.LID_Z0)
-    strip = plan(roof_plan(P.X0_R, P.BOX_Y0 + P.WALL, -P.RAIL_T / 2), P.ROOF_Z0, P.ROOF_Z1)
+    strip = plan(roof_plan(key, P.X0_R, P.BOX_Y0 + P.WALL, -P.RAIL_T / 2), P.ROOF_Z0, P.ROOF_Z1)
     if key == "l":
-        strip -= plan(lid_front(P.HEAD_L_OUT, 2 * P.ROOF_X1, P.FLAP_Y), P.LID_Z0, P.TOP_Z)
+        strip -= plan(lid_front(P.HEAD_L_OUT, 2 * P.ROOF_X1[key], P.FLAP_Y), P.LID_Z0, P.TOP_Z)
     shell += strip
-    if key == "r":
-        shell += strip_blend()
     return shell
 
 
 def strip_blend():
     """Round corner where the edge of the fixed roof meets the swept rail."""
-    x, y, r = P.ROOF_X1, rail_back(P.ROOF_X1), P.STRIP_R
+    x, y, r = P.ROOF_X1["r"], rail_back(P.ROOF_X1["r"]), P.STRIP_R
     fall = math.atan2(rail_back(P.X0_R) - rail_back(P.GUSSET_X), P.GUSSET_X - P.X0_R)
     reach = r / math.tan((math.pi / 2 - fall) / 2)
     block = plan([(x - P.EPS, y + P.EPS), (x - P.EPS, y - reach), (x, y - reach), (x + r, y - reach), (x + reach * math.cos(fall), y - reach * math.sin(fall)),
@@ -619,9 +619,9 @@ def rail_back(x):
     return P.UP_KNEE[0] + (P.FRONT_Y - P.UP_KNEE[0]) * (x - P.X0_R) / (P.GUSSET_X - P.X0_R) - P.RAIL_T
 
 
-def roof_plan(x0, y0, front_gap):
+def roof_plan(key, x0, y0, front_gap):
     """Outline of the fixed roof from the rear up to the rail."""
-    x1 = P.ROOF_X1
+    x1 = P.ROOF_X1[key]
     return [(x0, y0), (x0, rail_back(x0) - front_gap), (x1, rail_back(x1) - front_gap), (x1, y0)]
 
 
@@ -728,7 +728,7 @@ def esc_rack():
 def lid_ribs(key):
     """Two ribs under the lid that hold the board of this pod down."""
     if key == "r":
-        x, y, dx, dy, top = P.ESC_X, P.ESC_Y, P.ESC_L / 4, P.ESC_H / 2, P.ESC_Z + P.ESC_W / 2
+        x, y, dx, dy, top = P.ESC_X + P.ESC_L / 8, P.ESC_Y, P.ESC_L / 6, P.ESC_H / 2, P.ESC_Z + P.ESC_W / 2
     else:
         dx, dy = P.RX_L / 4, P.RX_W / 6
         x, y, top = P.RX_X, P.RX_Y - dy, P.RX_Z + P.RX_H / 2
@@ -738,7 +738,7 @@ def lid_ribs(key):
 
 def lid(key):
     x, y = P.CORNER
-    a, b = P.ROOF_X1 + P.FIT, P.GUSSET_X + P.FIT
+    a, b = P.ROOF_X1[key] + P.FIT, P.GUSSET_X + P.FIT
     bx, by = P.LANE_X1 + P.WALL + P.FIT, P.REAR_Y + P.WALL + P.FIT      # clears the roof of the wire lane
     r, slack = P.STRIP_R, P.STRIP_R / 3
     turn = [(bx + slack - r + r * math.cos(t), by + slack - r + r * math.sin(t)) for t in (k * math.pi / 8 for k in range(5))]
