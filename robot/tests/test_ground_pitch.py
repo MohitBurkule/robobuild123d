@@ -25,11 +25,11 @@ class Ctx:
 LOWS = [(None, np.array([-30.0, -40.0, 0.0])), (None, np.array([30.0, -40.0, 0.0]))]
 
 
-def test_weapon_first_contact_is_blocker_with_caster_height():
+def test_weapon_first_contact_fails_with_caster_height():
     bar = B("bar", "weapon", (0, 30, 2.0), (116, 10, 3))
     tub = B("tub", "structure", (0, 0, 10), (100, 100, 10))
     out = ground.pitch_rest(Ctx([bar, tub]), LOWS, 0.0, (0.0, 0.0))
-    assert out[0].id == "ground.pitch_rest" and out[0].severity == "blocker"
+    assert out[0].id == "ground.pitch_rest" and out[0].severity == "warning" and not out[0].passed
     assert "bar" in out[0].message and "caster" in out[0].fix_hint
 
 

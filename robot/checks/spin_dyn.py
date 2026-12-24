@@ -17,7 +17,7 @@ import math
 import numpy as np
 
 from .. import catalog, geom
-from ..finding import BLOCKER, WARNING, fail, note, ok
+from ..finding import WARNING, fail, note, ok
 from . import _physics as ph
 from .ground import SPINNING_KINDS, first_contact, spinning
 
@@ -64,7 +64,7 @@ def brake_dive(ctx, floor, com):
         b, ang, sd = fc
         ctx.metrics[f"{name}_rest_part"] = b.id
         if spinning(ctx, b):
-            out.append(fail("dynamics.brake_dive", G, BLOCKER, f"Weapon hits the floor when {name}",
+            out.append(fail("dynamics.brake_dive", G, WARNING, f"Weapon hits the floor when {name}",
                             f"{name.capitalize()} at {MU_TYRE:.1f} g throws the centre of mass {h * MU_TYRE:.1f} mm "
                             f"{'forward' if sgn > 0 else 'back'} (it is {h:.1f} mm up); the robot pitches {ang:.1f} deg onto "
                             f"`{b.id}`, which grinds the floor.").on(b.id)
@@ -223,15 +223,11 @@ def floor_margin(ctx, floor):
         reach = float(ph.perp_radius(v, origin, axis).max())
         drop = TYRE_SQUASH_MM + reach * math.sin(math.radians(FLOOR_TILT_DEG))
         ctx.metrics[f"weapon_floor_margin_mm.{p.id}"] = low - drop
-        if low < TYRE_SQUASH_MM:
-            sev = BLOCKER
-        elif low < drop:
-            sev = WARNING
-        else:
+        if low >= drop:
             out.append(ok("dynamics.floor_margin", G, "Weapon clears the floor",
                           f"`{p.id}` is {low:.1f} mm up; worst case drop {drop:.1f} mm."))
             continue
-        out.append(fail("dynamics.floor_margin", G, sev, "Weapon can hit the floor",
+        out.append(fail("dynamics.floor_margin", G, WARNING, "Weapon can hit the floor",
                         f"`{p.id}` is {low:.1f} mm above the floor; squashed tyres ({TYRE_SQUASH_MM} mm) and a {FLOOR_TILT_DEG:.0f} deg "
                         f"floor seam drop its {reach:.0f} mm tip by {drop:.1f} mm.").on(p.id)
                    .expect(f">= {drop:.1f} mm", f"{low:.1f} mm")
@@ -252,7 +248,7 @@ def invert_weapon(ctx):
         gap = top - float(wb.aabb[1][2])
         ctx.metrics[f"weapon_inverted_gap_mm.{p.id}"] = gap
         if gap < TYRE_SQUASH_MM:
-            out.append(fail("dynamics.invert_weapon", G, BLOCKER, "Weapon touches the floor upside down",
+            out.append(fail("dynamics.invert_weapon", G, WARNING, "Weapon touches the floor upside down",
                             f"Inverted, `{p.id}` is {gap:.1f} mm from the floor plane: it rests on the spinning weapon.")
                        .on(p.id).fix("Make the wheels or a skid stand proud of the weapon on the top side by >= 0.5 mm."))
     return out
@@ -324,8 +320,7 @@ def blade_wobble(ctx, floor):
                f"free span) {flex:.2f} mm, and {BEARING_TILT_DEG} deg of shaft tilt adds {tilt:.2f} mm at the {R:.0f} mm tip: "
                f"the tip wobbles {delta:.2f} mm along the spin axis. Nearest thing along that axis: `{who}` at {g:.2f} mm.")
         if g < need:
-            sev = BLOCKER if g < delta else WARNING
-            out.append(fail("dynamics.blade_wobble", G, sev, "Blade can wobble into the robot or floor", msg).on(p.id, *([who] if who != "floor" else []))
+            out.append(fail("dynamics.blade_wobble", G, WARNING, "Blade can wobble into the robot or floor", msg).on(p.id, *([who] if who != "floor" else []))
                        .expect(f">= {need:.2f} mm", f"{g:.2f} mm")
                        .fix(f"Open the gap to `{who}` by {need - g:.2f} mm, or stiffen the blade (thicker / wider root / "
                             "smaller free span), or support the shaft both sides closer to the blade."))

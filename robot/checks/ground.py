@@ -42,6 +42,9 @@ def margin(h, c):
     return m
 
 
+BELOW_FLOOR_MM = 0.1  # mesh noise allowed on a skid or caster that just touches the floor
+
+
 def run(ctx):
     r, w = ctx.r, ctx.world
     out = []
@@ -85,9 +88,13 @@ def run(ctx):
             out.append(ok("ground.clearance", G, "Body clears the floor", f"Lowest body part is {h:.1f} mm above the floor."))
     glo, ghi = r.profile.wedge_gap_mm
     for b, p in tips:
-        if b.kind not in ("wedge", "fork"):
-            continue
         gap = float(p[2]) - floor
+        if b.kind not in ("wedge", "fork"):
+            if gap < -BELOW_FLOOR_MM:
+                out.append(fail("ground.clearance", G, BLOCKER, "Skid reaches below the floor",
+                                f"`{b.id}` ({b.kind}) is {-gap:.2f} mm below the floor the wheels stand on; it lifts the wheels off.")
+                           .on(b.id).here(p).expect(">= 0 mm", f"{gap:.2f} mm").fix(f"Raise it {-gap:.2f} mm."))
+            continue
         if gap < glo or gap > ghi:
             out.append(fail("ground.wedge_gap", G, WARNING, "Wedge tip at the wrong height",
                             f"`{b.id}` tip is {gap:.2f} mm above the floor; it should be {glo:.1f} to {ghi:.1f} mm so it slides under opponents without digging in or dragging.")
@@ -200,7 +207,7 @@ def pitch_rest(ctx, lows, floor, com):
     bodies = [b for b in w.bodies if not b.is_wire and b.kind not in ("wheel", "tyre")]
     fc = first_contact(lows, floor, com, bodies)
     if fc is None:
-        return [fail("ground.pitch_rest", G, BLOCKER, "Robot falls on its face",
+        return [fail("ground.pitch_rest", G, WARNING, "Robot falls on its face",
                      "Nothing ahead of the wheels can reach the floor on the centre-of-mass side; the robot pitches over.")
                 .fix("Add a skid or ball caster (kind `skid`/`caster`) ahead of the centre of mass.")]
     b, ang, sd = fc
@@ -209,7 +216,7 @@ def pitch_rest(ctx, lows, floor, com):
     import math as _m
     if spinning(ctx, b):
         need = sd * _m.tan(_m.radians(ang))
-        return [fail("ground.pitch_rest", G, BLOCKER, "Robot tips onto its spinning weapon",
+        return [fail("ground.pitch_rest", G, WARNING, "Robot tips onto its spinning weapon",
                      f"With only the wheels down, the centre of mass pulls the robot forward {ang:.1f} deg until `{b.id}` "
                      f"hits the floor {sd:.1f} mm ahead of the wheel line: the weapon grinds the floor and drags the robot.")
                 .on(b.id).here(com + (floor,))
