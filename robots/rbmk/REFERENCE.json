@@ -15,12 +15,13 @@
   "rbmk.aws76.webp": "front_right_iso"
  },
  "elevation": {
-  "rbmk.aws74.webp": 25,
-  "rbmk.aws76.webp": 45
+  "rbmk.aws74.webp": 28,
+  "rbmk.aws76.webp": 23
  },
  "view_source": {
   "rbmk.aws71.webp": "user camera pick (azimuth 60, elevation 35); replaces the automatic label",
-  "rbmk.aws76.webp": "user-approved 2026-12-23, was front_left_iso: landmark camera solve over all 3 photos gives azimuth 39, elevation 23 (same side as aws71)"
+  "rbmk.aws76.webp": "user-approved 2026-12-23, was front_left_iso: landmark camera solve over all 3 photos gives azimuth 39, elevation 23 (same side as aws71); user-approved 2026-12-24: elevation 23 from the same solve (was 45, automatic label)",
+  "rbmk.aws74.webp": "user-approved 2026-12-24: elevation 28 from the landmark camera solve in pose/ (was 25, automatic label)"
  },
  "build": {
   "rbmk.aws74.webp": {
