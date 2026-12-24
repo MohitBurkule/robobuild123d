@@ -125,7 +125,8 @@ def _sharp(*points):
 
 
 ROOF = P.FL_TOP - P.FL_T                # the flipper's flat panel closes the robot like a lid
-POSTS = tuple(Post(*side(xy, s), P.BOSS_R) for xy in (P.FRONT_BOSS, P.MID_BOSS) for s in (1, -1))
+# round all the way: grown into the slanted facets they would leave slivers that no fillet closes
+POSTS = tuple(Post(*side(xy, s), P.BOSS_R, min_gap=-P.BOSS_R) for xy in (P.FRONT_BOSS, P.MID_BOSS) for s in (1, -1))
 
 
 def _shell_plan():
@@ -236,7 +237,7 @@ _bed_tail, _bed_face = P.SADDLE
 FLOOR = Chassis(
     Shell(FLOOR_PLAN, 0.0, P.BELLY_Z, P.FLOOR_Z, P.FLOOR_Z, POSTS, corner_r=0.0, notch_r=0.0),
     Lid(FLOOR_PLAN, ROOF, P.FL_TOP),
-    motors=(MotorSeat("motor", P.MOT, P.MOTOR_X, P.WHEEL_Y, P.AXLE_Z, ((_tail - P.CRADLE_T, _tail + _bed_tail), (_face - _bed_face, P.MOTOR_WALL)),
+    motors=(MotorSeat("motor", P.MOT, P.MOTOR_X, P.WHEEL_Y, P.AXLE_Z, ((_tail - P.PIN_RUN - P.CRADLE_T, _tail + _bed_tail), (_face - _bed_face, P.MOTOR_WALL)),
                       P.CRADLE_T, P.POCKET_GAP, P.PIN_RUN, Stop(-1, P.MOT.width / 2, P.CRADLE_T, P.MOT.height / 2 - P.TAIL_DROP, P.PIN_RUN),
                       slot_gap=P.NECK_GAP, grip=P.MOT.height / 2 + P.CRADLE_RISE, under=0.0, walls=(_face - P.CRADLE_BLOCK, P.MOTOR_WALL)),),
     bays=(Rails("battery", P.BATT.at(0, P.BAT_Y, P.FLOOR_Z), P.FENCE_T, P.BAT_FENCE, P.FENCE_GAP, skip=("+y", "-y")),
