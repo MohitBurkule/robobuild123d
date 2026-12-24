@@ -505,25 +505,25 @@ def builtin() -> list[CatalogEntry]:
 
 def pneumatics() -> list[CatalogEntry]:
     """Low pressure air parts of a pneumatic flipper. Axis along +x; masses and sizes are estimates unless noted."""
-    ram_pin = at(rot(cyl(1.1, 4.0), [90.0, 0.0, 0.0]), -10.5, 0, 0)
+    ram_pin = at(rot(cyl(1.15, 4.0), [90.0, 0.0, 0.0]), -12.0, 0, 0)
     return [
-        CatalogEntry("air_tank_26x50", "gas_tank", "Aluminium buffer tank 26 OD x 50, 0.5 mm wall, 25 ml, filled to 5 bar",
-                     9.0, "estimate", cyl_x(13.0, 50.0), {"out": [10.0, 13.0, 0], "fill": [22.3, 5.0, 12.0]}, None,
-                     {"gas": "air", "volume_ml": 25.0, "pressure_bar": 5.0}, "#c0c4c8"),
+        CatalogEntry("air_tank_26x55", "gas_tank", "Aluminium buffer tank 26 OD x 55.5, 0.5 mm wall, 27 ml, filled to 5 bar",
+                     9.0, "estimate", cyl_x(13.0, 55.5), {"out": [10.0, 13.0, 0], "fill": [23.5, 12.9, 1.5]}, None,
+                     {"gas": "air", "volume_ml": 27.0, "pressure_bar": 5.0}, "#c0c4c8"),
         CatalogEntry("air_fill_valve_m7", "fill_valve", "Aluminium fill valve, 7 mm threaded body, 11 AF hex head, one-way seal",
                      2.5, "estimate", union([cyl_x(3.5, 11.0), at(rot({"type": "prism", "points": [
                          [round(6.35 * math.cos(math.radians(60 * k + 30)), 3), round(6.35 * math.sin(math.radians(60 * k + 30)), 3)]
                          for k in range(6)], "height": 3.0}, [0.0, 90.0, 0.0]), 6.0, 0, 0)]),
                      {"out": [-5.5, 0, 0]}, None, {"max_bar": 10.0}, "#1aa0c8"),
         CatalogEntry("valve_3way_7mm", "valve", "7 mm 3-port direct solenoid valve (SMC S070 class, 0.5 W type: 5 bar max)",
-                     5.0, "estimate", box(28.0, 12.0, 7.0), {"coil": [-14.0, 3.0, 0], "in": [-7.7, -6.0, 0], "out": [-13.2, -3.6, 3.5]}, None,
+                     5.0, "estimate", box(25.0, 11.0, 7.0), {"coil": [-12.5, 3.0, 0], "in": [-8.0, -5.5, 0], "out": [-4.5, -2.5, 3.5]}, None,
                      {"power_w": 0.5, "max_bar": 5.0}, "#d8dade",
                      "https://my.misumi-ec.com/vona2/detail/221300030124/"),
         CatalogEntry("ram_8bore_8stroke", "ram", "Single-acting spring-return mini cylinder, 8 mm bore, 8 mm stroke, rear clevis",
                      9.0, "estimate",
-                     {"type": "subtract", "base": union([cyl_x(5.5, 18.0), at(cyl_x(1.5, 6.0), 12.0, 0, 0), at(box(3.0, 3.0, 6.0), -10.5, 0, 0)]),
+                     {"type": "subtract", "base": union([cyl_x(5.5, 18.0), at(cyl_x(1.5, 6.0), 12.0, 0, 0), at(box(5.0, 3.0, 6.0), -11.5, 0, 0)]),
                       "cut": [ram_pin]},
-                     {"port": [-6.0, 5.5, 0], "rod": [15.0, 0, 0]}, None,
+                     {"port": [-6.0, -5.5, 0], "rod": [15.0, 0, 0]}, None,
                      {"bore_mm": 8.0, "stroke_mm": 8.0, "max_bar": 10.0}, "#1565c0"),
     ]
 

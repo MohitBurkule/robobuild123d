@@ -86,104 +86,132 @@ def flap_screws():
 # --------------------------------------------------------------------------------------------------------- tub
 def ring_wall():
     """Inner side wall: hugs the tank end, carries the fill valve in a lobe, axles and motor face below."""
-    x0, x1 = P.WALL_X - P.WALL_T, P.WALL_X
-    w = box(x0, x1, P.TUB_Y0, P.POD_Y0 + P.POD_WALL, P.BELLY, P.FOOT_Z)
-    w += x_rod(x0, x1, P.TANK_Y, P.TANK_Z, P.TANK_R + 0.4) + x_rod(x0, x1, P.FILL_Y, P.FILL_Z, P.FILL_LOBE)
-    w += prism([(P.TANK_Y, P.FOOT_Z - 1), (P.TANK_Y, P.TANK_Z + P.TANK_R - 1), (P.FILL_Y, P.FILL_Z + P.FILL_LOBE - 1.2),
-                (P.FILL_Y + P.FILL_LOBE, P.FILL_Z), (P.FILL_Y + P.FILL_LOBE, P.FOOT_Z - 1)], x0, x1)
-    # collar that centres the tank end
-    collar = x_rod(P.TANK_L / 2 + 0.15, x0 + P.FUSE, P.TANK_Y, P.TANK_Z, P.TANK_HOLE + 1.6)
-    w += collar
-    w -= x_rod(P.TANK_L / 2 - 1, x1 + 1, P.TANK_Y, P.TANK_Z, P.TANK_HOLE)
-    return w
+    x0, x1 = P.WALL_IN, P.WALL_X
+    top, lobe = P.TANK_Z + P.RING_R, P.FILL_Y + P.FILL_LOBE
+    w = box(x0, x1, P.TUB_Y0, P.POD_Y0 + P.WALL, P.BELLY, P.FOOT_Z)
+    w += x_rod(x0, x1, P.TANK_Y, P.TANK_Z, P.RING_R) + x_rod(x0, x1, P.FILL_Y, P.FILL_Z, P.FILL_LOBE)
+    low = P.FOOT_Z - 1
+    w += prism([(P.TANK_Y, low), (P.TANK_Y, top - 1), (P.FILL_Y, P.FILL_Z + P.FILL_LOBE - 1), (lobe, P.FILL_Z), (lobe, low)], x0, x1)
+    return w - x_rod(x0 - 1, x1 + 1, P.TANK_Y, P.TANK_Z, P.TANK_HOLE)
+
+
+def pod():
+    """Hollow block in front of the wheels that the rail and the nose hang on."""
+    y1 = P.POD_Y0 + P.WALL
+    walls = box(P.POD_X - P.POD_WALL, P.POD_X, P.POD_Y0, P.POD_Y1, P.BELLY, P.TOP_Z) + box(P.WALL_IN, P.POD_X, P.POD_Y0, y1, P.BELLY, P.TOP_Z)
+    top = P.TOP_Z + P.UNDER / P.C - (P.POD_Y0 + P.BLUNT - P.TOP_Y) * P.S / P.C
+    walls -= under(P.UNDER) + box(0, BIG, 0, BIG, top, BIG)
+    return walls + box(P.CREST_X, P.POD_X, P.POD_Y0, y1, P.BELLY, P.CREST_Z)
+
+
+def cradle():
+    """Seat and two cheeks for one motor, and the post its clamp screws to."""
+    y0, y1 = (P.FRONT_Y + s * (P.MOTOR_W / 2 + P.MOTOR_GAP) for s in (-1, 1))
+    x0, x1, f0, z1 = P.CRADLE_X0, P.CRADLE_X1, P.FLOOR - P.FUSE, P.AXLE_Z
+    c = box(x0, x1, P.FRONT_Y - P.SEAT_W / 2, P.FRONT_Y + P.SEAT_W / 2, f0, P.AXLE_Z - P.MOTOR_H / 2 - P.SEAT_GAP)
+    c += box(x0, x1, y0 - P.CRADLE_T, y0, f0, z1) + box(x0, x1, y1, y1 + P.CRADLE_T, f0, z1)
+    return c + box(P.POST_X0, P.POST_X1, y1, P.POST_Y1, f0, P.FOOT_Z - 2 * P.FUSE)
+
+
+def saddle():
+    """Rib the tank lies in."""
+    x0, x1, half, z1 = P.SADDLE
+    rib = box(x0, x1, P.TANK_Y - half, P.TANK_Y + half, P.FLOOR - P.FUSE, z1)
+    return rib - x_rod(x0 - 1, x1 + 1, P.TANK_Y, P.TANK_Z, P.TANK_R + P.TANK_GAP)
+
+
+def fence(x, y, size, sides):
+    """Low ribs on the floor beside a flat component, on the named sides."""
+    a, b, k = size[0] / 2 + P.FENCE_GAP, size[1] / 2 + P.FENCE_GAP, P.FENCE_T
+    z = (P.FLOOR - P.FUSE, P.FLOOR + P.FENCE_H)
+    p, q = a * P.FENCE_SHARE, b * P.FENCE_SHARE
+    rib = {"e": (x + a, x + a + k, y - q, y + q), "w": (x - a - k, x - a, y - q, y + q), "n": (x - p, x + p, y + b, y + b + k), "s": (x - p, x + p, y - b - k, y - b)}
+    return bd.Part() + [box(*rib[s], *z) for s in sides]
+
+
+def floor_plate():
+    f0, f1 = P.BELLY, P.FLOOR
+    t = box(-P.WALL_X, P.WALL_X, P.TUB_Y0, P.POD_Y0 + 1, f0, f1) + box(-P.POD_X, P.POD_X, P.POD_Y0, P.NOSE_Y, f0, f1)
+    return t - both(box(*P.WINDOW, 0, f1 + 1))
+
+
+def tub_bores():
+    """Insert bores, screw holes and shaft holes of the right half."""
+    out = P.WALL_X + 1
+    b = x_rod(P.WALL_IN - 1, out, P.FRONT_Y, P.AXLE_Z, P.MOTOR_BOSS_R) + x_rod(P.WALL_IN - 1, out, P.FILL_Y, P.FILL_Z, P.FILL_R + P.FILL_GAP)
+    for y in (P.IDLER_Y, P.REAR_Y):
+        b += x_rod(P.WALL_IN - 1, out, y, P.AXLE_Z, P.INSERT_BORE / 2)
+    for y, z in P.RAIL_POD_SCREWS:
+        b += x_rod(P.POD_X - P.POD_WALL - 1, P.POD_X + 1, y, z, P.INSERT_BORE / 2)
+    b += blind((P.POST_X, P.POST_Y, P.FOOT_Z), (0, 0, -1), P.POST_BORE)
+    return b + rod((P.REAR_SCREW_X, P.TUB_Y0, P.REAR_SCREW_Z), (0, 1, 0), P.M2_CLEAR / 2, 2 * P.WALL, back=1)
 
 
 def tub():
-    f0, f1 = P.BELLY, P.FLOOR
-    t = box(-P.WALL_X, P.WALL_X, P.TUB_Y0, P.POD_Y0 + 1, f0, f1) + box(-P.POD_X, P.POD_X, P.POD_Y0, P.NOSE_Y, f0, f1)
-    t += box(-P.WALL_X, P.WALL_X, P.TUB_Y0, P.TUB_Y0 + P.WALL, f0, P.FOOT_Z)
-    t += both(ring_wall())
-    # front pods behind the rails
-    t += both(box(P.POD_X - P.POD_WALL, P.POD_X, P.POD_Y0, P.NOSE_Y, f0, BIG / 4)
-              + box(P.WALL_X - P.WALL_T, P.POD_X, P.POD_Y0, P.POD_Y0 + P.WALL, f0, BIG / 4)) - under(P.UNDER)
-    # motor cradles
-    m0, m1 = P.WALL_X - P.WALL_T - P.MOTOR_L, P.WALL_X - P.WALL_T + 1
-    y0, y1 = P.FRONT_Y - P.MOTOR_W / 2 - P.FIT, P.FRONT_Y + P.MOTOR_W / 2 + P.FIT
-    seat = P.AXLE_Z - P.MOTOR_H / 2 - 0.1
-    cradle = box(m1 - 10, m1, y0 - 1, y1 + P.WALL, f0, P.AXLE_Z) + box(m0 + 1, m0 + 3.5, y0 - 1, y1 + P.WALL, f0, P.AXLE_Z - 2)
-    cradle += box(m0 + 1, m1, y1, y1 + P.WALL, f0, P.AXLE_Z)
-    cradle += box(P.POST_X0, P.POST_X1, y1, P.POST_Y1, f0, P.POST_Z)
-    t += both(cradle)
-    motor = box(m0 - 1, P.WALL_X - P.WALL_T, y0, y1, seat, BIG / 4)
-    clear = box(-P.WALL_X + P.WALL_T, P.WALL_X - P.WALL_T, y0, y1, P.FOOT_Z, BIG / 4)
-    t -= both(motor) + clear
-    # floor windows
-    t -= both(box(6.0, 22.0, -26.0, -6.5, 0, f1 + 1)) + box(-9.0, 9.0, 30.0, 40.0, 0, f1 + 1)
-    # fences round the electronics
-    t += fence(P.ESC_X, P.ESC_Y, P.ESC) + fence(P.SWITCH_X, P.SWITCH_Y, P.SWITCH) + fence(P.VALVE_X, P.VALVE_Y, P.VALVE)
-    t -= under(P.UNDER) & box(-BIG, BIG, P.POD_Y0, BIG, 0, BIG)
+    t = floor_plate() + box(-P.WALL_X, P.WALL_X, P.TUB_Y0, P.TUB_Y0 + P.WALL, P.BELLY, P.BACK_Z)
+    t += both(ring_wall() + pod() + cradle() + saddle())
+    t += fence(P.ESC_X, P.ESC_Y, P.ESC, "ne") + fence(P.SWITCH_X, P.SWITCH_Y, (P.SWITCH[1], P.SWITCH[0]), "ew") + fence(P.VALVE_X, P.VALVE_Y, P.VALVE, "n")
     t = soften(t, P.FIL)
-    # bores
-    b = x_rod(P.WALL_X - 5, P.WALL_X + 1, P.FRONT_Y, P.AXLE_Z, P.MOTOR_BOSS_R + 0.3)
-    b += x_rod(P.WALL_X - 5, P.WALL_X + 1, P.FILL_Y, P.FILL_Z, P.FILL_R + 0.1)
-    for y in (P.IDLER_Y, P.REAR_Y):
-        b += x_rod(P.WALL_X - 5, P.WALL_X + 1, y, P.AXLE_Z, P.INSERT_BORE / 2)
-    for y, z in P.RAIL_POD_SCREWS:
-        b += x_rod(P.POD_X - 5, P.POD_X + 1, y, z, P.INSERT_BORE / 2)
-    b += blind((P.POST_X, P.POST_Y, P.POST_Z), (0, 0, -1), 6.0)
-    b += rod((P.REAR_SCREW_X, P.TUB_Y0, P.REAR_SCREW_Z), (0, 1, 0), P.M2_CLEAR / 2, 4, back=1)
-    t -= bd.mirror(b, bd.Plane.YZ) + b
-    t -= box(P.SWITCH_X - 3.0, P.SWITCH_X + 3.0, P.SWITCH_Y - 1.0, P.SWITCH_Y + 1.0, 0, f1 + 1)
-    return t
-
-
-def fence(x, y, size):
-    """Four corner posts of a low frame on the floor round a flat component."""
-    a, b = size[0] / 2 + P.FIT, size[1] / 2 + P.FIT
-    k = P.FENCE_T
-    frame = box(x - a - k, x + a + k, y - b - k, y + b + k, P.BELLY + 0.5, P.FLOOR + P.FENCE_H) - box(x - a, x + a, y - b, y + b, 0, BIG)
-    keep = box(x - a * 0.5, x + a * 0.5, -BIG, BIG, 0, BIG) + box(-BIG, BIG, y - b * 0.4, y + b * 0.4, 0, BIG)
-    return frame & keep
+    slot = P.SW_SLOT
+    return t - both(tub_bores()) - bd.Pos(P.SWITCH_X, P.SWITCH_Y, P.FLOOR) * bd.Box(slot[0], slot[1], 2 * P.FLOOR)
 
 
 # --------------------------------------------------------------------------------------------------------- deck
-def deck():
-    c0, c1 = P.CHEEK_X0, P.CHEEK_X1
-    y0 = P.DECK_Y0
-    lip = P.slope(9.0, -P.PLATE_T - 1.0)
-    cheek = [(y0, P.DECK_Z), (P.HINGE_Y + 3.2, P.DECK_Z), P.slope(1.0, -P.PLATE_T - 1.0), lip, (11.0, 26.0), (15.0, P.POST_Z), (0.0, P.POST_Z),
-             (-3.2, 21.0), (-4.2, 29.0), (-9.0, 33.0), (y0, 33.0)]
-    d = both(prism(cheek, c0, c1))
-    d += box(-c1, c1, y0, y0 + P.WALL, 5.0, P.DECK_Z)
-    d -= box(-9.0, 9.0, y0 - 1, y0 + 5, P.FOOT_Z + 3, 30.0)
-    # battery ledges and front bar
-    d += both(box(10.0, c0 + 1, y0, y0 + 6.5, P.BAT_Z - 2.0, P.BAT_Z))
-    d += box(-c0 - 1, c0 + 1, P.BAT_Y + P.BAT[1] / 2 - 1.5, P.BAT_Y + P.BAT[1] / 2 + 0.6, P.BAT_Z - 1.0, P.BAT_Z + 1.0)
-    d += both(box(P.BAT[0] / 2 + P.FIT, c0 + 1, y0, y0 + 6, P.BAT_Z - 1, P.BAT_Z + 5))
-    # rear feet with the screws into the tub's back wall
-    d += both(box(P.REAR_SCREW_X - 3.2, P.REAR_SCREW_X + 3.2, y0, y0 + P.INSERT_L + 1.4, P.FLOOR + 0.3, P.REAR_SCREW_Z + 3.2))
-    # beam and ears that hold the ram's clevis
-    py, pz = P.ram(-P.RAM_PIN)
-    d += box(-c0 - 1, c0 + 1, -1.8, 0.8, P.FOOT_Z + 4.0, 29.5)
-    d += box(-P.EAR_NUT, P.EAR_HEAD, 0.0, py + 2.6, pz - 3.2, pz + 3.2) - box(-P.EAR_X0, P.EAR_X0, 0.8, BIG, 0, BIG)
-    # feet over the motors, stops behind the motor cans
-    z0, z1 = P.FOOT_Z, P.FOOT_Z + P.FOOT_T
-    m0 = P.MOTOR_X - P.MOTOR_FACE - 0.15
-    d += both(box(c0, P.POST_X1, 0.0, P.POST_Y1 - 0.4, z0, z1) + box(m0 - 1.6, c0 + 1, P.FRONT_Y - 2.2, P.FRONT_Y + 2.2, z0, z1)
-              + box(m0 - 1.6, m0, P.FRONT_Y - 1.7, P.FRONT_Y + 1.7, P.AXLE_Z - 2.0, z1))
-    # gussets that carry the flap
-    top, low = flap_pt(37.0, P.FLAP_T), flap_pt(22.0, P.FLAP_T)
-    d += both(prism([(y0 + 1, 38.0), top, low, (y0 + 1, 17.0)], P.FLAP_SCREW_X - 3.0, P.FLAP_SCREW_X + 3.0))
-    d = soften(d, P.FIL)
-    d -= x_rod(-BIG, BIG, P.HINGE_Y, P.HINGE_Z, P.PIN_D / 2 - 0.02)
-    d -= rod((BIG, py, pz), (-1, 0, 0), 2.3, BIG - P.EAR_HEAD) + rod((P.EAR_HEAD + 1, py, pz), (-1, 0, 0), P.M2_CLEAR / 2, P.EAR_HEAD + 1)
-    d -= rod((-P.EAR_NUT - 1, py, pz), (1, 0, 0), P.INSERT_BORE / 2, P.EAR_NUT)
-    for s in (1, -1):
-        d -= rod((s * P.POST_X, P.POST_Y, P.POST_Z - 1), (0, 0, 1), P.M2_CLEAR / 2, 5)
-        d -= blind((s * P.REAR_SCREW_X, y0, P.REAR_SCREW_Z), (0, 1, 0))
+def battery_bay():
+    """Rear wall, front wall with the wire gate, shelves and corner stops of the battery."""
+    c1, y0, wall = P.CHEEK_X1, P.DECK_Y0, P.DECK_Y0 + P.BACK_T
+    b = box(-c1, c1, y0, wall, P.BACK_Z + P.BACK_GAP, P.DECK_Z)
+    b += box(-c1, c1, P.FRONT_WALL_Y0, P.FRONT_WALL_Y1, P.SLAB_Z0, P.DECK_Z)
+    b -= box(-P.WIRE_GATE[0], P.WIRE_GATE[0], P.FRONT_WALL_Y0 - 1, P.FRONT_WALL_Y1 + 1, P.WIRE_GATE[1], BIG)
+    x, _, t = P.LEDGE
+    stop = P.BAT[0] / 2 + P.BAT_GAP
+    shelf = box(x, P.CHEEK_X0 + 1, wall - 1, P.SHELF_Y1, P.BAT_Z - t, P.BAT_Z) + box(stop, P.CHEEK_X0 + 1, wall - 1, P.CORNER_Y1, P.BAT_Z - t, P.BAT_Z + P.BAT[2] / 2)
+    return b + both(shelf)
+
+
+def ram_hanger():
+    """Shelf between the cheeks with two ears round the ram's clevis."""
+    x = P.CHEEK_X0 + 1
+    z0, z1 = P.SLAB_Z0, P.SLAB_Z0 + P.SLAB_T
+    slab = box(-x, x, P.FRONT_WALL_Y0, P.SLAB_Y1, z0, z1)
+    ear = [(P.FRONT_WALL_Y1, z1), (P.SLAB_Y1, z1), P.ram(P.EAR_FRONT, P.EAR_H), P.ram(P.EAR_FRONT, -P.EAR_H), P.ram(P.EAR_REAR, -P.EAR_H),
+           P.ram(P.EAR_REAR, P.EAR_H)]
+    return slab + prism(ear, -P.EAR_NUT, -P.EAR_X0) + prism(ear, P.EAR_X0, P.EAR_HEAD)
+
+
+def gussets():
+    """Two wedges on the rear wall that carry the flap."""
+    top, low, foot = P.GUSSET_Z
+    y = P.DECK_Y0 + 1
+    x0, x1 = P.FLAP_SCREW_X - P.GUSSET_W / 2, P.FLAP_SCREW_X + P.GUSSET_W / 2
+    return both(prism([(y, top), flap_pt(top, P.FLAP_T), flap_pt(low, P.FLAP_T), (y, foot)], x0, x1))
+
+
+def motor_stop():
+    """Finger from the foot that stands behind the motor can."""
+    x1, top = P.STOP_X, P.FOOT_Z + P.FOOT_T
+    return (box(x1 - P.STOP_T, P.CHEEK_X0 + 1, P.STOP_Y0, P.STOP_Y1, P.FOOT_Z, top)
+            + box(x1 - P.STOP_T, x1, P.STOP_Y0, P.STOP_Y1, P.STOP_Z0, top))
+
+
+def deck_bores():
+    x1 = P.EAR_HEAD
+    b = x_rod(-BIG, BIG, P.HINGE_Y, P.HINGE_Z, P.PIN_D / 2 - P.PIN_PRESS)
+    b += x_rod(0, x1 + 1, P.PIN_Y, P.PIN_Z, P.M2_CLEAR / 2) + x_rod(-P.EAR_NUT - 1, 0, P.PIN_Y, P.PIN_Z, P.INSERT_BORE / 2)
+    b += x_rod(P.CHEEK_X0 - 1, BIG, P.PIN_Y, P.PIN_Z, P.DRIVER_R)
+    b += both(rod((P.POST_X, P.POST_Y, P.FOOT_Z - 1), (0, 0, 1), P.M2_CLEAR / 2, 2 * P.FOOT_T))
+    b += both(rod((P.REAR_SCREW_X, P.TUB_Y0, P.REAR_SCREW_Z), (0, 1, 0), P.INSERT_BORE / 2, BIG / 20))
     for x, z in flap_screws():
-        d -= blind((x, *flap_pt(z, P.FLAP_T)), FLAP_IN)
-    return d
+        b += blind((x, *flap_pt(z, P.FLAP_T)), FLAP_IN)
+    return b
+
+
+def deck():
+    d = both(prism(P.CHEEK, P.CHEEK_X0, P.CHEEK_X1)) + battery_bay() + ram_hanger() + gussets()
+    y0 = P.TUB_Y0 + P.WALL + P.TAB_GAP
+    tab = box(P.REAR_SCREW_X - P.TAB_W / 2, P.REAR_SCREW_X + P.TAB_W / 2, y0, y0 + P.TAB_T, P.TAB_Z0, P.BACK_Z + 2)
+    foot = box(P.CHEEK_X0, P.FOOT_X1, 0, P.POST_Y1, P.FOOT_Z, P.FOOT_Z + P.FOOT_T)
+    return soften(d + both(tab + foot + motor_stop()), P.FIL) - deck_bores()
 
 
 def flap():
@@ -198,63 +226,60 @@ def flap():
 
 # ------------------------------------------------------------------------------------------------------ flipper
 def plate():
-    rear, front, notch = P.PLATE
-    p = sheet(mirrored([rear, front, notch]), -P.PLATE_T, 0.0)
+    pad = sheet([(P.ARM_X0, P.PAD_U0), (P.ARM_X1, P.PAD_U0), (P.ARM_X1, P.PAD_U1), (P.ARM_X0, P.PAD_U1)], P.ARM_TOP, -P.PLATE_T + P.FUSE)
+    p = soften(sheet(mirrored(P.PLATE), -P.PLATE_T, 0.0) + both(pad), P.FIL)
     for x, u in plate_screws():
-        p -= rod((x, *P.slope(u)), DOWN, P.M2_CLEAR / 2, 5, back=2)
+        p -= rod((x, *P.slope(u)), DOWN, P.M2_CLEAR / 2, 2 * (P.PLATE_T + P.PAD_T), back=2)
     return p
 
 
 def tip():
     """Titanium front plate; it laps under the black plate."""
-    _, front, notch = P.PLATE
-    pts = [(notch[0] - 2, notch[1] - P.TIP_LAP), (front[0], front[1] - P.TIP_LAP), (P.TIP_W, P.TIP_U1)]
+    _, front, _, notch = P.PLATE
+    pts = [(notch[0] - P.TIP_SIDE, notch[1] - P.TIP_LAP), (front[0], front[1] - P.TIP_LAP), (P.FRONT_W, P.TIP_U1)]
     t = sheet(mirrored(pts), -P.PLATE_T - P.TIP_T, -P.PLATE_T)
     for x, u in tip_screws():
-        t -= rod((x, *P.slope(u)), DOWN, P.M2_CLEAR / 2, 5, back=2)
+        t -= rod((x, *P.slope(u)), DOWN, P.M2_CLEAR / 2, 2 * P.PLATE_T + P.TIP_T, back=2)
     return t
 
 
 def skirt():
     """1 mm UHMW sheet, bent once, dragging on the floor in front."""
     v = -P.PLATE_T - P.TIP_T
-    start = P.slope(P.SKIRT_U0, v)
-    u_bend = (P.TOP_Z + v * P.C - P.SKIRT_BEND_Z) / P.S
-    knee = P.slope(u_bend, v)
-    end = (P.SKIRT_Y1, P.SKIRT_LIFT + P.SKIRT_T)
-    line = bd.Polyline(*[(0, *p) for p in (start, knee, end)])
+    knee = P.slope_at_z(P.SKIRT_BEND_Z, v)
+    line = bd.Polyline(*[(0, *p) for p in (P.slope(P.SKIRT_U0, v), knee, (P.SKIRT_Y1, P.SKIRT_LIFT + P.SKIRT_T))])
     line = bd.fillet(line.vertices().sort_by(bd.Axis.Y)[1:2], P.SKIRT_R)
-    lower = bd.offset(line, P.SKIRT_T, side=bd.Side.RIGHT, closed=True)
-    face = bd.make_face(lower.edges())
-    if (face.center().Z > (start[1] + end[1]) / 2 + 3):
-        face = bd.make_face(bd.offset(line, P.SKIRT_T, side=bd.Side.LEFT, closed=True).edges())
-    s = bd.Pos(-P.SKIRT_W, 0, 0) * bd.extrude(face, amount=2 * P.SKIRT_W, dir=(1, 0, 0))
+    sides = [bd.make_face(bd.offset(line, P.SKIRT_T, side=s, closed=True).edges()) for s in (bd.Side.LEFT, bd.Side.RIGHT)]
+    face = min(sides, key=lambda f: f.center().Z)
+    s = bd.Pos(-P.FRONT_W, 0, 0) * bd.extrude(face, amount=2 * P.FRONT_W, dir=(1, 0, 0))
     for x, u in tip_screws():
-        s -= rod((x, *P.slope(u)), DOWN, P.M2_CLEAR / 2, 6, back=2)
+        s -= rod((x, *P.slope(u)), DOWN, P.M2_CLEAR / 2, 2 * (P.PLATE_T + P.TIP_T), back=2)
     return s
 
 
+def arm():
+    """One hinge arm: a straight bar under the flipper sheets with the hinge eye at its rear end."""
+    x0, x1, top, low = P.ARM_X0, P.ARM_X1, P.ARM_TOP, P.ARM_TOP - P.ARM_T
+    y, z = P.HINGE_Y, P.HINGE_Z
+    down = (y - P.EYE_R * P.S, z - P.EYE_R * P.C)
+    up = P.slope((y - P.TOP_Y) * P.C - (z - P.TOP_Z) * P.S, top)
+    bar = prism([P.slope(P.ARM_U0, top), P.slope(P.ARM_U1, top), P.slope(P.ARM_U1, low), P.slope(P.ARM_U0, low)], x0, x1)
+    neck = prism([up, P.slope(P.ARM_U0 + 1, top), P.slope(P.ARM_U0 + 1, low), down], x0, x1)
+    return bar + neck + (x_rod(x0, x1, y, z, P.EYE_R) - under(top))
+
+
+def push_bar():
+    """Cross bar between the arms that the ram's rod pushes on."""
+    x, y0 = P.ARM_X0 + 1, P.ROD_Y + P.PUSH_GAP
+    y1, y2 = y0 + P.BLUNT, y0 + P.PUSH_T
+    high, low = (P.TOP_Z + (P.ARM_TOP - P.PUSH_DROP) / P.C - (y - P.TOP_Y) * P.S / P.C for y in (y1, y2))
+    return prism([(y0, P.PUSH_Z), (y2, P.PUSH_Z), (y2, low), (y1, high), (y0, high)], -x, x)
+
+
 def arms():
-    """Two hinge arms joined by the cross bar the ram's rod pushes on."""
-    v1, v2 = -P.PLATE_T, -P.PLATE_T - P.TIP_T
-    v3 = v2 - P.SKIRT_T
-    u1 = P.PLATE[2][1] - P.TIP_LAP - 0.4
-    u2 = P.SKIRT_U0 - 0.4
-    low = v3 - P.ARM_T + 1.0
-    side = [P.slope(2.0, v1), P.slope(u1, v1), P.slope(u1, v2), P.slope(u2, v2), P.slope(u2, v3), P.slope(P.ARM_U1, v3), P.slope(P.ARM_U1, low),
-            P.slope(4.0, low)]
-    a = prism(side, P.ARM_X0, P.ARM_X1) + x_rod(P.ARM_X0, P.ARM_X1, P.HINGE_Y, P.HINGE_Z, P.EYE_R)
-    e = P.EYE_R * 0.98
-    a += prism([(P.HINGE_Y + e * P.S, P.HINGE_Z + e * P.C), P.slope(3.0, v1), P.slope(5.0, low), (P.HINGE_Y - e * P.S, P.HINGE_Z - e * P.C)], P.ARM_X0, P.ARM_X1)
-    y0 = P.ROD_Y + 0.1
-    top = P.slope((y0 - P.TOP_Y) / P.C + 3.0, v2)[1]
-    bar = box(-P.ARM_X0 - 1, P.ARM_X0 + 1, y0, y0 + 3.0, P.ROD_Z - 2.0, top + 4) - under(v2)
-    a = soften(both(a) + bar, P.FIL)
-    a -= x_rod(-BIG, BIG, P.HINGE_Y, P.HINGE_Z, P.PIN_D / 2 + 0.1)
-    for x, u in plate_screws():
-        a -= blind((x, *P.slope(u, v1)), DOWN)
-    for x, u in tip_screws():
-        a -= blind((x, *P.slope(u, v3)), DOWN, P.INSERT_L + 0.3)
+    a = soften(both(arm()) + push_bar(), P.FIL) - x_rod(-BIG, BIG, P.HINGE_Y, P.HINGE_Z, P.PIN_D / 2 + P.RUN)
+    for x, u in plate_screws() + tip_screws():
+        a -= rod((x, *P.slope(u, P.ARM_TOP)), DOWN, P.INSERT_BORE / 2, 2 * P.ARM_T, back=1)
     return a
 
 
@@ -263,39 +288,46 @@ def hinge_pin():
 
 
 # -------------------------------------------------------------------------------------------------------- drive
-def _gear(z, y, gap=False):
-    g = spur(P.MODULE, z, P.GEAR_W, gap=gap)
+def gear(z, y, gap=False):
+    g = spur(P.MODULE, z, P.GEAR_W, gap=gap) & bd.Cylinder(P.MODULE * (z / 2 + P.TOOTH_TOP), 2 * P.GEAR_W)
     return bd.Plane(origin=((P.GEAR_X0 + P.GEAR_X1) / 2, y, P.AXLE_Z), x_dir=(0, 1, 0), z_dir=(1, 0, 0)) * g
 
 
-def hub(y, driven):
-    """Wheel hub and its gear in one print, dished on the outside like the real one."""
-    z = P.AXLE_Z
-    h = _gear(P.HUB_Z, y) + x_rod(P.GEAR_X1 - P.FUSE, P.TYRE_X1, y, z, P.HUB_R)
-    h -= x_rod(P.GEAR_X1 + P.HUB_WEB, P.TYRE_X1 + 1, y, z, P.HUB_R - P.HUB_RIM)
-    end = P.WALL_X - P.WALL_T + 9.5 if driven else P.RAIL_X - 0.4
-    h += x_rod(P.GEAR_X1, end, y, z, 3.2)
-    if driven:
-        bore = x_rod(P.GEAR_X0 - 1, end + 1, y, z, P.SHAFT_R) - box(0, BIG, y - 3, y + 3, z + P.SHAFT_FLAT, z + 5)
-    else:
-        bore = x_rod(P.GEAR_X0 - 1, end + 1, y, z, P.AXLE_D / 2 + 0.1)
-    return h - bore
+def dish(y, end):
+    """Hub blank: gear, barrel dished on the outside like the real one, and a centre boss up to `end`."""
+    z, x0, web = P.AXLE_Z, P.GEAR_X1 - P.FUSE, P.GEAR_X1 + P.HUB_WEB
+    ring = x_rod(web, P.TYRE_X1 + 1, y, z, P.HUB_R - P.HUB_RIM) - x_rod(web, P.TYRE_X1 + 1, y, z, P.BOSS_R)
+    inner = [e for e in ring.edges() if abs(e.center().X - web) < P.FUSE and e.geom_type == bd.GeomType.CIRCLE]
+    h = gear(P.HUB_Z, y) + x_rod(x0, P.TYRE_X1, y, z, P.HUB_R) - bd.fillet(inner, P.FIL)
+    return h + x_rod(x0, end, y, z, P.BOSS_R)
+
+
+def hub_front():
+    y, z = P.FRONT_Y, P.AXLE_Z
+    r = 2 * P.SHAFT_R
+    return dish(y, P.TYRE_X1) - (x_rod(0, BIG, y, z, P.SHAFT_R) - box(0, BIG, y - r, y + r, z + P.SHAFT_FLAT, z + r))
+
+
+def hub_rear():
+    return dish(P.REAR_Y, P.HUB_END) - x_rod(0, BIG, P.REAR_Y, P.AXLE_Z, P.AXLE_D / 2 + P.RUN)
 
 
 def tyre(y):
     """Saw-tooth ribbed TPU tyre."""
-    n, r = P.RIBS, P.WHEEL_R
-    pts = []
+    n, r, pts = P.RIBS, P.WHEEL_R, []
     for i in range(n):
-        a, b = 2 * math.pi * i / n, 2 * math.pi * (i + 0.6) / n
-        pts += [(y + r * math.cos(a), P.AXLE_Z + r * math.sin(a)), (y + (r - P.RIB_H) * math.cos(b), P.AXLE_Z + (r - P.RIB_H) * math.sin(b))]
-    return prism(pts, P.GEAR_X1 + 0.1, P.TYRE_X1) - x_rod(0, BIG, y, P.AXLE_Z, P.HUB_R)
+        for a, q in ((i, r), (i + P.RIB_LEAN, r - P.RIB_H)):
+            t = math.radians(360 * a / n)
+            pts.append((y + q * math.cos(t), P.AXLE_Z + q * math.sin(t)))
+    return prism(pts, P.TYRE_X0, P.TYRE_X1) - x_rod(0, BIG, y, P.AXLE_Z, P.HUB_R)
 
 
 def idler():
-    y = P.IDLER_Y
-    g = _gear(P.IDLER_Z, y, gap=True) + x_rod(P.GEAR_X0, P.RAIL_X - 0.4, y, P.AXLE_Z, 3.0)
-    return g - x_rod(0, BIG, y, P.AXLE_Z, P.AXLE_D / 2 + 0.1)
+    y, z = P.IDLER_Y, P.AXLE_Z
+    boss = x_rod(P.GEAR_X0, P.HUB_END, y, z, P.BOSS_R)
+    g = gear(P.IDLER_Z, y, gap=True) + boss
+    foot = [e for e in g.edges() if e.geom_type == bd.GeomType.CIRCLE and abs(e.center().X - P.GEAR_X1) < P.FUSE and abs(e.radius - P.BOSS_R) < P.FUSE]
+    return bd.fillet(foot, P.FIL) - x_rod(0, BIG, y, z, P.AXLE_D / 2 + P.RUN)
 
 
 def axle(y):
@@ -305,7 +337,7 @@ def axle(y):
 def rail():
     r = prism(P.RAIL, P.RAIL_X, P.RAIL_X + P.RAIL_T)
     for y, z in rail_screws():
-        r -= x_rod(P.RAIL_X - 1, P.RAIL_X + 3, y, z, P.M2_CLEAR / 2)
+        r -= x_rod(P.RAIL_X - 1, P.RAIL_X + 2, y, z, P.M2_CLEAR / 2)
     return r
 
 
@@ -314,7 +346,7 @@ def rail_screws():
 
 
 SIDED = {"rail": rail, "idler": idler, "axle_rear": lambda: axle(P.REAR_Y), "axle_idler": lambda: axle(P.IDLER_Y),
-         "hub_front": lambda: hub(P.FRONT_Y, True), "hub_rear": lambda: hub(P.REAR_Y, False),
+         "hub_front": hub_front, "hub_rear": hub_rear,
          "tyre_front": lambda: tyre(P.FRONT_Y), "tyre_rear": lambda: tyre(P.REAR_Y)}
 SINGLE = {"tub": tub, "deck": deck, "flap": flap, "plate": plate, "tip": tip, "skirt": skirt, "arms": arms, "hinge_pin": hinge_pin}
 

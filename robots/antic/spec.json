@@ -7,6 +7,10 @@
   "robot": "AntiC",
   "source": "three photos supplied with PR #107 (black competition build and its white prototype)"
  },
+ "proven_design": {
+  "robot": "AntiC",
+  "source": "photos of the robot in PR #107"
+ },
  "electronics": {
   "failsafe": true,
   "weapon_remote_disable": true,
@@ -117,55 +121,8 @@
    "print_orientation": "+z"
   },
   {
-   "id": "arms",
-   "kind": "weapon",
-   "material": "nylon",
-   "process": "fdm",
-   "shape": {
-    "type": "model",
-    "file": "src/build_antic.py",
-    "params": {
-     "part": "arms"
-    }
-   },
-   "at": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "rot": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "color": "#24262a",
-   "label": "two hinge arms and the cross bar the ram pushes",
-   "actuated_by": "ram",
-   "weapon": {
-    "kind": "flipper",
-    "motor": "ram"
-   },
-   "joint": {
-    "kind": "revolute",
-    "axis": [
-     1.0,
-     0.0,
-     0.0
-    ],
-    "pivot": [
-     0.0,
-     -8.6,
-     39.0
-    ],
-    "min": 0.0,
-    "max": 65.0,
-    "default": 0.0
-   },
-   "print_orientation": "+x"
-  },
-  {
    "id": "plate",
-   "kind": "plate",
+   "kind": "weapon",
    "material": "asa",
    "process": "fdm",
    "shape": {
@@ -187,8 +144,55 @@
    ],
    "color": "#3a3c40",
    "label": "black printed flipper plate, four screws",
-   "parent": "arms",
-   "rotates_with": "arms",
+   "actuated_by": "ram",
+   "weapon": {
+    "kind": "flipper",
+    "motor": "ram"
+   },
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     0.0,
+     -7.1,
+     39.0
+    ],
+    "min": 0.0,
+    "max": 65.0,
+    "default": 0.0
+   },
+   "print_orientation": "-z"
+  },
+  {
+   "id": "arms",
+   "kind": "structure",
+   "material": "nylon",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_antic.py",
+    "params": {
+     "part": "arms"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#24262a",
+   "label": "two hinge arms and the cross bar the ram pushes",
+   "parent": "plate",
+   "rotates_with": "plate",
    "print_orientation": "+z"
   },
   {
@@ -215,8 +219,8 @@
    ],
    "color": "#c67aa8",
    "label": "0.8 mm titanium flipper front",
-   "parent": "arms",
-   "rotates_with": "arms"
+   "parent": "plate",
+   "rotates_with": "plate"
   },
   {
    "id": "skirt",
@@ -242,8 +246,8 @@
    ],
    "color": "#dfe3e6",
    "label": "1 mm UHMW skirt, bent once, drags on the floor",
-   "parent": "arms",
-   "rotates_with": "arms"
+   "parent": "plate",
+   "rotates_with": "plate"
   },
   {
    "id": "hinge_pin",
@@ -311,12 +315,14 @@
     0.0,
     0.0
    ],
-   "label": "N10 1000 rpm gearmotor on the front axle"
+   "label": "N10 1000 rpm gearmotor on the front axle",
+   "exposed": true,
+   "exposed_reason": "the photos show the bare gearbox behind the front wheel"
   },
   {
    "id": "hub_front_r",
-   "kind": "wheel",
-   "material": "nylon",
+   "kind": "other",
+   "material": "asa",
    "process": "fdm",
    "shape": {
     "type": "model",
@@ -337,6 +343,7 @@
    ],
    "color": "#24262a",
    "label": "printed hub with its gear",
+   "rotates_with": "hub_front_r",
    "joint": {
     "kind": "revolute",
     "axis": [
@@ -386,8 +393,8 @@
   },
   {
    "id": "hub_rear_r",
-   "kind": "wheel",
-   "material": "nylon",
+   "kind": "other",
+   "material": "asa",
    "process": "fdm",
    "shape": {
     "type": "model",
@@ -408,6 +415,7 @@
    ],
    "color": "#24262a",
    "label": "printed hub with its gear",
+   "rotates_with": "hub_rear_r",
    "joint": {
     "kind": "revolute",
     "axis": [
@@ -417,7 +425,7 @@
     ],
     "pivot": [
      40.0,
-     -25.4,
+     -25.0,
      10.9
     ],
     "min": 0.0,
@@ -488,7 +496,7 @@
     ],
     "pivot": [
      40.0,
-     -10.2,
+     -10.0,
      10.9
     ],
     "min": 0.0,
@@ -528,7 +536,7 @@
    "catalog": "heatset_m2",
    "at": [
     29.5,
-    -25.4,
+    -25.0,
     10.9
    ],
    "rot": [
@@ -570,7 +578,7 @@
    "catalog": "heatset_m2",
    "at": [
     29.5,
-    -10.2,
+    -10.0,
     10.9
    ],
    "rot": [
@@ -604,8 +612,8 @@
    "catalog": "heatset_m2",
    "at": [
     43.5,
-    40.0,
-    5.5
+    37.5,
+    5.7
    ],
    "rot": [
     0.0,
@@ -620,9 +628,9 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    24.4,
-    15.4,
-    14.5
+    22.5,
+    14.6,
+    14.8
    ],
    "rot": [
     0.0,
@@ -638,7 +646,7 @@
    "catalog": "heatset_m2",
    "at": [
     11.0,
-    -31.5,
+    -31.65,
     9.0
    ],
    "rot": [
@@ -688,12 +696,14 @@
     0.0,
     180.0
    ],
-   "label": "N10 1000 rpm gearmotor on the front axle"
+   "label": "N10 1000 rpm gearmotor on the front axle",
+   "exposed": true,
+   "exposed_reason": "the photos show the bare gearbox behind the front wheel"
   },
   {
    "id": "hub_front_l",
-   "kind": "wheel",
-   "material": "nylon",
+   "kind": "other",
+   "material": "asa",
    "process": "fdm",
    "shape": {
     "type": "model",
@@ -714,6 +724,7 @@
    ],
    "color": "#24262a",
    "label": "printed hub with its gear",
+   "rotates_with": "hub_front_l",
    "joint": {
     "kind": "revolute",
     "axis": [
@@ -763,8 +774,8 @@
   },
   {
    "id": "hub_rear_l",
-   "kind": "wheel",
-   "material": "nylon",
+   "kind": "other",
+   "material": "asa",
    "process": "fdm",
    "shape": {
     "type": "model",
@@ -785,6 +796,7 @@
    ],
    "color": "#24262a",
    "label": "printed hub with its gear",
+   "rotates_with": "hub_rear_l",
    "joint": {
     "kind": "revolute",
     "axis": [
@@ -794,7 +806,7 @@
     ],
     "pivot": [
      -40.0,
-     -25.4,
+     -25.0,
      10.9
     ],
     "min": 0.0,
@@ -865,7 +877,7 @@
     ],
     "pivot": [
      -40.0,
-     -10.2,
+     -10.0,
      10.9
     ],
     "min": 0.0,
@@ -905,7 +917,7 @@
    "catalog": "heatset_m2",
    "at": [
     -29.5,
-    -25.4,
+    -25.0,
     10.9
    ],
    "rot": [
@@ -947,7 +959,7 @@
    "catalog": "heatset_m2",
    "at": [
     -29.5,
-    -10.2,
+    -10.0,
     10.9
    ],
    "rot": [
@@ -981,8 +993,8 @@
    "catalog": "heatset_m2",
    "at": [
     -43.5,
-    40.0,
-    5.5
+    37.5,
+    5.7
    ],
    "rot": [
     0.0,
@@ -997,9 +1009,9 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -24.4,
-    15.4,
-    14.5
+    -22.5,
+    14.6,
+    14.8
    ],
    "rot": [
     0.0,
@@ -1015,7 +1027,7 @@
    "catalog": "heatset_m2",
    "at": [
     -11.0,
-    -31.5,
+    -31.65,
     9.0
    ],
    "rot": [
@@ -1032,8 +1044,8 @@
    "catalog": "heatset_m2",
    "at": [
     15.6,
-    7.1383,
-    32.3371
+    6.0803,
+    30.8809
    ],
    "rot": [
     -36.0,
@@ -1042,7 +1054,7 @@
    ],
    "label": "M2 heat-set insert in arms",
    "retained": "press_fit",
-   "parent": "arms"
+   "parent": "plate"
   },
   {
    "id": "insert_plate1",
@@ -1050,8 +1062,8 @@
    "catalog": "heatset_m2",
    "at": [
     15.6,
-    22.7523,
-    20.9929
+    20.0762,
+    20.7122
    ],
    "rot": [
     -36.0,
@@ -1060,7 +1072,7 @@
    ],
    "label": "M2 heat-set insert in arms",
    "retained": "press_fit",
-   "parent": "arms"
+   "parent": "plate"
   },
   {
    "id": "insert_plate2",
@@ -1068,8 +1080,8 @@
    "catalog": "heatset_m2",
    "at": [
     -15.6,
-    7.1383,
-    32.3371
+    6.0803,
+    30.8809
    ],
    "rot": [
     -36.0,
@@ -1078,7 +1090,7 @@
    ],
    "label": "M2 heat-set insert in arms",
    "retained": "press_fit",
-   "parent": "arms"
+   "parent": "plate"
   },
   {
    "id": "insert_plate3",
@@ -1086,8 +1098,8 @@
    "catalog": "heatset_m2",
    "at": [
     -15.6,
-    22.7523,
-    20.9929
+    20.0762,
+    20.7122
    ],
    "rot": [
     -36.0,
@@ -1096,7 +1108,7 @@
    ],
    "label": "M2 heat-set insert in arms",
    "retained": "press_fit",
-   "parent": "arms"
+   "parent": "plate"
   },
   {
    "id": "insert_tip0",
@@ -1104,8 +1116,8 @@
    "catalog": "heatset_m2",
    "at": [
     15.6,
-    30.5935,
-    13.071
+    29.7845,
+    13.6588
    ],
    "rot": [
     -36.0,
@@ -1114,7 +1126,7 @@
    ],
    "label": "M2 heat-set insert in arms",
    "retained": "press_fit",
-   "parent": "arms"
+   "parent": "plate"
   },
   {
    "id": "insert_tip1",
@@ -1122,8 +1134,8 @@
    "catalog": "heatset_m2",
    "at": [
     -15.6,
-    30.5935,
-    13.071
+    29.7845,
+    13.6588
    ],
    "rot": [
     -36.0,
@@ -1132,7 +1144,7 @@
    ],
    "label": "M2 heat-set insert in arms",
    "retained": "press_fit",
-   "parent": "arms"
+   "parent": "plate"
   },
   {
    "id": "insert_flap0",
@@ -1140,8 +1152,8 @@
    "catalog": "heatset_m2",
    "at": [
     13.0,
-    -33.5034,
-    33.4353
+    -35.1181,
+    30.2353
    ],
    "rot": [
     69.2136,
@@ -1157,8 +1169,8 @@
    "catalog": "heatset_m2",
    "at": [
     13.0,
-    -37.1096,
-    23.9353
+    -38.2687,
+    21.9353
    ],
    "rot": [
     69.2136,
@@ -1174,8 +1186,8 @@
    "catalog": "heatset_m2",
    "at": [
     -13.0,
-    -33.5034,
-    33.4353
+    -35.1181,
+    30.2353
    ],
    "rot": [
     69.2136,
@@ -1191,8 +1203,8 @@
    "catalog": "heatset_m2",
    "at": [
     -13.0,
-    -37.1096,
-    23.9353
+    -38.2687,
+    21.9353
    ],
    "rot": [
     69.2136,
@@ -1205,7 +1217,7 @@
   {
    "id": "tank",
    "kind": "other",
-   "catalog": "air_tank_26x50",
+   "catalog": "air_tank_26x55",
    "at": [
     0.0,
     -17.0,
@@ -1242,16 +1254,15 @@
    "catalog": "ram_8bore_8stroke",
    "at": [
     0.0,
-    13.7968,
-    20.101
+    12.5968,
+    20.601
    ],
    "rot": [
-    -24.0,
     0.0,
+    24.0,
     90.0
    ],
-   "label": "8 mm bore spring-return ram",
-   "retained": "screws"
+   "label": "8 mm bore spring-return ram"
   },
   {
    "id": "insert_ram",
@@ -1259,8 +1270,8 @@
    "catalog": "heatset_m2",
    "at": [
     -3.6,
-    4.2046,
-    24.3718
+    1.6343,
+    25.4819
    ],
    "rot": [
     0.0,
@@ -1275,9 +1286,9 @@
    "kind": "other",
    "catalog": "valve_3way_7mm",
    "at": [
-    22.2,
-    24.6,
-    7.4
+    14.2,
+    23.8,
+    7.65
    ],
    "rot": [
     0.0,
@@ -1293,7 +1304,7 @@
    "catalog": "lipo_2s_180",
    "at": [
     0.0,
-    -21.7,
+    -22.2,
     37.45
    ],
    "rot": [
@@ -1303,7 +1314,8 @@
    ],
    "label": "2S 180 mAh LiPo",
    "retained": "strap",
-   "retained_reason": "hook and loop strap round pack and tank through the open deck"
+   "exposed": true,
+   "exposed_reason": "the photos show the pack leads and plug in an open deck"
   },
   {
    "id": "esc",
@@ -1311,8 +1323,8 @@
    "catalog": "bbb_malenki_nano",
    "at": [
     -20.6,
-    30.4,
-    5.15
+    29.8,
+    5.4
    ],
    "rot": [
     0.0,
@@ -1327,14 +1339,14 @@
    "kind": "switch",
    "catalog": "switch_slide_12x4",
    "at": [
-    16.0,
-    34.4,
-    5.85
+    35.6,
+    27.0,
+    6.15
    ],
    "rot": [
     180.0,
     0.0,
-    0.0
+    90.0
    ],
    "label": "slide switch, worked through the belly",
    "tool_free": true,
@@ -1355,11 +1367,11 @@
  "fasteners": [
   {
    "id": "bolt_rear_r",
-   "designation": "M2x20",
+   "designation": "M2x18",
    "material": "steel",
    "at": [
     46.0,
-    -25.4,
+    -25.0,
     10.9
    ],
    "dir": [
@@ -1380,7 +1392,7 @@
     "clearance_d": 2.3,
     "into": "through",
     "side": "head",
-    "length": 20,
+    "length": 18,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.8,
@@ -1390,11 +1402,11 @@
   },
   {
    "id": "bolt_idler_r",
-   "designation": "M2x20",
+   "designation": "M2x18",
    "material": "steel",
    "at": [
     46.0,
-    -10.2,
+    -10.0,
     10.9
    ],
    "dir": [
@@ -1415,7 +1427,7 @@
     "clearance_d": 2.3,
     "into": "through",
     "side": "head",
-    "length": 20,
+    "length": 18,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.8,
@@ -1463,8 +1475,8 @@
    "material": "steel",
    "at": [
     46.0,
-    40.0,
-    5.5
+    37.5,
+    5.7
    ],
    "dir": [
     -1.0,
@@ -1496,9 +1508,9 @@
    "designation": "M2x6",
    "material": "steel",
    "at": [
-    24.4,
-    15.4,
-    18.0
+    22.5,
+    14.6,
+    18.3
    ],
    "dir": [
     0.0,
@@ -1523,7 +1535,11 @@
     "head_dk": 3.8,
     "head_k": 1.3,
     "grip": 2.0
-   }
+   },
+   "access_before": [
+    "plate"
+   ],
+   "reason": "clamps the deck foot down on the post and the motor; the back screws hold the other end of the deck"
   },
   {
    "id": "bolt_back_r",
@@ -1556,16 +1572,17 @@
     "head_std": "ISO 7380-1",
     "head_dk": 3.8,
     "head_k": 1.3,
-    "grip": 2.0
-   }
+    "grip": 1.85
+   },
+   "reason": "pulls the deck's rear tab against the back wall; the foot screws take the vertical load"
   },
   {
    "id": "bolt_rear_l",
-   "designation": "M2x20",
+   "designation": "M2x18",
    "material": "steel",
    "at": [
     -46.0,
-    -25.4,
+    -25.0,
     10.9
    ],
    "dir": [
@@ -1586,7 +1603,7 @@
     "clearance_d": 2.3,
     "into": "through",
     "side": "head",
-    "length": 20,
+    "length": 18,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.8,
@@ -1596,11 +1613,11 @@
   },
   {
    "id": "bolt_idler_l",
-   "designation": "M2x20",
+   "designation": "M2x18",
    "material": "steel",
    "at": [
     -46.0,
-    -10.2,
+    -10.0,
     10.9
    ],
    "dir": [
@@ -1621,7 +1638,7 @@
     "clearance_d": 2.3,
     "into": "through",
     "side": "head",
-    "length": 20,
+    "length": 18,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.8,
@@ -1669,8 +1686,8 @@
    "material": "steel",
    "at": [
     -46.0,
-    40.0,
-    5.5
+    37.5,
+    5.7
    ],
    "dir": [
     1.0,
@@ -1702,9 +1719,9 @@
    "designation": "M2x6",
    "material": "steel",
    "at": [
-    -24.4,
-    15.4,
-    18.0
+    -22.5,
+    14.6,
+    18.3
    ],
    "dir": [
     0.0,
@@ -1729,7 +1746,11 @@
     "head_dk": 3.8,
     "head_k": 1.3,
     "grip": 2.0
-   }
+   },
+   "access_before": [
+    "plate"
+   ],
+   "reason": "clamps the deck foot down on the post and the motor; the back screws hold the other end of the deck"
   },
   {
    "id": "bolt_back_l",
@@ -1762,12 +1783,13 @@
     "head_std": "ISO 7380-1",
     "head_dk": 3.8,
     "head_k": 1.3,
-    "grip": 2.0
-   }
+    "grip": 1.85
+   },
+   "reason": "pulls the deck's rear tab against the back wall; the foot screws take the vertical load"
   },
   {
    "id": "bolt_plate0",
-   "designation": "M2x5",
+   "designation": "M2x6",
    "material": "steel",
    "at": [
     15.6,
@@ -1791,22 +1813,22 @@
     "clearance_d": 2.3,
     "into": "through",
     "side": "head",
-    "length": 5,
+    "length": 6,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.8,
     "head_k": 1.3,
-    "grip": 1.8
+    "grip": 3.6
    }
   },
   {
    "id": "bolt_plate1",
-   "designation": "M2x5",
+   "designation": "M2x6",
    "material": "steel",
    "at": [
     15.6,
-    24.692,
-    23.6626
+    23.074,
+    24.8382
    ],
    "dir": [
     0.0,
@@ -1825,17 +1847,17 @@
     "clearance_d": 2.3,
     "into": "through",
     "side": "head",
-    "length": 5,
+    "length": 6,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.8,
     "head_k": 1.3,
-    "grip": 1.8
+    "grip": 3.6
    }
   },
   {
    "id": "bolt_plate2",
-   "designation": "M2x5",
+   "designation": "M2x6",
    "material": "steel",
    "at": [
     -15.6,
@@ -1859,22 +1881,22 @@
     "clearance_d": 2.3,
     "into": "through",
     "side": "head",
-    "length": 5,
+    "length": 6,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.8,
     "head_k": 1.3,
-    "grip": 1.8
+    "grip": 3.6
    }
   },
   {
    "id": "bolt_plate3",
-   "designation": "M2x5",
+   "designation": "M2x6",
    "material": "steel",
    "at": [
     -15.6,
-    24.692,
-    23.6626
+    23.074,
+    24.8382
    ],
    "dir": [
     0.0,
@@ -1893,12 +1915,12 @@
     "clearance_d": 2.3,
     "into": "through",
     "side": "head",
-    "length": 5,
+    "length": 6,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.8,
     "head_k": 1.3,
-    "grip": 1.8
+    "grip": 3.6
    }
   },
   {
@@ -1907,8 +1929,8 @@
    "material": "steel",
    "at": [
     15.6,
-    32.5332,
-    15.7408
+    31.7241,
+    16.3285
    ],
    "dir": [
     0.0,
@@ -1942,8 +1964,8 @@
    "material": "steel",
    "at": [
     -15.6,
-    32.5332,
-    15.7408
+    31.7241,
+    16.3285
    ],
    "dir": [
     0.0,
@@ -1977,8 +1999,8 @@
    "material": "steel",
    "at": [
     13.0,
-    -36.3082,
-    34.5
+    -37.9229,
+    31.3
    ],
    "dir": [
     0.0,
@@ -2011,8 +2033,8 @@
    "material": "steel",
    "at": [
     13.0,
-    -39.9143,
-    25.0
+    -41.0735,
+    23.0
    ],
    "dir": [
     0.0,
@@ -2045,8 +2067,8 @@
    "material": "steel",
    "at": [
     -13.0,
-    -36.3082,
-    34.5
+    -37.9229,
+    31.3
    ],
    "dir": [
     0.0,
@@ -2079,8 +2101,8 @@
    "material": "steel",
    "at": [
     -13.0,
-    -39.9143,
-    25.0
+    -41.0735,
+    23.0
    ],
    "dir": [
     0.0,
@@ -2113,8 +2135,8 @@
    "material": "steel",
    "at": [
     4.4,
-    4.2046,
-    24.3718
+    1.6343,
+    25.4819
    ],
    "dir": [
     -1.0,
@@ -2141,7 +2163,12 @@
     "head_k": 1.3,
     "grip": 6.5
    },
-   "reason": "cross pin of the ram's rear clevis"
+   "reason": "cross pin of the ram's rear clevis",
+   "access_before": [
+    "fill_valve",
+    "tub",
+    "plate"
+   ]
   }
  ],
  "wires": [
@@ -2151,7 +2178,49 @@
    "to": "switch.in",
    "awg": 22,
    "kind": "power",
-   "slack_mm": 8.0
+   "slack_mm": 8.0,
+   "via": [
+    [
+     8.5,
+     0.0,
+     32.5
+    ],
+    [
+     8.5,
+     8.0,
+     23.0
+    ],
+    [
+     8.5,
+     15.5,
+     13.0
+    ],
+    [
+     -1.0,
+     15.5,
+     8.0
+    ],
+    [
+     -1.0,
+     23.0,
+     6.0
+    ],
+    [
+     -1.0,
+     32.2,
+     5.4
+    ],
+    [
+     15.0,
+     32.2,
+     5.4
+    ],
+    [
+     28.0,
+     32.2,
+     5.4
+    ]
+   ]
   },
   {
    "id": "w_sw_esc",
@@ -2159,7 +2228,19 @@
    "to": "esc.bat",
    "awg": 22,
    "kind": "power",
-   "slack_mm": 8.0
+   "slack_mm": 8.0,
+   "via": [
+    [
+     30.0,
+     34.0,
+     5.4
+    ],
+    [
+     15.0,
+     34.0,
+     5.4
+    ]
+   ]
   },
   {
    "id": "w_esc_mr",
@@ -2167,7 +2248,19 @@
    "to": "motor_r.terminals",
    "awg": 26,
    "kind": "motor",
-   "slack_mm": 6.0
+   "slack_mm": 6.0,
+   "via": [
+    [
+     -1.0,
+     28.0,
+     5.4
+    ],
+    [
+     -1.0,
+     16.0,
+     7.0
+    ]
+   ]
   },
   {
    "id": "w_esc_ml",
@@ -2229,8 +2322,14 @@
    "a": "motor_r",
    "b": "tub",
    "method": "interlock",
-   "reason": "gearbox and can sit in a printed cradle on three sides; the screwed deck foot closes the top and its stop behind the can takes the thrust",
+   "reason": "gearbox and can sit in a printed cradle on three sides; the screwed deck foot closes the top and a finger of the deck stands behind the can",
    "mechanical_key": true
+  },
+  {
+   "a": "motor_r",
+   "b": "tub",
+   "method": "glue",
+   "reason": "a dab of E6000 between gearbox and cradle stops the last of the end play"
   },
   {
    "a": "tyre_front_r",
@@ -2314,8 +2413,14 @@
    "a": "motor_l",
    "b": "tub",
    "method": "interlock",
-   "reason": "gearbox and can sit in a printed cradle on three sides; the screwed deck foot closes the top and its stop behind the can takes the thrust",
+   "reason": "gearbox and can sit in a printed cradle on three sides; the screwed deck foot closes the top and a finger of the deck stands behind the can",
    "mechanical_key": true
+  },
+  {
+   "a": "motor_l",
+   "b": "tub",
+   "method": "glue",
+   "reason": "a dab of E6000 between gearbox and cradle stops the last of the end play"
   },
   {
    "a": "tyre_front_l",
@@ -2487,9 +2592,16 @@
    "interference_mm": 0.1
   },
   {
+   "a": "ram",
+   "b": "deck",
+   "method": "pin",
+   "reason": "M2 cross screw through the rear clevis between two printed ears takes the full push of the ram",
+   "clearance_mm": 0.1
+  },
+  {
    "a": "battery",
    "b": "deck",
-   "method": "strap",
+   "method": "velcro",
    "reason": "hook and loop strap round the pack and the tank below it; the ledges and corner posts locate the pack"
   },
   {
@@ -2673,31 +2785,69 @@
   {
    "a": "hub_front_r",
    "b": "idler_r",
-   "teeth_a": 18,
-   "teeth_b": 20,
-   "module": 0.8
+   "teeth_a": 14,
+   "teeth_b": 16,
+   "module": 1.0
   },
   {
    "a": "hub_rear_r",
    "b": "idler_r",
-   "teeth_a": 18,
-   "teeth_b": 20,
-   "module": 0.8
+   "teeth_a": 14,
+   "teeth_b": 16,
+   "module": 1.0
   },
   {
    "a": "hub_front_l",
    "b": "idler_l",
-   "teeth_a": 18,
-   "teeth_b": 20,
-   "module": 0.8
+   "teeth_a": 14,
+   "teeth_b": 16,
+   "module": 1.0
   },
   {
    "a": "hub_rear_l",
    "b": "idler_l",
-   "teeth_a": 18,
-   "teeth_b": 20,
-   "module": 0.8
+   "teeth_a": 14,
+   "teeth_b": 16,
+   "module": 1.0
   }
  ],
- "notes": "Generated by robots/antic/make_spec.py from src/antic/params.py."
+ "notes": "Generated by robots/antic/make_spec.py from src/antic/params.py.",
+ "teardown": [
+  {
+   "parts": [
+    "motor_r"
+   ],
+   "path": [
+    [
+     -9.5,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     60
+    ]
+   ],
+   "reason": "with the deck off, the motor slides inwards until its shaft leaves the wall, then lifts out"
+  },
+  {
+   "parts": [
+    "motor_l"
+   ],
+   "path": [
+    [
+     9.5,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     60
+    ]
+   ],
+   "reason": "with the deck off, the motor slides inwards until its shaft leaves the wall, then lifts out"
+  }
+ ]
 }

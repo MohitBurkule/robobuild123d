@@ -1,9 +1,9 @@
 {
  "robot_type": "flipper",
  "wheels": 4,
- "weapon": {"kind": "flipper", "axis": "x", "position": "front", "width_frac": 0.95},
+ "weapon": {"kind": "flipper", "axis": "x", "position": "middle", "width_frac": 0.95},
  "source": "read from the three photos supplied with PR #107",
  "photos": ["antic_ref.png"],
  "view": {"antic_ref.png": "front_right_iso"},
- "view_source": {"antic_ref.png": "the robot's right side, nose and top face the camera; joint camera solve with both prototype photos gives azimuth 51, elevation 35"}
+ "view_source": {"antic_ref.png": "the robot's right side, nose and top face the camera; see reference/MEASURED.md"}
 }
