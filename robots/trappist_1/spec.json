@@ -237,7 +237,7 @@
      10.0
     ],
     "min": -70.0,
-    "max": 43.0,
+    "max": 40.0,
     "default": 0.0
    },
    "rotates_with": "arm_l",

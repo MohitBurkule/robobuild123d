@@ -16,6 +16,13 @@ def test_bundle_radius_matches_the_wire_check():
     assert abs(WR.bundle_radius(_W()) - P.LEAD_BUNDLE_R) < 1e-6
 
 
+def test_leads_leave_through_the_tubs_wire_slot():
+    from revron import tub2_front as F
+    assert abs(P.LEAD_SLOT_X - F.WIRE_X) < 1e-6
+    for x, _, z in P.PHASE_VIA[:2]:
+        assert abs(x - F.WIRE_X) + P.LEAD_OD / 2 <= F.WIRE_W / 2 and abs(z - P.RZ) + 1.5 * P.LEAD_OD <= F.WIRE_H / 2   # three leads one over the other
+
+
 @groove_only
 def test_bundle_fits_the_groove_and_cannot_fall_out():
     assert P.LEAD_GROOVE_R > P.LEAD_BUNDLE_R                       # room for the twist

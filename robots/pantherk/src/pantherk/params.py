@@ -151,7 +151,7 @@ W_GUARD_YZ = [(-16.0, -12.8), (68.0, -12.8), (72.0, -9.5), (32.0, 8.5), (-16.0, 
 NAME_ROWS = (("PANTHERK", 6.7, 10.2, 6.7, 8.3), ("II", 14.9, 4.2, 2.6, 3.2))     # PHOTO: text, middle down the ramp, height, width, pitch
 NAME_STROKE, NAME_II_STROKE = 1.9, 1.0
 NAME_T, NAME_WEB = 1.0, 0.6        # deep enough that the skin of the plate over the spine prints: letters, and the hidden spine under their feet that joins them into one print body
-NAME_SPINE, NAME_SPINE_AT = 1.6, 1.1
+NAME_SPINE, NAME_SPINE_AT = 1.4, 1.1      # narrower than the 1.6 gap between two letters
 GLYPHS = {                         # strokes on a unit box, x to the reader's right, y up
     "P": [((0, 0), (0, 1)), ((0, 1), (1, .8)), ((1, .8), (0, .5))],
     "A": [((0, 0), (.5, 1)), ((.5, 1), (1, 0)), ((.2, .35), (.8, .35))],

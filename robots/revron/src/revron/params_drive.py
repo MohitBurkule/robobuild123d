@@ -46,7 +46,6 @@ FK_BOT_ANG = 2.825                                                     # deg, lo
 FK_X0 = {1: 26.0, -1: -25.0}                                           # |X| of the sketch plane per side: asymmetric in the STEP (fork_5_1 at 26.0, fork_5_2 at -25.0)
 FK_TILT = {1: FK_BOT_ANG, -1: 1.763}                                   # deg nose-down about the standoff (the left fork floats in the wedgelet cheek)
 FK_X = {1: (FK_X0[1] - FK_T, FK_X0[1]), -1: (FK_X0[-1] - FK_T, FK_X0[-1])}   # X slab per side
-FK_RES = 24                                                            # arc segments per quarter turn (3.75 deg: fitted to true arcs)
 
 FORK_DEV = dict(x=25.5, y=66.0, z=1.4, r=2.0)   # reference-diff deviation sphere at the fork tip land (STEP knife tip)
 __all__ = [n for n in dir() if not n.startswith("__")]   # last line: every name above is exported

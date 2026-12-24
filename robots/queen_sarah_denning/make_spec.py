@@ -1,23 +1,24 @@
-"""Writes spec.json from queen.py (run from the repo root): python3 robots/queen_sarah_denning/make_spec.py"""
+"""Writes spec.json from src/queen_sarah_denning (run from the repo root): python3 robots/queen_sarah_denning/make_spec.py"""
 import json
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path[:0] = [str(HERE), str(HERE.parents[1])]
-import queen as Q  # noqa: E402
+sys.path[:0] = [str(HERE / "src"), str(HERE.parents[1])]
+from queen_sarah_denning import params as P  # noqa: E402
+from queen_sarah_denning import parts as Q  # noqa: E402
 from robot.specgen import buyer, revolute, shifted, write_spec  # noqa: E402
 
 RED, CLEAR = "#c8322a", "#b9cfc6"
 EYE_COLOUR = {"white": "#f4f4f2", "black": "#16181a", "sclera": "#c9ced2", "iris": "#35c26b", "pupil": "#101214", "glint": "#ffffff"}
 
 
-w = shifted(Q.SHIFT)                         # design frame to spec frame
+w = shifted(P.SHIFT)                         # design frame to spec frame
 
 
 def made(pid, kind, material, process, color, label, **kw):
     d = {"id": pid, "volume_mm3": round(sum(x.volume for x in Q.build(pid).solids()), 1), "kind": kind, "material": material, "process": process, "at": [0, 0, 0], "rot": [0, 0, 0],
-         "model": "queen.py", "params": {"part": pid}, "color": color, "label": label}
+         "model": "src/build_queen_sarah_denning.py", "params": {"part": pid}, "color": color, "label": label}
     if process == "fdm":
         d["print_orientation"] = kw.pop("up", "+z")
     return d | kw
@@ -25,7 +26,7 @@ def made(pid, kind, material, process, color, label, **kw):
 bought = buyer("at", "rot", "retained", "retained_reason", at_as=w, rot_as=list)
 
 
-flip_joint = revolute((0, Q.HINGE_Y, Q.HINGE_Z), high=Q.FLIP_RANGE, pivot_as=w)
+flip_joint = revolute((0, P.HINGE_Y, P.HINGE_Z), high=P.FLIP_RANGE, pivot_as=w)
 parts = [
     made("tub", "structure", "petg", "fdm", RED, "printed tub: floor, walls, bulkheads, wheel bays, scoop ramp"),
     made("flipper", "weapon", "petg", "fdm", RED, "printed flipper strip, hinged at the rear, driven at its hinge by the servo",
@@ -53,8 +54,8 @@ for s, n in ((1, "r"), (-1, "l")):
         made(f"side_{n}", "armor", "pc", "sheet_bent", CLEAR, "1 mm clear polycarbonate side plate, two folds"),
         made(f"tyre_{n}", "wheel", "tpu", "fdm", "#b3241e", "printed TPU tyre", tyre_of=f"hub_{n}", up="+x"),
         made(f"hub_{n}", "other", "petg", "fdm", "#8f1f1a", "printed wheel hub with D bore", up="+x"),
-        bought(f"motor_{n}", "motor", "bbb_hpn20_1000rpm", (s * (Q.MOTOR_FACE_X - Q.MOTOR_FRONT), Q.WHEEL_Y, Q.WHEEL_R),
-               [0, 0, 0 if s > 0 else 180], "screws", "two M1.6 screws through the wheel bay wall into the gearbox face",
+        bought(f"motor_{n}", "motor", P.MOTOR, (s * P.MOTOR_X, P.WHEEL_Y, P.WHEEL_R),
+               P.MOT.spec_rot(s), "screws", "two M1.6 screws through the wheel bay wall into the gearbox face",
                exposed=True, exposed_reason="only the output shaft leaves the tub: it sits inside the closed wheel hub; the gearbox and can are walled in"),
     ]
     host = f"pod_{n}"
@@ -65,10 +66,10 @@ for s, n in ((1, "r"), (-1, "l")):
     conns += [dict(a=f"tyre_{n}", b=f"hub_{n}", method="press_fit", interference_mm=0.1, reason="TPU tyre stretched over the printed hub, 0.1 mm interference per side"),
               dict(a=f"hub_{n}", b=f"motor_{n}", method="press_fit", interference_mm=0.05, reason="hub D bore pressed on the 3 mm N20 D shaft; the flat carries the torque")]
 parts += [
-    bought("servo", "servo", "servo_cs07", (Q.SERVO_X, Q.SERVO_Y, Q.HINGE_Z), [-90, 0, 90], "pocket", "cradle walls, ear slots and the bolted pod above hold it"),
-    bought("battery", "battery", "lipo_2s_180", (0, Q.BATTERY_Y, Q.FLOOR_TOP + Q.BATTERY[2] / 2 + 0.1), [0, 0, 90], "clamp", "tray walls all round, screwed bar on top"),
-    bought("rx_esc", "esc", "malenki_nano", (*Q.ESC_AT, Q.FLOOR_TOP + 2.55), [0, 0, 90], "clamp", "tray walls all round, screwed bar on top"),
-    bought("switch", "switch", "switch_slide_12x4", (0, Q.SWITCH_Y, Q.FLOOR_TOP + Q.SWITCH[2] / 2 + 0.02), [180, 0, 0], "press_fit", "pressed into its printed collar",
+    bought("servo", "servo", P.SERVO, P.SERVO_AT, P.LIFT.rot, "pocket", "cradle walls, ear slots and the bolted pod above hold it"),
+    bought("battery", "battery", P.BATTERY, P.BAT_BOX.center, P.BAT.spec_rot, "clamp", "tray walls all round, screwed bar on top"),
+    bought("rx_esc", "esc", P.ESC, P.ESC_BOX.center, P.RX.spec_rot, "clamp", "tray walls all round, screwed bar on top"),
+    bought("switch", "switch", P.SWITCH, P.SW_BOX.center, [180, 0, 0], "press_fit", "pressed into its printed collar",
            tool_free=True, marked=True, label="POWER ON/OFF", off_dir=[-1, 0, 0]),
 ]
 fasteners = []
@@ -87,7 +88,7 @@ spec = {"name": "queen sarah denning", "profile": "aws2025", "robot_type": "flip
             {"id": "w_bat_sw", "from": "battery.xt30", "to": "switch.in", "kind": "power", "awg": 24, "slack_mm": 10},
             {"id": "w_sw_esc", "from": "switch.out", "to": "rx_esc.bat", "kind": "power", "awg": 24, "slack_mm": 10},
             {"id": "w_m1", "from": "rx_esc.m1", "to": "motor_l.terminals", "kind": "motor", "awg": 28, "slack_mm": 10,
-             "via": [w(-36, 53, 9), w(-41.5, 47, 9), w(-41.5, 27, 9), w(-24, 21, 8), w(-14, 21, 15.5), w(-14, 16.5, 15.5), w(-14, 12, 13)]},
+             "via": [w(P.ESC_X - 5, P.ESC_Y + 14.3, 9), w(1.5 - P.MOTOR_FACE_X, P.ESC_Y + 8.3, 9), w(1.5 - P.MOTOR_FACE_X, P.WELL_Y + 4.6, 9), w(-24, 21, 8), w(-14, 21, 15.5), w(-14, 16.5, 15.5), w(-14, 12, 13)]},
             {"id": "w_m2", "from": "rx_esc.m2", "to": "motor_r.terminals", "kind": "motor", "awg": 28, "slack_mm": 10},
             {"id": "w_servo", "from": "rx_esc.wpn", "to": "servo.signal", "kind": "signal", "awg": 28, "slack_mm": 10,
              "via": [w(-14, 54, 9), w(8, 52, 16), w(16, 21, 8), w(24, 21, 9), w(32, 17.5, 22), w(32, 12, 22), w(32, 4, 24)]}],
@@ -99,5 +100,5 @@ spec = {"name": "queen sarah denning", "profile": "aws2025", "robot_type": "flip
              "reason": "rim of the eye inlay pocket: the colour inlay fills it in the same print, so there is no open notch"}
             for k, n in ((1, "r"), (-1, "l")) for x, y, z in Q.eye_rim()],
         "reference": old["reference"], "electronics": old["electronics"]}
-write_spec(HERE, spec, end="\n")
-print("parts", len(parts), "screws", len(fasteners))
+if __name__ == "__main__":
+    write_spec(HERE, spec, end="\n")

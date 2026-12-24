@@ -13,5 +13,7 @@ spec = record(P, Q, {
     "name": "Tip and Pit: Tip", "model": "src/build_tip.py",
     "reference": [{"image": "reference/tip_pit.aws62.webp", "mask": "reference/tip_pit.aws62_mask.png", "view": "iso", "approximate": True}],
 })
-write_spec(HERE, spec, "spec.json")
-print(", ".join(f"{len(spec[k])} {k}" for k in ("parts", "fasteners", "connections", "wires")))
+
+if __name__ == "__main__":
+    write_spec(HERE, spec, "spec.json")
+    print(", ".join(f"{len(spec[k])} {k}" for k in ("parts", "fasteners", "connections", "wires")))

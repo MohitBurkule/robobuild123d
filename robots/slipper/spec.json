@@ -615,7 +615,9 @@
     25.91975190374735,
     90.0
    ],
-   "retained": "screws"
+   "retained": "screws",
+   "exposed": true,
+   "exposed_reason": "copy of a real robot: photo aws62 shows the flap's 20 windows open with nothing behind them, photo aws63 the bay under it without any inner cover"
   },
   {
    "id": "battery",

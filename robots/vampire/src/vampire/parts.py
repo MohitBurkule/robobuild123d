@@ -287,11 +287,16 @@ def cradle():
     deck += rect(x0, x1, back, esc_back + rw) + rect(s0 - rail, s1 + rail, back, front)
     deck += rect(-P.SHIELD_X1, P.SHIELD_X1, front - rw, front) + rect(-so[0], so[0], so[1] - seat, so[1] + seat) + seats
     deck += rect(-w, rw - w, front - rw, y1) + rect(w - rw, w, front - rw, y1) + rect(-w, w, y1 - P.POST_T, y1)
+    # wall ahead of each drive motor, joined to the curtain at its inboard end
+    g0, g1 = P.GUARD_Y0, P.GUARD_Y0 + P.POST_T
+    guards = [r for s in (1, -1) for r in (rect(s * (w - P.POST_T), s * w, y1 - P.POST_T, g1), rect(s * (w - P.POST_T), s * P.SHIELD_X1, g0, g1))]
+    guards = [(bd.Sketch() + guards) - bd.Pos(0, P.MOTOR_Y) * bd.Circle(P.WMOTOR_R + P.SPIN_AIR)]
+    deck += guards
     # one block between receiver and ESC; every other post stands between the leads
     feet = [rect(s0, s1, P.RX_ESC_STOP - P.STOP_W / 2, P.RX_ESC_STOP + P.STOP_W / 2),
             beside_x(P.RX, P.RX_X, -1, P.RX_Y, P.RX_SIDE_W), beside_x(P.RX, P.RX_X, -1, back + rail), beside_x(P.ESC, P.ESC_X, 1, P.ESC_Y, P.STOP_W), beside_y(P.ESC, P.ESC_Y, 1, P.ESC_X - P.ESC_POST_X),
             beside_y(P.RX, P.RX_Y, 1, P.RX_X + P.RX_POST_X), rect(-P.SHIELD_X1, P.RX_X - P.RX_POST_X, front - P.POST_T, front),
-            rect(P.ESC_X + P.ESC_POST_X, P.SHIELD_X1, front - P.POST_T, front), rect(-w, w, y1 - P.POST_T, y1)]
+            rect(P.ESC_X + P.ESC_POST_X, P.SHIELD_X1, front - P.POST_T, front), rect(-w, w, y1 - P.POST_T, y1), *guards]
     bat_pads = []
     for s in (1, -1):
         feet += [beside_x(P.BAT, 0, s, P.BAT_Y), beside_y(P.ESC, P.ESC_Y, -1, P.ESC_X + s * P.ESC_POST_X),
