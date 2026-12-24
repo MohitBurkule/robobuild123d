@@ -1,0 +1,118 @@
+{
+ "spec": "/home/user/robobuild123d/robots/wendsleydale/spec.json",
+ "rendered_at": 1798071978.2515373,
+ "bodies": [
+  "chassis",
+  "flipper",
+  "horn",
+  "lid_r",
+  "pad_r",
+  "side_plate_r",
+  "guard_r",
+  "fender_r",
+  "hinge_pin_r",
+  "hub_r",
+  "tyre_r",
+  "motor_r",
+  "motor_clamp_r",
+  "lid_l",
+  "pad_l",
+  "side_plate_l",
+  "guard_l",
+  "fender_l",
+  "hinge_pin_l",
+  "hub_l",
+  "tyre_l",
+  "motor_l",
+  "motor_clamp_l",
+  "servo",
+  "battery",
+  "esc",
+  "switch",
+  "s_lid_r0",
+  "s_lid_r1",
+  "s_lid_r2",
+  "s_lid_r3",
+  "s_lid_r4",
+  "s_side_r0",
+  "s_guard_r0",
+  "s_guard_r1",
+  "s_fender_r0",
+  "s_clamp_r0",
+  "s_clamp_r1",
+  "s_lid_l0",
+  "s_lid_l1",
+  "s_lid_l2",
+  "s_lid_l3",
+  "s_lid_l4",
+  "s_side_l0",
+  "s_guard_l0",
+  "s_guard_l1",
+  "s_fender_l0",
+  "s_clamp_l0",
+  "s_clamp_l1",
+  "s_servo"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    -23.979999999999997,
+    2.520000000000001,
+    8.65
+   ],
+   "to": [
+    28.4,
+    -0.029094073891673622,
+    13.7294178223572
+   ]
+  },
+  "w_sw_esc": {
+   "from": [
+    31.4,
+    -0.029094073891673622,
+    13.7294178223572
+   ],
+   "to": [
+    39.8,
+    -9.5,
+    4.9
+   ]
+  },
+  "w_esc_mr": {
+   "from": [
+    27.799999999999997,
+    22.5,
+    4.9
+   ],
+   "to": [
+    11.649999999999999,
+    -31.0,
+    13.5
+   ]
+  },
+  "w_esc_ml": {
+   "from": [
+    27.799999999999997,
+    -9.5,
+    4.9
+   ],
+   "to": [
+    -11.649999999999999,
+    -37.0,
+    13.5
+   ]
+  },
+  "w_servo": {
+   "from": [
+    39.8,
+    22.5,
+    4.9
+   ],
+   "to": [
+    -0.5000000000000007,
+    -40.0,
+    23.6
+   ]
+  }
+ }
+}

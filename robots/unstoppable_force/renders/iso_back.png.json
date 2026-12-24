@@ -1,122 +1,133 @@
 {
- "spec": "/tmp/work10_unstoppable_force/robots/unstoppable_force/spec.json",
- "rendered_at": 1795089915.3934875,
+ "spec": "/home/user/robobuild123d/robots/unstoppable_force/spec.json",
+ "rendered_at": 1798076981.8974392,
  "bodies": [
-  "chassis",
-  "top_plate",
-  "drum_arm_l",
-  "drum_arm_r",
-  "weapon",
-  "drum_endcap",
-  "drum_shaft",
-  "lock_pin",
-  "weapon_motor",
-  "wheel_l",
-  "hub_l",
-  "drive_l",
-  "wheel_r",
-  "hub_r",
+  "body",
+  "arm_r",
+  "arm_l",
+  "lid",
+  "rotor",
+  "axle",
+  "collar",
+  "washer",
+  "bearing",
+  "nut",
+  "wmotor_stator",
+  "wmotor_bell",
   "drive_r",
+  "hub_r",
+  "wheel_r",
+  "drive_l",
+  "hub_l",
+  "wheel_l",
   "battery",
-  "rx_esc",
-  "weapon_esc",
+  "rx",
+  "wesc",
   "switch",
-  "f_arm_l0",
-  "f_arm_l1",
-  "f_arm_r0",
-  "f_arm_r1",
-  "f_wmot0",
-  "f_wmot1",
-  "fs_look_top_plate_6",
-  "fs_look_top_plate_7",
-  "fs_look_top_plate_8",
-  "fs_look_top_plate_9",
-  "fs_look_top_plate_10",
-  "fs_look_top_plate_11"
+  "ins_lid_r1",
+  "ins_arm_r0",
+  "ins_arm_r1",
+  "ins_lid_l1",
+  "ins_arm_l0",
+  "ins_arm_l1",
+  "s_lid_r0",
+  "s_lid_r1",
+  "s_arm_r0",
+  "s_arm_r1",
+  "s_lid_l0",
+  "s_lid_l1",
+  "s_arm_l0",
+  "s_arm_l1",
+  "s_wm_12a",
+  "s_wm_12b",
+  "s_wm_16a",
+  "s_wm_16b",
+  "s_bell_a",
+  "s_bell_b"
  ],
  "wires": {
   "w_bat_sw": {
    "from": [
     0.0,
-    7.0,
-    -7.790000000000001
+    -13.8,
+    12.5
    ],
    "to": [
-    -3.0,
-    -6.0,
-    5.25
+    -13.4,
+    22.0,
+    25.9
    ]
   },
   "w_sw_wesc": {
    "from": [
-    0.0,
-    -6.0,
-    5.25
+    -5.4,
+    22.0,
+    25.9
    ],
    "to": [
-    19.5,
-    -6.0,
-    -11.790000000000001
+    -11.0,
+    -4.2,
+    12.0
    ]
   },
   "w_sw_rx": {
    "from": [
-    0.0,
-    -6.0,
-    5.25
+    -5.4,
+    22.0,
+    25.9
    ],
    "to": [
-    -22.0,
-    0.0,
-    -12.540000000000001
+    -16.0,
+    -8.0,
+    7.75
    ]
   },
-  "w_phases": {
+  "w_phase": {
    "from": [
-    16.5,
+    11.0,
+    -1.2,
+    12.0
+   ],
+   "to": [
+    24.0,
+    41.8,
+    19.0
+   ]
+  },
+  "w_m_r": {
+   "from": [
     16.0,
-    -11.790000000000001
+    4.0,
+    7.75
    ],
    "to": [
-    37.4,
-    25.0,
-    -1.102182119232618e-15
+    8.649999999999999,
+    6.8,
+    19.5
    ]
   },
-  "w_m1": {
+  "w_m_l": {
    "from": [
-    10.0,
-    12.0,
-    -12.540000000000001
+    -16.0,
+    4.0,
+    7.75
    ],
    "to": [
-    5.73,
-    -17.0,
-    0.0
+    -8.649999999999999,
+    0.799999999999998,
+    19.5
    ]
   },
-  "w_m2": {
+  "w_sig": {
    "from": [
-    -22.0,
-    12.0,
-    -12.540000000000001
+    16.0,
+    -8.0,
+    7.75
    ],
    "to": [
-    -5.73,
-    -17.0,
-    0.0
-   ]
-  },
-  "w_wsig": {
-   "from": [
-    10.0,
-    0.0,
-    -12.540000000000001
-   ],
-   "to": [
-    13.5,
-    -6.0,
-    -11.790000000000001
+    -11.0,
+    1.8,
+    12.0
    ]
   }
  }

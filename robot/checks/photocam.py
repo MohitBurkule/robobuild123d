@@ -31,17 +31,21 @@ MIN_TRI_PX2 = 0.05
 COARSE_MM = 0.8
 POLISH_STEP = (4.0, 4.0, 3.0, 0.06)
 POLISH_EVALS = 80
+FINAL_STEP = (1.0, 1.0, 0.8, 0.02)
+FINAL_EVALS = 40
 TOP, BOTTOM = (270.0, 90.0, 0.0, 0.0), (90.0, -90.0, 0.0, 0.0)  # cameras of a `top` / `bottom` photo
 
 
 def key():
     """Everything the search depends on, for a cache key."""
-    return repr((AZ_MARGIN, EL_RANGE, EL_MARGIN, ROLL_MAX, MIN_DIST, SEARCH_W, COARSE_MM, START_EL, N_START, POLISH_STEP, POLISH_EVALS))
+    return repr((AZ_MARGIN, EL_RANGE, EL_MARGIN, ROLL_MAX, MIN_DIST, SEARCH_W, COARSE_MM, START_EL, N_START, POLISH_STEP, POLISH_EVALS, FINAL_W,
+                 FINAL_STEP, FINAL_EVALS, "cropped"))
 
 
-def triangles(world):
-    """All the solid triangles of a robot (wires excluded), as the outline of a photo shows them."""
-    tris = [b.mesh.triangles for b in world.bodies if not getattr(b, "is_wire", False) and b.mesh is not None]
+def triangles(world, without=()):
+    """All the solid triangles of a robot (wires excluded), as the outline of a photo shows them; `without` = part ids."""
+    tris = [b.mesh.triangles for b in world.bodies if not getattr(b, "is_wire", False) and b.mesh is not None
+            and b.id not in without]
     return np.concatenate(tris) if tris else np.zeros((0, 3, 3))
 
 
@@ -109,7 +113,14 @@ def outline(x, y, width):
     draw = ImageDraw.Draw(img).polygon
     for t in np.stack([X[keep], Y[keep]], -1).reshape(-1, 6).tolist():
         draw(t, fill=255)
-    return nd.binary_fill_holes(np.asarray(img) > 0)
+    return _cropped(nd.binary_fill_holes(np.asarray(img) > 0))
+
+
+def _cropped(m):
+    """m without its empty margins. Small faces are not drawn, so a thin fork tip can leave blank rows below the outline;
+    aligned with them in, the search fits a camera to an outline a few pixels too high."""
+    r, c = np.flatnonzero(m.any(1)), np.flatnonzero(m.any(0))
+    return m[r[0]:r[-1] + 1, c[0]:c[-1] + 1] if len(r) else m
 
 
 def _iou(a, b):
@@ -137,12 +148,12 @@ class Search:
 
         self.T, self.R = centred(np.asarray(T, float))
         self.C = coarse(self.T)
-        self.full, self.small = mask, normalise(mask, SEARCH_W)
+        self.full, self.small, self.large = mask, normalise(mask, SEARCH_W), normalise(mask, FINAL_W)
         self.evals = 0
 
-    def score(self, cam):
+    def score(self, cam, width=SEARCH_W):
         self.evals += 1
-        return _iou(outline(*project(self.C, self.R, *cam), SEARCH_W), self.small)
+        return _iou(outline(*project(self.C, self.R, *cam), width), self.small if width == SEARCH_W else self.large)
 
     def refine(self, starts, az_range=None, el_range=EL_RANGE):
         """Best (score, (az, el, roll, inv)) from the start cameras [(az, el)]: a short pattern search on each."""
@@ -170,7 +181,7 @@ class Search:
                     best = (s, c)
         return best
 
-    def polish(self, fit, az_range=None, el_range=EL_RANGE):
+    def polish(self, fit, az_range=None, el_range=EL_RANGE, width=SEARCH_W, steps=POLISH_STEP, evals=POLISH_EVALS):
         """The same limits, all four numbers moved together (Nelder-Mead): the pattern search moves one at a time and
         stops short where, say, turning and coming closer only help together."""
         from scipy.optimize import minimize
@@ -178,10 +189,15 @@ class Search:
         lo, hi = _limits(az_range, el_range)
         c = np.asarray(fit.cam, float)
         simplex = np.vstack([c] + [c + np.eye(4)[k] * d * (1 if c[k] + d <= hi[k] else -1)
-                                   for k, d in enumerate(POLISH_STEP)])
-        res = minimize(lambda x: -self.score(np.clip(x, lo, hi)), c, method="Nelder-Mead",
-                       options={"initial_simplex": simplex, "maxfev": POLISH_EVALS, "xatol": 0.02, "fatol": 1e-4})
+                                   for k, d in enumerate(steps)])
+        res = minimize(lambda x: -self.score(np.clip(x, lo, hi), width), c, method="Nelder-Mead",
+                       options={"initial_simplex": simplex, "maxfev": evals, "xatol": 0.02, "fatol": 1e-4})
         return Fit(float(-res.fun), _cam(np.clip(res.x, lo, hi))) if -res.fun > fit.iou else fit
+
+    def finish(self, fit, az_range=None, el_range=EL_RANGE):
+        """A last short polish at the width the match is judged at: at SEARCH_W a pixel is worth about 0.01 of IoU."""
+        at = Fit(self.score(fit.cam, FINAL_W), fit.cam)
+        return self.polish(at, az_range, el_range, FINAL_W, FINAL_STEP, FINAL_EVALS)
 
     def mask(self, cam, width=FINAL_W):
         return outline(*project(self.T, self.R, *cam), width)
@@ -243,14 +259,15 @@ def other_views(view):
 
 
 def best(search, wins, n_start=N_START):
-    """Fit of the best camera in `wins`: every start scored, the best `n_start` refined inside their own window."""
+    """Fit of the best camera in `wins`: every start scored, the best `n_start` refined inside their own window. Its IoU is
+    measured at FINAL_W."""
     g = sorted(((search.score((*s, 0.0, 0.0)), i, s) for i, w in enumerate(wins) for s in w[0]), reverse=True)
     out, win = NO_FIT, None
     for _, i, s in g[:n_start]:
         iou, cam = search.refine([s], wins[i][1], wins[i][2])
         if iou > out.iou:
             out, win = Fit(float(iou), _cam(cam)), wins[i]
-    return search.polish(out, *win[1:]) if win else out
+    return search.finish(search.polish(out, *win[1:]), *win[1:]) if win else out
 
 
 def cam_name(cam):

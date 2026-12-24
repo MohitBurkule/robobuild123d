@@ -10,7 +10,7 @@ from functools import reduce
 
 import numpy as np
 import trimesh
-from shapely.geometry import LineString, box
+from shapely.geometry import LineString, Polygon, box
 from shapely.geometry.polygon import orient
 from shapely.ops import polygonize, unary_union
 
@@ -114,7 +114,7 @@ def _host(ctx, bearing, origin, axis, t, od):
     ring = np.array([c + (od / 2 + 0.8) * (math.cos(k) * u + math.sin(k) * v) for k in np.linspace(0, 2 * math.pi, 16, endpoint=False)])
     best = None
     for b in ctx.world.bodies:
-        if b.fastener or b.kind not in ph.SUPPORT:
+        if b.fastener or b.kind not in ph.SUPPORT + ("caster",):  # a caster puck seats its own pivot bearing
             continue
         n = int(b.inside(ring).sum())
         if n and (best is None or n > best[0]):
@@ -130,7 +130,7 @@ def _section(mesh, z):
     polys = list(polygonize(unary_union(lines)))
     if not polys:
         return None
-    return reduce(lambda a, b: a.symmetric_difference(b), polys)
+    return reduce(lambda a, b: a.symmetric_difference(b), [Polygon(g.exterior) for g in polys])  # a hole stays a hole
 
 
 def _ring_moment(coords, vc):

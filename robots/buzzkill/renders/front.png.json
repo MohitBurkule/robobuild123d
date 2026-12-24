@@ -1,0 +1,131 @@
+{
+ "spec": "/home/user/robobuild123d/robots/buzzkill/spec.json",
+ "rendered_at": 1798071100.9544282,
+ "bodies": [
+  "tub",
+  "lid",
+  "disc",
+  "weapon_motor_stator",
+  "weapon_motor_can",
+  "motor_shaft",
+  "hoop",
+  "battery",
+  "rx",
+  "wesc",
+  "switch",
+  "drive_r",
+  "wheel_r",
+  "fork_r",
+  "nut_fork_r0",
+  "nut_fork_r1",
+  "drive_l",
+  "wheel_l",
+  "fork_l",
+  "nut_fork_l0",
+  "nut_fork_l1",
+  "fs_lid_r0",
+  "fs_lid_r1",
+  "fs_fork_r0",
+  "fs_fork_r1",
+  "fs_lid_l0",
+  "fs_lid_l1",
+  "fs_fork_l0",
+  "fs_fork_l1",
+  "fs_stator_0",
+  "fs_stator_1",
+  "fs_stator_2",
+  "fs_stator_3",
+  "fs_disc_0",
+  "fs_disc_1",
+  "fs_disc_2",
+  "fs_disc_3",
+  "fs_switch_0",
+  "fs_switch_1"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    -1.3471114790620886e-15,
+    -24.6,
+    0.5
+   ],
+   "to": [
+    -3.0,
+    -38.0,
+    16.85
+   ]
+  },
+  "w_sw_wesc": {
+   "from": [
+    0.0,
+    -38.0,
+    16.85
+   ],
+   "to": [
+    37.6,
+    -4.2,
+    -3.0
+   ]
+  },
+  "w_wesc_wm": {
+   "from": [
+    34.6,
+    18.8,
+    -3.0
+   ],
+   "to": [
+    16.15,
+    17.771220155203455,
+    12.069308242176453
+   ]
+  },
+  "w_sw_rx": {
+   "from": [
+    0.0,
+    -38.0,
+    16.85
+   ],
+   "to": [
+    -22.85,
+    -10.8,
+    -3.75
+   ]
+  },
+  "w_rx_r": {
+   "from": [
+    -34.85,
+    21.2,
+    -3.75
+   ],
+   "to": [
+    6.399999999999999,
+    -26.9,
+    0.0
+   ]
+  },
+  "w_rx_l": {
+   "from": [
+    -34.85,
+    -10.8,
+    -3.75
+   ],
+   "to": [
+    -6.399999999999999,
+    -32.9,
+    0.0
+   ]
+  },
+  "w_rx_wesc": {
+   "from": [
+    -22.85,
+    21.2,
+    -3.75
+   ],
+   "to": [
+    31.6,
+    -4.2,
+    -3.0
+   ]
+  }
+ }
+}

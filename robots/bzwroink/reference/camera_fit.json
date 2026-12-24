@@ -1,0 +1,33 @@
+{
+ "method": "One least-squares fit of 13 body dimensions and a pinhole camera per photo to hand-picked corners and wheel outlines, all three photos together. Its unit was a 12 mm wheel radius; params.py then scales everything so the robot with its lip out just fits the 101.6 mm cube.",
+ "azimuth_convention": "0 = robot right, 90 = front, 180 = left (robot/checks/likeness.py)",
+ "cameras": {
+  "bzwroink..._and_li_llest_stoink_.aws65.webp": {
+   "azimuth_deg": 171.6,
+   "elevation_deg": 24.0
+  },
+  "bzwroink.aws68.webp": {
+   "azimuth_deg": 333.3,
+   "elevation_deg": 41.1
+  },
+  "bzwroink...aws61.webp": {
+   "azimuth_deg": 40.3,
+   "elevation_deg": 11.4,
+   "note": "held in a hand; corner errors up to 18 px of 690, so the weakest of the three"
+  }
+ },
+ "dimensions_at_wheel_radius_12": {
+  "half_wheelbase": 14.8,
+  "wheel_outer_face_x": 38.2,
+  "body_half_width": 26.4,
+  "deck_z": 7.5,
+  "deck_front_y": 23.7,
+  "ramp_jog_y": 32.1,
+  "ramp_front_y": 53.3,
+  "ramp_front_z": -8.2,
+  "ramp_half_width": 38.0,
+  "lip_front_y": 67.3,
+  "lip_half_width": 35.4,
+  "body_bottom_z": -10.1
+ }
+}

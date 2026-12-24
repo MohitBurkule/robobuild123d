@@ -21,10 +21,17 @@ collected the photos, NOT by the builder). All findings are blockers:
 - likeness.build           a photo that REFERENCE.json `build` {photo: {spec, why}} assigns to another build of this robot
                            (`photobuild`) names a spec that is missing, gives no reason or is not the same robot; or no
                            photo is left that shows this spec.
+- likeness.pose            REFERENCE.json `pose` {photo: {part: angle}} turns a joint the spec does not have, or past its min..max.
 - likeness.type            spec robot_type / wheel count differ from REFERENCE.json.
 - REFERENCE.json may also carry `photos` [usable photo file names; each needs an entry] and `mask_thr` {photo: thr}
   (the collector's `robot mask --thr` where the default picks up the floor) and `crop` {photo: [x0,y0,x1,y1] 0..1} and `mask_mode` {photo: "textured"|"cut"}
   (keep one robot when the photo shows two).
+- likeness.see_through     REFERENCE.json `see_through` {photo: [part ids]} leaves clear parts (PC, PETG) out of the outline;
+                          the whole model must still match within CLEAR_LOSS of the pass mark
+- likeness.not_robot       REFERENCE.json `not_robot` {photo: [{what, poly: [[x, y], ...] 0..1}]} names other objects in
+                           the photo (mask mode "cut": their pixels are background). Blocks when an entry does not say
+                           what it is, or when over DRAWN_MAX of the outline follows a polygon where the photo shows no
+                           edge: the polygon then cuts through the robot.
 - likeness.weapon          REFERENCE.json `weapon` {kind, axis, position, width_frac, teeth}: weapon part missing, wrong
                            kind, wrong axis, wrong place, wrong width (+-25 %), wrong tooth count.
 """
@@ -41,6 +48,8 @@ from . import photobuild, photocam
 
 G = "likeness"
 COPY_IOU = 0.80
+CLEAR = {"pc", "polycarbonate", "petg"}  # materials sold as clear sheet or filament
+CLEAR_LOSS = 0.10  # with its clear parts drawn the model may match at most this much worse than SIL_MIN
 # Pass mark for the fitted camera, set by scoring 21 robots against each other's photos (187 wrong pairs, 2026-12-23):
 # 0.87 lets 21 % of wrong robots through; 0.80 with the old flat cameras let 25 % (0.80 here would let 70 %).
 SIL_MIN = 0.87
@@ -48,6 +57,7 @@ SIL_STRONG = 0.90  # no stock template gets this close to a photo of another rob
 VIEW_MARGIN = 0.06
 SIL_MARGIN = 0.0  # at least as close to the photo as the closest stock template (copies are caught by template_copy)
 MASK_MIN = 0.85
+DRAWN_MAX = 0.05  # polygons round the real neighbours of robot IO give 0.02, ones laid across the robot 0.10 to 0.15
 VOX = 2.0
 IMG = (".png", ".jpg", ".jpeg", ".webp")
 TEMPLATES = Path(__file__).resolve().parents[1] / "templates"
@@ -90,17 +100,18 @@ def _made(world, r):
     return out
 
 
-def _vox(bodies):
-    from .. import cache
+VOX_GRID = 2  # raise when _vox numbers its cells differently, then rebuild the shipped template data
+
+
+def _vox(bodies, pitch=VOX):
+    """Cells of one grid shared by everything in the world whose centre lies in a body."""
     pts = []
     for b in bodies:
         lo, hi = b.aabb
-        g = [np.arange(lo[i] + VOX / 2, hi[i], VOX) for i in range(3)]
-        if any(len(x) == 0 for x in g):
-            continue
-        P = np.stack(np.meshgrid(*g, indexing="ij"), -1).reshape(-1, 3)
-        P = P[b.inside(P)]
-        pts.append(np.round(P / VOX).astype(int))
+        g = [np.arange(int(np.floor(lo[i] / pitch)), int(np.ceil(hi[i] / pitch))) for i in range(3)]
+        cells = np.stack(np.meshgrid(*g, indexing="ij"), -1).reshape(-1, 3)
+        if len(cells):
+            pts.append(cells[b.inside((cells + 0.5) * pitch)])
     if not pts:
         return set()
     return set(map(tuple, np.concatenate(pts)))
@@ -171,6 +182,41 @@ def _jaxis(j):
     return j.get("axis") if isinstance(j, dict) else getattr(j, "axis", None)
 
 
+def see_through(rj, r, name):
+    """(ids of the clear parts photo `name` hardly shows, problem or None): REFERENCE.json `see_through` {photo: [ids]}."""
+    ids = (rj.get("see_through") or {}).get(name) or []
+    if not isinstance(ids, list) or not all(isinstance(i, str) for i in ids):
+        return (), "`see_through` must list part ids"
+    for i in ids:
+        p = r.spec.part(i)
+        if p is None:
+            return (), f"`see_through` names `{i}`, which is no part of this build"
+        if str(p.material or "").lower() not in CLEAR:
+            return (), f"`{i}` is {p.material or 'of no declared material'}; only {', '.join(sorted(CLEAR))} can be clear"
+    return tuple(ids), None
+
+
+def _others(rj, path, crop, mode):
+    """(polygons, problem or None) of the other objects REFERENCE.json `not_robot` names in a photo."""
+    from ..mask import load, photo_mask
+    from ..maskcut import drawn_edge
+
+    named = (rj.get("not_robot") or {}).get(path.name) or []
+    if not named:
+        return [], None
+    if any(len(str(o.get("what") or "").strip()) < 3 or len(o.get("poly") or []) < 3 for o in named):
+        return [], "every entry needs `what` (the object) and `poly` (3 or more [x, y] fractions of the photo)"
+    if mode != "cut":
+        return [], 'polygons only count with `mask_mode` "cut"'
+    polys = [o["poly"] for o in named]
+    a, other = load(path, crop=crop, others=polys)
+    share = drawn_edge(a, photo_mask(path, crop=crop, mode=mode, others=polys), other)
+    if share > DRAWN_MAX:
+        return polys, (f"{share:.0%} of the robot's outline runs along a polygon where the photo shows no edge (limit "
+                       f"{DRAWN_MAX:.0%}): a polygon cuts through the robot")
+    return polys, None
+
+
 def photos(ctx):
     from . import reference as ref
     from ..mask import photo_mask
@@ -202,7 +248,7 @@ def photos(ctx):
                         "REFERENCE.json `build` assigns every compared photo to another spec.")
                    .fix("Compare at least one photo that shows this spec."))
     for e in ents:
-        T, build = T_own, ""
+        shown, build = (r, w), ""
         if e not in own:
             alt = photobuild.other(ctx, rj, Path(e["image"]).name)
             if alt.problems:
@@ -211,12 +257,30 @@ def photos(ctx):
                            .fix("Model the build the photo shows as a sibling spec that shares the robot's parts, and say "
                                 "in `why` what differs."))
                 continue
-            T = photocam.triangles(alt.world)
+            shown = (alt.r, alt.world)
             build = f" Scored on build `{alt.file}` ({alt.why or 'main build'}); parts that differ: {', '.join(alt.diff) or 'none'}."
+        pw, note, wrong = photobuild.posed(*shown, rj, Path(e["image"]).name)
+        if wrong:
+            out.append(fail("likeness.pose", G, BLOCKER, "Joint pose of a photo does not count", f"`{e['image']}`: {wrong}.")
+                       .fix("Use a joint of the spec and an angle inside its min..max."))
+            continue
+        clear, wrong = see_through(rj, shown[0], Path(e["image"]).name)
+        if wrong:
+            out.append(fail("likeness.see_through", G, BLOCKER, "See-through part of a photo does not count",
+                            f"`{e['image']}`: {wrong}."))
+            continue
+        T = photocam.triangles(pw, clear) if clear else T_own if pw is w else photocam.triangles(pw)
+        build += note
         mask = ref.load_mask(base / e["mask"])
         crop = (rj.get("crop") or {}).get(Path(e["image"]).name)
         mode = (rj.get("mask_mode") or {}).get(Path(e["image"]).name, "plain")
-        auto = photo_mask(base / e["image"], float(thr.get(Path(e["image"]).name, THR)), crop=crop, mode=mode)
+        others, wrong = _others(rj, base / e["image"], crop, mode)
+        if wrong:
+            out.append(fail("likeness.not_robot", G, BLOCKER, "Object polygon in a photo does not count",
+                            f"`{e['image']}`: {wrong}.")
+                       .fix("Draw each polygon round the other object only, up to where the photo shows the robot begin."))
+            continue
+        auto = photo_mask(base / e["image"], float(thr.get(Path(e["image"]).name, THR)), crop=crop, mode=mode, others=others)
         mj = ref.compare(auto, mask)[0]["iou"]
         if mj < MASK_MIN:
             t = thr.get(Path(e["image"]).name, THR)
@@ -230,6 +294,15 @@ def photos(ctx):
         fit = photocam.best(S, photocam.windows(view, elev, rear_ok))
         st = S.compare(fit.cam)[0] if fit.cam else None
         iou = st["iou"] if st else 0.0
+        if clear:
+            whole = photocam.best(photocam.Search(photocam.triangles(pw), mask), photocam.windows(view, elev, rear_ok)).iou
+            build += f" Clear parts left out of the outline: {', '.join(clear)} (IoU {whole:.2f} with them)."
+            if whole < SIL_MIN - CLEAR_LOSS:
+                out.append(fail("likeness.see_through", G, BLOCKER, "Clear parts hide too much of the outline",
+                                f"`{e['image']}`: with its clear parts the model matches at IoU {whole:.2f} (need "
+                                f"{SIL_MIN - CLEAR_LOSS:.2f}); the photo does not show parts of that size there.")
+                           .fix("Size the clear parts to the edges the photo does show."))
+                continue
         if view:
             # only a camera in ANOTHER view sector means the model faces the wrong way; the same sector at another
             # elevation only says the declared elevation is off (the silhouette check below still judges the match)
@@ -300,7 +373,7 @@ def template_data(rebuild=False):
         have = z["data"].item()
     out, changed = {}, False
     for p in sorted(TEMPLATES.glob("*.json")):
-        h = f"{_thash(p)}-t{photocam.COARSE_MM:g}"  # the triangles' grid is part of the data
+        h = f"{_thash(p)}-t{photocam.COARSE_MM:g}-v{VOX_GRID}"  # both grids are part of the data
         if p.stem in have and have[p.stem]["hash"] == h:
             d = have[p.stem]
         else:
@@ -369,7 +442,7 @@ def facts(ctx):
         n = sum(1 for q in raw.get("parts") or [] if q.get("kind") == "wheel")
         if n != int(wheels):
             out.append(fail("likeness.type", G, BLOCKER, "Wrong wheel count", f"Photos show {wheels} wheels; spec has {n}."))
-    w = ref.get("weapon")
+    w = photobuild.weapon(spec, ref)
     if isinstance(w, dict):
         out += weapon_facts(ctx, w)
     return out
@@ -487,7 +560,8 @@ def cli_main(path, out_dir=None):
             continue
         mask = ref.load_mask(_base(s) / e["mask"])
         shown = photobuild.world_of(s, w, rj, Path(e["image"]).name)
-        S = photocam.Search(T if shown is w else photocam.triangles(shown), mask)
+        clear = (rj.get("see_through") or {}).get(Path(e["image"]).name) or ()
+        S = photocam.Search(T if shown is w and not clear else photocam.triangles(shown, clear), mask)
         cam = photocam.best(S, photocam.windows(*photo_view(rj, e))).cam
         if cam is not None:
             _, a, b = S.compare(cam)

@@ -6,4 +6,4 @@ Source: AWS (Antweight World Series) fan wiki page `Corsac` (https://aws.fandom.
 - `reference/corsac.aws74.webp` — wiki file `File:Corsac.aws74.jpg`
 - `reference/corsac.aws76.webp` — wiki file `File:Corsac.aws76.jpg`
 
-TODO for next agent: build `robots/corsac/` CAD to match these photos (see robots/revron, robots/expandabot for layout).
+The CAD follows these photos: see BUILD_NOTES.md. `reference/cameras.json` holds the solved cameras and marked points.

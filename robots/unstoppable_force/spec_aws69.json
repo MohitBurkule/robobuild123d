@@ -1,0 +1,1743 @@
+{
+ "name": "unstoppable force aws69",
+ "profile": "aws2025",
+ "robot_type": "drum",
+ "locomotion": "roller",
+ "generator": "make_spec.py",
+ "can_run_inverted": true,
+ "proven_design": {
+  "robot": "Unstoppable Force (AWS 69, 71, 72)",
+  "source": "AWS wiki photos, reference/"
+ },
+ "reference_copy": {
+  "robot": "Unstoppable Force",
+  "source": "AWS wiki photos aws69, aws71 and aws72"
+ },
+ "reference": [
+  {
+   "image": "reference/unstoppable_force.aws71.webp",
+   "mask": "reference/unstoppable_force.aws71_mask.png",
+   "view": "iso",
+   "approximate": true
+  },
+  {
+   "image": "reference/unstoppable_force.aws72.webp",
+   "mask": "reference/unstoppable_force.aws72_mask.png",
+   "view": "iso",
+   "approximate": true
+  },
+  {
+   "image": "reference/unstoppable_force.aws69.webp",
+   "mask": "reference/unstoppable_force.aws69_mask.png",
+   "view": "iso",
+   "approximate": true
+  }
+ ],
+ "electronics": {
+  "failsafe": true,
+  "weapon_remote_disable": true,
+  "radio": "2.4 GHz",
+  "cells": 2,
+  "indicator": "status LED of the Malenki Nano receiver, seen through the wheel wells and the lid's window"
+ },
+ "sim": {
+  "forward": [
+   0,
+   1
+  ],
+  "strategy": "spinner",
+  "drive": {
+   "max_rad_s": 105,
+   "torque_Nm": 0.03
+  },
+  "weapon": {
+   "rpm": 14000,
+   "torque_Nm": 0.03,
+   "spin": 1
+  },
+  "danger": [
+   {
+    "deg": 0,
+    "half_deg": 50,
+    "reach_mm": 70
+   }
+  ],
+  "battery": {
+   "cells": 2,
+   "mAh": 300,
+   "r_int_ohm": 0.06
+  }
+ },
+ "weapon_lock": {
+  "type": "external_pin",
+  "note": "pit lock bar pushed through the rotor beside the axle, resting on both arms; pulled before the fight"
+ },
+ "claims": [
+  {
+   "id": "c_mass",
+   "text": "weighs 150 g or less",
+   "metric": "mass_total_g",
+   "op": "<=",
+   "value": 150
+  },
+  {
+   "id": "c_fit",
+   "text": "fits the 150 mm square",
+   "metric": "footprint_mm",
+   "op": "<=",
+   "value": 150
+  }
+ ],
+ "teardown": [
+  {
+   "parts": [
+    "drive_r",
+    "hub_r",
+    "wheel_r"
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "parts": [
+    "drive_l",
+    "hub_l",
+    "wheel_l"
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "parts": [
+    "arm_r",
+    "arm_l",
+    "rotor",
+    "ins_arm_r0",
+    "ins_arm_r1",
+    "ins_arm_l0",
+    "ins_arm_l1"
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ]
+  }
+ ],
+ "modules": [
+  {
+   "id": "weapon",
+   "root": "arm_r",
+   "parts": [
+    "arm_l",
+    "rotor",
+    "axle",
+    "collar",
+    "washer",
+    "bearing",
+    "nut",
+    "wmotor_stator",
+    "wmotor_bell",
+    "ins_arm_r0",
+    "ins_arm_r1",
+    "ins_arm_l0",
+    "ins_arm_l1"
+   ]
+  }
+ ],
+ "module_teardown": [
+  {
+   "parts": [
+    "arm_l",
+    "ins_arm_l0",
+    "ins_arm_l1"
+   ],
+   "dir": [
+    -1,
+    0,
+    0
+   ]
+  }
+ ],
+ "parts": [
+  {
+   "id": "body",
+   "kind": "structure",
+   "material": "asa",
+   "process": "fdm",
+   "color": "#26292c",
+   "label": "black eight-sided tub with wheel wells inside the side walls",
+   "shape": {
+    "type": "model",
+    "file": "src/build_unstoppable.py",
+    "params": {
+     "part": "body",
+     "build": "aws69"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "rotates_with": "fixed",
+   "print_orientation": "+z"
+  },
+  {
+   "id": "arm_r",
+   "kind": "structure",
+   "material": "asa",
+   "process": "fdm",
+   "color": "#26292c",
+   "label": "upright weapon arm, printed flat; its tongue fills the tub's front corner",
+   "shape": {
+    "type": "model",
+    "file": "src/build_unstoppable.py",
+    "params": {
+     "part": "arm_r",
+     "build": "aws69"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "rotates_with": "fixed",
+   "print_orientation": "-x",
+   "solid_fraction": 1.0
+  },
+  {
+   "id": "arm_l",
+   "kind": "structure",
+   "material": "asa",
+   "process": "fdm",
+   "color": "#26292c",
+   "label": "upright weapon arm, printed flat; its tongue fills the tub's front corner",
+   "shape": {
+    "type": "model",
+    "file": "src/build_unstoppable.py",
+    "params": {
+     "part": "arm_l",
+     "build": "aws69"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "rotates_with": "fixed",
+   "print_orientation": "+x",
+   "solid_fraction": 1.0
+  },
+  {
+   "id": "lid",
+   "kind": "structure",
+   "material": "asa",
+   "process": "fdm",
+   "color": "#303437",
+   "label": "black lid sunk into the tub's rim, slots for both wheels",
+   "shape": {
+    "type": "model",
+    "file": "src/build_unstoppable.py",
+    "params": {
+     "part": "lid",
+     "build": "aws69"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "rotates_with": "fixed",
+   "print_orientation": "-z",
+   "solid_fraction": 1.0
+  },
+  {
+   "id": "rotor",
+   "kind": "weapon",
+   "material": "aluminium",
+   "process": "cnc",
+   "color": "#b9b9b4",
+   "label": "aluminium drum with two tangent tails, one web on the motor bell",
+   "shape": {
+    "type": "model",
+    "file": "src/build_unstoppable.py",
+    "params": {
+     "part": "rotor",
+     "build": "aws69"
+    }
+   },
+   "at": [
+    0.0,
+    54.3,
+    19.0
+   ],
+   "rot": [
+    0.0,
+    0,
+    0
+   ],
+   "rotates_with": "rotor",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "pivot": [
+     0.0,
+     54.3,
+     19.0
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   },
+   "weapon": {
+    "kind": "drum",
+    "spin_axis": [
+     1,
+     0,
+     0
+    ],
+    "teeth": 2,
+    "cells": 2,
+    "reduction": 1.0,
+    "motor": "wmotor_stator",
+    "supported_both_ends": true
+   }
+  },
+  {
+   "id": "axle",
+   "kind": "shaft",
+   "material": "titanium",
+   "process": "turned",
+   "color": "#3a3c40",
+   "label": "5 mm axle bar through both webs, on through the bearing to the lock nut",
+   "shape": {
+    "type": "model",
+    "file": "src/build_unstoppable.py",
+    "params": {
+     "part": "axle",
+     "build": "aws69"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "rotates_with": "rotor",
+   "parent": "rotor"
+  },
+  {
+   "id": "collar",
+   "kind": "other",
+   "material": "asa",
+   "process": "fdm",
+   "color": "#c22536",
+   "label": "grooved collar between the rotor and the bearing's inner race",
+   "shape": {
+    "type": "model",
+    "file": "src/build_unstoppable.py",
+    "params": {
+     "part": "collar",
+     "build": "aws69"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "rotates_with": "rotor",
+   "print_orientation": "+x",
+   "solid_fraction": 1.0,
+   "parent": "rotor"
+  },
+  {
+   "id": "washer",
+   "kind": "other",
+   "material": "steel",
+   "process": "turned",
+   "color": "#a9b0b2",
+   "label": "washer that bears on the inner race only",
+   "shape": {
+    "type": "model",
+    "file": "src/build_unstoppable.py",
+    "params": {
+     "part": "washer",
+     "build": "aws69"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "rotates_with": "rotor",
+   "parent": "rotor"
+  },
+  {
+   "id": "bearing",
+   "kind": "bearing",
+   "material": "steel",
+   "process": "cots",
+   "color": "#a9b0b2",
+   "label": "MR105 ball bearing pressed into the arm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_unstoppable.py",
+    "params": {
+     "part": "bearing",
+     "build": "aws69"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "rotates_with": "fixed",
+   "stock": "MR105 5 x 10 x 4",
+   "designation": "MR105"
+  },
+  {
+   "id": "nut",
+   "kind": "nut",
+   "catalog": "nut_m5_nyloc",
+   "at": [
+    -35.4,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ],
+   "rotates_with": "rotor",
+   "parent": "rotor"
+  },
+  {
+   "id": "wmotor_stator",
+   "kind": "weapon_motor",
+   "catalog": "bbb_be1806_2300kv__fixed",
+   "at": [
+    16.5,
+    54.3,
+    19.0
+   ],
+   "rot": [
+    0.0,
+    180.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "color": "#c22536",
+   "exposed": true,
+   "exposed_reason": "replica: the real Unstoppable Force's weapon motor sits open beside the arm (reference/unstoppable_force.aws69.webp shows its red windings)"
+  },
+  {
+   "id": "wmotor_bell",
+   "kind": "other",
+   "catalog": "bbb_be1806_2300kv__bell",
+   "at": [
+    16.5,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    180.0,
+    0.0
+   ],
+   "rotates_with": "rotor",
+   "color": "#1b1c1e",
+   "role": "rotor",
+   "exposed": true,
+   "exposed_reason": "replica: the real Unstoppable Force's weapon motor sits open beside the arm (reference/unstoppable_force.aws69.webp shows its red windings)",
+   "parent": "rotor"
+  },
+  {
+   "id": "drive_r",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    21.4,
+    3.8,
+    19.5
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "pocket",
+   "retained_reason": "lies in a printed cradle; the bulkhead stops it outwards, two tabs under the screwed lid hold it down and stop it inwards [expires 2027-12-24]"
+  },
+  {
+   "id": "hub_r",
+   "kind": "other",
+   "material": "asa",
+   "process": "fdm",
+   "color": "#1b1c1e",
+   "label": "black disc hub, D-bore",
+   "shape": {
+    "type": "model",
+    "file": "src/build_unstoppable.py",
+    "params": {
+     "part": "hub_r",
+     "build": "aws69"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "rotates_with": "hub_r",
+   "print_orientation": "+x",
+   "role": "hub",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "pivot": [
+     0.0,
+     3.8,
+     19.5
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   }
+  },
+  {
+   "id": "wheel_r",
+   "kind": "wheel",
+   "material": "silicone",
+   "process": "cast",
+   "color": "#26272a",
+   "label": "cast silicone tyre bonded to the hub",
+   "shape": {
+    "type": "model",
+    "file": "src/build_unstoppable.py",
+    "params": {
+     "part": "wheel_r",
+     "build": "aws69"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "rotates_with": "hub_r",
+   "tyre_of": "hub_r",
+   "parent": "hub_r",
+   "solid_fraction": 1.0
+  },
+  {
+   "id": "drive_l",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    -21.4,
+    3.8,
+    19.5
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    180.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "pocket",
+   "retained_reason": "lies in a printed cradle; the bulkhead stops it outwards, two tabs under the screwed lid hold it down and stop it inwards [expires 2027-12-24]"
+  },
+  {
+   "id": "hub_l",
+   "kind": "other",
+   "material": "asa",
+   "process": "fdm",
+   "color": "#1b1c1e",
+   "label": "black disc hub, D-bore",
+   "shape": {
+    "type": "model",
+    "file": "src/build_unstoppable.py",
+    "params": {
+     "part": "hub_l",
+     "build": "aws69"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "rotates_with": "hub_l",
+   "print_orientation": "+x",
+   "role": "hub",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "pivot": [
+     0.0,
+     3.8,
+     19.5
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   }
+  },
+  {
+   "id": "wheel_l",
+   "kind": "wheel",
+   "material": "silicone",
+   "process": "cast",
+   "color": "#26272a",
+   "label": "cast silicone tyre bonded to the hub",
+   "shape": {
+    "type": "model",
+    "file": "src/build_unstoppable.py",
+    "params": {
+     "part": "wheel_l",
+     "build": "aws69"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "rotates_with": "hub_l",
+   "tyre_of": "hub_l",
+   "parent": "hub_l",
+   "solid_fraction": 1.0
+  },
+  {
+   "id": "battery",
+   "kind": "battery",
+   "catalog": "c_typical_2s_300mah_lipo_lihv_betafpv_tbs_",
+   "at": [
+    0.0,
+    -21.8,
+    12.5
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "strap",
+   "retained_reason": "hook-and-loop strap round the pack through the floor ribs [expires 2027-12-24]"
+  },
+  {
+   "id": "rx",
+   "kind": "esc",
+   "catalog": "bbb_malenki_nano",
+   "at": [
+    0.0,
+    -2.0,
+    7.75
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "adhesive",
+   "retained_reason": "bonded flat to the floor with neutral-cure silicone [expires 2027-12-24]"
+  },
+  {
+   "id": "wesc",
+   "kind": "esc",
+   "catalog": "bbb_ant_esc",
+   "at": [
+    0.0,
+    -1.2,
+    12.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "tape",
+   "retained_reason": "double-sided foam tape on the receiver below, between the two motor cradles [expires 2027-12-24]"
+  },
+  {
+   "id": "switch",
+   "kind": "switch",
+   "catalog": "switch_slide_12x4",
+   "at": [
+    -1.0,
+    3.8,
+    28.4
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "tool_free": true,
+   "marked": true,
+   "off_dir": [
+    1,
+    0,
+    0
+   ],
+   "retained": "adhesive",
+   "label": "POWER ON / OFF slide switch, marks beside the lever"
+  },
+  {
+   "id": "ins_lid_r0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    25.4,
+    22.3,
+    26.15
+   ],
+   "rot": [
+    -0.0,
+    180.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_lid_r1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    29.0,
+    -9.2,
+    26.15
+   ],
+   "rot": [
+    -0.0,
+    180.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_arm_r0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    33.1589,
+    36.9913,
+    9.6
+   ],
+   "rot": [
+    42.541,
+    -90.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_arm_r1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    33.1589,
+    36.9913,
+    24.0
+   ],
+   "rot": [
+    42.541,
+    -90.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_lid_l0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -25.4,
+    22.3,
+    26.15
+   ],
+   "rot": [
+    -0.0,
+    180.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_lid_l1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -29.0,
+    -9.2,
+    26.15
+   ],
+   "rot": [
+    -0.0,
+    180.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_arm_l0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -33.1589,
+    36.9913,
+    9.6
+   ],
+   "rot": [
+    42.541,
+    90.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_arm_l1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -33.1589,
+    36.9913,
+    24.0
+   ],
+   "rot": [
+    42.541,
+    90.0,
+    0.0
+   ],
+   "rotates_with": "fixed",
+   "retained": "press_fit"
+  }
+ ],
+ "fasteners": [
+  {
+   "id": "s_lid_r0",
+   "designation": "M2x6",
+   "at": [
+    25.4,
+    22.3,
+    29.8
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid"
+   ],
+   "threads_into": "ins_lid_r0",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.65,
+    "insert_d": 3.2,
+    "insert_len": 4.0,
+    "insert_depth": 4.3
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "s_lid_r1",
+   "designation": "M2x6",
+   "at": [
+    29.0,
+    -9.2,
+    29.8
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid"
+   ],
+   "threads_into": "ins_lid_r1",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.65,
+    "insert_d": 3.2,
+    "insert_len": 4.0,
+    "insert_depth": 4.3
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "s_arm_r0",
+   "designation": "M2x8",
+   "at": [
+    36.4376,
+    40.0,
+    9.6
+   ],
+   "dir": [
+    -0.736794,
+    -0.676117,
+    0.0
+   ],
+   "through": [
+    "body"
+   ],
+   "threads_into": "ins_arm_r0",
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 4.5,
+    "csk_depth": 1.05,
+    "sink": 0.0,
+    "grip": 2.45,
+    "insert_d": 3.2,
+    "insert_len": 4.0,
+    "insert_depth": 4.3
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "lock": "threadlock"
+  },
+  {
+   "id": "s_arm_r1",
+   "designation": "M2x8",
+   "at": [
+    36.4376,
+    40.0,
+    24.0
+   ],
+   "dir": [
+    -0.736794,
+    -0.676117,
+    0.0
+   ],
+   "through": [
+    "body"
+   ],
+   "threads_into": "ins_arm_r1",
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 4.5,
+    "csk_depth": 1.05,
+    "sink": 0.0,
+    "grip": 2.45,
+    "insert_d": 3.2,
+    "insert_len": 4.0,
+    "insert_depth": 4.3
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "lock": "threadlock"
+  },
+  {
+   "id": "s_lid_l0",
+   "designation": "M2x6",
+   "at": [
+    -25.4,
+    22.3,
+    29.8
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid"
+   ],
+   "threads_into": "ins_lid_l0",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.65,
+    "insert_d": 3.2,
+    "insert_len": 4.0,
+    "insert_depth": 4.3
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "s_lid_l1",
+   "designation": "M2x6",
+   "at": [
+    -29.0,
+    -9.2,
+    29.8
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid"
+   ],
+   "threads_into": "ins_lid_l1",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.65,
+    "insert_d": 3.2,
+    "insert_len": 4.0,
+    "insert_depth": 4.3
+   },
+   "tool": "hex1.3",
+   "removable": true
+  },
+  {
+   "id": "s_arm_l0",
+   "designation": "M2x8",
+   "at": [
+    -36.4376,
+    40.0,
+    9.6
+   ],
+   "dir": [
+    0.736794,
+    -0.676117,
+    0.0
+   ],
+   "through": [
+    "body"
+   ],
+   "threads_into": "ins_arm_l0",
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 4.5,
+    "csk_depth": 1.05,
+    "sink": 0.0,
+    "grip": 2.45,
+    "insert_d": 3.2,
+    "insert_len": 4.0,
+    "insert_depth": 4.3
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "lock": "threadlock"
+  },
+  {
+   "id": "s_arm_l1",
+   "designation": "M2x8",
+   "at": [
+    -36.4376,
+    40.0,
+    24.0
+   ],
+   "dir": [
+    0.736794,
+    -0.676117,
+    0.0
+   ],
+   "through": [
+    "body"
+   ],
+   "threads_into": "ins_arm_l1",
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 4.5,
+    "csk_depth": 1.05,
+    "sink": 0.0,
+    "grip": 2.45,
+    "insert_d": 3.2,
+    "insert_len": 4.0,
+    "insert_depth": 4.3
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "lock": "threadlock"
+  },
+  {
+   "id": "s_wm_12a",
+   "designation": "M2x8",
+   "at": [
+    32.0,
+    60.3,
+    19.0
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "arm_r"
+   ],
+   "threads_into": "wmotor_stator",
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 4.5,
+    "csk_depth": 1.05,
+    "sink": 0.0,
+    "grip": 6.25,
+    "tap_d": 1.6,
+    "thread_depth": 2.25
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "lock": "threadlock"
+  },
+  {
+   "id": "s_wm_12b",
+   "designation": "M2x8",
+   "at": [
+    32.0,
+    48.3,
+    19.0
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "arm_r"
+   ],
+   "threads_into": "wmotor_stator",
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 4.5,
+    "csk_depth": 1.05,
+    "sink": 0.0,
+    "grip": 6.25,
+    "tap_d": 1.6,
+    "thread_depth": 2.25
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "lock": "threadlock"
+  },
+  {
+   "id": "s_wm_16a",
+   "designation": "M2x8",
+   "at": [
+    32.0,
+    54.3,
+    27.0
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "arm_r"
+   ],
+   "threads_into": "wmotor_stator",
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 4.5,
+    "csk_depth": 1.05,
+    "sink": 0.0,
+    "grip": 6.25,
+    "tap_d": 1.6,
+    "thread_depth": 2.25
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "lock": "threadlock"
+  },
+  {
+   "id": "s_wm_16b",
+   "designation": "M2x8",
+   "at": [
+    32.0,
+    54.3,
+    11.0
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "arm_r"
+   ],
+   "threads_into": "wmotor_stator",
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 4.5,
+    "csk_depth": 1.05,
+    "sink": 0.0,
+    "grip": 6.25,
+    "tap_d": 1.6,
+    "thread_depth": 2.25
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "lock": "threadlock"
+  },
+  {
+   "id": "s_bell_a",
+   "designation": "M2x5",
+   "at": [
+    4.2,
+    57.482,
+    15.818
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "rotor"
+   ],
+   "threads_into": "wmotor_bell",
+   "head": null,
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "cap",
+    "head_std": "ISO 4762",
+    "head_dk": 3.8,
+    "head_k": 2.0,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 4.2,
+    "cbore_depth": 0.0,
+    "grip": 3.05,
+    "tap_d": 1.6,
+    "thread_depth": 2.45
+   },
+   "tool": "hex1.5",
+   "removable": true,
+   "lock": "threadlock",
+   "reason": "the web is clamped flat on the bell's end face along the screws; the teeth only pass beside the bell with air"
+  },
+  {
+   "id": "s_bell_b",
+   "designation": "M2x5",
+   "at": [
+    4.2,
+    51.118,
+    22.182
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "rotor"
+   ],
+   "threads_into": "wmotor_bell",
+   "head": null,
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "cap",
+    "head_std": "ISO 4762",
+    "head_dk": 3.8,
+    "head_k": 2.0,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 4.2,
+    "cbore_depth": 0.0,
+    "grip": 3.05,
+    "tap_d": 1.6,
+    "thread_depth": 2.45
+   },
+   "tool": "hex1.5",
+   "removable": true,
+   "lock": "threadlock",
+   "reason": "the web is clamped flat on the bell's end face along the screws; the teeth only pass beside the bell with air"
+  }
+ ],
+ "wires": [
+  {
+   "id": "w_bat_sw",
+   "from": "battery.xt30",
+   "to": "switch.in",
+   "awg": 22,
+   "kind": "power",
+   "slack_mm": 10
+  },
+  {
+   "id": "w_sw_rx",
+   "from": "switch.out",
+   "to": "rx.bat",
+   "awg": 24,
+   "kind": "power",
+   "slack_mm": 10
+  },
+  {
+   "id": "w_sw_wesc",
+   "from": "switch.out",
+   "to": "wesc.bat",
+   "awg": 22,
+   "kind": "power",
+   "slack_mm": 10
+  },
+  {
+   "id": "w_sig",
+   "from": "rx.wpn",
+   "to": "wesc.rx",
+   "awg": 30,
+   "kind": "signal",
+   "slack_mm": 10
+  },
+  {
+   "id": "w_m_r",
+   "from": "rx.m1",
+   "to": "drive_r.terminals",
+   "awg": 28,
+   "kind": "motor",
+   "slack_mm": 10
+  },
+  {
+   "id": "w_m_l",
+   "from": "rx.m2",
+   "to": "drive_l.terminals",
+   "awg": 28,
+   "kind": "motor",
+   "slack_mm": 10
+  },
+  {
+   "id": "w_phase",
+   "from": "wesc.motor",
+   "to": "wmotor_stator.phases",
+   "awg": 24,
+   "kind": "motor",
+   "slack_mm": 10,
+   "count": 3,
+   "connector": "bullets",
+   "rotor_ok": "the motor's own leads leave its base beside the bell, as sold, and turn at once into the channel in the arm [expires 2027-12-24]",
+   "via": [
+    [
+     25.7,
+     33.0,
+     19.0
+    ],
+    [
+     25.7,
+     41.4,
+     19.0
+    ]
+   ]
+  }
+ ],
+ "connections": [
+  {
+   "a": "arm_r",
+   "b": "body",
+   "method": "interlock",
+   "reason": "tongue lies in the front corner between floor, slanted wall and lid; two screws through the wall pull it tight"
+  },
+  {
+   "a": "arm_l",
+   "b": "body",
+   "method": "interlock",
+   "reason": "tongue lies in the front corner between floor, slanted wall and lid; two screws through the wall pull it tight"
+  },
+  {
+   "a": "rotor",
+   "b": "wmotor_bell",
+   "method": "screw",
+   "reason": "two M2 screws clamp the web flat on the bell's end face"
+  },
+  {
+   "a": "axle",
+   "b": "rotor",
+   "method": "press_fit",
+   "reason": "bar pressed through both webs and locked with Loctite 638",
+   "interference_mm": 0.05
+  },
+  {
+   "a": "axle",
+   "b": "collar",
+   "method": "press_fit",
+   "reason": "collar clamped between the far web and the bearing's inner race by the lock nut",
+   "interference_mm": 0.05
+  },
+  {
+   "a": "axle",
+   "b": "bearing",
+   "method": "shaft",
+   "reason": "5 mm journal in the inner race, clamped between the collar's boss and the washer"
+  },
+  {
+   "a": "axle",
+   "b": "washer",
+   "method": "press_fit",
+   "reason": "washer clamped by the lock nut",
+   "interference_mm": 0.05
+  },
+  {
+   "a": "nut",
+   "b": "axle",
+   "method": "press_fit",
+   "reason": "M5 nyloc run up the threaded end of the axle bar, its nylon ring grips the thread",
+   "interference_mm": 0.05
+  },
+  {
+   "a": "bearing",
+   "b": "arm_l",
+   "method": "press_fit",
+   "reason": "outer race pressed into the arm from outside against a lip",
+   "interference_mm": 0.05
+  },
+  {
+   "a": "drive_r",
+   "b": "body",
+   "method": "interlock",
+   "reason": "gearbox sits between the cradle's cheeks with its nose in the bulkhead; the lid's tabs close the slot above it"
+  },
+  {
+   "a": "hub_r",
+   "b": "drive_r",
+   "method": "press_fit",
+   "reason": "D-bore pushed on the gearbox D-shaft, the flat carries the torque, a drop of Loctite keeps it on",
+   "interference_mm": 0.05,
+   "mechanical_key": true
+  },
+  {
+   "a": "wheel_r",
+   "b": "hub_r",
+   "method": "press_fit",
+   "reason": "tyre cast 1 mm undersize and stretched over the rim, bonded with silicone adhesive",
+   "interference_mm": 0.3
+  },
+  {
+   "a": "drive_l",
+   "b": "body",
+   "method": "interlock",
+   "reason": "gearbox sits between the cradle's cheeks with its nose in the bulkhead; the lid's tabs close the slot above it"
+  },
+  {
+   "a": "hub_l",
+   "b": "drive_l",
+   "method": "press_fit",
+   "reason": "D-bore pushed on the gearbox D-shaft, the flat carries the torque, a drop of Loctite keeps it on",
+   "interference_mm": 0.05,
+   "mechanical_key": true
+  },
+  {
+   "a": "wheel_l",
+   "b": "hub_l",
+   "method": "press_fit",
+   "reason": "tyre cast 1 mm undersize and stretched over the rim, bonded with silicone adhesive",
+   "interference_mm": 0.3
+  },
+  {
+   "a": "battery",
+   "b": "body",
+   "method": "velcro",
+   "reason": "hook-and-loop patch under the pack, printed ribs and the rear wall take the side loads",
+   "mechanical_key": true
+  },
+  {
+   "a": "rx",
+   "b": "body",
+   "method": "tape",
+   "reason": "foam pad on the floor between the motor cradles; the board weighs 2.3 g",
+   "mechanical_key": true
+  },
+  {
+   "a": "wesc",
+   "b": "rx",
+   "method": "tape",
+   "reason": "1 mm foam tape between the two boards; the ESC weighs 3 g",
+   "mechanical_key": true
+  },
+  {
+   "a": "switch",
+   "b": "lid",
+   "method": "glue",
+   "reason": "bonded all round into its slot in the lid; the slot's collar takes the sideways push"
+  },
+  {
+   "a": "ins_lid_r0",
+   "b": "body",
+   "method": "press_fit",
+   "reason": "brass insert melted into its bore with a soldering iron, knurls bite the plastic",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "ins_lid_r1",
+   "b": "body",
+   "method": "press_fit",
+   "reason": "brass insert melted into its bore with a soldering iron, knurls bite the plastic",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "ins_arm_r0",
+   "b": "arm_r",
+   "method": "press_fit",
+   "reason": "brass insert melted into its bore with a soldering iron, knurls bite the plastic",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "ins_arm_r1",
+   "b": "arm_r",
+   "method": "press_fit",
+   "reason": "brass insert melted into its bore with a soldering iron, knurls bite the plastic",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "ins_lid_l0",
+   "b": "body",
+   "method": "press_fit",
+   "reason": "brass insert melted into its bore with a soldering iron, knurls bite the plastic",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "ins_lid_l1",
+   "b": "body",
+   "method": "press_fit",
+   "reason": "brass insert melted into its bore with a soldering iron, knurls bite the plastic",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "ins_arm_l0",
+   "b": "arm_l",
+   "method": "press_fit",
+   "reason": "brass insert melted into its bore with a soldering iron, knurls bite the plastic",
+   "interference_mm": 0.1
+  },
+  {
+   "a": "ins_arm_l1",
+   "b": "arm_l",
+   "method": "press_fit",
+   "reason": "brass insert melted into its bore with a soldering iron, knurls bite the plastic",
+   "interference_mm": 0.1
+  }
+ ],
+ "allow_overlap": [
+  {
+   "a": "drive_r",
+   "b": "hub_r",
+   "max_depth_mm": 0.6,
+   "reason": "the catalogue draws the motor's D-shaft fixed; it turns with the hub [expires 2027-12-24]"
+  },
+  {
+   "a": "drive_l",
+   "b": "hub_l",
+   "max_depth_mm": 0.6,
+   "reason": "the catalogue draws the motor's D-shaft fixed; it turns with the hub [expires 2027-12-24]"
+  }
+ ]
+}

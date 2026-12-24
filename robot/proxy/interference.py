@@ -21,6 +21,7 @@ from scipy import ndimage
 from .. import geom, measure
 from ..checks import gears
 from ..checks import interference as itf
+from ..checks.arm_sweep import SPIN_WEAPONS
 from ..checks.power import spin_axis
 from ..finding import BLOCKER, fail, ok
 
@@ -83,7 +84,7 @@ def _movers(ctx):
                     (rp.part.id, float(j.min), float(j.max))))
     for i, b in enumerate(w.bodies):
         wd = r.parts[b.part_idx].part.weapon if b.part_idx is not None else None
-        if wd is None or wd.kind not in ("spinner", "drum", "disc", "bar"):
+        if wd is None or wd.kind not in SPIN_WEAPONS:
             continue
         sa = spin_axis(w, r, i)
         if sa is None:
@@ -182,7 +183,10 @@ def sweeps(ctx, parts=None):
                 P = deep_points(grids[o.id], allow)
                 if len(P) and rv.near(P, PAD_CELLS).any():
                     out.append(fail("proxy.sweep", G, BLOCKER, "Moving part may hit another part",
-                                    f"{label}: `{m.id}` turning a full revolution may reach `{o.id}`.").on(m.id, o.id))
+                                    f"{label}: `{m.id}` turning a full revolution may reach `{o.id}`. It sweeps a disc of radius "
+                                    f"{reach:.1f} mm about its axis; `{o.id}` must stay outside that radius or outside the "
+                                    "blade's thickness band along the axis (or be declared part of the rotor: same "
+                                    "`rotates_with` label, or `parent` a rotor part).").on(m.id, o.id))
                     break
     return out
 

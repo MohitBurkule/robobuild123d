@@ -106,6 +106,56 @@ def test_cut_mask_on_glossy_wood(tmp_path):
     assert (photo_mask(p, mode="cut") == photo_mask(p, mode="cut")).all()   # the gate re-runs it
 
 
+def test_other_objects_named_in_a_photo(tmp_path):
+    """A dark neighbour touches a robot with dark parts: naming it frees the outline; a polygon across the robot is caught."""
+    from robot.checks.likeness import _others
+    from robot.mask import photo_mask
+
+    rng = np.random.default_rng(0)
+    H, W = 300, 400
+    a = np.array([120.0, 118, 112]) + rng.normal(0, 5, (H, W, 3))
+    gt = np.zeros((H, W), bool)
+    gt[90:230, 150:310] = True
+    a[90:230, 150:310] = [225, 220, 205]
+    a[170:230, 150:200] = [35, 35, 38]    # its wheel
+    a[50:160, 40:150] = [40, 38, 45]       # the neighbour, touching the robot's left side
+    p = tmp_path / "two.png"
+    Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).save(p)
+    iou = lambda m: (m & gt).sum() / (m | gt).sum()  # noqa: E731
+    box = lambda x0, y0, x1, y1: [[x0 / W, y0 / H], [x1 / W, y0 / H], [x1 / W, y1 / H], [x0 / W, y1 / H]]  # noqa: E731
+    near = {"what": "neighbour robot", "poly": box(35, 45, 149, 165)}
+
+    def named(*entries, mode="cut"):
+        return _others({"not_robot": {p.name: list(entries)}}, p, None, mode)
+
+    polys, wrong = named(near)
+    assert wrong is None and iou(photo_mask(p, mode="cut", others=polys)) > 0.93 > iou(photo_mask(p, mode="cut"))
+    assert "cuts through" in named(near, {"what": "a box", "poly": box(250, 60, 340, 260)})[1]
+    assert named({"what": "", "poly": near["poly"]})[1] and named(near, mode="plain")[1]
+    assert named() == ([], None)
+
+
+def test_surroundings_named_all_round(tmp_path):
+    """A wheel reaches into the photo's rim and has the colour of the table behind: naming the floor all round finds it."""
+    from robot.checks.likeness import _others
+    from robot.mask import photo_mask
+
+    rng = np.random.default_rng(0)
+    H, W = 300, 400
+    a = np.array([150.0, 148, 142]) + rng.normal(0, 5, (H, W, 3))
+    a[:70] = [30, 30, 34]                 # dark table behind
+    gt = np.zeros((H, W), bool)
+    gt[110:230, 60:320] = gt[150:250, 6:60] = True
+    a[110:230, 60:320] = [240, 130, 30]
+    a[150:250, 6:60] = [32, 32, 36]       # tyre, 6 px from the edge
+    p = tmp_path / "rim.png"
+    Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).save(p)
+    iou = lambda m: (m & gt).sum() / (m | gt).sum()  # noqa: E731
+    ring = [[0, 0], [1, 0], [1, 1], [0, 1], [0, .87], [.83, .87], [.83, .33], [.12, .33], [.12, .46], [0, .46]]
+    polys, wrong = _others({"not_robot": {p.name: [{"what": "table and floor", "poly": ring}]}}, p, None, "cut")
+    assert wrong is None and iou(photo_mask(p, mode="cut", others=polys)) > 0.93 > iou(photo_mask(p, mode="cut"))
+
+
 def test_joint_axis_obj():
     from robot.checks.likeness import _jaxis
     from robot.spec import Joint
@@ -163,4 +213,24 @@ def test_shipped_template_data_is_current():
     from robot.checks import likeness as L, photocam as pc
     have = np.load(L.DATA, allow_pickle=True)["data"].item()
     for p in L.TEMPLATES.glob("*.json"):
-        assert have[p.stem]["hash"] == f"{L._thash(p)}-t{pc.COARSE_MM:g}", p.stem
+        assert have[p.stem]["hash"] == f"{L._thash(p)}-t{pc.COARSE_MM:g}-v{L.VOX_GRID}", p.stem
+
+
+def test_see_through_parts_are_left_out_of_the_outline(tmp_path):
+    d = _photographed(tmp_path, (52.0, 33.0, 0.0, 0.2))      # the photo shows the robot without its clear fin
+    spec = json.loads((d / "spec.json").read_text())
+
+    def ids(height, listed=("fin",), material="pc"):
+        s = json.loads(json.dumps(spec))
+        s["parts"].append({"id": "fin", "kind": "armor", "material": material, "at": [0, -20, 12 + height / 2],
+                           "shape": {"type": "box", "size": [60, 1, height]}})
+        (d / "spec.json").write_text(json.dumps(s))
+        (d / "REFERENCE.json").write_text(json.dumps({"view": {"p.png": "front_right_iso"}, "see_through": {"p.png": list(listed)}}))
+        found = _verify(d / "spec.json").findings
+        return {f.id: f.message for f in found}, {f.id for f in found if not f.passed}
+
+    msgs, bad = ids(14)
+    assert "Clear parts left out" in msgs["likeness.silhouette"] and "likeness.silhouette" not in bad
+    assert "likeness.see_through" in ids(120)[1]                   # a part that big would show
+    assert "likeness.see_through" in ids(14, material="aluminium")[1]
+    assert "likeness.see_through" in ids(14, listed=("gone",))[1]

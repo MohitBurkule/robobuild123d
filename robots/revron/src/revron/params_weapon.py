@@ -32,6 +32,8 @@ WEAPON_MOTORS = {   # every catalog weapon motor the setting may name (test_weap
     "bbb_be1806_2300kv": "BBB BE1806 2300 kV", "brotherhobby_tc1404_3800kv": "BrotherHobby TC1404 3800 kV",
     "brotherhobby_tc1404_4600kv": "BrotherHobby TC1404 4600 kV", "repeat_2004_1400kv": "Repeat 2004 1400 kV",
     "repeat_2004_2800kv": "Repeat 2004 2800 kV", "emax_eco2207_1900kv": "EMAX ECO 2207 1900 kV",
+    "dys_be1104_4000kv": "DYS BE1104 4000 kV",
+    "emax_rs1106_4500kv": "EMAX RS1106 4500 kV", "dys_be1806_2300kv": "DYS BE1806 2300 kV",
     "bl_1806_2300kv": "generic 1806 envelope", "bl_2306_1400kv": "generic 2306 envelope", "be1806_bbb": "BE1806 envelope",
     "c_bbb_be1806_2300kv": "research row (cylinder)", "c_repeat_2004_antweight_spinner_motor": "research row (cylinder)"}
 if WEAPON_MOTOR not in WEAPON_MOTORS:

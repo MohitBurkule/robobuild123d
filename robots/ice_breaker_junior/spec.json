@@ -1,0 +1,4176 @@
+{
+ "name": "Ice Breaker Junior",
+ "profile": "aws2025",
+ "robot_type": "vertical_spinner",
+ "locomotion": "roller",
+ "generator": "make_spec.py",
+ "can_run_inverted": false,
+ "electronics": {
+  "failsafe": true,
+  "weapon_remote_disable": true,
+  "radio": "2.4 GHz",
+  "cells": 2
+ },
+ "weapon_lock": {
+  "type": "external_pin",
+  "dia_mm": 2.9,
+  "axis": [
+   1,
+   0,
+   0
+  ],
+  "at": [
+   0,
+   38.1368,
+   37.2455
+  ],
+  "holes": [
+   "arm_r",
+   "weapon",
+   "arm_l"
+  ],
+  "note": "3 mm remove-before-fight pin through the lugs on both pods and one of the disc's three holes"
+ },
+ "reference_copy": {
+  "robot": "Ice Breaker Junior",
+  "source": "AWS wiki photos aws74, aws76, aws77"
+ },
+ "proven_design": {
+  "robot": "Ice Breaker Junior",
+  "source": "AWS 74, 76 and 77 entry photos (reference/)"
+ },
+ "claims": [
+  {
+   "id": "c_mass",
+   "text": "weighs 150 g or less",
+   "metric": "mass_total_g",
+   "op": "<=",
+   "value": 150.0
+  },
+  {
+   "id": "c_fit",
+   "text": "fits the 150 mm square",
+   "metric": "footprint_mm",
+   "op": "<=",
+   "value": 150.0
+  }
+ ],
+ "reference": [
+  {
+   "image": "reference/ice_breaker_junior.aws74.webp",
+   "view": "iso",
+   "mask": "reference/ice_breaker_junior.aws74_mask.png",
+   "approximate": true
+  },
+  {
+   "image": "reference/ice_breaker_junior.aws76.webp",
+   "view": "iso",
+   "mask": "reference/ice_breaker_junior.aws76_mask.png",
+   "approximate": true
+  },
+  {
+   "image": "reference/ice_breaker_junior.aws77.webp",
+   "view": "iso",
+   "mask": "reference/ice_breaker_junior.aws77_mask.png",
+   "approximate": true
+  }
+ ],
+ "teardown": [
+  {
+   "parts": [
+    "ins_lid_r_fo"
+   ],
+   "dir": [
+    0,
+    0.074409,
+    0.997228
+   ]
+  },
+  {
+   "parts": [
+    "ins_lid_r_ro"
+   ],
+   "dir": [
+    0,
+    0.074409,
+    0.997228
+   ]
+  },
+  {
+   "parts": [
+    "ins_lid_r_ri"
+   ],
+   "dir": [
+    0,
+    0.074409,
+    0.997228
+   ]
+  },
+  {
+   "parts": [
+    "ins_lid_r_fi"
+   ],
+   "dir": [
+    0,
+    0.074409,
+    0.997228
+   ]
+  },
+  {
+   "parts": [
+    "ins_fork_r_front"
+   ],
+   "dir": [
+    0,
+    0.997228,
+    -0.074409
+   ]
+  },
+  {
+   "parts": [
+    "ins_fork_r_side"
+   ],
+   "dir": [
+    1,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "parts": [
+    "ins_guard_r_0"
+   ],
+   "dir": [
+    1,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "parts": [
+    "ins_guard_r_1"
+   ],
+   "dir": [
+    1,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "parts": [
+    "ins_guard_r_2"
+   ],
+   "dir": [
+    1,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "parts": [
+    "ins_arm_r_0"
+   ],
+   "dir": [
+    1,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "parts": [
+    "ins_arm_r_1"
+   ],
+   "dir": [
+    1,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "parts": [
+    "ins_horn_r_0"
+   ],
+   "dir": [
+    1,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "parts": [
+    "ins_horn_r_1"
+   ],
+   "dir": [
+    1,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "parts": [
+    "ins_cover_r"
+   ],
+   "dir": [
+    0,
+    0.074409,
+    0.997228
+   ]
+  },
+  {
+   "parts": [
+    "ins_lid_l_fo"
+   ],
+   "dir": [
+    0,
+    0.074409,
+    0.997228
+   ]
+  },
+  {
+   "parts": [
+    "ins_lid_l_ro"
+   ],
+   "dir": [
+    0,
+    0.074409,
+    0.997228
+   ]
+  },
+  {
+   "parts": [
+    "ins_lid_l_ri"
+   ],
+   "dir": [
+    0,
+    0.074409,
+    0.997228
+   ]
+  },
+  {
+   "parts": [
+    "ins_lid_l_fi"
+   ],
+   "dir": [
+    0,
+    0.074409,
+    0.997228
+   ]
+  },
+  {
+   "parts": [
+    "ins_fork_l_front"
+   ],
+   "dir": [
+    0,
+    0.997228,
+    -0.074409
+   ]
+  },
+  {
+   "parts": [
+    "ins_fork_l_side"
+   ],
+   "dir": [
+    -1,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "parts": [
+    "ins_guard_l_0"
+   ],
+   "dir": [
+    -1,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "parts": [
+    "ins_guard_l_1"
+   ],
+   "dir": [
+    -1,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "parts": [
+    "ins_guard_l_2"
+   ],
+   "dir": [
+    -1,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "parts": [
+    "ins_arm_l_0"
+   ],
+   "dir": [
+    -1,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "parts": [
+    "ins_arm_l_1"
+   ],
+   "dir": [
+    -1,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "parts": [
+    "ins_horn_l_0"
+   ],
+   "dir": [
+    -1,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "parts": [
+    "ins_horn_l_1"
+   ],
+   "dir": [
+    -1,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "parts": [
+    "ins_cover_l"
+   ],
+   "dir": [
+    0,
+    0.074409,
+    0.997228
+   ]
+  },
+  {
+   "parts": [
+    "ins_core_0"
+   ],
+   "dir": [
+    0,
+    0.074409,
+    0.997228
+   ]
+  },
+  {
+   "parts": [
+    "ins_core_1"
+   ],
+   "dir": [
+    0,
+    0.074409,
+    0.997228
+   ]
+  },
+  {
+   "parts": [
+    "ins_core_2"
+   ],
+   "dir": [
+    0,
+    0.074409,
+    0.997228
+   ]
+  },
+  {
+   "parts": [
+    "cover"
+   ],
+   "dir": [
+    0,
+    -0.99723,
+    0.07441
+   ]
+  },
+  {
+   "parts": [
+    "core",
+    "arm_r",
+    "arm_l",
+    "weapon_motor_stator",
+    "weapon",
+    "wbearing"
+   ],
+   "dir": [
+    0,
+    0.07441,
+    0.99723
+   ]
+  },
+  {
+   "parts": [
+    "lid_r"
+   ],
+   "dir": [
+    0,
+    0.07441,
+    0.99723
+   ]
+  },
+  {
+   "parts": [
+    "lid_l"
+   ],
+   "dir": [
+    0,
+    0.07441,
+    0.99723
+   ]
+  },
+  {
+   "parts": [
+    "switch"
+   ],
+   "dir": [
+    0,
+    0.07441,
+    0.99723
+   ]
+  },
+  {
+   "parts": [
+    "motor_r"
+   ],
+   "dir": [
+    0,
+    0.07441,
+    0.99723
+   ]
+  },
+  {
+   "parts": [
+    "motor_l"
+   ],
+   "dir": [
+    0,
+    0.07441,
+    0.99723
+   ]
+  },
+  {
+   "parts": [
+    "battery"
+   ],
+   "dir": [
+    0,
+    0.07441,
+    0.99723
+   ]
+  },
+  {
+   "parts": [
+    "rxesc"
+   ],
+   "dir": [
+    0,
+    0.07441,
+    0.99723
+   ]
+  },
+  {
+   "parts": [
+    "wesc"
+   ],
+   "dir": [
+    0,
+    0.07441,
+    0.99723
+   ]
+  },
+  {
+   "parts": [
+    "fork_r",
+    "tine_r"
+   ],
+   "dir": [
+    0,
+    0.99723,
+    -0.07441
+   ]
+  },
+  {
+   "parts": [
+    "fork_l",
+    "tine_l"
+   ],
+   "dir": [
+    0,
+    0.99723,
+    -0.07441
+   ]
+  }
+ ],
+ "module_teardown": [
+  {
+   "parts": [
+    "ins_lid_r_fo"
+   ],
+   "dir": [
+    0,
+    0.074409,
+    0.997228
+   ]
+  },
+  {
+   "parts": [
+    "ins_lid_r_ro"
+   ],
+   "dir": [
+    0,
+    0.074409,
+    0.997228
+   ]
+  },
+  {
+   "parts": [
+    "ins_lid_r_ri"
+   ],
+   "dir": [
+    0,
+    0.074409,
+    0.997228
+   ]
+  },
+  {
+   "parts": [
+    "ins_lid_r_fi"
+   ],
+   "dir": [
+    0,
+    0.074409,
+    0.997228
+   ]
+  },
+  {
+   "parts": [
+    "ins_fork_r_front"
+   ],
+   "dir": [
+    0,
+    0.997228,
+    -0.074409
+   ]
+  },
+  {
+   "parts": [
+    "ins_fork_r_side"
+   ],
+   "dir": [
+    1,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "parts": [
+    "ins_guard_r_0"
+   ],
+   "dir": [
+    1,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "parts": [
+    "ins_guard_r_1"
+   ],
+   "dir": [
+    1,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "parts": [
+    "ins_guard_r_2"
+   ],
+   "dir": [
+    1,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "parts": [
+    "ins_arm_r_0"
+   ],
+   "dir": [
+    1,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "parts": [
+    "ins_arm_r_1"
+   ],
+   "dir": [
+    1,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "parts": [
+    "ins_horn_r_0"
+   ],
+   "dir": [
+    1,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "parts": [
+    "ins_horn_r_1"
+   ],
+   "dir": [
+    1,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "parts": [
+    "ins_cover_r"
+   ],
+   "dir": [
+    0,
+    0.074409,
+    0.997228
+   ]
+  },
+  {
+   "parts": [
+    "ins_lid_l_fo"
+   ],
+   "dir": [
+    0,
+    0.074409,
+    0.997228
+   ]
+  },
+  {
+   "parts": [
+    "ins_lid_l_ro"
+   ],
+   "dir": [
+    0,
+    0.074409,
+    0.997228
+   ]
+  },
+  {
+   "parts": [
+    "ins_lid_l_ri"
+   ],
+   "dir": [
+    0,
+    0.074409,
+    0.997228
+   ]
+  },
+  {
+   "parts": [
+    "ins_lid_l_fi"
+   ],
+   "dir": [
+    0,
+    0.074409,
+    0.997228
+   ]
+  },
+  {
+   "parts": [
+    "ins_fork_l_front"
+   ],
+   "dir": [
+    0,
+    0.997228,
+    -0.074409
+   ]
+  },
+  {
+   "parts": [
+    "ins_fork_l_side"
+   ],
+   "dir": [
+    -1,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "parts": [
+    "ins_guard_l_0"
+   ],
+   "dir": [
+    -1,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "parts": [
+    "ins_guard_l_1"
+   ],
+   "dir": [
+    -1,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "parts": [
+    "ins_guard_l_2"
+   ],
+   "dir": [
+    -1,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "parts": [
+    "ins_arm_l_0"
+   ],
+   "dir": [
+    -1,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "parts": [
+    "ins_arm_l_1"
+   ],
+   "dir": [
+    -1,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "parts": [
+    "ins_horn_l_0"
+   ],
+   "dir": [
+    -1,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "parts": [
+    "ins_horn_l_1"
+   ],
+   "dir": [
+    -1,
+    -0.0,
+    -0.0
+   ]
+  },
+  {
+   "parts": [
+    "ins_cover_l"
+   ],
+   "dir": [
+    0,
+    0.074409,
+    0.997228
+   ]
+  },
+  {
+   "parts": [
+    "ins_core_0"
+   ],
+   "dir": [
+    0,
+    0.074409,
+    0.997228
+   ]
+  },
+  {
+   "parts": [
+    "ins_core_1"
+   ],
+   "dir": [
+    0,
+    0.074409,
+    0.997228
+   ]
+  },
+  {
+   "parts": [
+    "ins_core_2"
+   ],
+   "dir": [
+    0,
+    0.074409,
+    0.997228
+   ]
+  },
+  {
+   "parts": [
+    "cover"
+   ],
+   "dir": [
+    0,
+    -0.99723,
+    0.07441
+   ]
+  },
+  {
+   "parts": [
+    "core",
+    "arm_r",
+    "arm_l",
+    "weapon_motor_stator",
+    "weapon",
+    "wbearing"
+   ],
+   "dir": [
+    0,
+    0.07441,
+    0.99723
+   ]
+  },
+  {
+   "parts": [
+    "lid_r"
+   ],
+   "dir": [
+    0,
+    0.07441,
+    0.99723
+   ]
+  },
+  {
+   "parts": [
+    "lid_l"
+   ],
+   "dir": [
+    0,
+    0.07441,
+    0.99723
+   ]
+  },
+  {
+   "parts": [
+    "switch"
+   ],
+   "dir": [
+    0,
+    0.07441,
+    0.99723
+   ]
+  },
+  {
+   "parts": [
+    "motor_r"
+   ],
+   "dir": [
+    0,
+    0.07441,
+    0.99723
+   ]
+  },
+  {
+   "parts": [
+    "motor_l"
+   ],
+   "dir": [
+    0,
+    0.07441,
+    0.99723
+   ]
+  },
+  {
+   "parts": [
+    "battery"
+   ],
+   "dir": [
+    0,
+    0.07441,
+    0.99723
+   ]
+  },
+  {
+   "parts": [
+    "rxesc"
+   ],
+   "dir": [
+    0,
+    0.07441,
+    0.99723
+   ]
+  },
+  {
+   "parts": [
+    "wesc"
+   ],
+   "dir": [
+    0,
+    0.07441,
+    0.99723
+   ]
+  },
+  {
+   "parts": [
+    "fork_r",
+    "tine_r"
+   ],
+   "dir": [
+    0,
+    0.99723,
+    -0.07441
+   ]
+  },
+  {
+   "parts": [
+    "fork_l",
+    "tine_l"
+   ],
+   "dir": [
+    0,
+    0.99723,
+    -0.07441
+   ]
+  }
+ ],
+ "modules": [
+  {
+   "root": "core",
+   "parts": [
+    "core",
+    "arm_r",
+    "arm_l",
+    "weapon_motor_stator",
+    "weapon",
+    "wbearing",
+    "strap",
+    "horn_r",
+    "horn_l"
+   ]
+  }
+ ],
+ "parts": [
+  {
+   "id": "tub",
+   "kind": "structure",
+   "material": "nylon",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_ibj.py",
+    "params": {
+     "part": "tub"
+    }
+   },
+   "at": [
+    0,
+    -1.2005,
+    -1.222
+   ],
+   "rot": [
+    -4.26725,
+    0.0,
+    0.0
+   ],
+   "color": "#23262a",
+   "label": "body tub: battery bay across the middle, ESC bays either side, open weapon well in front",
+   "print_orientation": "+z"
+  },
+  {
+   "id": "core",
+   "kind": "structure",
+   "material": "nylon",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_ibj.py",
+    "params": {
+     "part": "core"
+    }
+   },
+   "at": [
+    0,
+    -1.2005,
+    -1.222
+   ],
+   "rot": [
+    -4.26725,
+    0.0,
+    0.0
+   ],
+   "color": "#23262a",
+   "label": "spine under the hump: three screws down into the tub, both weapon arms bolt to its flanks",
+   "print_orientation": "+z"
+  },
+  {
+   "id": "arm_r",
+   "kind": "structure",
+   "material": "pa_cf",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_ibj.py",
+    "params": {
+     "part": "arm_r"
+    }
+   },
+   "at": [
+    0,
+    -1.2005,
+    -1.222
+   ],
+   "rot": [
+    -4.26725,
+    0.0,
+    0.0
+   ],
+   "color": "#23262a",
+   "label": "right weapon arm: hump side, motor pod and deflector",
+   "print_orientation": "-x"
+  },
+  {
+   "id": "arm_l",
+   "kind": "structure",
+   "material": "pa_cf",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_ibj.py",
+    "params": {
+     "part": "arm_l"
+    }
+   },
+   "at": [
+    0,
+    -1.2005,
+    -1.222
+   ],
+   "rot": [
+    -4.26725,
+    0.0,
+    0.0
+   ],
+   "color": "#23262a",
+   "label": "left weapon arm: hump side, bearing pod and deflector",
+   "print_orientation": "+x"
+  },
+  {
+   "id": "cover",
+   "kind": "armor",
+   "material": "nylon",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_ibj.py",
+    "params": {
+     "part": "cover"
+    }
+   },
+   "at": [
+    0,
+    -1.2005,
+    -1.222
+   ],
+   "rot": [
+    -4.26725,
+    0.0,
+    0.0
+   ],
+   "color": "#23262a",
+   "label": "hump cover with the disc window",
+   "print_orientation": "-z"
+  },
+  {
+   "id": "strap",
+   "kind": "structure",
+   "material": "nylon",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_ibj.py",
+    "params": {
+     "part": "strap"
+    }
+   },
+   "at": [
+    0,
+    -1.2005,
+    -1.222
+   ],
+   "rot": [
+    -4.26725,
+    0.0,
+    0.0
+   ],
+   "color": "#23262a",
+   "label": "S-shaped strap that spreads the right arm's screws",
+   "print_orientation": "+x"
+  },
+  {
+   "id": "lid_r",
+   "kind": "armor",
+   "material": "nylon",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_ibj.py",
+    "params": {
+     "part": "lid_r"
+    }
+   },
+   "at": [
+    0,
+    -1.2005,
+    -1.222
+   ],
+   "rot": [
+    -4.26725,
+    0.0,
+    0.0
+   ],
+   "color": "#23262a",
+   "label": "right lid",
+   "print_orientation": "+z"
+  },
+  {
+   "id": "fork_r",
+   "kind": "fork",
+   "material": "nylon",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_ibj.py",
+    "params": {
+     "part": "fork_r"
+    }
+   },
+   "at": [
+    0,
+    -1.2005,
+    -1.222
+   ],
+   "rot": [
+    -4.26725,
+    0.0,
+    0.0
+   ],
+   "color": "#23262a",
+   "label": "right corner module: front plate and side wrap that carry the fork",
+   "print_orientation": "+z"
+  },
+  {
+   "id": "tine_r",
+   "kind": "fork",
+   "material": "titanium",
+   "process": "milled",
+   "shape": {
+    "type": "model",
+    "file": "src/build_ibj.py",
+    "params": {
+     "part": "tine_r"
+    }
+   },
+   "at": [
+    0,
+    -1.2005,
+    -1.222
+   ],
+   "rot": [
+    -4.26725,
+    0.0,
+    0.0
+   ],
+   "color": "#5c6060",
+   "label": "right fork: Ti-6Al-4V, blade on edge with a flange over the front plate",
+   "secondary_ops": [
+    "drilled",
+    "tapped"
+   ]
+  },
+  {
+   "id": "guard_r",
+   "kind": "armor",
+   "material": "nylon",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_ibj.py",
+    "params": {
+     "part": "guard_r"
+    }
+   },
+   "at": [
+    0,
+    -1.2005,
+    -1.222
+   ],
+   "rot": [
+    -4.26725,
+    0.0,
+    0.0
+   ],
+   "color": "#1f4fa8",
+   "label": "right wheel guard",
+   "print_orientation": "-x"
+  },
+  {
+   "id": "horn_r",
+   "kind": "structure",
+   "material": "nylon",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_ibj.py",
+    "params": {
+     "part": "horn_r"
+    }
+   },
+   "at": [
+    0,
+    -1.2005,
+    -1.222
+   ],
+   "rot": [
+    -4.26725,
+    0.0,
+    0.0
+   ],
+   "color": "#23262a",
+   "label": "right upright horn: keeps the robot from resting on its back",
+   "print_orientation": "+x"
+  },
+  {
+   "id": "motor_r",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    24.05,
+    -17.0,
+    15.5
+   ],
+   "rot": [
+    -4.26725,
+    -0.0,
+    0.0
+   ],
+   "label": "right drive"
+  },
+  {
+   "id": "whub_r",
+   "kind": "other",
+   "material": "nylon",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_ibj.py",
+    "params": {
+     "part": "whub_r"
+    }
+   },
+   "at": [
+    0,
+    -1.2005,
+    -1.222
+   ],
+   "rot": [
+    -4.26725,
+    0.0,
+    0.0
+   ],
+   "color": "#2b2b2b",
+   "label": "right wheel hub, D-bore on the gearmotor shaft",
+   "print_orientation": "+x"
+  },
+  {
+   "id": "wheel_r",
+   "kind": "wheel",
+   "material": "tpu",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_ibj.py",
+    "params": {
+     "part": "wheel_r"
+    }
+   },
+   "at": [
+    0,
+    -1.2005,
+    -1.222
+   ],
+   "rot": [
+    -4.26725,
+    0.0,
+    0.0
+   ],
+   "color": "#c9ccc6",
+   "label": "right knurled TPU tyre",
+   "print_orientation": "+x",
+   "tyre_of": "whub_r"
+  },
+  {
+   "id": "lid_l",
+   "kind": "armor",
+   "material": "nylon",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_ibj.py",
+    "params": {
+     "part": "lid_l"
+    }
+   },
+   "at": [
+    0,
+    -1.2005,
+    -1.222
+   ],
+   "rot": [
+    -4.26725,
+    0.0,
+    0.0
+   ],
+   "color": "#23262a",
+   "label": "left lid",
+   "print_orientation": "+z"
+  },
+  {
+   "id": "fork_l",
+   "kind": "fork",
+   "material": "nylon",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_ibj.py",
+    "params": {
+     "part": "fork_l"
+    }
+   },
+   "at": [
+    0,
+    -1.2005,
+    -1.222
+   ],
+   "rot": [
+    -4.26725,
+    0.0,
+    0.0
+   ],
+   "color": "#23262a",
+   "label": "left corner module: front plate and side wrap that carry the fork",
+   "print_orientation": "+z"
+  },
+  {
+   "id": "tine_l",
+   "kind": "fork",
+   "material": "titanium",
+   "process": "milled",
+   "shape": {
+    "type": "model",
+    "file": "src/build_ibj.py",
+    "params": {
+     "part": "tine_l"
+    }
+   },
+   "at": [
+    0,
+    -1.2005,
+    -1.222
+   ],
+   "rot": [
+    -4.26725,
+    0.0,
+    0.0
+   ],
+   "color": "#5c6060",
+   "label": "left fork: Ti-6Al-4V, blade on edge with a flange over the front plate",
+   "secondary_ops": [
+    "drilled",
+    "tapped"
+   ]
+  },
+  {
+   "id": "guard_l",
+   "kind": "armor",
+   "material": "nylon",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_ibj.py",
+    "params": {
+     "part": "guard_l"
+    }
+   },
+   "at": [
+    0,
+    -1.2005,
+    -1.222
+   ],
+   "rot": [
+    -4.26725,
+    0.0,
+    0.0
+   ],
+   "color": "#1f4fa8",
+   "label": "left wheel guard",
+   "print_orientation": "+x"
+  },
+  {
+   "id": "horn_l",
+   "kind": "structure",
+   "material": "nylon",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_ibj.py",
+    "params": {
+     "part": "horn_l"
+    }
+   },
+   "at": [
+    0,
+    -1.2005,
+    -1.222
+   ],
+   "rot": [
+    -4.26725,
+    0.0,
+    0.0
+   ],
+   "color": "#23262a",
+   "label": "left upright horn: keeps the robot from resting on its back",
+   "print_orientation": "+x"
+  },
+  {
+   "id": "motor_l",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    -24.05,
+    -17.0,
+    15.5
+   ],
+   "rot": [
+    4.26725,
+    0.0,
+    180.0
+   ],
+   "label": "left drive"
+  },
+  {
+   "id": "whub_l",
+   "kind": "other",
+   "material": "nylon",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_ibj.py",
+    "params": {
+     "part": "whub_l"
+    }
+   },
+   "at": [
+    0,
+    -1.2005,
+    -1.222
+   ],
+   "rot": [
+    -4.26725,
+    0.0,
+    0.0
+   ],
+   "color": "#2b2b2b",
+   "label": "left wheel hub, D-bore on the gearmotor shaft",
+   "print_orientation": "-x"
+  },
+  {
+   "id": "wheel_l",
+   "kind": "wheel",
+   "material": "tpu",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_ibj.py",
+    "params": {
+     "part": "wheel_l"
+    }
+   },
+   "at": [
+    0,
+    -1.2005,
+    -1.222
+   ],
+   "rot": [
+    -4.26725,
+    0.0,
+    0.0
+   ],
+   "color": "#c9ccc6",
+   "label": "left knurled TPU tyre",
+   "print_orientation": "+x",
+   "tyre_of": "whub_l"
+  },
+  {
+   "id": "weapon_motor_stator",
+   "kind": "weapon_motor",
+   "catalog": "bl_1806_stator",
+   "at": [
+    5.7,
+    29.9142,
+    26.0384
+   ],
+   "rot": [
+    -17.73275,
+    -0.0,
+    180.0
+   ],
+   "label": "1806 outrunner stator, bolted to the right pod",
+   "rotates_with": "fixed",
+   "motor_shaft_extended": true,
+   "ports": {
+    "phases": [
+     -6.0,
+     9.2,
+     -3.2
+    ]
+   },
+   "exposed": true,
+   "exposed_reason": "the real robot runs its weapon motor and disc open between two printed pods (AWS 74/76/77 photos)"
+  },
+  {
+   "id": "weapon",
+   "kind": "weapon",
+   "material": "steel",
+   "process": "laser",
+   "shape": {
+    "type": "model",
+    "file": "src/build_ibj.py",
+    "params": {
+     "part": "weapon"
+    }
+   },
+   "at": [
+    -2.8,
+    29.9142,
+    26.0384
+   ],
+   "rot": [
+    -4.26725,
+    0.0,
+    0.0
+   ],
+   "color": "#cfd3d8",
+   "label": "3 mm steel disc, three teeth, laser cut",
+   "secondary_ops": [
+    "drilled"
+   ],
+   "rotates_with": "weapon",
+   "organic": true,
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "pivot": [
+     -2.8,
+     29.9142,
+     26.0384
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   },
+   "weapon": {
+    "kind": "disc",
+    "motor": "weapon_motor_stator",
+    "cells": 2,
+    "reduction": 1.0,
+    "spin_axis": [
+     1,
+     0,
+     0
+    ],
+    "spin_dir": "ccw",
+    "supported_both_ends": true,
+    "teeth": 3
+   }
+  },
+  {
+   "id": "weapon_motor_can",
+   "kind": "other",
+   "catalog": "bl_1806_can",
+   "parent": "weapon",
+   "rotates_with": "weapon",
+   "at": [
+    8.5,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    180
+   ],
+   "label": "1806 bell, carries the disc"
+  },
+  {
+   "id": "wshaft",
+   "kind": "shaft",
+   "material": "titanium",
+   "process": "cots",
+   "shape": {
+    "type": "model",
+    "file": "src/build_ibj.py",
+    "params": {
+     "part": "wshaft"
+    }
+   },
+   "at": [
+    2.65,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "color": "#777777",
+   "label": "motor shaft lengthened into the left bearing",
+   "stock": "3 mm Ti-6Al-4V rod",
+   "shaft_of": "weapon_motor_stator",
+   "rotates_with": "weapon",
+   "parent": "weapon"
+  },
+  {
+   "id": "wbearing",
+   "kind": "bearing",
+   "material": "steel",
+   "process": "cots",
+   "shape": {
+    "type": "model",
+    "file": "src/build_ibj.py",
+    "params": {
+     "part": "wbearing"
+    }
+   },
+   "at": [
+    -10.5,
+    29.9142,
+    26.0384
+   ],
+   "rot": [
+    -4.26725,
+    0.0,
+    0.0
+   ],
+   "color": "#555555",
+   "label": "MR83ZZ 3x8x3 in the left pod",
+   "stock": "MR83ZZ",
+   "rotates_with": "fixed"
+  },
+  {
+   "id": "battery",
+   "kind": "battery",
+   "catalog": "lipo_2s_450",
+   "at": [
+    1.15,
+    -0.7154,
+    14.686
+   ],
+   "rot": [
+    4.26725,
+    0.0,
+    180.0
+   ],
+   "label": "2S 450 mAh pack boxed in by floor ribs, well wall and core",
+   "retained": "pocket"
+  },
+  {
+   "id": "rxesc",
+   "kind": "esc",
+   "catalog": "malenki_nano",
+   "at": [
+    -25.95,
+    6.5235,
+    10.2351
+   ],
+   "rot": [
+    -0.0,
+    4.26725,
+    90.0
+   ],
+   "label": "receiver + drive ESC",
+   "retained": "adhesive"
+  },
+  {
+   "id": "wesc",
+   "kind": "esc",
+   "catalog": "bbb_brushless_esc_20a",
+   "at": [
+    27.6,
+    6.5287,
+    9.633
+   ],
+   "rot": [
+    -0.0,
+    4.26725,
+    90.0
+   ],
+   "label": "weapon ESC",
+   "retained": "adhesive"
+  },
+  {
+   "id": "switch",
+   "kind": "switch",
+   "catalog": "switch_slide_12x4",
+   "at": [
+    20.9,
+    12.3437,
+    19.0263
+   ],
+   "rot": [
+    -0.0,
+    4.26725,
+    90.0
+   ],
+   "label": "ON/OFF",
+   "marked": true,
+   "tool_free": true,
+   "retained": "adhesive",
+   "off_dir": [
+    -1,
+    0,
+    0
+   ],
+   "color": "#2a63c8"
+  },
+  {
+   "id": "ins_lid_r_fo",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    35.6,
+    24.303,
+    18.0337
+   ],
+   "rot": [
+    -4.26725,
+    0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_lid_r_ro",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    33.6,
+    -7.3091,
+    20.3925
+   ],
+   "rot": [
+    -4.26725,
+    0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_lid_r_ri",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    6.4,
+    -20.9711,
+    21.4119
+   ],
+   "rot": [
+    -4.26725,
+    0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_lid_r_fi",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    18.8,
+    22.3086,
+    18.1825
+   ],
+   "rot": [
+    -4.26725,
+    0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_fork_r_front",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    23.6,
+    23.544,
+    14.5806
+   ],
+   "rot": [
+    85.73275,
+    0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_fork_r_side",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    36.5,
+    21.4811,
+    11.1245
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_guard_r_0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    36.5,
+    2.6275,
+    15.1385
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_guard_r_1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    36.5,
+    2.2183,
+    9.6538
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_guard_r_2",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    36.5,
+    8.1957,
+    11.815
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_arm_r_0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    6.5,
+    -8.7604,
+    27.8211
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_arm_r_1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    6.5,
+    -0.2839,
+    27.1886
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_horn_r_0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    8.3,
+    15.8971,
+    33.0508
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_horn_r_1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    8.3,
+    14.0225,
+    29.4303
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_cover_r",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    7.25,
+    9.3555,
+    32.7349
+   ],
+   "rot": [
+    -4.26725,
+    0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_lid_l_fo",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -35.6,
+    24.303,
+    18.0337
+   ],
+   "rot": [
+    -4.26725,
+    0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_lid_l_ro",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -33.6,
+    -7.3091,
+    20.3925
+   ],
+   "rot": [
+    -4.26725,
+    0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_lid_l_ri",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -6.4,
+    -20.9711,
+    21.4119
+   ],
+   "rot": [
+    -4.26725,
+    0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_lid_l_fi",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -18.8,
+    22.3086,
+    18.1825
+   ],
+   "rot": [
+    -4.26725,
+    0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_fork_l_front",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -23.6,
+    23.544,
+    14.5806
+   ],
+   "rot": [
+    85.73275,
+    0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_fork_l_side",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -36.5,
+    21.4811,
+    11.1245
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_guard_l_0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -36.5,
+    2.6275,
+    15.1385
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_guard_l_1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -36.5,
+    2.2183,
+    9.6538
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_guard_l_2",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -36.5,
+    8.1957,
+    11.815
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_arm_l_0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -6.5,
+    -8.7604,
+    27.8211
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_arm_l_1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -6.5,
+    -0.2839,
+    27.1886
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_horn_l_0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -8.3,
+    15.8971,
+    33.0508
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_horn_l_1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -8.3,
+    14.0225,
+    29.4303
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_cover_l",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -7.25,
+    9.3555,
+    32.7349
+   ],
+   "rot": [
+    -4.26725,
+    0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_core_0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -2.2,
+    -13.6914,
+    20.8687
+   ],
+   "rot": [
+    -4.26725,
+    0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_core_1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    2.2,
+    -13.6914,
+    20.8687
+   ],
+   "rot": [
+    -4.26725,
+    0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_core_2",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    3.3,
+    13.533,
+    18.8373
+   ],
+   "rot": [
+    -4.26725,
+    0,
+    0.0
+   ],
+   "retained": "press_fit"
+  }
+ ],
+ "fasteners": [
+  {
+   "id": "bolt_lid_r_fo",
+   "designation": "M2x5",
+   "at": [
+    35.6,
+    24.5486,
+    21.3246
+   ],
+   "dir": [
+    0,
+    -0.074409,
+    -0.997228
+   ],
+   "through": [
+    "lid_r"
+   ],
+   "threads_into": "ins_lid_r_fo",
+   "material": "aluminium",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.8,
+    "insert_d": 3.2,
+    "insert_len": 3.0,
+    "insert_depth": 3.3
+   }
+  },
+  {
+   "id": "bolt_lid_r_ro",
+   "designation": "M2x5",
+   "at": [
+    33.6,
+    -7.0635,
+    23.6833
+   ],
+   "dir": [
+    0,
+    -0.074409,
+    -0.997228
+   ],
+   "through": [
+    "lid_r"
+   ],
+   "threads_into": "ins_lid_r_ro",
+   "material": "aluminium",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.8,
+    "insert_d": 3.2,
+    "insert_len": 3.0,
+    "insert_depth": 3.3
+   }
+  },
+  {
+   "id": "bolt_lid_r_ri",
+   "designation": "M2x5",
+   "at": [
+    6.4,
+    -20.7256,
+    24.7027
+   ],
+   "dir": [
+    0,
+    -0.074409,
+    -0.997228
+   ],
+   "through": [
+    "lid_r"
+   ],
+   "threads_into": "ins_lid_r_ri",
+   "material": "aluminium",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.8,
+    "insert_d": 3.2,
+    "insert_len": 3.0,
+    "insert_depth": 3.3
+   }
+  },
+  {
+   "id": "bolt_lid_r_fi",
+   "designation": "M2x5",
+   "at": [
+    18.8,
+    22.5541,
+    21.4734
+   ],
+   "dir": [
+    0,
+    -0.074409,
+    -0.997228
+   ],
+   "through": [
+    "lid_r"
+   ],
+   "threads_into": "ins_lid_r_fi",
+   "material": "aluminium",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.8,
+    "insert_d": 3.2,
+    "insert_len": 3.0,
+    "insert_depth": 3.3
+   }
+  },
+  {
+   "id": "bolt_fork_r_front",
+   "designation": "M2x6",
+   "at": [
+    23.6,
+    28.0315,
+    14.2458
+   ],
+   "dir": [
+    0,
+    -0.997228,
+    0.074409
+   ],
+   "through": [
+    "tine_r",
+    "fork_r"
+   ],
+   "threads_into": "ins_fork_r_front",
+   "material": "titanium",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 3.0,
+    "insert_d": 3.2,
+    "insert_len": 3.0,
+    "insert_depth": 3.3
+   }
+  },
+  {
+   "id": "bolt_fork_r_side",
+   "designation": "M2x5",
+   "at": [
+    39.8,
+    21.4811,
+    11.1245
+   ],
+   "dir": [
+    -1,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "fork_r"
+   ],
+   "threads_into": "ins_fork_r_side",
+   "reason": "second screw of the L-shaped corner block, through its side leg as on the real robot (aws74, aws77): it stops the block peeling off the front wall when a fork is levered",
+   "material": "titanium",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.8,
+    "insert_d": 3.2,
+    "insert_len": 3.0,
+    "insert_depth": 3.3
+   }
+  },
+  {
+   "id": "bolt_guard_r_0",
+   "designation": "M2x8",
+   "at": [
+    42.8,
+    2.6275,
+    15.1385
+   ],
+   "dir": [
+    -1,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "guard_r"
+   ],
+   "threads_into": "ins_guard_r_0",
+   "material": "aluminium",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 3.95,
+    "csk_depth": 0.775,
+    "sink": 5.9481,
+    "grip": 10.7481,
+    "insert_d": 3.2,
+    "insert_len": 3.0,
+    "insert_depth": 3.3
+   }
+  },
+  {
+   "id": "bolt_guard_r_1",
+   "designation": "M2x8",
+   "at": [
+    42.8,
+    2.2183,
+    9.6538
+   ],
+   "dir": [
+    -1,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "guard_r"
+   ],
+   "threads_into": "ins_guard_r_1",
+   "material": "aluminium",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 3.95,
+    "csk_depth": 0.775,
+    "sink": 5.9481,
+    "grip": 10.7481,
+    "insert_d": 3.2,
+    "insert_len": 3.0,
+    "insert_depth": 3.3
+   }
+  },
+  {
+   "id": "bolt_guard_r_2",
+   "designation": "M2x6",
+   "at": [
+    40.4,
+    8.1957,
+    11.815
+   ],
+   "dir": [
+    -1,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "guard_r"
+   ],
+   "threads_into": "ins_guard_r_2",
+   "material": "aluminium",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 3.95,
+    "csk_depth": 0.775,
+    "sink": 3.4074,
+    "grip": 5.8074,
+    "insert_d": 3.2,
+    "insert_len": 3.0,
+    "insert_depth": 3.3
+   }
+  },
+  {
+   "id": "bolt_tine_r_0",
+   "designation": "M2x5",
+   "at": [
+    34.7,
+    24.4743,
+    6.8901
+   ],
+   "dir": [
+    0,
+    0.997228,
+    -0.074409
+   ],
+   "through": [
+    "fork_r"
+   ],
+   "threads_into": "tine_r",
+   "access_before": [
+    "tub",
+    "wesc",
+    "rxesc",
+    "ins_fork_r_side",
+    "ins_fork_l_side"
+   ],
+   "material": "titanium",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 4.2,
+    "csk_depth": 0.9,
+    "sink": 0.0,
+    "grip": 1.6,
+    "tap_d": 1.6,
+    "thread_depth": 3.9
+   }
+  },
+  {
+   "id": "bolt_tine_r_1",
+   "designation": "M2x5",
+   "at": [
+    32.7,
+    24.8612,
+    12.0757
+   ],
+   "dir": [
+    0,
+    0.997228,
+    -0.074409
+   ],
+   "through": [
+    "fork_r"
+   ],
+   "threads_into": "tine_r",
+   "access_before": [
+    "tub",
+    "wesc",
+    "rxesc",
+    "ins_fork_r_side",
+    "ins_fork_l_side"
+   ],
+   "material": "titanium",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 4.2,
+    "csk_depth": 0.9,
+    "sink": 0.0,
+    "grip": 1.6,
+    "tap_d": 1.6,
+    "thread_depth": 3.9
+   }
+  },
+  {
+   "id": "bolt_arm_r_0",
+   "designation": "M2x6",
+   "at": [
+    11.0,
+    -8.7604,
+    27.8211
+   ],
+   "dir": [
+    -1,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "strap",
+    "arm_r"
+   ],
+   "threads_into": "ins_arm_r_0",
+   "material": "titanium",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 3.0,
+    "insert_d": 3.2,
+    "insert_len": 3.0,
+    "insert_depth": 3.3
+   }
+  },
+  {
+   "id": "bolt_arm_r_1",
+   "designation": "M2x6",
+   "at": [
+    11.0,
+    -0.2839,
+    27.1886
+   ],
+   "dir": [
+    -1,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "strap",
+    "arm_r"
+   ],
+   "threads_into": "ins_arm_r_1",
+   "material": "titanium",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 3.0,
+    "insert_d": 3.2,
+    "insert_len": 3.0,
+    "insert_depth": 3.3
+   }
+  },
+  {
+   "id": "bolt_horn_r_0",
+   "designation": "M2x5",
+   "at": [
+    11.8,
+    15.8971,
+    33.0508
+   ],
+   "dir": [
+    -1,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "horn_r"
+   ],
+   "threads_into": "ins_horn_r_0",
+   "material": "aluminium",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 2.0,
+    "insert_d": 3.2,
+    "insert_len": 3.0,
+    "insert_depth": 3.3
+   }
+  },
+  {
+   "id": "bolt_horn_r_1",
+   "designation": "M2x5",
+   "at": [
+    11.8,
+    14.0225,
+    29.4303
+   ],
+   "dir": [
+    -1,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "horn_r"
+   ],
+   "threads_into": "ins_horn_r_1",
+   "material": "aluminium",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 2.0,
+    "insert_d": 3.2,
+    "insert_len": 3.0,
+    "insert_depth": 3.3
+   }
+  },
+  {
+   "id": "bolt_cover_r",
+   "designation": "M2x6",
+   "at": [
+    7.25,
+    9.6584,
+    36.794
+   ],
+   "dir": [
+    0,
+    -0.074409,
+    -0.997228
+   ],
+   "through": [
+    "cover"
+   ],
+   "threads_into": "ins_cover_r",
+   "material": "aluminium",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 2.5704,
+    "insert_d": 3.2,
+    "insert_len": 3.0,
+    "insert_depth": 3.3
+   }
+  },
+  {
+   "id": "bolt_lid_l_fo",
+   "designation": "M2x5",
+   "at": [
+    -35.6,
+    24.5486,
+    21.3246
+   ],
+   "dir": [
+    0,
+    -0.074409,
+    -0.997228
+   ],
+   "through": [
+    "lid_l"
+   ],
+   "threads_into": "ins_lid_l_fo",
+   "material": "aluminium",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.8,
+    "insert_d": 3.2,
+    "insert_len": 3.0,
+    "insert_depth": 3.3
+   }
+  },
+  {
+   "id": "bolt_lid_l_ro",
+   "designation": "M2x5",
+   "at": [
+    -33.6,
+    -7.0635,
+    23.6833
+   ],
+   "dir": [
+    0,
+    -0.074409,
+    -0.997228
+   ],
+   "through": [
+    "lid_l"
+   ],
+   "threads_into": "ins_lid_l_ro",
+   "material": "aluminium",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.8,
+    "insert_d": 3.2,
+    "insert_len": 3.0,
+    "insert_depth": 3.3
+   }
+  },
+  {
+   "id": "bolt_lid_l_ri",
+   "designation": "M2x5",
+   "at": [
+    -6.4,
+    -20.7256,
+    24.7027
+   ],
+   "dir": [
+    0,
+    -0.074409,
+    -0.997228
+   ],
+   "through": [
+    "lid_l"
+   ],
+   "threads_into": "ins_lid_l_ri",
+   "material": "aluminium",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.8,
+    "insert_d": 3.2,
+    "insert_len": 3.0,
+    "insert_depth": 3.3
+   }
+  },
+  {
+   "id": "bolt_lid_l_fi",
+   "designation": "M2x5",
+   "at": [
+    -18.8,
+    22.5541,
+    21.4734
+   ],
+   "dir": [
+    0,
+    -0.074409,
+    -0.997228
+   ],
+   "through": [
+    "lid_l"
+   ],
+   "threads_into": "ins_lid_l_fi",
+   "material": "aluminium",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.8,
+    "insert_d": 3.2,
+    "insert_len": 3.0,
+    "insert_depth": 3.3
+   }
+  },
+  {
+   "id": "bolt_fork_l_front",
+   "designation": "M2x6",
+   "at": [
+    -23.6,
+    28.0315,
+    14.2458
+   ],
+   "dir": [
+    0,
+    -0.997228,
+    0.074409
+   ],
+   "through": [
+    "tine_l",
+    "fork_l"
+   ],
+   "threads_into": "ins_fork_l_front",
+   "material": "titanium",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 3.0,
+    "insert_d": 3.2,
+    "insert_len": 3.0,
+    "insert_depth": 3.3
+   }
+  },
+  {
+   "id": "bolt_fork_l_side",
+   "designation": "M2x5",
+   "at": [
+    -39.8,
+    21.4811,
+    11.1245
+   ],
+   "dir": [
+    1,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "fork_l"
+   ],
+   "threads_into": "ins_fork_l_side",
+   "reason": "second screw of the L-shaped corner block, through its side leg as on the real robot (aws74, aws77): it stops the block peeling off the front wall when a fork is levered",
+   "material": "titanium",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.8,
+    "insert_d": 3.2,
+    "insert_len": 3.0,
+    "insert_depth": 3.3
+   }
+  },
+  {
+   "id": "bolt_guard_l_0",
+   "designation": "M2x8",
+   "at": [
+    -42.8,
+    2.6275,
+    15.1385
+   ],
+   "dir": [
+    1,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "guard_l"
+   ],
+   "threads_into": "ins_guard_l_0",
+   "material": "aluminium",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 3.95,
+    "csk_depth": 0.775,
+    "sink": 5.9481,
+    "grip": 10.7481,
+    "insert_d": 3.2,
+    "insert_len": 3.0,
+    "insert_depth": 3.3
+   }
+  },
+  {
+   "id": "bolt_guard_l_1",
+   "designation": "M2x8",
+   "at": [
+    -42.8,
+    2.2183,
+    9.6538
+   ],
+   "dir": [
+    1,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "guard_l"
+   ],
+   "threads_into": "ins_guard_l_1",
+   "material": "aluminium",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 3.95,
+    "csk_depth": 0.775,
+    "sink": 5.9481,
+    "grip": 10.7481,
+    "insert_d": 3.2,
+    "insert_len": 3.0,
+    "insert_depth": 3.3
+   }
+  },
+  {
+   "id": "bolt_guard_l_2",
+   "designation": "M2x6",
+   "at": [
+    -40.4,
+    8.1957,
+    11.815
+   ],
+   "dir": [
+    1,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "guard_l"
+   ],
+   "threads_into": "ins_guard_l_2",
+   "material": "aluminium",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 3.95,
+    "csk_depth": 0.775,
+    "sink": 3.4074,
+    "grip": 5.8074,
+    "insert_d": 3.2,
+    "insert_len": 3.0,
+    "insert_depth": 3.3
+   }
+  },
+  {
+   "id": "bolt_tine_l_0",
+   "designation": "M2x5",
+   "at": [
+    -34.7,
+    24.4743,
+    6.8901
+   ],
+   "dir": [
+    0,
+    0.997228,
+    -0.074409
+   ],
+   "through": [
+    "fork_l"
+   ],
+   "threads_into": "tine_l",
+   "access_before": [
+    "tub",
+    "wesc",
+    "rxesc",
+    "ins_fork_r_side",
+    "ins_fork_l_side"
+   ],
+   "material": "titanium",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 4.2,
+    "csk_depth": 0.9,
+    "sink": 0.0,
+    "grip": 1.6,
+    "tap_d": 1.6,
+    "thread_depth": 3.9
+   }
+  },
+  {
+   "id": "bolt_tine_l_1",
+   "designation": "M2x5",
+   "at": [
+    -32.7,
+    24.8612,
+    12.0757
+   ],
+   "dir": [
+    0,
+    0.997228,
+    -0.074409
+   ],
+   "through": [
+    "fork_l"
+   ],
+   "threads_into": "tine_l",
+   "access_before": [
+    "tub",
+    "wesc",
+    "rxesc",
+    "ins_fork_r_side",
+    "ins_fork_l_side"
+   ],
+   "material": "titanium",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 4.2,
+    "csk_depth": 0.9,
+    "sink": 0.0,
+    "grip": 1.6,
+    "tap_d": 1.6,
+    "thread_depth": 3.9
+   }
+  },
+  {
+   "id": "bolt_arm_l_0",
+   "designation": "M2x5",
+   "at": [
+    -9.8,
+    -8.7604,
+    27.8211
+   ],
+   "dir": [
+    1,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "arm_l"
+   ],
+   "threads_into": "ins_arm_l_0",
+   "material": "titanium",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.8,
+    "insert_d": 3.2,
+    "insert_len": 3.0,
+    "insert_depth": 3.3
+   }
+  },
+  {
+   "id": "bolt_arm_l_1",
+   "designation": "M2x5",
+   "at": [
+    -9.8,
+    -0.2839,
+    27.1886
+   ],
+   "dir": [
+    1,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "arm_l"
+   ],
+   "threads_into": "ins_arm_l_1",
+   "material": "titanium",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.8,
+    "insert_d": 3.2,
+    "insert_len": 3.0,
+    "insert_depth": 3.3
+   }
+  },
+  {
+   "id": "bolt_horn_l_0",
+   "designation": "M2x5",
+   "at": [
+    -11.8,
+    15.8971,
+    33.0508
+   ],
+   "dir": [
+    1,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "horn_l"
+   ],
+   "threads_into": "ins_horn_l_0",
+   "material": "aluminium",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 2.0,
+    "insert_d": 3.2,
+    "insert_len": 3.0,
+    "insert_depth": 3.3
+   }
+  },
+  {
+   "id": "bolt_horn_l_1",
+   "designation": "M2x5",
+   "at": [
+    -11.8,
+    14.0225,
+    29.4303
+   ],
+   "dir": [
+    1,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "horn_l"
+   ],
+   "threads_into": "ins_horn_l_1",
+   "material": "aluminium",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 2.0,
+    "insert_d": 3.2,
+    "insert_len": 3.0,
+    "insert_depth": 3.3
+   }
+  },
+  {
+   "id": "bolt_cover_l",
+   "designation": "M2x6",
+   "at": [
+    -7.25,
+    9.6584,
+    36.794
+   ],
+   "dir": [
+    0,
+    -0.074409,
+    -0.997228
+   ],
+   "through": [
+    "cover"
+   ],
+   "threads_into": "ins_cover_l",
+   "material": "aluminium",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 2.5704,
+    "insert_d": 3.2,
+    "insert_len": 3.0,
+    "insert_depth": 3.3
+   }
+  },
+  {
+   "id": "bolt_core_0",
+   "designation": "M2x5",
+   "at": [
+    -2.2,
+    -13.4309,
+    24.359
+   ],
+   "dir": [
+    0,
+    -0.074409,
+    -0.997228
+   ],
+   "through": [
+    "core"
+   ],
+   "threads_into": "ins_core_0",
+   "access_before": [
+    "cover"
+   ],
+   "material": "titanium",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 2.0,
+    "insert_d": 3.2,
+    "insert_len": 3.0,
+    "insert_depth": 3.3
+   }
+  },
+  {
+   "id": "bolt_core_1",
+   "designation": "M2x5",
+   "at": [
+    2.2,
+    -13.4309,
+    24.359
+   ],
+   "dir": [
+    0,
+    -0.074409,
+    -0.997228
+   ],
+   "through": [
+    "core"
+   ],
+   "threads_into": "ins_core_1",
+   "access_before": [
+    "cover"
+   ],
+   "material": "titanium",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 2.0,
+    "insert_d": 3.2,
+    "insert_len": 3.0,
+    "insert_depth": 3.3
+   }
+  },
+  {
+   "id": "bolt_core_2",
+   "designation": "M2x5",
+   "at": [
+    3.3,
+    13.7934,
+    22.3276
+   ],
+   "dir": [
+    0,
+    -0.074409,
+    -0.997228
+   ],
+   "through": [
+    "core"
+   ],
+   "threads_into": "ins_core_2",
+   "access_before": [
+    "cover"
+   ],
+   "material": "titanium",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 2.0,
+    "insert_d": 3.2,
+    "insert_len": 3.0,
+    "insert_depth": 3.3
+   }
+  },
+  {
+   "id": "bolt_wmotor_0",
+   "designation": "M2x5",
+   "at": [
+    14.5,
+    37.5341,
+    28.4751
+   ],
+   "dir": [
+    -1,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "arm_r"
+   ],
+   "threads_into": "weapon_motor_stator",
+   "material": "titanium",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 3.95,
+    "csk_depth": 0.775,
+    "sink": 0.0,
+    "grip": 1.8,
+    "tap_d": 1.6,
+    "thread_depth": 3.7
+   }
+  },
+  {
+   "id": "bolt_wmotor_1",
+   "designation": "M2x5",
+   "at": [
+    14.5,
+    27.4775,
+    33.6583
+   ],
+   "dir": [
+    -1,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "arm_r"
+   ],
+   "threads_into": "weapon_motor_stator",
+   "material": "titanium",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 3.95,
+    "csk_depth": 0.775,
+    "sink": 0.0,
+    "grip": 1.8,
+    "tap_d": 1.6,
+    "thread_depth": 3.7
+   }
+  },
+  {
+   "id": "bolt_wmotor_2",
+   "designation": "M2x5",
+   "at": [
+    14.5,
+    22.2943,
+    23.6017
+   ],
+   "dir": [
+    -1,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "arm_r"
+   ],
+   "threads_into": "weapon_motor_stator",
+   "material": "titanium",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 3.95,
+    "csk_depth": 0.775,
+    "sink": 0.0,
+    "grip": 1.8,
+    "tap_d": 1.6,
+    "thread_depth": 3.7
+   }
+  }
+ ],
+ "wires": [
+  {
+   "id": "w_bat_sw",
+   "from": "battery.xt30",
+   "to": "switch.in",
+   "awg": 22,
+   "kind": "power",
+   "slack_mm": 8.0
+  },
+  {
+   "id": "w_sw_rx",
+   "from": "switch.out",
+   "to": "rxesc.bat",
+   "awg": 26,
+   "kind": "power",
+   "slack_mm": 8.0
+  },
+  {
+   "id": "w_sw_wesc",
+   "from": "switch.out",
+   "to": "wesc.bat",
+   "awg": 22,
+   "kind": "power",
+   "slack_mm": 8.0
+  },
+  {
+   "id": "w_rx_ml",
+   "from": "rxesc.m1",
+   "to": "motor_l.terminals",
+   "awg": 26,
+   "kind": "motor",
+   "slack_mm": 6.0
+  },
+  {
+   "id": "w_rx_mr",
+   "from": "rxesc.m2",
+   "to": "motor_r.terminals",
+   "awg": 26,
+   "kind": "motor",
+   "slack_mm": 6.0
+  },
+  {
+   "id": "w_rx_wesc",
+   "from": "rxesc.wpn",
+   "to": "wesc.rx",
+   "awg": 30,
+   "kind": "signal",
+   "slack_mm": 6.0,
+   "via": [
+    [
+     -8.0,
+     -12.4112,
+     11.1465
+    ],
+    [
+     8.0,
+     -12.4112,
+     11.1465
+    ]
+   ]
+  },
+  {
+   "id": "w_wesc_m",
+   "from": "wesc.motor",
+   "to": "weapon_motor_stator.phases",
+   "connector": "bullets",
+   "awg": 24,
+   "kind": "motor",
+   "slack_mm": 6.0
+  }
+ ],
+ "connections": [
+  {
+   "a": "ins_lid_r_fo",
+   "b": "fork_r",
+   "method": "press_fit",
+   "reason": "heat-set insert melted into its printed bore; the knurl carries pull-out and torque"
+  },
+  {
+   "a": "ins_lid_r_ro",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "heat-set insert melted into its printed bore; the knurl carries pull-out and torque"
+  },
+  {
+   "a": "ins_lid_r_ri",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "heat-set insert melted into its printed bore; the knurl carries pull-out and torque"
+  },
+  {
+   "a": "ins_lid_r_fi",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "heat-set insert melted into its printed bore; the knurl carries pull-out and torque"
+  },
+  {
+   "a": "ins_fork_r_front",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "heat-set insert melted into its printed bore; the knurl carries pull-out and torque"
+  },
+  {
+   "a": "ins_fork_r_side",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "heat-set insert melted into its printed bore; the knurl carries pull-out and torque"
+  },
+  {
+   "a": "ins_guard_r_0",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "heat-set insert melted into its printed bore; the knurl carries pull-out and torque"
+  },
+  {
+   "a": "ins_guard_r_1",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "heat-set insert melted into its printed bore; the knurl carries pull-out and torque"
+  },
+  {
+   "a": "ins_guard_r_2",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "heat-set insert melted into its printed bore; the knurl carries pull-out and torque"
+  },
+  {
+   "a": "ins_arm_r_0",
+   "b": "core",
+   "method": "press_fit",
+   "reason": "heat-set insert melted into its printed bore; the knurl carries pull-out and torque"
+  },
+  {
+   "a": "ins_arm_r_1",
+   "b": "core",
+   "method": "press_fit",
+   "reason": "heat-set insert melted into its printed bore; the knurl carries pull-out and torque"
+  },
+  {
+   "a": "ins_horn_r_0",
+   "b": "arm_r",
+   "method": "press_fit",
+   "reason": "heat-set insert melted into its printed bore; the knurl carries pull-out and torque"
+  },
+  {
+   "a": "ins_horn_r_1",
+   "b": "arm_r",
+   "method": "press_fit",
+   "reason": "heat-set insert melted into its printed bore; the knurl carries pull-out and torque"
+  },
+  {
+   "a": "ins_cover_r",
+   "b": "arm_r",
+   "method": "press_fit",
+   "reason": "heat-set insert melted into its printed bore; the knurl carries pull-out and torque"
+  },
+  {
+   "a": "ins_lid_l_fo",
+   "b": "fork_l",
+   "method": "press_fit",
+   "reason": "heat-set insert melted into its printed bore; the knurl carries pull-out and torque"
+  },
+  {
+   "a": "ins_lid_l_ro",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "heat-set insert melted into its printed bore; the knurl carries pull-out and torque"
+  },
+  {
+   "a": "ins_lid_l_ri",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "heat-set insert melted into its printed bore; the knurl carries pull-out and torque"
+  },
+  {
+   "a": "ins_lid_l_fi",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "heat-set insert melted into its printed bore; the knurl carries pull-out and torque"
+  },
+  {
+   "a": "ins_fork_l_front",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "heat-set insert melted into its printed bore; the knurl carries pull-out and torque"
+  },
+  {
+   "a": "ins_fork_l_side",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "heat-set insert melted into its printed bore; the knurl carries pull-out and torque"
+  },
+  {
+   "a": "ins_guard_l_0",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "heat-set insert melted into its printed bore; the knurl carries pull-out and torque"
+  },
+  {
+   "a": "ins_guard_l_1",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "heat-set insert melted into its printed bore; the knurl carries pull-out and torque"
+  },
+  {
+   "a": "ins_guard_l_2",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "heat-set insert melted into its printed bore; the knurl carries pull-out and torque"
+  },
+  {
+   "a": "ins_arm_l_0",
+   "b": "core",
+   "method": "press_fit",
+   "reason": "heat-set insert melted into its printed bore; the knurl carries pull-out and torque"
+  },
+  {
+   "a": "ins_arm_l_1",
+   "b": "core",
+   "method": "press_fit",
+   "reason": "heat-set insert melted into its printed bore; the knurl carries pull-out and torque"
+  },
+  {
+   "a": "ins_horn_l_0",
+   "b": "arm_l",
+   "method": "press_fit",
+   "reason": "heat-set insert melted into its printed bore; the knurl carries pull-out and torque"
+  },
+  {
+   "a": "ins_horn_l_1",
+   "b": "arm_l",
+   "method": "press_fit",
+   "reason": "heat-set insert melted into its printed bore; the knurl carries pull-out and torque"
+  },
+  {
+   "a": "ins_cover_l",
+   "b": "arm_l",
+   "method": "press_fit",
+   "reason": "heat-set insert melted into its printed bore; the knurl carries pull-out and torque"
+  },
+  {
+   "a": "ins_core_0",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "heat-set insert melted into its printed bore; the knurl carries pull-out and torque"
+  },
+  {
+   "a": "ins_core_1",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "heat-set insert melted into its printed bore; the knurl carries pull-out and torque"
+  },
+  {
+   "a": "ins_core_2",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "heat-set insert melted into its printed bore; the knurl carries pull-out and torque"
+  },
+  {
+   "a": "motor_r",
+   "b": "whub_r",
+   "method": "press_fit",
+   "reason": "D-bore on the flat of the 3 mm gearmotor shaft: the flat carries the drive torque, 0.1 mm interference stops the hub walking off",
+   "interference_mm": 0.1,
+   "mechanical_key": true
+  },
+  {
+   "a": "wheel_r",
+   "b": "whub_r",
+   "method": "press_fit",
+   "reason": "TPU tyre stretched over the printed hub and bonded; the stretch carries drive torque",
+   "interference_mm": 0.3
+  },
+  {
+   "a": "horn_r",
+   "b": "arm_r",
+   "method": "interlock",
+   "reason": "the horn's root nests against the round shoulder of the pod, so fore and aft loads bear on the pod and not on the two screws"
+  },
+  {
+   "a": "motor_r",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "gearmotor drops into its printed cradle: cheeks fore and aft, side wall at the gearbox face, lid on top"
+  },
+  {
+   "a": "motor_l",
+   "b": "whub_l",
+   "method": "press_fit",
+   "reason": "D-bore on the flat of the 3 mm gearmotor shaft: the flat carries the drive torque, 0.1 mm interference stops the hub walking off",
+   "interference_mm": 0.1,
+   "mechanical_key": true
+  },
+  {
+   "a": "wheel_l",
+   "b": "whub_l",
+   "method": "press_fit",
+   "reason": "TPU tyre stretched over the printed hub and bonded; the stretch carries drive torque",
+   "interference_mm": 0.3
+  },
+  {
+   "a": "horn_l",
+   "b": "arm_l",
+   "method": "interlock",
+   "reason": "the horn's root nests against the round shoulder of the pod, so fore and aft loads bear on the pod and not on the two screws"
+  },
+  {
+   "a": "motor_l",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "gearmotor drops into its printed cradle: cheeks fore and aft, side wall at the gearbox face, lid on top"
+  },
+  {
+   "a": "weapon",
+   "b": "weapon_motor_can",
+   "method": "press_fit",
+   "interference_mm": 0.05,
+   "mechanical_key": true,
+   "reason": "disc pressed on the 3 mm shaft and bonded to the flat bell face with retaining compound over its full 21 mm; the face joint carries the torque"
+  },
+  {
+   "a": "wshaft",
+   "b": "weapon_motor_can",
+   "method": "press_fit",
+   "interference_mm": 0.05,
+   "mechanical_key": true,
+   "reason": "the motor's own rotor shaft, lengthened, pressed in the bell and held by its circlip at the stator"
+  },
+  {
+   "a": "wbearing",
+   "b": "arm_l",
+   "method": "press_fit",
+   "interference_mm": 0.05,
+   "mechanical_key": true,
+   "reason": "MR83ZZ pressed into the left pod's boss against its shoulder"
+  },
+  {
+   "a": "wbearing",
+   "b": "wshaft",
+   "method": "shaft",
+   "reason": "MR83ZZ inner race on the shaft end: second support of the rotor, so disc hits do not bend the motor shaft"
+  }
+ ],
+ "allow_overlap": [
+  {
+   "a": "weapon_motor_can",
+   "b": "wshaft",
+   "max_depth_mm": 0.15,
+   "reason": "press fit of the shaft in the bell core (bore 2.9, shaft 3.0)"
+  },
+  {
+   "a": "motor_r",
+   "b": "whub_r",
+   "max_depth_mm": 0.6,
+   "reason": "catalog shaft is drawn round; the real shaft has the flat this D-bore keys on"
+  },
+  {
+   "a": "motor_l",
+   "b": "whub_l",
+   "max_depth_mm": 0.6,
+   "reason": "catalog shaft is drawn round; the real shaft has the flat this D-bore keys on"
+  }
+ ]
+}
