@@ -2,8 +2,9 @@
 
 import build123d as bd
 
+from robot.shapes import box as bx, one as solid, pair as both, yz_face
+
 from . import fasteners as F, params as P
-from .geo import both, bx, solid, yz_face
 
 
 def _slope():

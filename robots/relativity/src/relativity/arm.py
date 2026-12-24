@@ -4,7 +4,7 @@ import math
 import build123d as bd
 
 from . import params as P
-from .shapes import box, cyl_x, soften
+from .shapes import box, rod_x, soften
 
 EYE_R = 5.0
 EYE_CORNER = 4.8     # nearly round: the eye turns close behind the drive rib
@@ -27,14 +27,14 @@ def arm():
     for a, b in zip(P.ARM_PATH, P.ARM_PATH[1:]):
         side += _link(a, b)
     s = bd.extrude(bd.Plane.YZ.offset(x0) * side, x1 - x0)
-    bar = cyl_x(P.ARM_H / 2 - 0.1, y, z, (x0 + x1) / 2, P.ARM_BAR_X + P.ARM_H / 2)
+    bar = rod_x(P.ARM_H / 2 - 0.1, (x0 + x1) / 2, P.ARM_BAR_X + P.ARM_H / 2, y, z)
     s += bd.fillet(bar.edges().group_by(bd.Axis.X)[-1], P.ARM_H / 3)
     y, z = P.ARM_PIVOT
     eye = soften(s)
     top = z + P.HORN_W / 2
     slot = _shank(P.HORN_W + 2 * P.PRESS, x1 - P.KEY_H, x1 + 2 * P.KEY_R, z - 2 * EYE_R, top + P.PRESS)
     foot = box(x0, x1, y - EYE_R, y + EYE_R, z - EYE_R, z - EYE_R + LIP_CUT)
-    return eye - slot - foot - cyl_x(P.M2_CLEAR_R, y, z, x0, x1)
+    return eye - slot - foot - rod_x(P.M2_CLEAR_R, x0, x1, y, z)
 
 
 def _shank(width, x0, x1, z0, z1):
@@ -51,4 +51,4 @@ def horn():
     x1 = P.SERVO_X - P.SERVO_SIZE[2] / 2 - P.HORN_GAP
     y, z = P.ARM_PIVOT
     half = P.HORN_W / 2
-    return _shank(P.HORN_W, x0, x1, z - half, z + half) - cyl_x(P.M2_CLEAR_R, y, z, x0, x1)
+    return _shank(P.HORN_W, x0, x1, z - half, z + half) - rod_x(P.M2_CLEAR_R, x0, x1, y, z)

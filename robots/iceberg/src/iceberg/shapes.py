@@ -1,50 +1,30 @@
 """Small solid helpers shared by the part modules."""
 
+from functools import partial
+
 import build123d as b
+
+from robot.shapes import cut, for_side as flip, one as _one, slab_x, slab_z, solid_box as box, solid_rod as rod  # noqa: F401
 
 from . import params as P
 
-
-def box(x0, x1, y0, y1, z0, z1):
-    return b.Solid.make_box(x1 - x0, y1 - y0, z1 - z0).moved(b.Location((x0, y0, z0)))
-
-
-def rod(r, p, axis, length):
-    """Cylinder from point `p` along `axis`."""
-    return b.Solid.make_cylinder(r, length, b.Plane(origin=p, z_dir=axis))
+one = partial(_one, clean="first")
 
 
 def yz(points, x0, x1, r=0.0):
     """Polygon in the YZ plane extruded from x0 to x1, its corners rounded by r."""
-    s = b.Solid.extrude(b.Face(b.Wire.make_polygon([b.Vector(x0, y, z) for y, z in points], close=True)), b.Vector(x1 - x0, 0, 0))
+    s = slab_x(points, x0, x1)
     return s.fillet(r, s.edges().filter_by(b.Axis.X)) if r else s
 
 
 def xy(points, z0, z1, r=0.0):
     """Polygon in plan extruded from z0 to z1."""
-    s = b.Solid.extrude(b.Face(b.Wire.make_polygon([b.Vector(x, y, z0) for x, y in points], close=True)), b.Vector(0, 0, z1 - z0))
+    s = slab_z(points, z0, z1)
     return s.fillet(r, s.edges().filter_by(b.Axis.Z)) if r else s
-
-
-def one(shape):
-    s = shape.clean() if hasattr(shape, "clean") else shape
-    parts = s.solids()
-    if len(parts) != 1:
-        raise ValueError(f"expected one solid, got {len(parts)}: {[(round(q.volume, 2), q.center()) for q in parts]}")
-    return parts[0]
 
 
 def fuse(first, *rest):
     return one(first.fuse(*rest)) if rest else first
-
-
-def cut(base, *tools):
-    return base.cut(*tools) if tools else base
-
-
-def flip(solid, side):
-    """Right-hand part (side +1) or its mirror image (side -1)."""
-    return solid if side > 0 else solid.mirror(b.Plane.YZ)
 
 
 TURN = 40.0         # degrees of turn from which an inside corner needs a radius

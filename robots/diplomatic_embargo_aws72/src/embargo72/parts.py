@@ -14,7 +14,7 @@ from .fasteners import screws
 
 
 def cut_holes(name, solid):
-    return _cut(P, screws(), name, solid)
+    return _cut(screws(), name, solid)
 
 
 def on_slope(s, depth=0.0):

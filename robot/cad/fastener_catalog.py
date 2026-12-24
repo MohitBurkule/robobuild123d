@@ -206,19 +206,18 @@ class ScrewRow:
         at, opts = self._head_frame()
         return hole_plan(at, self.axis, self.size, self.head, self.thread, grip=self.grip if grip is None else grip, **opts)[1]
 
-    def insert_centre(self) -> tuple:
-        """Middle of the heat-set insert, its rim flush with the joint face."""
-        return self.point(self.grip + insert(self.diameter)[1] / 2)
+    def insert_centre(self, length: float | None = None) -> tuple:
+        """Middle of the heat-set insert (catalog `length` by default), its rim flush with the joint face."""
+        return self.point(self.grip + (insert(self.diameter)[1] if length is None else length) / 2)
 
     def to_spec(self, record=None, **more) -> dict:
         """The spec's `fasteners[]` entry. `record` replaces `self.record()`, `more` adds to or replaces keys."""
-        keys = {"tool": self.key, "removable": True}
+        keys = {"through": list(self.through), "threads_into": self.into, "tool": self.key, "removable": True}
         if self.reason:
             keys["reason"] = self.reason
         if self.before:
             keys["access_before"] = list(self.before)
-        return (record or self.record()).to_spec(self.id, through=list(self.through), threads_into=self.into,
-                                                 **{**keys, **self.extra, **more})
+        return (record or self.record()).to_spec(self.id, **{**keys, **self.extra, **more})
 
 
 def drill(solid, part: str, rows: Iterable[ScrewRow], hosted=(), passing: Callable = ScrewRow.cutter,

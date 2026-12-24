@@ -191,7 +191,7 @@ def main(argv=None) -> int:
     ap.add_argument("--rel-tol", type=float, default=DEFAULT_REL_TOL)
     ap.add_argument("--abs-tol", type=float, default=DEFAULT_ABS_TOL)
     ap.add_argument("--spec-only", action="store_true", help="skip the part solids")
-    a = ap.parse_args(argv)
+    a = ap.parse_intermixed_args(argv)
     if a.command == "_measure":
         print(json.dumps(_measure_robot(Path(a.robots[0]))))
         return 0

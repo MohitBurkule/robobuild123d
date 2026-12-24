@@ -35,8 +35,8 @@ def bar(d):
 def bar_hub(d):
     """Turned hub: flange under the bar, pilot with two flats through it, screwed up into the bell."""
     top = P.BAR_T - P.PILOT_SHY
-    h = rod_z(0, 0, -P.HUB_T, 0, P.HUB_R) + bd.extrude(pilot(), top)
-    return h - rod_z(0, 0, SHAFT_Z - P.SNUG, P.BAR_T, P.WM_SHAFT_R + P.SNUG / 4)
+    h = rod_z(P.HUB_R, -P.HUB_T, 0, 0, 0) + bd.extrude(pilot(), top)
+    return h - rod_z(P.WM_SHAFT_R + P.SNUG / 4, SHAFT_Z - P.SNUG, P.BAR_T, 0, 0)
 
 
 SHAFT_Z = 0.6                 # shaft end above the underside of the bar, inside the hub
@@ -44,7 +44,7 @@ SHAFT_Z = 0.6                 # shaft end above the underside of the bar, inside
 
 def weapon_shaft(d):
     top = P.ARM_Z - P.WM_BASE_T / 2 - P.BAR_Z
-    return rod_z(0, 0, SHAFT_Z, top, P.WM_SHAFT_R)
+    return rod_z(P.WM_SHAFT_R, SHAFT_Z, top, 0, 0)
 
 
 def foam_block(d):

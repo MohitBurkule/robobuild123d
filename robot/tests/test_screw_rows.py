@@ -47,7 +47,7 @@ def test_to_spec_keys():
     assert d["reason"] == "why" and d["access_before"] == ["lid"] and d["lock"] == "threadlock" and d["material"] == "steel"
     assert d["through"] == ["plate"] and d["threads_into"] == "tub" and d["removable"] is True and d["tool"] == "hex1.3"
     assert not {"reason", "access_before"} & row().to_spec().keys()
-    assert row().to_spec(removable=False)["removable"] is False
+    assert row().to_spec(removable=False, threads_into="ins")["threads_into"] == "ins"
     assert fc.spec_records([row()]) == [row().to_spec()]
 
 

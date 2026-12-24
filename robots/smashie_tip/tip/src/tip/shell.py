@@ -1,7 +1,7 @@
 """The blue shell (cheeks, deck, prongs, hooks, wheel wells in one print), its floor and the black rear strap."""
 import build123d as bd
 
-from smashie.shapes import box, ease, mirror_x, rod_x, rod_z, round_notches, sheet_yz, side, touches
+from smashie.shapes import box, ease, mirror_x, prism_x, rod_x, rod_z, round_notches, touches
 
 from . import params as P
 
@@ -19,14 +19,14 @@ def _cheek():
     house = bd.Pos(P.HOUSE_Y, P.HOUSE_Z) * bd.Circle(P.HOUSE_R)
     rear = [(P.DECK_BACK, P.lip_z(P.DECK_BACK)), (P.HOUSE_Y, P.HOUSE_Z + P.HOUSE_R), (P.HOUSE_Y, P.HOUSE_Z - P.HOUSE_R), (P.WELL_Y, P.CLEAR_Z)]
     slot = bd.Pos(P.HOUSE_Y, P.HOUSE_Z - P.RUN) * bd.Rectangle(P.SLOT_W, P.SLOT_H)
-    return sheet_yz(bd.make_face(bd.Polyline(*front, *rear, close=True)) + house - bd.fillet(slot.vertices(), P.SLOT_W / 2 - P.SNUG), XI, P.HALF_W, 0, 0)
+    return prism_x(bd.make_face(bd.Polyline(*front, *rear, close=True)) + house - bd.fillet(slot.vertices(), P.SLOT_W / 2 - P.SNUG), XI, P.HALF_W, (0, 0))
 
 
 def _front():
     """Crossbar and both prongs: one side profile across the robot, cut to a U in plan."""
     w, back, tip = P.HALF_W, P.BAR_Y - 2 * P.BLEND, P.TIP_Y
     bar_z = P.deck_z(back)
-    p = side([(back, P.CLEAR_Z), (P.BAR_Y, P.CLEAR_Z), (tip, P.TIP_GAP), (tip, P.TIP_Z), (P.BAR_Y, P.BAR_Z), (back, bar_z)], -w, w)
+    p = prism_x([(back, P.CLEAR_Z), (P.BAR_Y, P.CLEAR_Z), (tip, P.TIP_GAP), (tip, P.TIP_Z), (P.BAR_Y, P.BAR_Z), (back, bar_z)], -w, w)
     plan = _rect(-w, w, back, tip) - _rect(-P.PRONG_IN, P.PRONG_IN, P.BAR_Y, tip)
     plan = bd.chamfer([v for v in plan.vertices() if abs(v.X) > P.PRONG_IN + P.WALL and v.Y > P.BAR_Y], P.TIP_CUT)
     return p & bd.extrude(round_notches(plan, P.PLAN_R), P.BAR_Z + P.WALL)
@@ -38,12 +38,12 @@ def _hook():
     ring = bd.Ellipse(ry, rz) - bd.Ellipse(ry - P.HOOK_T, rz - P.HOOK_T)
     quarter = ring & bd.Pos(-ry / 2, rz / 2) * bd.Rectangle(ry, rz)
     foot = bd.Pos(-ry + P.HOOK_T / 2, -P.RIB / 2) * bd.Rectangle(P.HOOK_T, P.RIB)
-    return sheet_yz(quarter + foot, P.HOOK_X0, P.HOOK_X1, P.HOOK_TIP_Y, P.deck_z(P.HOOK_ROOT_Y))
+    return prism_x(quarter + foot, P.HOOK_X0, P.HOOK_X1, (P.HOOK_TIP_Y, P.deck_z(P.HOOK_ROOT_Y)))
 
 
 def _under_deck(y0, y1, x0, x1, z):
     """A block between height z and the underside of the deck."""
-    return side([(y0, z), (y1, z), (y1, P.deck_z(y1) - P.RIB / 2), (y0, P.deck_z(y0) - P.RIB / 2)], x0, x1)
+    return prism_x([(y0, z), (y1, z), (y1, P.deck_z(y1) - P.RIB / 2), (y0, P.deck_z(y0) - P.RIB / 2)], x0, x1)
 
 
 def _rect(x0, x1, y0, y1):
@@ -57,7 +57,7 @@ def _both(sketch):
 def _outer():
     """The outside as one solid block: cheeks, deck, wheel wells, gearmotor blocks, prongs and hooks, inside corners rounded."""
     y0, y1, xw = P.WELL_Y, P.BAR_Y, P.WELL_X
-    body = side([(y0, P.CLEAR_Z), (y1, P.CLEAR_Z), (y1, P.BAR_Z), (P.LIP_Y, P.deck_z(P.LIP_Y)), (P.DECK_BACK, P.deck_z(P.DECK_BACK)), (y0, P.deck_z(P.DECK_BACK))], -XI, XI)
+    body = prism_x([(y0, P.CLEAR_Z), (y1, P.CLEAR_Z), (y1, P.BAR_Z), (P.LIP_Y, P.deck_z(P.LIP_Y)), (P.DECK_BACK, P.deck_z(P.DECK_BACK)), (y0, P.deck_z(P.DECK_BACK))], -XI, XI)
     body = body + box(-xw, xw, P.REAR_Y, y0 + P.RIB, P.CLEAR_Z, LOW_TOP)
     inner = P.MOTOR_X - P.MOTOR_REAR_X - P.MOTOR_GAP - P.RIB
     tower = P.REAR_SCREW[0] - P.STRAP_R
@@ -86,7 +86,7 @@ def _front_bay():
     y0, y1, big = P.WELL_Y + P.RIB, P.BAR_Y - P.WALL, P.HALF_W
     x, y = P.FRONT_SCREW
     bosses = _both(_boss_plan(x, y, big)) + _boss_plan(*P.MID_SCREW_L, -big, y0)
-    roof = side([(y0, 0), (y1, 0), (y1, P.deck_z(y1) - P.RIB), (y0, P.deck_z(y0) - P.RIB)], -XI, XI)
+    roof = prism_x([(y0, 0), (y1, 0), (y1, P.deck_z(y1) - P.RIB), (y0, P.deck_z(y0) - P.RIB)], -XI, XI)
     return _over_floor(_rect(-XI, XI, y0, y1), bosses, roof)
 
 
@@ -111,7 +111,7 @@ def _motor_bay():
 def _shaft_slot():
     """Open below, so gearmotor and wheel drop in together."""
     x0, x1, r = P.WELL_X - 2 * P.RIB, P.WELL_X + P.RIB / 2, P.SHAFT_HOLE_R
-    return box(x0, x1, P.HOUSE_Y - r, P.HOUSE_Y + r, 0, P.AXLE_Z) + rod_x(x0, x1, P.HOUSE_Y, P.AXLE_Z, r)
+    return box(x0, x1, P.HOUSE_Y - r, P.HOUSE_Y + r, 0, P.AXLE_Z) + rod_x(r, x0, x1, P.HOUSE_Y, P.AXLE_Z)
 
 
 def _ceiling():
@@ -137,7 +137,7 @@ def _hold_downs():
 
 def _hinges():
     """The hinge screws run in bosses under the deck."""
-    h = rod_x(P.OPEN_X, P.HALF_W, P.HINGE_Y, P.HINGE_Z, P.HINGE_BOSS_R)
+    h = rod_x(P.HINGE_BOSS_R, P.OPEN_X, P.HALF_W, P.HINGE_Y, P.HINGE_Z)
     return [h, mirror_x(h)]
 
 
@@ -158,7 +158,7 @@ def shell():
         s = ease(s, (P.BLEND,), keep=lambda e: not late(e))
     cut = _motor_bay() + _shaft_slot()
     s = s - cut - mirror_x(cut) + _ceiling()
-    return s - rod_x(-P.HALF_W - 1, P.HALF_W + 1, P.HINGE_Y, P.HINGE_Z, P.PIN_R - P.PIN_BITE)
+    return s - rod_x(P.PIN_R - P.PIN_BITE, -P.HALF_W - 1, P.HALF_W + 1, P.HINGE_Y, P.HINGE_Z)
 
 
 def _outline():
@@ -178,7 +178,7 @@ def _frame(x, y, length, width, top, sides):
 
 
 def _pads():
-    return [rod_z(*at, P.CLEAR_Z, P.CLEAR_Z + P.PAD_T, P.PAD_R) for at in P.FLOOR_SCREWS.values()]
+    return [rod_z(P.PAD_R, P.CLEAR_Z, P.CLEAR_Z + P.PAD_T, *at) for at in P.FLOOR_SCREWS.values()]
 
 
 def _in_a_seat(edge):

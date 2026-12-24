@@ -576,6 +576,17 @@ def touches(edge, centre, size, gap):
     return all(lo - gap < c + s / 2 and hi + gap > c - s / 2 for lo, hi, c, s in zip(b.min, b.max, centre, size))
 
 
+def pair(half):
+    """[the part drawn on the right side, its mirror image]"""
+    return [half, mirror_x(half)]
+
+
+def yz_face(edges):
+    """Face from edges drawn as (y, z) points on the plane x = 0."""
+    b = _b()
+    return b.Plane.YZ * b.make_face(edges)
+
+
 def _convex(points):
     from scipy.spatial import ConvexHull
 

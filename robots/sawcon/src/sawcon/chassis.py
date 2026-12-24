@@ -7,9 +7,10 @@ import math
 import build123d as bd
 
 from . import params as P
-from .shapes import blend, hull, rod_x, rod_z, rounded, slab_x, solid, span
+from .shapes import blend, convex, rod_x, rod_z, rounded, slab_x, solid, span
 
 SIDES = (-1, 1)
+OPEN_UP = 1.0      # the bulge's cavity runs out of its top
 
 
 def _sx(side, a, b):
@@ -22,7 +23,7 @@ def _bulge(side, wall=0.0):
     low = [(P.BULGE_ROOT_X, ty0), (over, ty0), (P.BULGE_X, y0), (P.BULGE_X, y1), (over, ty1), (P.BULGE_ROOT_X, ty1)]
     top = [(P.BULGE_ROOT_X, ty0), (P.BULGE_TOP_X, ty0), (P.BULGE_TOP_X, ty1), (P.BULGE_ROOT_X, ty1)]
     pts = [(side * x, y, z) for z in (P.Z_BELLY, P.BULGE_Z) for x, y in low] + [(side * x, y, P.Z_DECK) for x, y in top]
-    return hull(pts, wall, open_up=1.0, floor=P.FLOOR) if wall else hull(pts)
+    return convex(pts, wall, top=-OPEN_UP, bottom=P.FLOOR)
 
 
 def _pod(side):

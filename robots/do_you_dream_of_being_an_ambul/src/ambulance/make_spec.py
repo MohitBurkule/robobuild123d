@@ -5,6 +5,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from robot.cad import fastener_catalog as fc
+
 from . import chassis, fasteners as F, front, params as P, wheels
 
 SPEC = Path(__file__).resolve().parents[2] / "spec.json"
@@ -152,10 +154,7 @@ def parts():
 
 
 def fasteners():
-    return [
-        s.tool_and_record()[1].to_spec(s.id, through=list(s.through), threads_into=s.host, tool=s.tool, removable=True)
-        for s in F.screws()
-    ]
+    return fc.spec_records(F.screws())
 
 
 def connections():
