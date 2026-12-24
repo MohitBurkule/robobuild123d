@@ -132,7 +132,7 @@ def servo_extras():
     half, z0 = P.SERVO_L / 2 + P.FIT, P.FLOOR_Z - P.FUSE
     (x, _), end, tip = P.LID_SCREWS_L[1], P.POST_END[1], P.SERVO_Y + P.EAR_L / 2 + P.FIT
     return [box(*P.SERVO_PAD_X, P.SERVO_Y - half + P.SERVO_PAD_IN, P.SERVO_Y + half - P.SERVO_PAD_IN, z0, P.PIVOT_Z - P.SERVO_W / 2 - P.FIT / 2),
-            box(x, P.POST_X[0] + 1, P.SERVO_Y + half, end, z0, P.POST_TOP),
+            box(x - P.BOSS_D / 2, P.POST_X[0] + 1, P.SERVO_Y + half, end, z0, P.RIM_Z),
             box(P.POST_X[0], P.POST_X[1] + P.FUSE, tip + P.FUSE, end, z0, P.POST_TOP),
             post_foot(P.SERVO_Y + half, -1), post_foot(end, 1)]
 

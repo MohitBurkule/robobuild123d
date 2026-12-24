@@ -48,7 +48,6 @@ FLAP_BACK = 20.0                                                # floor length o
 FLAP_TOP = 5.0                                                  # back edge starts this far below the top corner
 FLAP_HEEL, FLAP_KNEE = (0.85, 0.3), (0.75, 9.0)                 # lower rear corner (share of the length, lift) and knee of the back edge
 FLAP_LIFT, FLAP_R, FLAP_NECK = 3.0, 2.0, 0.1
-TOE_X, TOE_Z = 43.5, 10.0                           # foot of the lug runs outwards behind the sheet and carries its corner
 BLUNT = 1.2                                                     # thinnest end of a printed wedge
 SCREW_X = (LUG_X0 + LUG_X1) / 2 + 0.6
 S_LEN = math.hypot(SCOOP_TIP[0] - SCOOP_TOP[0], SCOOP_TIP[1] - SCOOP_TOP[1])

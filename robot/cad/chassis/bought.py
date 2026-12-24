@@ -50,17 +50,18 @@ class Gearmotor:
     mounts: tuple = ()  # (y, z) of the tapped holes in the gearbox face, once rolled
     tab_out: float = 0.0            # shaft axis to the outer edge of the solder tabs, 0 without
     tab_t: float = 0.0              # thickness of the tabs
-    tab_low: float | None = None    # z of the lowest tab of a motor that stands: one is over the other then
+    tab_low: float | None = None    # z of the lowest tab of an upright motor: one lies over the other then
 
     @classmethod
-    def of(cls, part_id: str, lying=True, roll=-QUARTER_TURN, standing=False) -> Gearmotor:
-        """The catalogue motor; `lying` turns it, if need be by `roll`, until its broad side is down, `standing` its narrow side."""
+    def of(cls, part_id: str, lying=True, roll=-QUARTER_TURN, upright=False) -> Gearmotor:
+        """The catalogue motor; `lying` turns it, if need be by `roll`, until its broad side is down, `upright` until its narrow
+        side is, for a tub that is short but tall."""
         m = _measured(part_id)
-        if m.width > m.height if standing else lying and m.height > m.width:
+        if m.width > m.height if upright else lying and m.height > m.width:
             turn = roll // QUARTER_TURN
             mounts = tuple((-turn * z, turn * y) for y, z in m.mounts)
-            low = {"tab_gap": 0.0, "tab_low": -m.tab_out} if standing and m.tab_out else {}
-            return cls(**{**m.__dict__, "width": m.height, "height": m.width, "roll": roll, "mounts": mounts, **low})
+            tabs = {"tab_gap": 0.0, "tab_low": -m.tab_out} if upright and m.tab_out else {}
+            return cls(**{**m.__dict__, "width": m.height, "height": m.width, "roll": roll, "mounts": mounts, **tabs})
         return m
 
     @property

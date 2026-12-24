@@ -136,22 +136,25 @@ AXLE_CORE_R = 1.5          # through the rings and the drum
 MOTOR_SHAFT_R = 1.0        # in the motor it is the motor's own 2 mm shaft
 MOTOR_SHAFT_X1 = WMOTOR_X + WMOTOR_HALF - 1.0
 
-# ring outline: one tooth, and opposite it a hump that balances it (r at angle from the tooth tip, tooth runs towards +)
+# ring outline (r at angle from the tooth tip, tooth runs towards +), traced on the ring faces in aws74, aws76 and aws77 with the solved
+# cameras: a hook with a steep front, a waist level with the drum, and opposite the tooth a lower lobe with a steep front of its own
 TOOTH_R = 22.4
-RING_BASE_R = 14.2
+RING_BASE_R = 13.0
 RING_POSE = -42.0          # tooth angle at rest, as in aws74
-RING_OUTLINE = ((0, TOOTH_R), (3, 20.4), (8, 17.4), (15, 15.4), (24, 14.4), (36, RING_BASE_R), (60, RING_BASE_R), (88, RING_BASE_R),
-                (106, 14.7), (116, 16.1), (124, 18.08), (130, 19.58), (140, 20.38), (155, 19.58), (172, 19.38), (190, 17.68), (206, 16.98), (222, 15.78),
-                (238, 14.68), (252, RING_BASE_R), (266, RING_BASE_R), (282, 14.3), (300, 15.6), (318, 18.0), (334, 20.7), (350, 22.2))
-RING_WINDOWS = 4
-RING_WINDOW_R = (7.9, 11.9)
-RING_WINDOW_DEG = 66.0
+LOBE_AT, LOBE_R = 131, 17.8                             # front corner of the lobe
+RING_FRONT = ((0, TOOTH_R), (1, 20.0), (3, 17.2), (7, 14.9), (14, 13.7), (25, 13.1), (45, RING_BASE_R), (70, RING_BASE_R), (95, RING_BASE_R),
+              (110, 13.3), (120, 14.0), (127, 15.4), (LOBE_AT, LOBE_R))
+RING_BACK = ((LOBE_AT, LOBE_R), (140, 18.55), (155, 19.21), (170, 19.08), (190, 17.51), (206, 16.22), (222, 14.98), (238, 14.03), (252, 13.53),
+             (268, 13.4), (289, 14.2), (310, 16.1), (324, 18.13), (336, 20.23), (350, 22.11), (360, TOOTH_R))
+RING_WINDOW_R = (7.9, 11.4)
+RING_WINDOWS = ((0, 15.6), (90, 15.6), (180, 66.0), (270, 66.0))        # (middle, width) in degrees; hidden between drum, cup and bell,
+#                                                         the narrow pair leaves metal on the waist side and so balances the ring
 RING_WINDOW_FILLET = 0.9
 
 # ---- arms: flat-printed side plates (y, z), screwed on the pillars
 ARM_Y0 = TUB_SIDE_Y1 + GAP
-ARM_OUTLINE = ((ARM_Y0, FLOOR_Z), (ARM_Y0, TUB_TOP), (36.1, 32.6), (44.7, 39.0), (50.8, 46.6), (54.4, 51.6), (58.9, 51.6), (61.8, 47.5),
-               (63.7, 40.9), (66.5, 34.2), (67.5, 28.5), (66.0, 21.9), (62.2, 14.7), (57.5, 8.6), (54.6, FLOOR_Z))
+ARM_OUTLINE = ((ARM_Y0, FLOOR_Z), (ARM_Y0, TUB_TOP), (36.1, 32.6), (44.7, 39.0), (50.8, 46.6), (54.4, 51.6), (57.2, 51.6), (59.6, 47.5),
+               (61.9, 40.9), (64.8, 34.2), (66.0, 28.5), (65.2, 21.9), (62.2, 14.7), (57.5, 8.6), (54.6, FLOOR_Z))
 ARM_WALL_SCREWS = ((33.6, 8.6), (33.6, 25.0))           # into inserts in the ends of the front wall
 WALL_BOSS_L = 4.2          # the insert's bore runs right through, so no blind corner is left
 ARM_LUG_X = 40.8           # lug the guard's front lip is screwed to

@@ -83,7 +83,7 @@ BOSS_D = 2 * INSERT_D
 SCREW_ROOM = 1.6                                      # bore below an insert
 
 # --- drive motors
-MOTORS = {"f": Gearmotor.of(MOTOR_ID), "r": Gearmotor.of(MOTOR_ID, standing=True, roll=90)}      # front lies flat under the slope, rear stands
+MOTORS = {"f": Gearmotor.of(MOTOR_ID), "r": Gearmotor.of(MOTOR_ID, upright=True, roll=90)}      # front lies flat under the slope, rear stands
 SHAFT_D = 2 * MOTORS["f"].shaft_r
 MOTOR_ROOM = 0.35                                     # its square corner stands in the rounded corner of the pod
 MOTOR_X = MotorSeat.x_at_wall(MOTORS["f"], POD_X1, WALL, MOTOR_ROOM)

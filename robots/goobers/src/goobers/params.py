@@ -82,7 +82,7 @@ FLOOR_Z = CLEAR + FLOOR_T
 TUB_PLAN = Plan(((REAR_X, REAR_Y, 0), (OUTER_X, OUTER_Y, 0), (BEND_X, BEND_Y, 0), (LIP_X, LIP_Y, 0)), REAR_BOW)
 LID_PLAN = Plan(((REAR_X - LID_IN, REAR_Y + LID_IN, 0), (OUTER_X - LID_IN, OUTER_Y, 0), (LID_BEND_X, BEND_Y, 0), (FRONT_X, FRONT_Y, 0)),
                 REAR_BOW)
-MOT = Gearmotor.of(MOTOR, standing=True, roll=90)
+MOT = Gearmotor.of(MOTOR, upright=True, roll=90)
 MOTOR_X = round(MotorSeat.x_at_wall(MOT, TUB_PLAN.half_width(MOT.width / 2), WALL_T, MOTOR_ROOM), 1)
 BATTERY_BOX = Pack.of(BATTERY).at(0, BAT_Y, FLOOR_Z)
 ESC_BOX = Pack.of(ESC).at(0, ESC_Y, FLOOR_Z)

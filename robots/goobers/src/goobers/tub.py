@@ -2,11 +2,11 @@
 
 from functools import partial
 
-from build123d import Cylinder, Pos, Torus
+from build123d import Cylinder, Pos, Sphere, Torus
 
 from robot.cad.chassis import Chassis, Lid, MotorSeat, Post, Rails, Shell, Stop
 from robot.cad.rounding import soften
-from robot.cad.parts_lib import rod_x
+from robot.cad.parts_lib import rod_x, rod_z
 from robot.shapes import pair
 
 from . import params as P
@@ -61,9 +61,11 @@ def _room():
 
 
 def _relief():
-    """Round grooves along the bottom corners of the right motor pocket."""
-    body, y = SEAT.body, P.MOT.width / 2 + P.FIT
-    return [rod_x(P.RELIEF_R, body.lo[0], body.hi[0], s * y, body.lo[2]) for s in (1, -1)]
+    """Round grooves along the bottom corners of the right motor pocket and up its corner at the screw post. A ball a little
+    wider than both joins those two, so that no flat end stays between them."""
+    (x0, _, z), (x1, _, _), y, r = SEAT.body.lo, SEAT.body.hi, P.MOT.width / 2 + P.FIT, P.RELIEF_R
+    joint = Pos(x1, -y, z) * Sphere(r + P.FIT)
+    return [*(rod_x(r, x0, x1, s * y, z) for s in (1, -1)), rod_z(r, z, P.RIM_Z + 1, x1, -y) + joint]
 
 
 def _toe_pad():
