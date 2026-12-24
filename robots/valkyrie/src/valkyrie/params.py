@@ -1,7 +1,20 @@
 """Valkyrie masters (mm). Shape numbers come from a 3-photo camera solve (aws70, aws71, aws74; see DESCRIPTION.md),
 scaled so the shell is 104 wide. Frame: +x robot right (the VALKYRIE lettering side), +y forward (drum), +z up,
-z = 0 at the drive axle."""
+z = 0 at the drive axle.
+
+The printed tray and the lid come from the shared chassis (robot/cad/chassis): swap MOTOR, BATTERY, ESC or RADIO by catalogue
+id, or move a part, and its saddles, walls and ways out follow; what does not fit raises `ChassisUnfit`."""
 import math
+
+from robot.cad.chassis import Gearmotor, Pack, Plan
+
+# ---- bought parts of the tray, by catalogue id
+MOTOR = "n10_2200rpm_6v"
+BATTERY = "tattu_2s_300_75c_hv"
+ESC = "bbb_ant_esc"
+RADIO = "bbb_malenki_nano"
+DRIVE = Gearmotor.of(MOTOR, roll=90)      # lies on its side, so the mount bridge fits under the lid
+RADIO_PACK = Pack.of(RADIO, 90)
 
 # ---- shell: one 0.8 mm aluminium strip, folded at the two rear chamfers
 HALF_W = 52.0
@@ -21,9 +34,7 @@ WHEEL_R = 12.5
 WHEEL_Y = -16.0
 BULK_X = 39.9             # inner face of the wheel bulkhead = motor face
 BULK_T = 1.2
-MOTOR_HALF_L = 10.55
-MOTOR_W = 12.0            # the N10 lies on its side: 12 wide, 10 high, so the mount bridge fits under the lid
-MOTOR_H = 10.0
+MOTOR_W, MOTOR_H = DRIVE.width, DRIVE.height
 WHEEL_X = BULK_X + BULK_T + 1.0 + 5.0   # hub boss runs 1 mm clear of the bulkhead
 WELL_R = WHEEL_R + 1.0
 
@@ -95,9 +106,9 @@ EAR_X0 = 41.7
 EAR_SCREWS_Z = (2.6, -2.2)   # above the low front wall, so their insert bores open into the tunnel
 
 # ---- bays
-BAT = dict(size=(45.0, 16.0, 12.0), at=(12.0, -40.4))     # lead runs forward from the middle of the long side
-RX = dict(size=(19.0, 32.0, 2.5), at=(-5.6, -14.5))       # lies beside the battery lead
-WESC = dict(size=(22.0, 11.0, 4.0), at=(26.8, -0.3))
+BAT = dict(size=Pack.of(BATTERY).size, at=(12.2, -40.15))  # lead runs forward from the middle of the long side
+RX = dict(size=RADIO_PACK.size, at=(-5.6, -14.5))          # lies beside the battery lead
+WESC = dict(size=Pack.of(ESC).size, at=(26.8, -0.3))
 SWITCH_AT = (0.0, 6.3)
 PAD_X = (21.0, 31.0)                                       # block between battery and lid
 SWITCH_SEAT_Z = -6.6
@@ -109,12 +120,13 @@ GAP = 0.05                 # drawn gap between parts that rest on each other
 SLIP = FIT + GAP           # pocket clearance round a bought part
 LOW_WALL = 3.0             # locator height above the floor
 BAY_WALL = 7.0             # battery bay wall height above the floor
-CRADLE_RIB_Y = 3.4         # ribs under the gearmotor, off its centre line
+SADDLES = (0.2, 0.8)       # ribs under the gearmotor, as shares of its length from the back
+MOTOR_X = BULK_X - 2 * GAP - DRIVE.face
 CRADLE_STOP_Z = -2.2
 CRADLE_STOP_HALF = 5.0
-SHAFT_SLOT_R = 1.8
+SHAFT_GAP = 0.3            # round the shaft in the bulkhead
 POST_R = 3.3               # insert boss radius
-ESC_LOC_HALF = 6.0
+ESC_LOC_SHARE = 0.54       # how much of each long side of the weapon ESC has a wall
 LEAD_HALF = 3.5            # gap for the battery lead in the bay wall
 SWITCH_HALF_L = 10.5
 SWITCH_PAD_Y1 = 9.3
@@ -143,6 +155,13 @@ BORE_RELIEF = 1.4          # drum bore behind the plug: room for the bell screw 
 PRESS = 0.02
 CLIP_RELIEF = 0.4
 FAR = 60.0                 # cutter length past any part
+
+
+def body_plan(inset, front_y):
+    """The shell's outline seen from above, moved in by `inset`, its open end at `front_y`."""
+    r = SHELL_BEND + SHELL_T
+    outer = Plan(((CHAMFER_X, REAR_Y, r), (HALF_W, CHAMFER_Y, r), (HALF_W, front_y + inset, 0.0)))
+    return Plan(tuple(outer.corners(inset)[:len(outer.half)]))
 
 
 def rad(d):

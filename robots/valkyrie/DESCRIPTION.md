@@ -24,7 +24,7 @@ reference notes give. `tools_perspective.py` overlays the CAD on the photos thro
 | Weapon motors | 2 x BrotherHobby TC1404 | closest stock outrunner to the blue cans' size |
 | Drive | 2 x N10 gearmotor, 25 mm wheels | fits under the lid at the measured wheel positions |
 | Battery | Tattu 2S 300 mAh HV | fits the rear bay and the weight |
-| Floor | printed ASA tray, 1 mm | hidden in every photo; it holds the bays, bulkheads and screw bosses |
+| Floor | printed ASA tray, 1 mm | hidden in every photo; it holds the bays, bulkheads and screw bosses; tray and lid come from `robot/cad/chassis` |
 | Rod through the drum | 1.5 mm steel | ends sit in the cheek blocks, so they catch the drum if a motor flexes or fails |
 | Lead tunnels | printed, between tray and cheek block | keep the motor leads off the spinning cans |
 

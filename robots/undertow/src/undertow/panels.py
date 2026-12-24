@@ -8,12 +8,12 @@ import build123d as bd
 from robot.cad.holes import hole_tool
 
 from . import tub
-from .params import (Z_BASE, Z_TOP, PLATE_T, PLATE_HALF_W, PLATE_HALF_L, WELL, BOLT_SITES, PLATE_SCREW,
+from .params import (Z_BASE, Z_TOP, PLATE_T, PLATE_HALF_W, WELL, BOLT_SITES, PLATE_SCREW,
                      PLATE_HEAD, switch_hole_xy, switch_sky_xy, switch_sky_pins)
 
 
 def _sheet(t):
-    face = tub.outline(PLATE_HALF_W, PLATE_HALF_L)
+    face = tub.outline()
     # wheel windows open through the +-X edges, aligned with the tub notches
     wx0, wx1 = WELL["x0"], PLATE_HALF_W + 2.0
     wy0, wy1 = WELL["y0"], WELL["y1"]
