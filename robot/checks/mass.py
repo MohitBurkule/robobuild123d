@@ -60,11 +60,11 @@ def declared_mass_faults(r, w, p, rp, b, cal):
     if p.scale_mass_g is not None:
         want = (rp.cat.mass_g,) * 2 if rp.cat is not None else (solid * floor, solid) if solid else None
         if want and not want[0] * (1 - WEIGHED_TOL) <= p.scale_mass_g <= want[1] * (1 + WEIGHED_TOL):
-            src = str(p._extra.get("scale_source") or "").strip()
+            src = str(p._extra.get("scale_source") or p._extra.get("mass_source") or "").strip()
             out.append((WARNING if len(src) >= SOURCE_MIN else BLOCKER,
                         f"`scale_mass_g` {p.scale_mass_g:g} g against {want[1]:.1f} g by "
                         + ("the catalogue" if rp.cat is not None else "volume and density")
-                        + (f" (source: {src})" if src else "; give `scale_source` (photo or date of the weighing) or correct it")))
+                        + (f" (source: {src})" if src else "; give `scale_source` (photo or date of the weighing, or the shop page with the mass) or correct it")))
     elif p.slicer_mass_g is not None:
         if solid and not solid * floor <= p.slicer_mass_g <= solid * SLICER_MAX:
             out.append((BLOCKER, f"`slicer_mass_g` {p.slicer_mass_g:g} g, but the modelled part weighs {solid:.1f} g solid and at least {solid * floor:.1f} g"))

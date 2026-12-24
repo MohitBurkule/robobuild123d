@@ -1,7 +1,7 @@
 """`robot fleet`: full verify of many robots, for CI. `plan` picks the builds a change touches, `run` verifies one share
 of them, `report` joins the shares, compares them with the committed `robots/STATUS.json` and writes the status table.
 
-A build is one `robots/<name>/spec*.json`. A blocker the status file does not know fails the report: a pull request
+A build is one `robots/<name>/spec*.json`, or a template. A blocker the status file does not know fails the report: a pull request
 cannot turn a robot red unnoticed, and a robot that was red before does not stop work on something else."""
 
 from __future__ import annotations
@@ -26,7 +26,10 @@ NOT_MODEL_DIRS = ("renders", "stl", "step", "tests", "docs", "parts_compare")
 
 
 def builds(root=ROOT) -> list:
-    return sorted(str(p.relative_to(root)) for p in Path(root).glob("robots/*/spec*.json"))
+    """Every robot, and the templates people start from (Revron's is `robots/revron` itself)."""
+    root = Path(root)
+    starts = [p for p in root.glob("robot/templates/*.json") if not p.stem.startswith("revron")]
+    return sorted(str(p.relative_to(root)) for p in [*root.glob("robots/*/spec*.json"), *starts])
 
 
 def touched(files, all_builds) -> list:

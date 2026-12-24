@@ -52,7 +52,7 @@ parts[], fasteners[], wires[], connections[], allow_overlap[], electronics{fails
   Give `slicer_mass_g` or `scale_mass_g` when you have a real number; they narrow the mass uncertainty.
   A declared mass has to fit the model (`mass.declared_value`, BLOCKER): `solid_fraction` 0.3 to 1.05 for a print (0.12 for TPU), 1.0 for
   everything else; `slicer_mass_g` between those and 1.1 x solid; `scale_mass_g` within 25 % of the catalogue or the model, or with
-  `scale_source` (photo or date of the weighing); `calibration` 0.9 to 1.1. A motor's own shaft drawn as a part: `"shaft_of": "<motor id>"`.
+  `scale_source` (photo or date of the weighing, or the shop page that gives the mass); `calibration` 0.9 to 1.1. A motor's own shaft drawn as a part: `"shaft_of": "<motor id>"`.
 - `retained`: how a part with no screw stays put (`tape`, `adhesive`, `press_fit`, `velcro`). Otherwise it must be captive in a pocket.
 - `fused_with`: printed as one piece with that part (same material, both printed). A wedge in PETG on a nylon shell is NOT fused.
 - Spinners: `weapon: {kind, motor, cells, reduction, spin_axis (3-element local axis array such as [0,0,1], not a letter), locking_bar}` on the weapon part; the weapon motor,

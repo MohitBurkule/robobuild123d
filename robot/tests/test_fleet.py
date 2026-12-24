@@ -46,3 +46,11 @@ def test_status_file_keeps_builds_not_run_and_drops_deleted_ones(tmp_path):
 def test_a_crashed_or_stuck_verify_is_red(tmp_path):
     (tmp_path / "spec.json").write_text("not json")
     assert fleet.verify(str(tmp_path / "spec.json"))["blockers"] == {"fleet.no_verdict": 1}
+
+
+def test_the_templates_are_judged_too():
+    from robot import fleet
+    b = fleet.builds()
+    assert "robot/templates/wedge_2wd.json" in b and not any("templates/revron" in x for x in b)
+    a = (fleet.ROOT / "robot/templates/wedge_2wd.json").read_text()
+    assert a == (fleet.ROOT / "robots/wedge_2wd/spec.json").read_text()      # the start is the reference robot, which passes the full tier
