@@ -4,37 +4,52 @@ import math
 from .params import BACKLASH, MOD, PA
 
 
+DIGITS = 4
+
+
+def num(v):
+    return round(float(v), DIGITS)
+
+
 def place(s, at=(0, 0, 0), rot=(0, 0, 0)):
-    return {"type": "place", "shape": s, "at": [round(float(v), 4) for v in at], "rot": list(rot)}
+    return {"type": "place", "shape": s, "at": [num(v) for v in at], "rot": list(rot)}
 
 
 def block(x, y, z):
     """Axis-aligned box from (lo, hi) pairs."""
-    return place({"type": "box", "size": [round(b - a, 4) for a, b in (x, y, z)]}, [(a + b) / 2 for a, b in (x, y, z)])
+    return place({"type": "box", "size": [num(b - a) for a, b in (x, y, z)]}, [(a + b) / 2 for a, b in (x, y, z)])
 
 
 def tidy(pts):
-    return [[round(float(a), 4), round(float(b), 4)] for a, b in pts]
+    return [[num(a), num(b)] for a, b in pts]
 
 
 def plan(pts, z):
     """x-y outline extruded over z = (lo, hi)."""
-    return place({"type": "prism", "points": tidy(pts), "height": round(z[1] - z[0], 4)}, (0, 0, sum(z) / 2))
+    return place({"type": "prism", "points": tidy(pts), "height": num(z[1] - z[0])}, (0, 0, sum(z) / 2))
 
 
 def side(pts, x):
     """y-z outline extruded over x = (lo, hi)."""
-    return place({"type": "prism", "points": tidy((-z, y) for y, z in pts), "height": round(x[1] - x[0], 4)},
+    return place({"type": "prism", "points": tidy((-z, y) for y, z in pts), "height": num(x[1] - x[0])},
                  (sum(x) / 2, 0, 0), (0, 90, 0))
 
 
 def front(pts, y):
     """x-z outline extruded over y = (lo, hi)."""
-    return place({"type": "prism", "points": tidy(pts), "height": round(y[1] - y[0], 4)}, (0, sum(y) / 2, 0), (90, 0, 0))
+    return place({"type": "prism", "points": tidy(pts), "height": num(y[1] - y[0])}, (0, sum(y) / 2, 0), (90, 0, 0))
 
 
 def ring_pts(g):
     return list(g.exterior.coords)[:-1]
+
+
+def prism(pts, height):
+    return {"type": "prism", "points": tidy(pts), "height": height}
+
+
+def cylinder(r, height):
+    return {"type": "cylinder", "radius": r, "height": height}
 
 
 def soft(g, r):
@@ -43,11 +58,11 @@ def soft(g, r):
 
 
 def rod_x(r, x, y, z):
-    return place({"type": "cylinder", "radius": r, "height": round(x[1] - x[0], 4)}, (sum(x) / 2, y, z), (0, 90, 0))
+    return place({"type": "cylinder", "radius": r, "height": num(x[1] - x[0])}, (sum(x) / 2, y, z), (0, 90, 0))
 
 
 def rod_z(r, x, y, z):
-    return place({"type": "cylinder", "radius": r, "height": round(z[1] - z[0], 4)}, (x, y, sum(z) / 2))
+    return place({"type": "cylinder", "radius": r, "height": num(z[1] - z[0])}, (x, y, sum(z) / 2))
 
 
 def union(*i):
@@ -92,11 +107,20 @@ def gear(z, shift, phase, add, n_flank=4):
 
 def smooth(pts, n=3):
     """Closed Catmull-Rom sampling of a traced organic outline."""
-    m, out = len(pts), []
-    for i in range(m):
-        a, b, c, d = (pts[(i + k - 1) % m] for k in range(4))
-        for j in range(n):
-            t = j / n
-            out.append(tuple(0.5 * (2 * b[q] + (c[q] - a[q]) * t + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * t * t
-                                    + (3 * b[q] - a[q] - 3 * c[q] + d[q]) * t ** 3) for q in (0, 1)))
+    out = []
+    for before, a, b, after in zip([pts[-1], *pts[:-1]], pts, [*pts[1:], pts[0]], [*pts[2:], *pts[:2]]):
+        for t in (j / n for j in range(n)):
+            out.append(tuple(_hermite(t, a[q], b[q], (b[q] - before[q]) / 2, (after[q] - a[q]) / 2) for q in (0, 1)))
     return out
+
+
+def _hermite(t, a, b, slope_a, slope_b):
+    """Cubic from a to b with these slopes at its ends."""
+    ease = t * t * (3 - 2 * t)
+    return a + (b - a) * ease + slope_a * t * (1 - t) ** 2 - slope_b * t * t * (1 - t)
+
+
+def arc(r, deg0, deg1, n):
+    """n + 1 points on a circle round the origin."""
+    turns = (math.radians(deg0 + (deg1 - deg0) * k / n) for k in range(n + 1))
+    return [(r * math.cos(a), r * math.sin(a)) for a in turns]
