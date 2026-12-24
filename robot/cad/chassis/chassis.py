@@ -7,14 +7,15 @@ from dataclasses import dataclass
 from itertools import combinations
 
 from robot.cad.bay import AXIS_NAMES, BayError, Box3
-from robot.cad.parts_lib import rect
+from robot.cad.parts_lib import extrude_z, rect
 from robot.shapes import one, pair
 
 from .fittings import Clamp, give_way, swept_up
 from .shell import OPEN, Lid, Shell
 
 TOUCH = 0.01            # mm of overlap that is only rounding
-MIN_SKIN = 0.8          # mm of wall, two printed lines, that must stay outside a part
+MIN_SKIN = 0.9          # mm of wall that stays outside every part: the verifier's least printed wall
+CORNER = 0.1            # mm2 of a part's square corner may lie in a rounded wall corner: bought parts have blunt corners
 MIN_RIB = 1.0           # mm: what another part leaves of a rib or a cheek stands if it is this thick
 
 
@@ -65,7 +66,7 @@ class Chassis:
             if b.hi[2] - self.lid_plate.bottom > TOUCH:
                 out.append(f"{name} stands {b.hi[2] - self.lid_plate.bottom:.2f} mm into the lid")
             over = rect(b.lo[0], b.hi[0], b.lo[1], b.hi[1]) - inside
-            if over is not None and sum(f.area for f in over.faces()) > TOUCH:
+            if over is not None and sum(f.area for f in over.faces()) > CORNER:
                 out.append(f"{name} passes the wall")
         posts = {f"post at ({p.x:g}, {p.y:g})": self._post_box(p) for p in shell.posts}
         pairs = [*combinations(boxes.items(), 2), *((a, b) for a in boxes.items() for b in posts.items())]
@@ -115,14 +116,16 @@ class Chassis:
             out += give_way(own, others, MIN_RIB)
         return out
 
-    def tub(self, adds=(), cuts=()):
-        """The tub. `adds` and `cuts` are the robot's own solids: adds go on before the bought parts' ways out are cut."""
+    def tub(self, adds=(), cuts=(), block=None):
+        """The tub. `adds` and `cuts` are the robot's own solids: adds go on before the bought parts' ways out are cut.
+        `block` replaces the plain outside, for one with feet or a nose that the rooms are to be cut from as well."""
         self.check()
         shell, top = self.shell, self._open
-        body = shell.block() - shell.hollows(top) + [shell.within(b.solid()) for b in self.fitted()] + list(adds)
+        body = (block or shell.block()) - shell.hollows(top) + [shell.within(b.solid()) for b in self.fitted()] + list(adds)
         if self.lid_plate.bottom < shell.top:
             body = body - self.lid_plate.recess(shell.top)
-        out = [swept_up(b, top) for b in (*(bay.body for bay in self.bays), *dict(self.loose).values())]
+        core = extrude_z(shell.plan.sketch(MIN_SKIN), shell.bottom, top + OPEN)
+        out = [swept_up(b, top) & core for b in (*(bay.body for bay in self.bays), *dict(self.loose).values())]
         out += [s for m in self.motors for half in m.cuts(self._outside(m), top) for s in pair(half)]
         return one(body - out - list(cuts))
 

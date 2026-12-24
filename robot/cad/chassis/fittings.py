@@ -5,6 +5,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+import build123d as bd
+
 from robot.cad.bay import Box3, Face
 from robot.shapes import box, rod_x
 
@@ -48,17 +50,26 @@ def swept_up(body: Box3, top: float, gap=0.0, under=0.0):
 
 @dataclass(frozen=True)
 class Stop:
-    """Post against one end (+1 or -1 along X) of a part, `half` wide each way, `up` high above the part's underside."""
+    """Post against one end (+1 or -1 along X) of a part, `half` wide each way, `up` high above the part's underside,
+    `off` beside the part's middle."""
 
     end: int
     half: float
     t: float
     up: float
     play: float = 0.0
+    off: float = 0.0
+
+    @classmethod
+    def behind(cls, motor: Gearmotor, t: float, up: float, play: float) -> Stop:
+        """Post behind a gearmotor's can, clear of its terminals: between its tabs, or behind the rear half if it has none."""
+        if motor.back < motor.tail:
+            return cls(-1, motor.tab_gap / 2 - play, t, motor.height / 2 + up, play)
+        return cls(-1, motor.width / 4, t, motor.height / 2 + up, play, -motor.width / 4)
 
     def block(self, body: Box3, floor: float) -> Box3:
         face = (body.hi if self.end > 0 else body.lo)[0] + self.end * self.play
-        y = body.center[1]
+        y = body.center[1] + self.off
         return span(face, face + self.end * self.t, y - self.half, y + self.half, floor - ROOT, body.lo[2] + self.up)
 
 
@@ -121,6 +132,7 @@ class MotorSeat:
     gap: float              # printed pocket clearance, sideways
     slip: float = 0.0       # and underneath and at the ends
     stop: Stop | None = None
+    slot_gap: float | None = None   # round the shaft's collar; default `gap`
 
     @staticmethod
     def x_at_wall(motor: Gearmotor, outside: float, skin: float, slip: float) -> float:
@@ -143,7 +155,7 @@ class MotorSeat:
 
     @property
     def slot_half(self) -> float:
-        return self.motor.collar_r + self.gap
+        return self.motor.collar_r + (self.gap if self.slot_gap is None else self.slot_gap)
 
     def blocks(self, floor: float) -> list[Box3]:
         saddle = Cradle(self.name, self.body, self.ribs, self.cheek, self.motor.height / 2, self.gap, self.slip,
@@ -152,10 +164,14 @@ class MotorSeat:
 
     def cuts(self, outside: float, top: float) -> list:
         """The way out for the motor and, through the wall, for its shaft."""
-        (x0, y0, z0), (x1, y1, _) = self.room.lo, self.room.hi
-        inner, outer, h = x1 - self.slip, outside + OPEN, self.slot_half
-        pocket = box(x0, x1 + self.slip, y0 - self.gap, y1 + self.gap, z0 - self.slip, top)
-        return [pocket, rod_x(h, inner, outer, self.y, self.z), box(inner, outer, self.y - h, self.y + h, self.z, top)]
+        m, h = self.motor, self.slot_half
+        (x0, y0, z0), (x1, y1, _) = self.body.lo, self.body.hi
+        inner, outer = x1 - self.slip, outside + OPEN
+        out = [box(x0 - self.slip, x1 + self.slip, y0 - self.gap, y1 + self.gap, z0 - self.slip, top)]
+        if m.back < m.tail:                             # beside the tabs only: a stop may stand between them
+            tabs = box(self.room.lo[0] - self.slip, x0, self.y + m.tab_gap / 2 - self.gap, y1 + self.gap, z0 - self.slip, top)
+            out += [tabs, tabs.mirror(bd.Plane.XZ.offset(-self.y))]
+        return [*out, rod_x(h, inner, outer, self.y, self.z), box(inner, outer, self.y - h, self.y + h, self.z, top)]
 
 
 @dataclass(frozen=True)

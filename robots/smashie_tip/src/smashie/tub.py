@@ -1,23 +1,34 @@
-"""The purple-blue tub and the orange top plate."""
+"""The purple-blue tub and the orange top plate: robot.cad.chassis with this robot's skids, guard, disc slot and switch frame."""
 import build123d as bd
 
-from robot.cad.parts_lib import extrude_z as slab
+from robot.cad.chassis import Chassis, Cradle, Lid, MotorSeat, Pack, Plan, Post, Shell, Stop
+from robot.cad.parts_lib import extrude_z as slab, rect
 
 from . import params as P
-from .shapes import box, ease, mirror_x, prism_x, rod_x, rod_z, round_notches, touches
+from .shapes import box, ease, mirror_x, prism_x, rod_z, round_notches, touches
 
+PLAN = Plan.tee(P.HALF_WR, P.HALF_W, P.REAR_Y, P.STEP_Y, P.FRONT_Y, P.REAR_CORNER_R, P.CORNER_R, P.BLEND)    # the wheels sit in the notches
+SLOT = (P.SLOT_XL, P.SLOT_XR, P.SLOT_Y, P.FRONT_Y + P.CORNER_R)      # runs out through the front wall
+CHEEKS = (P.SLOT_XL - P.RIB, P.SLOT_XR + P.RIB, P.SLOT_Y - P.RIB, SLOT[3])
+LUG_FILL = (P.LUG_X - P.BOSS_R, P.SLOT_XL, P.SLOT_Y - P.RIB, P.LUG_Y)     # joins the lug's post to the slot's cheek
+SCREWS = [P.CORNER_SCREW, P.STEP_SCREW, *((-x, y) for x, y in (P.CORNER_SCREW, P.STEP_SCREW)), P.REAR_SCREW, P.DECK_SCREW,
+          (P.PILLAR_X, P.PILLAR_Y), (P.LUG_X, P.LUG_Y), *P.BLOCK_SCREWS]
 
-def outline(inset=0.0):
-    """T-shaped plan: wide front bay, narrower rear bay with the wheels in the notches."""
-    front = bd.Pos(0, (P.FRONT_Y + P.STEP_Y) / 2) * bd.Rectangle(2 * (P.HALF_W - inset), P.FRONT_Y - P.STEP_Y - 2 * inset)
-    rear_y1 = P.STEP_Y + inset + P.WALL
-    rear = bd.Pos(0, (rear_y1 + P.REAR_Y + inset) / 2) * bd.Rectangle(2 * (P.HALF_WR - inset), rear_y1 - P.REAR_Y - inset)
-    s = front + rear
-    narrow = [v for v in s.vertices() if abs(abs(v.X) - (P.HALF_WR - inset)) < P.SNUG]
-    s = bd.fillet([v for v in s.vertices() if v not in narrow], P.CORNER_R - inset)
-    s = bd.fillet([v for v in s.vertices() if v.Y < P.REAR_Y + inset + P.SNUG], P.REAR_CORNER_R - inset)
-    inner = [v for v in s.vertices() if abs(abs(v.X) - (P.HALF_WR - inset)) < P.SNUG and abs(v.Y - P.STEP_Y - inset) < P.SNUG]
-    return bd.fillet(inner, P.BLEND) if inner else s
+BATTERY = Pack.of(P.BATTERY, P.BAT_YAW)
+PACK, BOARD = BATTERY.at(P.BAT_X, P.BAT_Y, P.BAT_Z0), Pack.of(P.RX).at(P.RX_X, P.RX_Y, P.RX_Z)
+GRIP = P.AXLE_Z - P.PAD_TOP
+ENDS = (Stop(-1, 2 * P.RIB, P.CHEEK, GRIP, P.SNUG), Stop(1, P.RIB, P.BAT_GAP, GRIP, P.SNUG))
+
+CHASSIS = Chassis(
+    Shell(PLAN, P.WALL, P.CLEAR_Z, P.FLOOR_TOP, P.TUB_TOP, tuple(Post(x, y, P.BOSS_R) for x, y in SCREWS), (CHEEKS, LUG_FILL),
+          corner_r=P.PLAN_R, notch_r=P.BLEND, floor_r=P.FLOOR_R),
+    Lid(PLAN, P.TUB_TOP, P.PLATE_TOP),
+    motors=(MotorSeat("drive", P.MOT, P.MOTOR_X, P.WHEEL_Y, P.AXLE_Z, P.MOTOR_RIBS, P.CHEEK, P.SNUG,
+                      stop=Stop.behind(P.MOT, P.CHEEK, P.POST, P.SNUG), slot_gap=P.SHAFT_ROOM),),
+    bays=(Cradle("battery", PACK, P.BAT_RIBS, P.CHEEK, GRIP, P.SNUG, stops=ENDS),
+          Cradle("receiver", BOARD, tuple((x, x + P.RIB) for x in (P.RX_X - P.RX_L / 4, P.RX_X + P.RX_L / 4)))),
+    loose=BATTERY.leads("battery", PACK),
+)
 
 
 def feet():
@@ -39,77 +50,10 @@ def guard():
     return g - box(P.SLOT_XL, P.SLOT_XR, 0, P.GUARD_IN_Y, 0, P.TUB_TOP)
 
 
-def boss_points():
-    pts = [P.CORNER_SCREW, P.STEP_SCREW]
-    pts += [(-x, y) for x, y in pts] + [P.REAR_SCREW, P.DECK_SCREW, (P.PILLAR_X, P.PILLAR_Y), (P.LUG_X, P.LUG_Y), *P.BLOCK_SCREWS]
-    return pts
-
-
 def block():
     """The outside: a solid block with the skids and the guard, their roots rounded into the front wall."""
-    b = slab(outline(), P.CLEAR_Z, P.TUB_TOP) + feet() + guard()
+    b = CHASSIS.shell.block() + feet() + guard()
     return ease(b, (P.BLEND,), pick=lambda e: not (e.position_at(0.5).Y < P.FRONT_Y - P.SNUG))
-
-
-def slot_plan(grow=0.0):
-    x0, x1, y0 = P.SLOT_XL - grow, P.SLOT_XR + grow, P.SLOT_Y - grow
-    y1 = P.FRONT_Y + P.CORNER_R        # runs out through the front wall
-    return bd.Pos((x0 + x1) / 2, (y0 + y1) / 2) * bd.Rectangle(x1 - x0, y1 - y0)
-
-
-def rooms():
-    """Plan of the bays: what the outer wall, the slot cheeks and the screw bosses leave, corners rounded."""
-    s = outline(P.WALL) - slot_plan(P.RIB)
-    for x, y in boss_points():
-        s = s - bd.Pos(x, y) * bd.Circle(P.BOSS_R)
-    for x0, x1, y0, y1 in _fillers():
-        s = s - bd.Pos((x0 + x1) / 2, (y0 + y1) / 2) * bd.Rectangle(x1 - x0, y1 - y0)
-    s = bd.Sketch() + [f for f in s.faces() if f.area > P.BAT_W]        # slivers behind the corner bosses stay solid
-    return round_notches(round_notches(s, P.PLAN_R, notch=False), P.BLEND)
-
-
-def _fillers():
-    """Blocks that join a boss to the wall beside it, so no thin gap is left between them."""
-    r, (x, y) = P.BOSS_R, P.STEP_SCREW
-    step = (x - r, P.HALF_WR, y - r, P.STEP_Y + P.WALL)
-    cx, cy = P.CORNER_SCREW
-    corner = (cx - r, P.HALF_W, cy - r, P.FRONT_Y)
-    left = [(-x1, -x0, y0, y1) for x0, x1, y0, y1 in (step, corner)]
-    return [step, corner, *left, (P.LUG_X - r, P.SLOT_XL, P.SLOT_Y - P.RIB, P.LUG_Y)]
-
-
-def bowl(sketch):
-    """Cutter for a bay: its floor corners are rounded."""
-    c = slab(sketch, P.FLOOR_TOP, P.PLATE_TOP)
-    return c.fillet(P.FLOOR_R, c.edges().group_by(bd.Axis.Z)[0])
-
-
-def motor_cradle():
-    """Two cross ribs under the right motor, a stop at its brush end and one block each in front and behind."""
-    x0, x1, half = P.MOTOR_X - P.MOTOR_REAR_X - P.SNUG, P.HALF_WR - P.WALL, P.MOTOR_W / 4
-    y0, y1, z = P.REAR_Y + P.WALL / 2, P.MOTOR_Y1, P.FLOOR_TOP - P.SNUG
-    out = [box(x, x + P.RIB, y0, y1, z, P.PAD_TOP) for x in (P.MOTOR_X - half, x1 - P.POST)]
-    out += [box(P.MOTOR_X - half, P.MOTOR_X + half, a, b, z, P.AXLE_Z) for a, b in ((y0, P.MOTOR_Y0), (y1, y1 + P.RIB))]
-    return out + [box(x0 - P.RIB, x0, y0, P.WHEEL_Y, z, P.AXLE_Z + P.POST)]
-
-
-def battery_cradle():
-    quarter, rows = P.BAT_L / 4, (P.BAT_X - P.BAT_L / 4, P.BAT_X + P.BAT_L / 5)
-    x0 = P.BAT_X - P.BAT_L / 2 - P.SNUG
-    y0, y1 = P.BAT_Y - P.BAT_W / 2 - P.SNUG, P.BAT_Y + P.BAT_W / 2 + P.SNUG
-    z = P.FLOOR_TOP - P.SNUG
-    pads = [box(x, x + P.RIB, y0, y1, z, P.PAD_TOP) for x in rows]
-    end = [box(x0 - P.RIB, x0, P.BAT_Y - 2 * P.RIB, P.BAT_Y + 2 * P.RIB, z, P.AXLE_Z)]
-    rear = [box(x0 + quarter, P.BAT_X - P.RIB, y0 - P.RIB, y0, z, P.AXLE_Z)]
-    front = [box(x, x + P.POST, y1, y1 + P.POST, z, P.AXLE_Z) for x in rows]
-    x1 = P.BAT_X + P.BAT_L / 2 + P.SNUG
-    end.append(box(x1, P.HALF_W - P.WALL / 2, P.BAT_Y - P.RIB, P.BAT_Y + P.RIB, z, P.AXLE_Z))
-    return pads + end + rear + front
-
-
-def board_pads():
-    y0, y1 = P.RX_Y - P.RX_W / 2, P.RX_Y + P.RX_W / 2
-    return [box(x, x + P.RIB, y0, y1, P.FLOOR_TOP - P.SNUG, P.RX_Z) for x in (P.RX_X - P.RX_L / 4, P.RX_X + P.RX_L / 4)]
 
 
 def switch_post():
@@ -117,21 +61,16 @@ def switch_post():
     return box(P.SW_X - P.RIB, P.SW_X + P.RIB, P.SW_Y - P.SW_W / 2, P.SW_Y + P.SW_W / 2, P.FLOOR_TOP - P.SNUG, P.TUB_TOP - P.SW_H - P.SNUG / 2)
 
 
-def shaft_slot():
-    """U slot in the side wall: the gearmotor drops in from above with its shaft on."""
-    x0, x1, r = P.HALF_WR - 2 * P.WALL, P.HALF_WR + P.WALL, P.SHAFT_HOLE_R
-    return rod_x(r, x0, x1, P.WHEEL_Y, P.AXLE_Z) + box(x0, x1, P.WHEEL_Y - r, P.WHEEL_Y + r, P.AXLE_Z, P.PLATE_TOP)
+def slot_plan():
+    return round_notches(rect(*SLOT), P.PLAN_R, notch=False)
 
 
 def tub():
-    slot = round_notches(slot_plan(), P.PLAN_R, notch=False)
-    front = round_notches(slot & bd.Pos(0, P.AXIS_Y + P.HALF_W) * bd.Rectangle(P.HALF_W, 2 * P.HALF_W), P.PLAN_R, notch=False)
-    body = block() - [bowl(f) for f in rooms().faces()] - bowl(slot)
-    body = body - slab(front, 0, P.PLATE_TOP)              # open below too: the photos show daylight there
-    half = motor_cradle()
-    body = body + half + [mirror_x(b) for b in half] + battery_cradle() + board_pads() + [switch_post()]
-    cut = shaft_slot()
-    return body - cut - mirror_x(cut)
+    """The disc runs in a scoop: closed below behind its axle, open to the floor in front of it as the photos show."""
+    scoop = slab(slot_plan(), P.FLOOR_TOP, P.PLATE_TOP)
+    scoop = scoop.fillet(P.FLOOR_R, scoop.edges().group_by(bd.Axis.Z)[0])
+    front = round_notches(slot_plan() & rect(-P.HALF_W, P.HALF_W, P.AXIS_Y, P.AXIS_Y + P.HALF_W), P.PLAN_R, notch=False)
+    return CHASSIS.tub([switch_post()], [scoop, slab(front, 0, P.PLATE_TOP)], block())
 
 
 def _inside_frame(edge):
@@ -139,8 +78,8 @@ def _inside_frame(edge):
 
 
 def top_plate():
-    p = slab(outline(), P.TUB_TOP, P.PLATE_TOP)
-    p = p - slab(round_notches(slot_plan(), P.PLAN_R, notch=False), P.CLEAR_Z, P.AXIS_Z)
+    p = CHASSIS.lid_plate.plate()
+    p = p - slab(slot_plan(), P.CLEAR_Z, P.AXIS_Z)
     hole = bd.Rectangle(P.SW_L + 2 * P.SNUG, P.SW_W + 2 * P.SNUG)
     window = hole - bd.Rectangle(P.SW_L + 2, P.SW_TAB_W) + bd.Rectangle(P.SW_L - 2 * P.SW_TAB_L, P.SW_W)
     p = p - bd.Pos(P.SW_X, P.SW_Y, P.PLATE_TOP) * bd.extrude(window, P.PLATE_T, both=True)
