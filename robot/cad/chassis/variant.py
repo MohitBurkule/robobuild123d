@@ -62,7 +62,9 @@ def main(argv=None) -> int:
     values = {name: _value(text) for name, _, text in (c.partition("=") for c in a.change)}
     with params_override.active({str(params_file(robot)): values}, purge_root=robot):
         try:
-            out.write_text(json.dumps(variant_spec(robot), indent=1) + "\n")
+            spec = variant_spec(robot)
+            spec["name"] += " variant"          # the verifier keeps its baselines by name
+            out.write_text(json.dumps(spec, indent=1) + "\n")
             cmd = [sys.executable, "-m", "robot", "verify", str(out), "--tier", a.tier, *(["--json", str(a.json)] if a.json else [])]
             return subprocess.run(cmd, check=False).returncode
         finally:

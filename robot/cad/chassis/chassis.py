@@ -124,10 +124,18 @@ class Chassis:
         body = (block or shell.block()) - shell.hollows(top) + [shell.within(b.solid()) for b in self.fitted()] + list(adds)
         if self.lid_plate.bottom < shell.top:
             body = body - self.lid_plate.recess(shell.top)
-        core = extrude_z(shell.plan.sketch(MIN_SKIN), shell.bottom, top + OPEN)
+        core, room = (extrude_z(shell.plan.sketch(d), shell.bottom, top + OPEN) for d in (MIN_SKIN, shell.wall))
         out = [swept_up(b, top) & core for b in (*(bay.body for bay in self.bays), *dict(self.loose).values())]
-        out += [s for m in self.motors for half in m.cuts(self._outside(m), top) for s in pair(half)]
+        for m in self.motors:
+            for half in m.cuts(self._outside(m), top):
+                out += pair(half & room if self._only_nicks(half) else half)
         return one(body - out - list(cuts))
+
+    def _only_nicks(self, cutter) -> bool:
+        """True when the cutter would take no more than a crumb off a rounded wall corner: that leaves splinter edges."""
+        b = cutter.bounding_box()
+        over = rect(b.min.X, b.max.X, b.min.Y, b.max.Y) - self.shell.plan.sketch(self.shell.wall)
+        return sum(f.area for f in over.faces()) < CORNER if over is not None else True
 
     def lid(self, adds=(), cuts=()):
         """The lid with its ribs. `adds` and `cuts` are the robot's own solids."""

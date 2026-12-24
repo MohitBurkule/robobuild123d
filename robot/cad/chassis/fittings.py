@@ -13,6 +13,7 @@ from robot.shapes import box, rod_x
 from .bought import Gearmotor
 from .shell import OPEN, Lid
 
+TAB_ROOM = 0.3          # mm beside a solder tab
 ROOT = 0.2              # mm a fitting is sunk into the floor, so that it is one print with it
 
 
@@ -64,7 +65,7 @@ class Stop:
     def behind(cls, motor: Gearmotor, t: float, up: float, play: float) -> Stop:
         """Post behind a gearmotor's can, clear of its terminals: between its tabs, or behind the rear half if it has none."""
         if motor.back < motor.tail:
-            return cls(-1, motor.tab_gap / 2 - play, t, motor.height / 2 + up, play)
+            return cls(-1, motor.tab_gap / 2 - TAB_ROOM, t, motor.height / 2 + up, play)
         return cls(-1, motor.width / 4, t, motor.height / 2 + up, play, -motor.width / 4)
 
     def block(self, body: Box3, floor: float) -> Box3:

@@ -111,7 +111,6 @@ SHAFT_PAST = 0.1
 # --- drive
 MOTOR_X = MotorSeat.x_at_wall(MOT, HALF_WR, WALL, SNUG)
 MOTOR_Y0 = WHEEL_Y - MOTOR_W / 2 - SNUG        # rear and front of the motor pocket
-MOTOR_Y1 = WHEEL_Y + MOTOR_W / 2 + SNUG
 MOTOR_BACK = 0.5                               # room behind the motors for the rounded rear corners
 REAR_Y = MOTOR_Y0 - MOTOR_BACK - WALL
 STEP_Y = WHEEL_Y + WHEEL_R + 1.1               # front bay's rear wall, clear of the tyre
