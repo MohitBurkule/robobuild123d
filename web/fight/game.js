@@ -4,7 +4,17 @@ import { Sim, ARENAS } from './sim.js';
 
 const $ = id => document.getElementById(id);
 const DOCS = {};
-for (const id of await (await fetch('./robots/index.json')).json()) DOCS[id] = await (await fetch(`./robots/${id}.json`)).json();
+for (const m of await (await fetch('./robots/meta.json')).json()) DOCS[m.id] = m;
+function mergeWeapons(d) {  // sim has one weapon joint: fuse coaxial weapon groups into one rigid weapon
+  const ws = d.groups.filter(x => x.kind === 'weapon'); if (ws.length < 2) return d;
+  if (ws.some(w => w.pivot.some((v, i) => Math.abs(v - ws[0].pivot[i]) > 1e-3))) return d;  // separate spinners (e.g. RBMK) keep their own joints
+  const m = ws.reduce((a, w) => a + w.mass, 0), com = [0, 1, 2].map(i => ws.reduce((a, w) => a + w.mass * w.com[i], 0) / m), I = [0, 0, 0, 0, 0, 0];
+  for (const w of ws) { const r = [0, 1, 2].map(i => w.com[i] - com[i]), r2 = r[0] ** 2 + r[1] ** 2 + r[2] ** 2;
+    [[0, 0], [1, 1], [2, 2], [0, 1], [0, 2], [1, 2]].forEach(([a, b], k) => { I[k] += w.inertia[k] + w.mass * ((a === b ? r2 : 0) - r[a] * r[b]); }); }
+  const w0 = ws[0]; d.groups = d.groups.filter(x => x.kind !== 'weapon' || x === w0);
+  Object.assign(w0, { mass: m, com, inertia: I, parts: ws.flatMap(w => w.parts) }); return d;
+}
+async function need(id) { if (!DOCS[id].groups) DOCS[id] = mergeWeapons(await (await fetch(`./robots/${id}.json`)).json()); }
 for (const [k, v] of Object.entries(ARENAS)) $('arena').add(new Option(v.name, k));
 for (const s of ['r0', 'r1']) for (const [k, v] of Object.entries(DOCS)) $(s).add(new Option(`${v.name} (${v.robot_type.replace('_', ' ')}, ${v.mass_g} g)`, k));
 $('r0').value = 'revron'; $('r1').value = 'wedge_2wd';
@@ -140,8 +150,8 @@ function onNet(m) {
   else if (m.t === 'rematch' && role === 'guest') { over = false; $('end').style.display = 'none'; }
   else if (m.t === 'left') { status('opponent left'); toMenu(); }
 }
-function start(c) {
-  cfg = c; if (sim) { sim.data.delete(); sim.model.delete(); }
+async function start(c) {
+  const gb = $('go'), gt = gb.textContent; gb.textContent = 'Loading robots…'; await Promise.all(c.kinds.map(need)); gb.textContent = gt; cfg = c; if (sim) { sim.data.delete(); sim.model.delete(); }
   pitsOpen = false; sim = new Sim(mj, c.kinds.map(k => DOCS[k]), c.arena); sim.docs.forEach((d, i) => { toggled[i] = !!d.weapon && !d.lifter; wasDown[i] = false; wthr[i] = 1; }); try { $('wthr').value = 100; } catch {}; over = false; lastSnap = null; guestIn = { l: 0, r: 0, w: 0 };
   buildScene(); cam.position.set(0, -1, 1.2);
   const ctlName = i => role === 'local' ? (c.ctl[i] === 'ai' ? 'AI' : 'Human') : i === 0 ? (role === 'guest' ? 'host' : 'you (host)') : (role === 'guest' ? 'you' : 'remote player');
@@ -219,3 +229,5 @@ function hud() {
 }
 requestAnimationFrame(frame);
 window.__game = { get sim() { return sim; }, start, keys };
+
+document.getElementById('ld')?.remove();

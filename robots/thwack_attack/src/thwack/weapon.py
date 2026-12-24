@@ -9,8 +9,10 @@ import math
 import build123d as bd
 from shapely.geometry import Polygon, box
 
+from robot.cad.rounding import at_mid, blend
+
 from . import params as P
-from .shapes import blend, floor_round, gear_x, rod_x, slab_x, solid, span
+from .shapes import floor_round, gear_x, rod_x, slab_x, solid, span
 
 
 def _stowed(s):
@@ -22,7 +24,7 @@ def build_arm():
     y, z, x = P.PIVOT_Y, P.PIVOT_Z, (P.ARM_X0, P.ARM_X1)
     arm = slab_x(P.ARM_OUTLINE, *x, fillet=P.ARM_EDGE_R)
     arm = arm + gear_x(*x, y, z, P.ARM_TEETH, P.GEAR_M, P.CONTACT, sector=P.SECTOR, root_r=P.HUB_R)
-    arm = blend(solid(arm), P.ROOT_R, lambda c: P.HUB_R - 1 < math.hypot(c.Y - y, c.Z - z) < P.HUB_R + 2 and c.Y < y - P.HUB_R / 2)
+    arm = blend(solid(arm), P.ROOT_R, at_mid(lambda c: P.HUB_R - 1 < math.hypot(c.Y - y, c.Z - z) < P.HUB_R + 2 and c.Y < y - P.HUB_R / 2))
     arm = arm + rod_x(P.HUB_BOSS[0], *P.HUB_BOSS[1], y, z)
     arm = arm - rod_x(P.PIN_D / 2 + P.RUN, P.HUB_BOSS[1][0] - 1, P.HUB_BOSS[1][1] + 1, y, z)
     # hollowed from the blade side, solid round the hub and the plate screws
@@ -38,7 +40,7 @@ def build_arm():
 def build_hammer():
     """Cut plate on the arm's right side: motor mount, and the spike that lands on the opponent."""
     h = slab_x(P.HP_OUTLINE, *P.HP_X, fillet=P.ARM_EDGE_R / 2) + rod_x(P.HP_HEAD_R, *P.HP_X, P.HEAD_Y, P.HEAD_Z)
-    h = blend(solid(h), P.ARM_EDGE_R / 2, lambda c: P.HP_X[0] < c.X < P.HP_X[1])
+    h = blend(solid(h), P.ARM_EDGE_R / 2, at_mid(lambda c: P.HP_X[0] < c.X < P.HP_X[1]))
     h = h - rod_x(P.MOTOR_SHAFT_R, P.HP_X[0] - 1, P.HP_X[1] + 1, P.HEAD_Y, P.HEAD_Z)
     h = h - rod_x(P.LOCK_R + P.FIT, P.HP_X[0] - 1, P.HP_X[1] + 1, *P.LOCK_AT)
     return _stowed(solid(h))
@@ -73,7 +75,7 @@ def build_blade():
     b = slab_x([(y * k, z * k), *P.BLADE_OUTLINE[1:]], 0, P.BLADE_T, fillet=P.BLADE_EDGE_R)
     for q in ears():
         b = b + rod_x(P.EAR_BOSS_R, 0, P.BLADE_T, *q)
-    b = blend(solid(b), P.BLADE_EDGE_R, lambda c: 0 < c.X < P.BLADE_T)
+    b = blend(solid(b), P.BLADE_EDGE_R, at_mid(lambda c: 0 < c.X < P.BLADE_T))
     for mid, r1, half in P.BLADE_WINDOWS:
         turn = [math.radians(mid + half * (2 * i / P.WINDOW_N - 1)) for i in range(P.WINDOW_N + 1)]
         ring = [(r * math.cos(a), r * math.sin(a)) for r, seq in ((r1, turn), (P.WINDOW_R0, turn[::-1])) for a in seq]
@@ -90,7 +92,7 @@ def build_cap():
     for q in ears():
         n = P.EAR_BOSS_R / P.EAR_R
         c = c + rod_x(P.EAR_BOSS_R, 0, P.CAP_T, *q) + slab_x([(-q[1] * n, q[0] * n), (q[0] - q[1] * n, q[1] + q[0] * n), (q[0] + q[1] * n, q[1] - q[0] * n), (q[1] * n, -q[0] * n)], 0, P.CAP_T)
-    c = blend(solid(c), P.ROOT_R, lambda e: P.CAP_R / 2 < math.hypot(e.Y, e.Z) < P.EAR_R)
+    c = blend(solid(c), P.ROOT_R, at_mid(lambda e: P.CAP_R / 2 < math.hypot(e.Y, e.Z) < P.EAR_R))
     for q in ears():
         c = c + rod_x(P.PEG[0], 0, P.CAP_T + P.PEG[2], *q)
     # one slot for shaft end and both bell screws: separate holes would leave a 0.4 mm web of plastic

@@ -3,21 +3,13 @@ import math
 
 import build123d as bd
 
+from robot.cad.parts_lib import mirrored as left, plan_profile as plan, span
+
 from .params import *  # noqa: F401,F403
 from . import params as P
 
 
 # ---------------------------------------------------------------------------------------- helpers
-def span(x0, x1, y0, y1, z0, z1):
-    """Box from its two corners."""
-    return bd.Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * bd.Box(abs(x1 - x0), abs(y1 - y0), abs(z1 - z0))
-
-
-def plan(points, z0, z1):
-    """Plan outline (x, y) extruded from z0 to z1."""
-    return bd.Pos(0, 0, z0) * bd.extrude(bd.Polygon(*points, align=None), z1 - z0, dir=(0, 0, 1))
-
-
 def profile(points, x0, x1):
     """Side outline (y, z) extruded from x0 to x1."""
     face = bd.Plane(origin=(x0, 0, 0), x_dir=(0, 1, 0), z_dir=(1, 0, 0)) * bd.Polygon(*points, align=None)
@@ -39,10 +31,6 @@ def z_cyl(d, z0, z1, x, y):
 def both(part):
     """The right-hand part plus its mirror image."""
     return part + left(part)
-
-
-def left(part):
-    return bd.mirror(part, bd.Plane.YZ)
 
 
 def on_scoop(s, x):

@@ -162,6 +162,11 @@ robot's own motion or when inverted.
   stub (so the wheel's width and the footprint stay the same), with shallow lug pockets. It is part of the hub print,
   so mass and BOM stay true. It refuses when the ring would touch the tyre or anything else. Outboard wheel brackets
   change how the axle is carried: design those by hand.
+- `robot hollow spec.json [--part chassis] [--wall 2]` turns a solid printed block (kit chassis, wheels) into a shell:
+  each core prism/box is shrunk by the wall, minus a wall-thick keep box round every part and screw inside it, so
+  pockets keep their walls and the outside (likeness) is unchanged. Use it when `mass.over` lists the chassis as
+  "solid block?"; it typically removes 70-75 % of a kit chassis. Panels fused to the chassis (`fused_with`, one print)
+  need no cover screws.
 - Both change the outline on purpose: keep a change only if the likeness IoU does not drop, and re-run verify.
 
 ## Tips
@@ -615,6 +620,15 @@ the part hammers). Joints and tensioned belts are left to `kinematics.*`/`tensio
 
 ## CAD authoring tools (`robot/cad`): remove recurring modelling mistakes
 
+**One table of screws** (`robot.cad.fastener_catalog.ScrewRow`). WHY: every robot had its own screw class, drill loop and
+record writer. Write only the rows; `drill(solid, part, rows)` cuts each part's side of every hole and
+`spec_records(rows)` writes the spec's `fasteners`. A robot whose holes differ passes `drill` its own `passing=`,
+`threaded=` or `hosting=` cutter, or subclasses `ScrewRow`. The hex key follows from size and head. `bolt_circle` gives
+the centres of a ring of screws; `robot.shapes` has the boxes, rods, prisms and mirror helpers the model files draw with.
+
+**Refactoring robots**: `python3 tools/robot_regress.py record NAME...` before, `compare NAME...` after. It checks the
+regenerated specs and every part's volume, area, bounding box and topology, without a verify.
+
 **Holes from the fastener catalog** (`robot.cad.holes.hole`). WHY: holes sized by eye gave countersinks too small
 (head proud or clashing), counterbores the wrong depth, tap holes at clearance size and nut pockets that fall out.
 `part, rec = hole(part, at, axis, "M2x6", head="csk"|"button"|"cap", into="through"|"tapped"|"insert"|"nut", grip=...)`
@@ -626,6 +640,18 @@ of a wall with no pocket: `"nut_fit": "surface"` in the `hole` record; the wall 
 `hole` record. The `fastener_seat.*` group then probes the real geometry: csk flush (+-0.25 mm), counterbore floor
 depth, head clash with material, head bearing, thread bite / pilot open, insert bore, nut pocket. With a `hole`
 record a mismatch is a BLOCKER; without one, only head-type defaults are checked (WARNING).
+
+**Shared part builders** (`robot.cad.parts_lib`). WHY: each robot had its own copy of the same box, rod, profile, mirror
+and tyre code. Boxes, rods, profiles and mirrors live in `robot.shapes`; this module adds small parts described by their
+master numbers and names both: import `span`, `rod_x`, `side_profile`, `both`, `one`, ... or build a
+`Tyre(radius, width, bore_r, rib_h=, ribs=).build()`, `DShaftWheel`, `BlindBore`, `Fence`, `SwitchSeat`. Do not copy them.
+
+**Rounded inside corners** (`robot.cad.rounding`). WHY: a sharp inside corner is where a print cracks, and the kernel
+refuses or silently breaks many fillets, so each robot carried its own retry code. `soften(part, r, pick)` rounds every
+inside corner chain by chain and leaves what cannot take the radius; `ease(solid, radii, pick)` goes edge by edge with
+fallback radii; `round_inside` does the print axis first; `rounded(cutter, r)` and `round_notches(sketch, r)` round
+cutters and sketches. Choose edges with `at_mid`, `somewhere`, `everywhere`, `near`, `along`. Do not copy this code into
+a robot: bind its options once with `functools.partial`.
 
 **Assembly mates** (`robot.cad.mates`, applied on spec load). WHY: hand-typed world coordinates drift when the part
 they sit on moves. A part with `"mate": {"to": "plate", "constraints": [{"type": "face", "a": "top", "b": "face",

@@ -8,10 +8,9 @@ for _p in (os.path.abspath(os.path.join(HERE, "..", "..")), os.path.join(HERE, "
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-from robot.cad.holes import hole_plan  # noqa: E402
 
 from baphomet import params as P  # noqa: E402
-from baphomet.screws import INSERT_HOST, SIDES, table, tool  # noqa: E402
+from baphomet.screws import INSERT_HOST, SIDES, table  # noqa: E402
 from robot.specgen import buyer, connector, maker, revolute, rounded, tidy, write_spec  # noqa: E402
 
 BLACK, SOOT, STEEL, SILVER, WEAVE, GREY = "#1c1d20", "#26272b", "#b9bec2", "#d3d6d8", "#8c1d2c", "#6d7173"
@@ -103,20 +102,19 @@ connect("switch", "tub", "glue", "body bonded between the two cheeks of its pede
 
 fasteners = []
 for fid, f in table().items():
-    rec, nut = tool(f)[1], f["thread"]
-    if f["into"] == "nut":
-        rec = hole_plan(f["at"], f["axis"], f["size"], f["head"], "nut", grip=f["grip"], cbore=f["cbore"])[1]
+    rec, nut = f.record(), f.into
+    if f.thread == "nut":
         rec.hole["nut_fit"] = "surface"
-    fasteners.append(rec.to_spec(fid, through=f["through"], threads_into=nut, tool=f["tool"], removable=True, **f["extra"]))
-    d = f["axis"]
+    fasteners.append(f.to_spec(rec))
+    d = f.axis
     turn = (0, math.degrees(math.atan2(d[0], d[2])), 0)
-    if f["into"] == "insert":
-        cots(nut, "insert", "heatset_m2", [a + v * (f["grip"] + rec.hole["insert_len"] / 2) for a, v in zip(f["at"], d)], turn, retained="press_fit")
-        connect(f["through"][0], nut, "screw", "M2 screw through the outer part into the brass insert")
+    if f.thread == "insert":
+        cots(nut, "insert", "heatset_m2", [a + v * (f.grip + rec.hole["insert_len"] / 2) for a, v in zip(f.at, d)], turn, retained="press_fit")
+        connect(f.through[0], nut, "screw", "M2 screw through the outer part into the brass insert")
         connect(nut, INSERT_HOST, "press_fit", "brass insert melted into its bore with a soldering iron, knurls bite the plastic", interference_mm=0.1)
-    if f["into"] == "nut":
-        cots(nut, "nut", "nut_m2", [a + v * (f["grip"] + P.GAP + P.NUT_H / 2) for a, v in zip(f["at"], d)], turn)
-        connect(nut, f["through"][-1], "screw", "M2 nut on the end of its screw, threadlocked, clamps the stack against the part under it")
+    if f.thread == "nut":
+        cots(nut, "nut", "nut_m2", [a + v * (f.grip + P.GAP + P.NUT_H / 2) for a, v in zip(f.at, d)], turn)
+        connect(nut, f.through[-1], "screw", "M2 nut on the end of its screw, threadlocked, clamps the stack against the part under it")
 
 HOT = "the motor's own leads leave its base behind the bell skirt, as sold, and run back along the arm"
 SKIP, OVER, REAR = 10, P.BAT["at"][1], -20.0

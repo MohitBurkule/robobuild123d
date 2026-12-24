@@ -13,6 +13,7 @@ from build123d import (Align, Axis, Box, Cone, Cylinder, Face, GeomType, Plane, 
 from scipy.spatial import ConvexHull, HalfspaceIntersection  # noqa: E402
 
 import params as P  # noqa: E402
+from robot.cad.parts_lib import plan_profile as _plan, rod_x as _cyl_x  # noqa: E402
 
 EPS = 0.01
 FAR = 200.0
@@ -26,20 +27,12 @@ def _box(x0, x1, y0, y1, z0, z1):
     return Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * Box(x1 - x0, y1 - y0, z1 - z0)
 
 
-def _cyl_x(r, x0, x1, y, z):
-    return Pos((x0 + x1) / 2, y, z) * Rot(0, 90, 0) * Cylinder(r, abs(x1 - x0))
-
-
 def _cyl_y(r, x, y0, y1, z):
     return Pos(x, (y0 + y1) / 2, z) * Rot(90, 0, 0) * Cylinder(r, abs(y1 - y0))
 
 
 def _cyl_z(r, x, y, z0, z1):
     return Pos(x, y, (z0 + z1) / 2) * Cylinder(r, z1 - z0)
-
-
-def _plan(pts, z0, z1):
-    return Pos(0, 0, z0) * extrude(Polygon(*pts, align=None), z1 - z0, dir=(0, 0, 1))
 
 
 def _side(pts, x0, x1):

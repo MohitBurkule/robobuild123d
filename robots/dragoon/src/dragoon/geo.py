@@ -3,6 +3,7 @@
 import math
 
 import build123d as bd
+from robot.cad.parts_lib import mirrored as flip  # noqa: F401
 
 
 def box(x0, x1, y0, y1, z0, z1):
@@ -28,11 +29,6 @@ def fuse(*solids):
     for s in solids[1:]:
         out = out.fuse(s)
     return out
-
-
-def flip(solid):
-    """The robot-left twin of a robot-right part."""
-    return bd.mirror(solid, about=bd.Plane.YZ)
 
 
 def one(shape):

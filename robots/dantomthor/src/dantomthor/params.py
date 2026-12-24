@@ -7,8 +7,8 @@ the 150 mm square. CAT numbers are read from robot/catalog.py. Everything else i
 """
 import math
 
-from robot import shapes
 from robot.catalog import find
+from robot.cad.parts_lib import catalog_size as size
 
 SCALE = 1.43
 
@@ -16,12 +16,6 @@ SCALE = 1.43
 def ph(*v):
     """Photo fit units to mm."""
     return tuple(SCALE * c for c in v) if len(v) > 1 else SCALE * v[0]
-
-
-def size(cid):
-    """(x, y, z) size of a catalogue part in its own frame."""
-    bb = shapes.to_solid(find(cid).shape).bounding_box()
-    return bb.size.X, bb.size.Y, bb.size.Z
 
 
 # ------------------------------------------------------------------------------------------------ catalogue picks

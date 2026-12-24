@@ -2308,11 +2308,11 @@
    "tool": "hex1.3",
    "removable": true,
    "reason": "cup cap to the bell's own four taps",
-   "grade": "12.9",
    "access_before": [
     "pod_l",
     "bearing"
-   ]
+   ],
+   "grade": "12.9"
   },
   {
    "id": "s_cup1",
@@ -2349,11 +2349,11 @@
    "tool": "hex1.3",
    "removable": true,
    "reason": "cup cap to the bell's own four taps",
-   "grade": "12.9",
    "access_before": [
     "pod_l",
     "bearing"
-   ]
+   ],
+   "grade": "12.9"
   },
   {
    "id": "s_cup2",
@@ -2390,11 +2390,11 @@
    "tool": "hex1.3",
    "removable": true,
    "reason": "cup cap to the bell's own four taps",
-   "grade": "12.9",
    "access_before": [
     "pod_l",
     "bearing"
-   ]
+   ],
+   "grade": "12.9"
   },
   {
    "id": "s_cup3",
@@ -2431,11 +2431,11 @@
    "tool": "hex1.3",
    "removable": true,
    "reason": "cup cap to the bell's own four taps",
-   "grade": "12.9",
    "access_before": [
     "pod_l",
     "bearing"
-   ]
+   ],
+   "grade": "12.9"
   },
   {
    "id": "s_disc0",

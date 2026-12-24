@@ -6,7 +6,7 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE / "src"), str(HERE.parents[1])]
 from bzwroink import params as P  # noqa: E402
 from bzwroink.fasteners import screws  # noqa: E402
-from bzwroink.screws import records  # noqa: E402
+from robot.cad.fastener_catalog import spec_records  # noqa: E402
 from robot.specgen import buyer, write_spec  # noqa: E402
 
 PHOTOS = ("bzwroink.aws68", "bzwroink..._and_li_llest_stoink_.aws65")
@@ -88,7 +88,7 @@ def connection(a, b, method, reason):
 spec = {
     "name": "Bzwroink", "profile": "aws2025", "robot_type": "wedge", "locomotion": "roller", "generator": "make_spec.py", "can_run_inverted": True,
     "reference_copy": {"robot": "Bzwroink...", "source": "AWS fan wiki photos aws61, aws65, aws68"},
-    "parts": parts, "fasteners": records(screws()), "connections": [connection(*j) for j in joints], "teardown": teardown,
+    "parts": parts, "fasteners": spec_records(screws()), "connections": [connection(*j) for j in joints], "teardown": teardown,
     "wires": [{"id": i, "from": a, "to": b, "awg": g, "kind": k, "slack_mm": WIRE_SLACK} for i, a, b, g, k in wires],
     "electronics": {"failsafe": True, "weapon_remote_disable": False, "radio": "Malenki Nano, 2.4 GHz AFHDS 2A", "cells": 2},
     "reference": [{"image": f"reference/{p}.webp", "mask": f"reference/{p}_mask.png", "view": "iso", "approximate": True} for p in PHOTOS],

@@ -2,16 +2,10 @@
 the two lugs with the posts the arms turn on."""
 import build123d as bd
 
+from robot.cad.parts_lib import extrude_z as slab, rect
+
 from . import params as P
 from .shapes import box, mirror_x, rod_x, rod_z, round_notches
-
-
-def rect(x0, x1, y0, y1):
-    return bd.Pos((x0 + x1) / 2, (y0 + y1) / 2) * bd.Rectangle(x1 - x0, y1 - y0)
-
-
-def slab(sketch, z0, z1):
-    return bd.Pos(0, 0, z0) * bd.extrude(sketch, z1 - z0)
 
 
 def both(items):
@@ -82,7 +76,7 @@ def board_pads():
 
 def shaft_slot():
     x0, x1, r = P.HALF_W - 2 * P.WALL, P.HALF_W + P.WALL, P.SHAFT_HOLE_R
-    return rod_x(x0, x1, P.WHEEL_Y, P.AXLE_Z, r) + box(x0, x1, P.WHEEL_Y - r, P.WHEEL_Y + r, P.AXLE_Z, P.LID_TOP)
+    return rod_x(r, x0, x1, P.WHEEL_Y, P.AXLE_Z) + box(x0, x1, P.WHEEL_Y - r, P.WHEEL_Y + r, P.AXLE_Z, P.LID_TOP)
 
 
 def tub():
@@ -98,7 +92,7 @@ def tub():
         c = slab(f, P.FLOOR_TOP, P.LID_TOP)
         body = body - c.fillet(P.FLOOR_R, c.edges().group_by(bd.Axis.Z)[0])
     body = body + both(motor_cradle()) + both(battery_cradle()) + board_pads()
-    body = body + both([rod_z(*P.PIVOT, P.LUG_TOP - 1, P.SEAM_Z, P.POST_R)])
+    body = body + both([rod_z(P.POST_R, P.LUG_TOP - 1, P.SEAM_Z, *P.PIVOT)])
     body = body - both([shaft_slot()])
     slot = box(*P.SWITCH_SLOT, P.REAR_Y - 1, P.REAR_Y + P.WALL + 0.1, P.SWITCH_Z - P.SWITCH_SLOT_H / 2, P.SWITCH_Z + P.SWITCH_SLOT_H / 2)
     body = body - slot.fillet(1.0, slot.edges().filter_by(bd.Axis.Y))

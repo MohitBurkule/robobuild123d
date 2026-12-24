@@ -4,37 +4,12 @@ from __future__ import annotations
 import math
 import sys
 
-from build123d import Box, Cylinder, GeomType, Plane, Polygon, Pos, Rot, extrude
+from build123d import Cylinder, GeomType, Plane, Polygon, Pos, extrude
+
+from robot.cad.parts_lib import polar  # noqa: F401
+from robot.shapes import both, box as bx, mirror_x as flip, one, prism_x as pyz, rod_x as cx, rod_z as cz  # noqa: F401
 
 FAR = 90.0                                             # past every face
-
-
-def bx(x0, x1, y0, y1, z0, z1):
-    return Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * Box(abs(x1 - x0), abs(y1 - y0), abs(z1 - z0))
-
-
-def cx(r, x0, x1, y, z):
-    return Pos((x0 + x1) / 2, y, z) * Rot(0, 90, 0) * Cylinder(r, abs(x1 - x0))
-
-
-def cz(r, x, y, z0, z1):
-    return Pos(x, y, (z0 + z1) / 2) * Cylinder(r, abs(z1 - z0))
-
-
-def pyz(pts, x0, x1):
-    return Plane((x0, 0, 0), x_dir=(0, 1, 0), z_dir=(1, 0, 0)) * extrude(Polygon(*pts, align=None), x1 - x0, dir=(0, 0, 1))
-
-
-def flip(s):
-    return s.mirror(Plane.YZ)
-
-
-def both(s):
-    return s + flip(s)
-
-
-def polar(r, deg):
-    return (r * math.cos(math.radians(deg)), r * math.sin(math.radians(deg)))
 
 
 def notches(body, turn=20.0, eps=0.01):
@@ -105,10 +80,3 @@ def soften(body, r=1.1, keep=lambda e: True):
         else:
             print(f"soften: corner left square at {tuple(round(v, 1) for v in e @ 0.5)}, {e.length:.1f} long", file=sys.stderr)
     return best
-
-
-def one(s):
-    sol = s.solids()
-    if len(sol) != 1:
-        raise ValueError(f"{len(sol)} solids: {[round(v.volume, 1) for v in sol]}")
-    return sol[0]

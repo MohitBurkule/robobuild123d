@@ -5,7 +5,7 @@ import build123d as bd
 
 from . import params as P
 from .geo import closed, cyl_x, polygon, side_plate
-from .screws import table, tool
+from .screws import table
 
 
 def s_centre():
@@ -40,8 +40,8 @@ def web_x():
 def bored(b):
     b -= cyl_x(P.AXLE_R, P.ROTOR_X0 - 1, P.BELL_TOP + 1)
     for f in table().values():
-        if "rotor" in f["through"]:
-            b -= bd.Pos(0, -P.AXIS_Y, -P.AXIS_Z) * tool(f)[0]
+        if "rotor" in f.through:
+            b -= bd.Pos(0, -P.AXIS_Y, -P.AXIS_Z) * f.cutter()
     return b
 
 

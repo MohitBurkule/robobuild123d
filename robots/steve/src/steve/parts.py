@@ -3,8 +3,12 @@ import math
 
 import build123d as bd
 
+from robot.cad.parts_lib import (
+    BlindBore, both, Fence, rod_along as rod, span as box, SwitchSeat, x_rod,
+)
+from robot.cad.rounding import at_mid, soften
+
 from . import params as P
-from .soften import soften
 
 BIG = 200.0
 UP = (bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)
@@ -12,34 +16,16 @@ UP = (bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)
 
 # ------------------------------------------------------------------------------------------------------- helpers
 def prism(yz, x0, x1):
-    """Solid between x0 and x1 with the given (y, z) outline."""
+    """Solid between x0 and x1 with the given (y, z) outline.
+
+    Not parts_lib.side_profile: that one numbers its edges in another order, and `soften` then rounds the arm differently."""
     face = bd.make_face(bd.Polyline(*[(0, y, z) for y, z in yz], close=True))
     return bd.Pos(x0, 0, 0) * bd.extrude(face, amount=x1 - x0, dir=(1, 0, 0))
 
 
-def box(x0, x1, y0, y1, z0, z1):
-    return bd.Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * bd.Box(abs(x1 - x0), y1 - y0, z1 - z0)
-
-
-def both(part):
-    return part + bd.mirror(part, bd.Plane.YZ)
-
-
-def rod(at, direction, r, length, back=0.0):
-    """Cylinder starting `back` before the point `at` and running `length` along `direction`."""
-    d = bd.Vector(*direction)
-    return bd.Plane(origin=bd.Vector(*at) - d * back, z_dir=d) * bd.Cylinder(r, length + back, align=UP)
-
-
-def x_rod(x0, x1, yz, r):
-    return rod((x0, *yz), (1, 0, 0), r, x1 - x0)
-
-
 def bore(at, direction, depth=P.INSERT_L + P.SCREW_ROOM):
     """Insert bore, its blind end rounded so that it is no notch."""
-    b = bd.Cylinder(P.BORE_D / 2, depth + 1, align=UP)
-    b = bd.fillet(b.edges().sort_by(bd.Axis.Z)[-1], P.FIL)
-    return bd.Plane(origin=at, z_dir=direction) * bd.Pos(0, 0, -1) * b
+    return BlindBore(P.BORE_D / 2, depth, P.FIL).at(at, direction)
 
 
 def under_arch(v, x=BIG):
@@ -134,21 +120,12 @@ def servo_posts():
 
 def fence(x, y, sx, sy, h=P.FENCE_H):
     """Low rib frame on the floor round a flat component."""
-    inner = (sx + 2 * P.FENCE_GAP, sy + 2 * P.FENCE_GAP)
-    frame = bd.Rectangle(inner[0] + 2 * P.FENCE_T, inner[1] + 2 * P.FENCE_T) - bd.Rectangle(*inner)
-    return bd.extrude(bd.Pos(x, y, P.FLOOR_Z - P.FUSE) * frame, amount=h + P.FUSE)
+    return Fence(P.FENCE_GAP, P.FENCE_T, P.FUSE).at(x, y, P.FLOOR_Z, sx, sy, h)
 
 
 def switch_seat():
     """Raised pad under the switch and the belly window that shows its slider."""
-    l, w = P.SW_L / 2, P.SW_W / 2
-    top = P.FLOOR_Z + P.SW_LIFT
-    pad = box(-l - 1, l + 1, -w - 1, w + 1, P.FLOOR_Z - P.FUSE, top)
-    window = box(-P.SW_SLOT[0] / 2, P.SW_SLOT[0] / 2, -P.SW_SLOT[1] / 2, P.SW_SLOT[1] / 2, 0, top + 1)
-    m = P.SW_RELIEF[1]
-    window += box(l + m - P.SW_RELIEF[0], l + m, -w - m, w + m, 0, top + 1)
-    here = bd.Pos(P.SW_X, P.SW_Y, 0)
-    return here * pad, here * window
+    return SwitchSeat(P.SW_L, P.SW_W, P.SW_SLOT, P.SW_RELIEF, P.SW_LIFT, P.FUSE).at(P.SW_X, P.SW_Y, P.FLOOR_Z)
 
 
 def tub():
@@ -167,9 +144,9 @@ def tub():
         return not pocket(p) and not bracket_arm(p)
     t += servo_posts() + both(cradle())
     # the tall corner behind the gearbox takes only a small radius
-    t = soften(t, P.POCKET_FIL, lambda p: pocket(p) and p.Y < P.WHEEL_Y and p.Z > P.AXLE_Z)
+    t = soften(t, P.POCKET_FIL, at_mid(lambda p: pocket(p) and p.Y < P.WHEEL_Y and p.Z > P.AXLE_Z))
     for r in (P.FIL, P.FIL_TIGHT):
-        t = soften(t, r, outside_pocket)
+        t = soften(t, r, at_mid(outside_pocket))
     t += idler_post() + wire_hood()
     slot = P.SHAFT_D / 2 + P.SHAFT_CLEAR
     t -= both(x_rod(P.IN_X - 1, P.HALF_W + 1, (P.WHEEL_Y, P.AXLE_Z), slot)

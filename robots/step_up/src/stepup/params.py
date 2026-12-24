@@ -5,17 +5,11 @@ from robot/catalog.py. Everything else is a wall, a clearance or a relation.
 """
 import math
 
-from robot import shapes
 from robot.catalog import find
+from robot.cad.parts_lib import catalog_size as size
 
 WHEEL_ID, MOTOR_ID, SERVO_ID = "bbb_wheel_34x6_5", "bbb_n10_1000rpm", "servo_cs07"
 BATTERY_ID, ESC_ID, SWITCH_ID = "lipo_2s_180", "malenki_nano", "switch_bbb_ant_rvrn2"
-
-
-def size(cid):
-    """(x, y, z) size of a catalogue part in its own frame."""
-    bb = shapes.to_solid(find(cid).shape).bounding_box()
-    return bb.size.X, bb.size.Y, bb.size.Z
 
 
 # ------------------------------------------------------------------------------------------------ photo masters

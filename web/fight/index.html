@@ -28,6 +28,13 @@ button{cursor:pointer;background:#2d5bff;border:0;font-weight:600}button.alt{bac
 #help{position:fixed;bottom:8px;left:0;right:0;text-align:center;opacity:.6;font-size:13px}
 small{opacity:.7}#n0[data-w]:not([data-w=""])::after,#n1[data-w]:not([data-w=""])::after{content:" · weapon " attr(data-w);opacity:.8}fieldset{min-width:0;max-width:92vw;box-sizing:border-box;border:1px solid #3a4560;border-radius:8px;display:flex;gap:6px}legend{opacity:.7}
 </style></head><body>
+<div id="ld" style="position:fixed;inset:0;z-index:99;background:#0b0e14;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font:15px system-ui,sans-serif;color:#e6e9ef"><b style="font-size:22px">Antweight Arena</b><div style="width:min(320px,80vw);height:10px;background:#ffffff22;border-radius:5px;overflow:hidden"><i id="ldb" style="display:block;height:100%;width:0;background:#2d5bff"></i></div><div id="ldt">Loading physics engine and 3D library…</div></div>
+<script>
+(async()=>{const L=[['vendor/mujoco.wasm',11201302],['vendor/three.core.js',1474799],['vendor/three.module.js',658900],['vendor/mujoco.js',294550],['robots/meta.json',12000]],T=L.reduce((a,x)=>a+x[1],0);let got=0;const t0=performance.now();
+const upd=()=>{const f=Math.min(1,got/T),el=(performance.now()-t0)/1000,eta=f>0.03?Math.max(0,el/f-el):null;document.getElementById('ldb').style.width=(f*100)+'%';document.getElementById('ldt').textContent='Loading '+Math.round(f*100)+'% · '+(eta==null?'estimating time…':'about '+Math.ceil(eta)+' s left')};
+await Promise.all(L.map(async([u,sz])=>{try{const r=await fetch(u),rd=r.body.getReader();let n=0;for(;;){const{done,value}=await rd.read();if(done)break;n+=value.length;got+=value.length;upd()}got+=Math.max(0,sz-n)}catch(e){got+=sz}upd()}));
+document.getElementById('ldt').textContent='Starting physics…';})();
+</script>
 <canvas id="c"></canvas>
 <div id="hud"><div class="pan" id="p0"><div class="nm"><span id="n0"></span></div><div id="m0" class="mx"></div></div><div class="mid"><div id="tm">3:00</div><div id="ev"></div></div><div class="pan r" id="p1"><div class="nm"><span id="n1"></span></div><div id="m1" class="mx"></div></div></div>
 <div id="help"></div>

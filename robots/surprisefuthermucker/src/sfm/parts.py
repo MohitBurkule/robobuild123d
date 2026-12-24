@@ -3,37 +3,13 @@ import math
 
 import build123d as bd
 
+from robot.cad.parts_lib import both, plan_profile as prism, rod_x, rod_z, side_profile, span
+
 from . import params as P
 from .rounding import one, round_inside
-from .screws import drill, table, tool
+from .screws import drill, table
 
 EPS = 0.01
-
-
-def span(x0, x1, y0, y1, z0, z1):
-    """Box from its limits."""
-    return bd.Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * bd.Box(abs(x1 - x0), abs(y1 - y0), abs(z1 - z0))
-
-
-def rod_x(r, x0, x1, y=0.0, z=0.0):
-    return bd.Pos((x0 + x1) / 2, y, z) * bd.Rot(0, 90, 0) * bd.Cylinder(r, abs(x1 - x0))
-
-
-def rod_z(r, z0, z1, x, y):
-    return bd.Pos(x, y, (z0 + z1) / 2) * bd.Cylinder(r, z1 - z0)
-
-
-def prism(points, z0, z1):
-    return bd.Pos(0, 0, z0) * bd.extrude(bd.make_face(bd.Polyline(*points, close=True)), z1 - z0)
-
-
-def side_profile(points, x0, x1):
-    """(y, z) outline extruded along x."""
-    return bd.Pos(x0, 0, 0) * bd.extrude(bd.Plane.YZ * bd.make_face(bd.Polyline(*points, close=True)), x1 - x0)
-
-
-def both(part):
-    return part + bd.mirror(part, bd.Plane.YZ)
 
 
 def rounded_inside(shape, clear=()):
@@ -221,7 +197,7 @@ def ramped(pocket):
 
 
 def inserts(prefix):
-    return [f["thread"] for f in table().values() if str(f["thread"]).startswith(prefix)]
+    return [f.into for f in table().values() if str(f.into).startswith(prefix)]
 
 
 def pod_fittings():
@@ -309,9 +285,9 @@ def plate(outer=False):
     """One disc lamination, x from 0 to its thickness; the outer one is counterbored for the bell screw heads."""
     p = bd.extrude(bd.Plane.YZ * disc_face(), P.PLATE_T)
     for f in table().values():
-        if "plate_0" in f["through"]:
-            h = tool(f)[1].hole
-            x, y, z = 0, f["at"][1] - P.AXIS_Y, f["at"][2] - P.AXIS_Z
+        if "plate_0" in f.through:
+            h = f.record().hole
+            x, y, z = 0, f.at[1] - P.AXIS_Y, f.at[2] - P.AXIS_Z
             p -= rod_x(h["clearance_d"] / 2, -1, P.PLATE_T + 1, y, z)
             if outer:
                 p -= rod_x(h["cbore_d"] / 2, -1, h["cbore_depth"], y, z)

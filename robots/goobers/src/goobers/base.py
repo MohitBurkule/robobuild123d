@@ -1,6 +1,11 @@
 """Small shape helpers shared by the tub and the lid."""
 
-from build123d import Align, Box, Circle, Cylinder, Edge, Face, Kind, Plane, Polyline, Pos, Rectangle, Wire, extrude, fillet, make_face, mirror, offset
+from build123d import (
+    Align, Box, Circle, Cylinder, Edge, Face, Kind, Plane, Polyline, Pos, Rectangle, Wire, extrude, fillet,
+    make_face, offset,
+)
+
+from robot.cad.parts_lib import both  # noqa: F401
 
 from . import params as P
 
@@ -14,10 +19,6 @@ def block(x0, x1, y0, y1, z0, z1):
 
 def post(x, y, r, z0, z1):
     return Pos(x, y, z0) * Cylinder(r, z1 - z0, align=UP)
-
-
-def both(shape):
-    return shape + mirror(shape, Plane.YZ)
 
 
 def plan(half, bow=P.REAR_BOW, inset=0.0):

@@ -1,27 +1,9 @@
 """One table of screws; every part cuts its own side of each hole from it."""
 
-from dataclasses import dataclass
-
-from robot.cad.holes import hole_tool
+from robot.cad import fastener_catalog as fc
+from robot.cad.fastener_catalog import ScrewRow as Screw
 
 from . import params as P
-
-
-@dataclass(frozen=True)
-class Screw:
-    id: str
-    size: str
-    at: tuple  # outer surface where the head sits
-    axis: tuple
-    through: tuple
-    host: str
-    grip: float  # surface -> joint face of the threaded part
-    tool: str = "hex2"
-
-    def tool_and_record(self, lap=0.0):
-        """Cutter and record; `lap` ends the clearance hole just short of the joint so no sliver step is left."""
-        kw = {"head": "button", "into": "tapped", "grip": self.grip - lap}
-        return hole_tool(self.at, self.axis, self.size, **kw)
 
 
 def screws():
@@ -44,8 +26,9 @@ def screws():
     return out
 
 
+def _cutter(s):
+    return s.cutter(lap=P.LAP)
+
+
 def cut(part_id, shape):
-    for s in screws():
-        if part_id == s.host or part_id in s.through:
-            shape = shape - s.tool_and_record(lap=P.LAP)[0]
-    return shape
+    return fc.drill(shape, part_id, screws(), passing=_cutter, threaded=_cutter)

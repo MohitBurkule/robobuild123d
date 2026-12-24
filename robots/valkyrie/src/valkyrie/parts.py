@@ -3,23 +3,10 @@ import math
 
 import build123d as bd
 
+from robot.cad.parts_lib import plan_profile as prism, rect, rod_x as cyl_x, span as cbox
+
 from . import params as P
-from .screws import drill, table, tool
-
-
-def cbox(x0, x1, y0, y1, z0, z1):
-    x0, x1 = sorted((x0, x1))
-    y0, y1 = sorted((y0, y1))
-    return bd.Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * bd.Box(x1 - x0, y1 - y0, z1 - z0)
-
-
-def cyl_x(r, x0, x1, y, z):
-    x0, x1 = sorted((x0, x1))
-    return bd.Pos((x0 + x1) / 2, y, z) * bd.Rot(0, 90, 0) * bd.Cylinder(r, x1 - x0)
-
-
-def prism(pts, z0, z1):
-    return bd.Pos(0, 0, z0) * bd.extrude(bd.make_face(bd.Polyline(*pts, close=True)), z1 - z0)
+from .screws import drill, table
 
 
 def side_plate(pts, x0, x1):
@@ -165,8 +152,8 @@ def to_drum_frame(solid):
 def drill_rotor(solid, pid):
     """Screws are listed in world coordinates: turn each cutter into the drum frame."""
     for f in table().values():
-        if pid in f["through"] or pid == f["thread"]:
-            solid = solid - to_drum_frame(tool(f)[0])
+        if pid in f.through or pid == f.into:
+            solid = solid - to_drum_frame(f.cutter())
     return solid
 
 
@@ -190,7 +177,7 @@ def cap(s, pid):
     c -= cyl_x(P.ROD_R + P.PRESS, 0, s * P.FAR, 0, 0)
     n = pid[-1]
     for k in (0, 1):                                    # match-tapped with the drum
-        c -= to_drum_frame(tool(table()[f"s_tooth_{n}{len(P.TOOTH_X) - 1}{k}"])[0])
+        c -= to_drum_frame(table()[f"s_tooth_{n}{len(P.TOOTH_X) - 1}{k}"].cutter())
     return drill_rotor(c, pid)
 
 
@@ -208,10 +195,6 @@ Z0, ZF, ZT = P.SHELL_BOT, P.FLOOR_Z, P.LID_BOT - 2 * P.GAP
 LOW = ZF + P.LOW_WALL
 WHEEL_X0, WHEEL_X1 = P.BULK_X, P.BULK_X + P.BULK_T
 W = P.WALL
-
-
-def rect(x0, x1, y0, y1):
-    return bd.Pos((x0 + x1) / 2, (y0 + y1) / 2) * bd.Rectangle(abs(x1 - x0), abs(y1 - y0))
 
 
 def rounded_cut(x0, x1, y0, y1, z0, z1):
@@ -331,10 +314,10 @@ def tray_cuts(s):
 
 def bore_through(f):
     """Insert bores run on through the boss."""
-    r = tool(f)[1].hole["insert_d"] / 2
-    d = bd.Vector(*f["axis"])
+    r = f.record().hole["insert_d"] / 2
+    d = bd.Vector(*f.axis)
     L = P.FAR if abs(d.Z) > 0.5 else P.EAR_BORE if abs(d.X) == 1 else P.BORE_THROUGH
-    return bd.Plane(origin=bd.Vector(*f["at"]) + d * L / 2, z_dir=d) * bd.Cylinder(r, L)
+    return bd.Plane(origin=bd.Vector(*f.at) + d * L / 2, z_dir=d) * bd.Cylinder(r, L)
 
 
 def tray():
@@ -348,10 +331,10 @@ def tray():
     for s in (1, -1):
         for c in tray_cuts(s):
             t -= c
-    hosted = [f for f in table().values() if str(f["thread"]).startswith("ins_")]
+    hosted = [f for f in table().values() if str(f.into).startswith("ins_")]
     for f in hosted:
         t -= bore_through(f)
-    return drill(t, "tray", host_inserts=[f["thread"] for f in hosted])
+    return drill(t, "tray", host_inserts=[f.into for f in hosted])
 
 
 def mount(s):

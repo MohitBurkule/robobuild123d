@@ -3,9 +3,8 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE / "src"))
+sys.path[:0] = [str(HERE / "src"), str(HERE.parents[1])]
 import build_rammstein as R  # noqa: E402
-sys.path.append(str(HERE.parents[1]))
 from robot.specgen import buyer, connector, maker, rounded, tidy, wirer, write_spec  # noqa: E402
 
 BLACK, CARBON, TI, TYRE = "#1b1b1d", "#2a2b2e", "#8d8880", "#4a4844"

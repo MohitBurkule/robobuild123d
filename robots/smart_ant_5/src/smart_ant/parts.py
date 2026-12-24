@@ -4,10 +4,11 @@ from math import cos, hypot, radians, sin, tan
 
 from build123d import Axis, Cone, FontStyle, Part, Plane, Polygon, Pos, Rectangle, Rot, Text, extrude, fillet, mirror
 
+from robot.cad.rounding import soften, somewhere
+
 from . import params as P
 from .body import ALL, body, side_face
 from .shapes import SLOPE, both, box, hull_x, rod_n, rod_x, rod_z, slab, total, xy, yz
-from .soften import soften
 
 
 def _t(y):
@@ -93,7 +94,7 @@ def door():
     tp, np = P.unslope(*P.PIN)
     for xs in (P.LUG_RIGHT, P.LUG_LEFT):
         d += hull_x([(tp, np, P.LUG_R), *[(tp + s * P.LUG_FOOT, -P.DOOR_T / 2, P.LUG_FOOT_R) for s in (-1, 1)]], xs)
-    d = soften(d + tongue, P.EASE, _door_loads)    # while the plate is still plain: quick and clean
+    d = soften(d + tongue, P.EASE, somewhere(_door_loads), refind=True)    # while the plate is still plain: quick and clean
     groove = rod_x(P.EASE, ALL, *_lip_point(P.EASE - P.FIT, -P.STRIP_T - P.SHEET_T))      # round corner under the sheet's rear edge
     d = d - _windows() + _fins() - _to_slope(groove)
     d -= rod_x(P.PIN_R + P.SNUG, (-P.THRU, P.THRU), t, n)
@@ -215,7 +216,7 @@ def base():
     top, (left, right) = P.AXLE_Z - P.MOTOR_H / 2 - P.SNUG, P.BEARER_X
     ribs = total(box((a, a + P.RIB), (-P.BEARER, P.BEARER), (P.BASE_Z, top)) for a in (P.MOTOR_IN + left, P.WALL_X - right))
     p += both(ribs) + _esc_rails() + _switch_pad()
-    p = soften(p, P.EASE, lambda q: q.Y < P.BASE_WINDOW[1][0] - 2)
+    p = soften(p, P.EASE, somewhere(lambda q: q.Y < P.BASE_WINDOW[1][0] - 2), refind=True)
     wx, ys = P.BASE_WINDOW
     p -= fillet(box((-wx, wx), ys, (0, P.PAD_TOP + 1)).edges().filter_by(Axis.Z), P.WINDOW_ROUND)
     return p - both(total(_sunk_hole(*q, P.BASE_Z, -1) for q in (P.REAR_POST, *P.FRONT_POSTS))) - _switch_cuts()

@@ -3,12 +3,11 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE / "src"))
+sys.path[:0] = [str(HERE / "src"), str(HERE.parents[1])]
 from embargo import params as P  # noqa: E402
 from embargo.fasteners import screws  # noqa: E402
-from embargo.screws import records  # noqa: E402
+from robot.cad.fastener_catalog import spec_records  # noqa: E402
 from embargo.speckit import Kit, r  # noqa: E402
-sys.path.append(str(HERE.parents[1]))
 from robot.specgen import write_spec  # noqa: E402
 
 K = Kit(P, "src/build_embargo.py")
@@ -28,7 +27,7 @@ parts.append({"id": "hinge_pin", "kind": "pin", "material": "steel", "process": 
               "at": r(0, P.HINGE_Y, P.HINGE_Z), "rot": r(0, 0, 0), "color": P.ALU, "label": "one pin through all three fork cradles"})
 parts += K.bought()
 
-spec = K.spec("Diplomatic Embargo", "diplomatic_embargo.aws76", parts, records(screws()), K.connections(joints), "AWS wiki photo, AWS 76 build")
+spec = K.spec("Diplomatic Embargo", "diplomatic_embargo.aws76", parts, spec_records(screws()), K.connections(joints), "AWS wiki photo, AWS 76 build")
 
 if __name__ == "__main__":
     write_spec(HERE, spec, end="\n")

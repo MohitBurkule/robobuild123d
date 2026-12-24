@@ -5,6 +5,7 @@ import build123d as bd
 
 from robot import shapes, xform
 from robot.catalog import find
+from robot.cad.parts_lib import both, one, plan_profile, rod_x, rod_z, side_profile, span, Tyre
 
 from . import params as P
 
@@ -13,31 +14,6 @@ FLAP_PLANE = bd.Plane(origin=(0, *P.on_flap(0)), x_dir=(1, 0, 0),
 
 
 # ------------------------------------------------------------------------------------------------ helpers
-def span(x0, x1, y0, y1, z0, z1):
-    """Box from its limits, in any order."""
-    return bd.Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * bd.Box(abs(x1 - x0), abs(y1 - y0), abs(z1 - z0))
-
-
-def rod_x(r, x0, x1, y=0.0, z=0.0):
-    return bd.Pos((x0 + x1) / 2, y, z) * bd.Rot(0, 90, 0) * bd.Cylinder(r, x1 - x0)
-
-
-def rod_z(r, z0, z1, x=0.0, y=0.0):
-    return bd.Pos(x, y, (z0 + z1) / 2) * bd.Cylinder(r, z1 - z0)
-
-
-def both(part):
-    """The part and its mirror image left / right."""
-    return part + bd.mirror(part, bd.Plane.YZ)
-
-
-def one(shape):
-    """The single solid of a boolean result."""
-    s = shape.clean().solids()
-    assert len(s) == 1, f"expected one solid, got {[(round(v.volume, 2), v.center()) for v in s]}"
-    return s[0]
-
-
 def flap_box(x0, x1, u0, u1, n0, n1):
     """Box in the flap's own frame: across, along, above its top face."""
     return FLAP_PLANE * span(x0, x1, u0, u1, n0, n1)
@@ -45,15 +21,6 @@ def flap_box(x0, x1, u0, u1, n0, n1):
 
 def flap_rod(r, n0, n1, x, u):
     return FLAP_PLANE * rod_z(r, n0, n1, x, u)
-
-
-def side_profile(points, x0, x1):
-    """Extrude a (y, z) outline along X."""
-    return bd.Pos(x0, 0, 0) * bd.extrude(bd.Plane.YZ * bd.make_face(bd.Polyline(*points, close=True)), x1 - x0)
-
-
-def plan_profile(points, z0, z1):
-    return bd.Pos(0, 0, z0) * bd.extrude(bd.make_face(bd.Polyline(*points, close=True)), z1 - z0)
 
 
 def concave(part, shortest=P.BLEND, eps=0.02):
@@ -535,8 +502,7 @@ def hub():
 
 
 def tyre():
-    r, h = P.WHEEL_D / 2, P.WHEEL_W / 2
-    return one(rod_x(r, -h, h) - rod_x(r - P.TYRE_T, -h - P.EPS, h + P.EPS))
+    return Tyre(P.WHEEL_D / 2, P.WHEEL_W, P.WHEEL_D / 2 - P.TYRE_T).build()
 
 
 PARTS = {f.__name__: f for f in (shell, toe, floor_plate, flap, hinge_bar, strip, pin, foam, tray, strap, horn, hub, tyre)}
