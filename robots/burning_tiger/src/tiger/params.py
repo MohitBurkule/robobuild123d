@@ -36,8 +36,9 @@ GROUND = -WHEEL_R
 LID_T = 1.6
 LID_TOP = 6.8
 LID_Z = LID_TOP - LID_T              # underside = top of the body ledges
-LID_X, LID_Y0 = 41.0, -76.5
-BODY_X, BODY_Y0, BODY_Y1 = 42.5, -80.0, 0.0
+BODY_Y0 = -80.0
+LID_X, LID_Y0 = 41.0, BODY_Y0 + 3.5
+BODY_X, BODY_Y1 = 42.5, 0.0
 BODY_Z0 = -11.4
 RIM_Z = LID_TOP - 0.6                # rim stands around the lid edge
 FLOOR_Z = BODY_Z0 + FLOOR

@@ -47,11 +47,8 @@ def under_scoop(x0, x1, y0, top):
 
 
 def lug():
-    """Right lug that carries the scoop, with a toe that runs outwards behind the sheet to its corner."""
-    main = under_scoop(P.LUG_X0, P.LUG_X1, P.BOX_Y1 - P.NOSE_R, P.RIM_Z)
-    y0 = P.AXLE_F + P.WHEEL_R + 2 * P.RUN
-    toe = under_scoop(P.LUG_X1 - P.ROOT, P.TOE_X, y0, P.TOE_Z)
-    return main + toe
+    """Right bracket that carries the scoop: a plain triangle in front of the box, as wide from top to foot as in the photo."""
+    return under_scoop(P.LUG_X0, P.LUG_X1, P.BOX_Y1 - P.NOSE_R, P.RIM_Z)
 
 
 def motor_pocket(y, top):

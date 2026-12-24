@@ -10,12 +10,13 @@ from robot.cad.bay import AXIS_NAMES, BayError, Box3
 from robot.cad.parts_lib import extrude_z, rect
 from robot.shapes import one, pair
 
-from .fittings import Clamp, MotorFace, Strap, give_way, swept_up
+from .fittings import Clamp, MotorFace, Window, give_way, swept_up
 from .shell import OPEN, Lid, Shell
 
 TOUCH = 0.01            # mm of overlap that is only rounding
 MIN_SKIN = 0.9          # mm of wall that stays outside every part: the verifier's least printed wall
 CORNER = 0.1            # mm2 of a part's square corner may lie in a rounded wall corner: bought parts have blunt corners
+SIDE_NAMES = {1: "right", -1: "left"}
 CRUMB = 1.0             # mm3 of a part's square corner may lie in a rounded corner of a robot's own room
 MIN_RIB = 1.0           # mm: what another part leaves of a rib or a cheek stands if it is this thick
 
@@ -32,13 +33,23 @@ def _mirrored(b: Box3) -> Box3:
     return Box3((-b.hi[0], *b.lo[1:]), (-b.lo[0], *b.hi[1:]))
 
 
+def _on_sides(m, right: Box3) -> list[Box3]:
+    """A box of the right-hand motor `m`, on every side that has one."""
+    return [right if side > 0 else _mirrored(right) for side in m.sides]
+
+
+def _halves(m, solid) -> list:
+    return [half for half, side in zip(pair(solid), (1, -1)) if side in m.sides]
+
+
 def _overlap(a: Box3, b: Box3) -> tuple:
     return tuple(min(ah, bh) - max(al, bl) for al, ah, bl, bh in zip(a.lo, a.hi, b.lo, b.hi))
 
 
 @dataclass(frozen=True)
 class Chassis:
-    """`motors`: right-hand `MotorSeat`s or `MotorFace`s, mirrored. `bays`: `Cradle`s, `Rails` and `Strap`s on the floor.
+    """`motors`: right-hand `MotorSeat`s or `MotorFace`s, mirrored to the `sides` that they name. `bays`: `Cradle`s, `Rails`, `Strap`s and
+    `Window`s.
     `presses`: lid ribs. `loose`: (name, Box3) of what lies in the tub without a fitting of its own, such as a stiff lead:
     its room stays free. `brackets`: right-hand screw blocks under the rim, mirrored."""
 
@@ -56,21 +67,22 @@ class Chassis:
         """Every bought part's box, by name."""
         out = {}
         for m in self.motors:
-            out |= {f"{m.name} right": m.room, f"{m.name} left": _mirrored(m.room)}
+            out |= {f"{m.name} {SIDE_NAMES[side]}": b for side, b in zip(m.sides, _on_sides(m, m.room))}
         for b in self.bays:
             out |= b.boxes()
         return out | dict(self.loose)
 
     def problems(self) -> list[str]:
         boxes, shell = self.boxes(), self.shell
-        out = []
+        out, doors = [], self._doors()
         inside = shell.plan.sketch(MIN_SKIN)
         for name, b in boxes.items():
             if shell.floor - b.lo[2] > TOUCH:
                 out.append(f"{name} is {shell.floor - b.lo[2]:.2f} mm into the floor")
             if b.hi[2] - self.lid_plate.bottom > TOUCH:
                 out.append(f"{name} stands {b.hi[2] - self.lid_plate.bottom:.2f} mm into the lid")
-            over = rect(b.lo[0], b.hi[0], b.lo[1], b.hi[1]) - inside
+            door = doors.get(name)
+            over = rect(b.lo[0], b.hi[0], b.lo[1], b.hi[1]) - (inside + rect(door.lo[0], door.hi[0], door.lo[1], door.hi[1]) if door else inside)
             if over is not None and sum(f.area for f in over.faces()) > CORNER:
                 out.append(f"{name} passes the wall")
         posts = {f"post at ({p.x:g}, {p.y:g})": self._post_box(p) for p in shell.posts}
@@ -91,12 +103,14 @@ class Chassis:
                 out.append(f"{a} and {b} overlap {deep[axis]:.2f} mm in {AXIS_NAMES[axis]}")
         for name, finger in self._fingers().items():
             out += [f"the lid's finger behind the {name} hits the {other}" for other, b in boxes.items()
-                    if other != f"{name} right" and min(_overlap(finger, b)) > TOUCH]
+                    if other != name and min(_overlap(finger, b)) > TOUCH]
         return out
 
     def _fingers(self) -> dict[str, Box3]:
-        """The lid's end stop of every right-hand motor: without it the motor could slide in."""
-        return {m.name: self.clamp.blocks(m, self.lid_plate, self._outside(m))[0] for m in self.motors} if self.clamp else {}
+        """The lid's end stop of every motor on one side: without it the motor could slide in."""
+        if not (self.clamp and self.clamp.t):
+            return {}
+        return {f"{m.name} {SIDE_NAMES[m.sides[0]]}": _on_sides(m, self.clamp.blocks(m, self.lid_plate, self._outside(m))[0])[0] for m in self.motors}
 
     def _outside(self, seat) -> float:
         return self.shell.plan.half_width(seat.y)
@@ -119,22 +133,25 @@ class Chassis:
     def fitted(self) -> list[Box3]:
         """Every rib, cheek, rail and stop on the floor, each less the room of the parts that it does not hold."""
         rooms = {b.name: [box.grown(b.gap) for box in b.boxes().values()] for b in self.bays} | {n: [b] for n, b in self.loose}
-        rooms |= {m.name: [m.room.grown(m.gap), _mirrored(m.room.grown(m.gap))] for m in self.motors}
+        rooms |= {m.name: _on_sides(m, m.room.grown(m.gap)) for m in self.motors}
         blocks = [(b.name, b.blocks(self.shell.floor)) for b in self.bays]
         for m in self.motors:
-            right = m.blocks(self.shell.floor)
-            blocks.append((m.name, right + [_mirrored(b) for b in right]))
+            blocks.append((m.name, [b for right in m.blocks(self.shell.floor) for b in _on_sides(m, right)]))
         out = []
         for name, own in blocks:
             others = [r for n, rs in rooms.items() if n != name for r in rs]
             out += give_way(own, others, MIN_RIB)
         return out
 
+    def _doors(self) -> dict[str, Box3]:
+        """The ways of the parts that slide out through a window: there they may stand in the wall."""
+        return {b.name: b.way for b in self.bays if isinstance(b, Window)}
+
     def _outside_of(self, room) -> list[str]:
         """The parts that stand out of a robot's own room, a solid that bounds the hollow of the tub."""
-        out = []
+        out, doors = [], self._doors()
         for name, b in self.boxes().items():
-            over = b.solid() - room
+            over = b.solid() - room - (doors[name].solid() if name in doors else [])
             if over is not None and over.volume > CRUMB:
                 out.append(f"{name} passes the slope of the tub by {over.volume:.0f} mm3")
         return out
@@ -157,10 +174,9 @@ class Chassis:
         out = [way & core for way in (*(w for bay in self.bays for w in bay.ways(top)), *(swept_up(b, top) for _, b in self.loose))]
         for m in self.motors:
             for half in m.cuts(self._outside(m), top):
-                out += pair(half & room if self._only_nicks(half) else half)
+                out += _halves(m, half & room if self._only_nicks(half) else half)
         for b in self.bays:
-            if isinstance(b, Strap):
-                out += b.cuts(shell.bottom, shell.floor)
+            out += b.cuts(shell.bottom, shell.floor)
         return one(body - out - list(cuts))
 
     def _grown(self) -> list:
@@ -179,7 +195,7 @@ class Chassis:
         lid = self.lid_plate
         solids = [b.solid() for p in self.presses for b in p.blocks(lid)]
         if self.clamp:
-            solids += [s for m in self.motors for half in self.clamp.blocks(m, lid, self._outside(m)) for s in pair(half.solid())]
+            solids += [s for m in self.motors for half in self.clamp.blocks(m, lid, self._outside(m)) for s in _halves(m, half.solid())]
         body = lid.plate()
         body = body + solids + list(adds) if solids or adds else body
         body = finish(body) if finish else body
