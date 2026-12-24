@@ -166,7 +166,8 @@ SCOOP_SCREWS = ((33.0, 47.0), (41.5, 41.0))
 COLUMN_R = 3.4
 CORNER_LEAN = 8.0                        # deg
 CHIP = 0.4
-BED_HW, BED_Y1 = 46.5, 51.0
+BED_HW, BED_Y1 = 46.5, 55.0              # the bed reaches well under the scoop, so only a short toe stands free
+NOSE_LAP = 2.0                           # the scoop's solid nose rests on the bed's front edge over this length
 
 RED, BLACK, GREY, GREEN, STEEL, PINK, TYRE = "#a3152c", "#1b1a1c", "#8f939a", "#1d7a4c", "#8d8a80", "#d98a98", "#17181a"
 SEAM = 0.3                               # drawn gap between two colours of one print

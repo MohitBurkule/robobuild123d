@@ -39,7 +39,7 @@ def _parts():
     parts = [
         _made("tub", "structure", "nylon", "fdm", P.BLUE, "Blue electronics box", print_orientation="+z"),
         _made("lid", "armor", "nylon", "fdm", P.BLUE, "Blue lid with rows of triangular windows", print_orientation="-z"),
-        _made("jaw", "structure", "nylon", "fdm", P.BLACK, "Black toothed jaw", print_orientation="+z"),
+        _made("jaw", "structure", "pc", "fdm", P.BLACK, "Black toothed jaw", print_orientation="+z"),
         _made("arm", "structure", "nylon", "fdm", P.BLACK, "Swinging saw arm", print_orientation="-x",
               weapon={"kind": "axe", "motor": "servo"},
               joint={"kind": "revolute", "axis": [1, 0, 0], "pivot": [0, P.PIVOT_Y, P.PIVOT_Z], "min": -P.SWING, "max": 0, "default": 0}),
@@ -134,7 +134,8 @@ def make_spec():
         "teardown": [{"parts": [f"motor_{s}", f"hub_{s}", f"tyre_{s}"], "dir": [0, 0, 1]} for s in SIDE],
         "electronics": {"failsafe": True, "weapon_remote_disable": True, "radio": "2.4 GHz", "cells": 2},
         "reference": [{"image": f"reference/{PHOTO}.webp", "mask": f"reference/{PHOTO}_mask.png", "view": "iso", "approximate": True}],
-        "reference_copy": {"robot": "I SAW that!", "source": "AWS wiki photo, AWS 76"},
+        "reference_copy": {"robot": "I SAW that!", "source": "AWS wiki photo, AWS 76", "printed_front": {
+            "jaw": {"photo": f"{PHOTO}.webp", "shows": "3D print layer lines along the outside of the near side wall and its teeth, one piece with the jaw floor"}}},
         "proven_design": {"robot": "I SAW that!", "source": "AWS wiki photo, AWS 76"},
         "claims": [{"id": "c_mass", "text": "150 g or less", "metric": "mass_total_g", "op": "<=", "value": P.LIMIT},
                    {"id": "c_size", "text": "Fits a 150 mm square", "metric": "footprint_mm", "op": "<=", "value": P.LIMIT}],

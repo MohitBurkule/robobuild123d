@@ -1,0 +1,176 @@
+{
+ "spec": "/home/user/robobuild123d/robots/surprisefuthermucker/spec.json",
+ "rendered_at": 1798074915.4216473,
+ "bodies": [
+  "chassis",
+  "arm_r",
+  "arm_l",
+  "lid_r",
+  "lid_l",
+  "plate_0",
+  "plate_1",
+  "plate_2",
+  "plate_3",
+  "rod",
+  "collar",
+  "bearing",
+  "wmotor_stator",
+  "wmotor_can",
+  "motor_rf",
+  "hub_rf",
+  "wheel_rf",
+  "motor_rb",
+  "hub_rb",
+  "wheel_rb",
+  "motor_lf",
+  "hub_lf",
+  "wheel_lf",
+  "motor_lb",
+  "hub_lb",
+  "wheel_lb",
+  "battery",
+  "rx",
+  "wesc",
+  "switch",
+  "ins_arm_r0",
+  "ins_arm_r1",
+  "ins_arm_r2",
+  "ins_arm_l0",
+  "ins_arm_l1",
+  "ins_arm_l2",
+  "ins_lid_r0",
+  "ins_lid_r1",
+  "ins_lid_r2",
+  "ins_lid_l0",
+  "ins_lid_l1",
+  "ins_lid_l2",
+  "s_mot_0",
+  "s_mot_1",
+  "s_mot_2",
+  "s_mot_3",
+  "s_bell_1",
+  "s_bell_3",
+  "s_arm_r0",
+  "s_arm_r1",
+  "s_arm_r2",
+  "s_arm_l0",
+  "s_arm_l1",
+  "s_arm_l2",
+  "s_lid_r0",
+  "s_lid_r1",
+  "s_lid_r2",
+  "s_lid_l0",
+  "s_lid_l1",
+  "s_lid_l2"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    -12.45,
+    0.47000000000000064,
+    0.45
+   ],
+   "to": [
+    19.2,
+    -15.3,
+    -2.65
+   ]
+  },
+  "w_sw_wesc": {
+   "from": [
+    22.2,
+    -15.3,
+    -2.65
+   ],
+   "to": [
+    23.1,
+    -6.5,
+    -0.43
+   ]
+  },
+  "w_sw_rx": {
+   "from": [
+    22.2,
+    -15.3,
+    -2.65
+   ],
+   "to": [
+    29.95,
+    -12.54,
+    -3.78
+   ]
+  },
+  "w_phase": {
+   "from": [
+    20.1,
+    15.5,
+    -0.43
+   ],
+   "to": [
+    10.099999999999998,
+    25.37746032555838,
+    10.07746032555838
+   ]
+  },
+  "w_m_rf": {
+   "from": [
+    17.95,
+    19.46,
+    -3.78
+   ],
+   "to": [
+    15.949999999999998,
+    25.5,
+    0.0
+   ]
+  },
+  "w_m_rb": {
+   "from": [
+    17.95,
+    19.46,
+    -3.78
+   ],
+   "to": [
+    15.949999999999998,
+    -24.55,
+    0.0
+   ]
+  },
+  "w_m_lf": {
+   "from": [
+    17.95,
+    -12.54,
+    -3.78
+   ],
+   "to": [
+    -15.949999999999998,
+    25.5,
+    0.0
+   ]
+  },
+  "w_m_lb": {
+   "from": [
+    17.95,
+    -12.54,
+    -3.78
+   ],
+   "to": [
+    -15.949999999999998,
+    -24.55,
+    0.0
+   ]
+  },
+  "w_sig": {
+   "from": [
+    29.95,
+    19.46,
+    -3.78
+   ],
+   "to": [
+    17.1,
+    -6.5,
+    -0.43
+   ]
+  }
+ }
+}

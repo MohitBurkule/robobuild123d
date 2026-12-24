@@ -88,9 +88,10 @@ wide, 3+ mm tall) between pockets.
 Every part must be attached to the chassis. Screws, a shared print (`fused_with`), a pocket that captures it on all sides, a joint or
 a `connections` entry `{a, b, method, reason}` counts. Methods: screw, shaft, pin, press_fit (add `interference_mm` 0.05 to 0.4),
 glue, tape, snap, interlock, velcro, none (loose on purpose). The reason must be real engineering (30+ characters, say what load it carries).
-A thin, low front lip (up to 5 mm thick, front edge under 8 mm tall and within 3 mm of the floor) must take 300 N at its tip without
-yielding, whatever the part is called (`arch.blade_root_stress`). A narrow ground fork (up to 10 mm wide, 3 times as long) that yields is
-a warning on a `reference_copy` with a `source`, else a blocker. Shorten the overhang, support it nearer the tip or use thicker, harder metal.
+A low front part (front edge under 8 mm tall and within 3 mm of the floor: blade, fork, nose block) must take 300 N at its tip without
+yielding, whatever it is called and however thick it is (`arch.blade_root_stress`). Printed ABS noses usually fail; use aluminium. A narrow ground fork (up to 10 mm wide, 3 times as long) that yields is
+a warning on a `reference_copy` with a `source`, else a blocker; TPU parts, folded sheet wedges, printed noses the photo shows (`printed_front`, see `reference_copy`) and parts held without bolts get a warning. Shorten the overhang, support it nearer the tip or use thicker, harder metal.
+A thin sticker (kind `other`, up to 0.15 mm and 0.5 g, one tape or glue connection, nothing else fixed to it) is only a warning anywhere.
 Glue and tape are rejected on wedges, weapons, armour, forks and on HDPE, PP, nylon (unless `mechanical_key`). Bolt impact parts.
 
 ### claims[]
@@ -219,7 +220,8 @@ glare, several colours), recorded as `mask_mode` {file: "textured"|"cut"}. When 
 fractions 0..1 of the whole photo, then `robot mask --cut`. Draw it round the other object only: `likeness.not_robot` blocks a polygon
 that cuts through the robot. When a wheel sits near the photo's edge or the floor has the robot's colours, name the floor all round
 the robot too, a little way off it. When the photo shows a joint moved, turn it for that photo: `pose` {file: {"flipper": 68}}, an angle inside
-the joint's min..max. A black robot on a black table has no outline to
+the joint's min..max. Clear polycarbonate or PETG parts the photo hardly shows: `see_through` {file: ["fin_l", "fin_r"]} leaves them out of
+the outline (`likeness.see_through`); with them drawn the match must still reach 0.77. A black robot on a black table has no outline to
 read: leave that photo out of `photos`.
 PHOTO OF ANOTHER BUILD (other nose or weapon fitted, arm swung, guard torn off): never bend one model to fit both. Write a
 sibling spec for it and name it in REFERENCE.json: `"build": {file: {"spec": "spec_wedges.json", "why": "wedge nose"}}`.
@@ -937,6 +939,10 @@ floor, weapon must lead), `spinner.mass_share`, `shape.weapon_leads`, `archetype
 (interference, assembly, mass, fit, fasteners, wiring) is never relaxed. Our own robots (no `reference_copy`) keep every rule.
 With a `source`, a weapon axis leaning up to 20 deg from the one its robot type implies (`kin.weapon_axis_orientation`) is a
 warning too: model the real lean, never straighten it.
+A printed nose over 5 mm thick that yields under the 300 N tip load is a warning when a photo of the real robot shows that part
+printed in that shape. Name the photo (a file in `reference/`) and what it shows, per part, in `reference_copy`:
+`"printed_front": {"nose": {"photo": "ref.png", "shows": "layer lines run across the whole orange nose"}}`. Never claim it without
+seeing it; a part you cannot see, or added yourself, must be strong enough.
 Code: `robot/checks/copymode.py`.
 
 ## Photo pose (`robot pose-photo SPEC`)

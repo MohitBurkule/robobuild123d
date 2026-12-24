@@ -1,4 +1,6 @@
 """Printed body: tub, lids, fork modules and the wheel guards."""
+import math
+
 import build123d as bd
 
 from . import params as P
@@ -110,7 +112,7 @@ def tub():
         motor = box(s * P.MOTOR_REAR_X, s * P.MOTOR_WALL_X, P.WHEEL_Y - P.MOTOR_HW, P.WHEEL_Y + P.MOTOR_HW,
                     P.WHEEL_Z - P.MOTOR_HH, P.WHEEL_Z + P.MOTOR_HH)
         keep = motor if keep is None else keep + motor
-    slot = [(ex, wr + P.WALL, z) for ex in (P.DISC_X0 - P.DISC_RUN, P.DISC_X1 + P.DISC_RUN) for z in (TOP, P.SHELF_Z)]
+    slot = [(ex, wr + P.SLOT_BACK, z) for ex in (P.DISC_X0 - P.DISC_RUN, P.DISC_X1 + P.DISC_RUN) for z in (TOP, P.SHELF_Z)]
     return cut(solid, "tub", keep, slot)
 
 
@@ -141,6 +143,7 @@ def lid(sgn):
     s = xy(_lid_plan(), P.TUB_TOP, P.LID_TOP)
     # pad that presses the gearbox into its cradle
     s = s - box(*P.GROOVE_X, *P.GROOVE_Y, 0, P.TUB_TOP + P.GROOVE_D)
+    s = s - box(*P.LID_POCKET_X, *P.LID_POCKET_Y, 0, P.TUB_TOP + P.GROOVE_D)      # lighter over the ESC bay
     s = s + box(*P.PAD_X, P.WHEEL_Y - P.PAD_HW, P.WHEEL_Y + P.PAD_HW, P.WHEEL_Z + P.MOTOR_HH + P.FIT, P.TUB_TOP + P.BITE)
     if sgn > 0:
         x, y, _ = P.SWITCH
@@ -174,33 +177,57 @@ def _tub_corner():
 
 
 def _fork_body():
-    """Corner module: front plate, side wrap, screw block, buttress and the fork itself, one print."""
-    f = P.FORK_FACE
+    """Corner module: front plate, side wrap, screw block and the flare at the fork's root, one print. The fork bolts on."""
+    f = P.FORK_FACE - P.FLANGE_T
     solid = box(P.FORK_IN, P.FORK_SIDE, P.TUB_FRONT, f, P.FORK_Z0, P.FORK_Z1)
     solid += box(P.TUB_HALF_W, P.FORK_SIDE, P.FORK_SIDE_Y0, f, P.FORK_Z0, P.FORK_Z1)
     x, y = P.LID_FO
     block = box(x - P.BOSS_R, P.TUB_HALF_W + P.CORNER, y - P.BOSS_R, P.TUB_FRONT + P.CORNER, TOP - P.INSERT_L - P.INSERT_BACK,
                 TOP + P.CORNER)
     solid += bd.chamfer(block.edges(), P.CORNER) & box(0, P.FORK_SIDE, 0, f, 0, TOP)
+    # inner flare at the fork's root, as in the photos; the metal blade stands beside it, its flange passes above
     # param: organic traced from the photos
-    # fork blade: side profile, tapered in plan, bowed underneath
-    top = [(f - 0.5, 14.6), (f, 14.6), (f + 0.9, 13.56), (32.0, 12.6), (39.0, 11.2), (48.0, 9.9), (58.0, 8.7), (P.FORK_TIP_Y, P.FORK_TIP_Z + P.FORK_TIP_T)]
-    bot = [(P.FORK_TIP_Y, P.FORK_TIP_Z), (58.0, 6.5), (48.0, 7.2), (39.0, 7.6), (32.0, 7.6), (f - 0.5, P.FORK_Z0)]
-    blade = yz(top + bot, P.FORK_X - P.FORK_W / 2, P.FORK_X + P.FORK_W / 2)
-    # root flares inward, buttress runs up the front plate
-    flare = xy([(22.4, f - 0.5), (P.FORK_X, f - 0.5), (P.FORK_X, 42.0), (P.FORK_X - P.FORK_W / 2, 42.0),
-                (P.FORK_X - P.FORK_W / 2 - 0.8, 36.5), (28.4, 32.0)], 0, 30)
-    root = yz(top + bot, 20, P.FORK_X) & flare
-    rib = yz([(f - 0.5, 21.2), (31.0, 17.2), (35.0, 12.0), (39.0, 9.0), (f - 0.5, 9.0)], P.FORK_X - 1.4, P.FORK_X + 1.4)
-    rib2 = yz([(f - 0.5, 19.2), (31.0, 14.6), (34.0, 9.0), (f - 0.5, 9.0)], 29.9, 32.3)
+    flare = [(22.4, f - 0.5), (29.5, f - 0.5), (29.5, 35.6), (27.8, 35.6), (26.4, 31.0)]
     # param: end
-    solid = solid + blade + root + rib + rib2
-    return solid
+    return solid + xy(flare, P.FORK_Z0, P.FLARE_TOP)
 
 
 def fork(sgn):
-    return cut(side(_fork_body(), sgn), "fork_r" if sgn > 0 else "fork_l", side(_tub_corner(), sgn),
-               [(sgn * P.FORK_X, P.FORK_FACE, z) for z in P.FORK_RIB_Z])
+    return cut(side(_fork_body(), sgn), "fork_r" if sgn > 0 else "fork_l", side(_tub_corner(), sgn))
+
+
+def _tine_outline():
+    """Side profile of the metal fork: the photo's top line, as thick as a 300 N hit on the tip asks for."""
+    f, back = P.FORK_FACE, P.FORK_FACE - P.FLANGE_T
+    # param: organic traced from the photos
+    top = [(P.FORK_TIP_Y, P.FORK_TIP_Z + P.FORK_TIP_T), (58.0, 8.7), (48.0, 9.9), (39.0, 11.2), (34.0, 12.2)]
+    # param: end
+    need = lambda y: math.sqrt(6 * P.HIT_N * (P.FORK_TIP_Y - y) / (P.FORK_W * P.TINE_MPA))  # noqa: E731
+    y1 = f + P.TINE_TAB
+    foot = P.TINE_SCREWS[0][1] - P.TINE_EDGE
+    low = [(y, min(foot, z - max(P.FORK_TIP_T, need(y)))) for y, z in reversed(top[1:])]      # never notched upwards
+    crown = bd.Spline(*top, (y1, top[-1][1] + P.TINE_TAB / 2))
+    edge = [crown @ 1, (y1, P.TINE_TOP - P.TINE_TAB / 2), (f, P.TINE_TOP), (back, P.TINE_TOP), (back, foot)] + low + [
+        (P.FORK_TIP_Y, P.FORK_TIP_Z), crown @ 0]
+    return bd.make_face(bd.Wire([crown, *bd.Polyline(*edge).edges()]))
+
+
+def _tine_body():
+    """Titanium fork, milled: a blade on edge with a flange over the corner module's front plate. The module's front screw
+    clamps the flange to the tub, two screws from behind the plate hold the root."""
+    f, w = P.FORK_FACE, P.FORK_W / 2
+    s = bd.extrude(bd.Plane.YZ.offset(P.FORK_X - w) * _tine_outline(), 2 * w)
+    x, z = P.FS_SCREW
+    pts = [(x - P.FLANGE_R, z - P.FLANGE_R / 2), (P.FORK_X - w + P.BITE, P.FLANGE_Z0), (P.FORK_X - w + P.BITE, P.TINE_TOP),
+           (x + P.FLANGE_R / 2, z + P.FLANGE_R), (x - P.FLANGE_R / 2, z + P.FLANGE_R), (x - P.FLANGE_R, z + P.FLANGE_R / 2)]
+    s += bd.extrude(bd.Plane.XZ.offset(-f) * bd.make_face(bd.Polyline(*pts, close=True)), P.FLANGE_T)
+    return s
+
+
+def tine(sgn):
+    f, w, z = P.FORK_FACE, P.FORK_W / 2, P.FS_SCREW[1]
+    root = [(sgn * (P.FORK_X - w), f, z), (sgn * P.FORK_X, f + P.TINE_TAB, P.TINE_TOP - P.TINE_TAB)]
+    return cut(side(_tine_body(), sgn), "tine_r" if sgn > 0 else "tine_l", side(_fork_body(), sgn), root)
 
 
 def _collar(y, zs):
