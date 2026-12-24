@@ -7,7 +7,7 @@ CAT: catalogue. Everything else is a relation or a print / fit rule.
 import math
 
 from robot.cad import fastener_catalog as fc
-from robot.cad.chassis import Gearmotor, Pack, Servo
+from robot.cad.chassis import Gearmotor, Pack, Servo, Stop
 
 from .seat import SlideIn
 
@@ -120,6 +120,7 @@ NOSE_CUT = 0.3                              # nose sits this far behind the pods
 TAB_R = (slope_y(PIVOT_Z, NOSE_CUT) - PIVOT_Y) / math.hypot(1.0, SLOPE_RUN)      # round end tangent to the nose
 
 # ---------------------------------------------------------------------------------------- servo and horn
+UNDER_MOTOR = DRIVE.body.lo[2] - FIT - DECK_Z           # height on the floor that a motor passes over
 SERVO_ROT = (90, 0, 90)                                 # output towards the robot's right, ears front and rear
 SERVO = Servo.of(SERVO_ID, SERVO_ROT)                   # CAT
 SERVO_H, SERVO_CASE, SERVO_W = SERVO.body.size
@@ -130,6 +131,9 @@ SERVO_Y = AXLE_M + MOTOR_W / 2 + SNUG + SERVO_CASE / 2
 SERVO_Z = DECK_Z + LIFT + SERVO_W / 2
 SHAFT_Y = SERVO_Y + (SERVO_CASE - SERVO_W) / 2          # CAT: output axis 5.5 off centre, at the front end
 EAR_X, EAR_T = SERVO_X + EAR.center[0], EAR.size[0]
+EAR_POST = (RIB, SERVO.body.hi[0] - EAR.hi[0])          # beside the ear plate; on the horn's side it ends with the case
+_BESIDE = (EAR.lo[0] - SNUG - SERVO.body.lo[0]) / 2     # half of the case's back beside the rear ear
+SERVO_STOP = Stop(-1, _BESIDE, RIB, UNDER_MOTOR - LIFT, SNUG, SERVO.body.lo[0] + _BESIDE - SERVO.body.center[0], axis=1)
 HORN_X0, HORN_X1 = SERVO_FACE + FIT, SERVO_FACE + FIT + 3.0
 HORN_R, HORN_ROLL, HORN_HUB_R = 18.0, 1.7, 3.2
 HORN_REST = math.degrees(math.asin((LID_Z0 - 0.1 - HORN_ROLL - SERVO_Z) / HORN_R))
@@ -159,7 +163,7 @@ BAT_RIB_Z = 7.0                                         # rib ahead of the pack 
 BAT_Y = IN_REAR + SNUG + BAT_W / 2
 BAT_Z = DECK_Z + LIFT + BAT_H / 2
 BATTERY = PACK.at(0, BAT_Y, DECK_Z + LIFT)
-BAT_RIB_SHARE = (1.0, 1.0 + RIB / (BAT_L / 2 + SNUG))    # runs on in front of the blocks beside the pack
+BAT_RIB_SHARE = (1.0, 1.0 + ROOT / (BAT_L / 2 + SNUG))   # runs on in front of the blocks beside the pack
 STRAP_T, STRAP_W = 1.5, 7.0
 STRAP_Z0 = BAT_Z + BAT_H / 2 + 0.1
 STRAP_FOOT_Z = 11.0

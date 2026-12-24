@@ -89,8 +89,8 @@ overlaps.append({"a": "horn", "b": "lid", "max_depth_mm": 14.0,
 
 # ------------------------------------------------------------------------------------------------ bought parts inside
 cots("servo", "servo", P.SERVO_ID, [P.SERVO_X, P.SERVO_Y, P.SERVO_Z], list(P.SERVO.rot), retained="clamp",
-     exposed=True, exposed_reason=UNDER_LID, retained_reason="both ears in slotted posts, case under the screwed clamp")
-join("servo", "tub", "interlock", "both ears in slotted posts on the floor, which take the push of the horn", mechanical_key=True)
+     exposed=True, exposed_reason=UNDER_LID, retained_reason="front ear in a slotted post, case against a rib and under the screwed clamp")
+join("servo", "tub", "interlock", "front ear in a slotted post and the case against a rib on the floor take the push of the horn", mechanical_key=True)
 join("servo", "servo_clamp", "interlock", "printed clamp with two M2 screws sits 0.1 mm over the servo case", mechanical_key=True)
 made("servo_clamp", "structure", **PETG, print_orientation="-z", color=P.BLUE, label="clamp over the servo, 2 screws")
 for n, (x, y) in (("side", P.CLAMP_SIDE), ("front", P.CLAMP_FRONT)):

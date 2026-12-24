@@ -4,11 +4,13 @@ import math
 import build123d as bd
 
 from robot.cad import gears
-from robot.cad.chassis import Chassis, Lid, Plan, Rails, ServoSeat, Shell
+from robot.cad.bay import Face
+from robot.cad.chassis import Chassis, Lid, Plan, Rails, Shell
 from robot.cad.parts_lib import BlindBore
 from robot.cad.rounding import along
 
 from . import params as P
+from .seat import FrontEarSeat, LateRails
 from .solids import both, front_profile, hull, mirrored, one, rod_x, rod_z, round_inside, side_profile, soften, span
 
 
@@ -80,7 +82,7 @@ def clamp_feet():
     front, tip, wall = servo.hi[1] + P.SNUG, ear.hi[1] + P.SNUG, P.FRONT_WALL_Y0 + P.ROOT
     return [span(sx - r, servo.lo[0] - P.SNUG, sy - r, sy + r, z0, P.CLAMP_FOOT_Z),
             span(fx - r, ear.lo[0] - P.SNUG, front, wall, z0, P.CLAMP_FOOT_Z),
-            span(ear.lo[0] - P.SNUG - P.ROOT, ear.hi[0] + P.SNUG + P.RIB, tip, wall, z0, P.CLAMP_FOOT_Z)]
+            span(ear.lo[0] - P.SNUG - P.ROOT, ear.hi[0] + P.SNUG + P.EAR_POST[1], tip, wall, z0, P.CLAMP_FOOT_Z)]
 
 
 def insert_bore(x, y, top):
@@ -116,11 +118,11 @@ CHASSIS = Chassis(
     Shell(PLAN, P.WALL, P.BELLY_Z, P.DECK_Z, P.RIM_Z, keep=((-CHEEK, CHEEK, P.FRONT_WALL_Y0, P.FOOT_Y),), corner_r=0.0, notch_r=0.0),
     Lid(PLAN, P.RIM_Z, P.RIM_Z + P.LID_T),
     motors=(P.DRIVE,),
-    bays=(ServoSeat("servo", P.SERVO, (P.SERVO_X, P.SERVO_Y, P.SERVO_Z), (P.RIB, P.RIB), P.CLAMP_FOOT_Z - P.DECK_Z - P.LIFT, P.SNUG, P.LIFT),
+    bays=(FrontEarSeat("servo", P.SERVO, (P.SERVO_X, P.SERVO_Y, P.SERVO_Z), P.EAR_POST, P.CLAMP_FOOT_Z - P.DECK_Z - P.LIFT, P.SNUG, P.LIFT, rear=P.SERVO_STOP),
           Rails("battery", P.BATTERY, P.RIB, P.BAT_RIB_Z - P.DECK_Z, P.SNUG, share=P.BAT_RIB_SHARE, skip=("-x", "+x", "-y"), lifts=False),
           # these two go in under the roof of the right pod: the board from behind, the switch past the open rear of its fence
-          Rails("board", P.BOARD, P.SW_FENCE_T, P.ESC_H, P.FIT, share=P.FENCE_SHARE, skip=("+x", "+y"), lifts=False),
-          Rails("switch", P.SWITCH, P.SW_FENCE_T, P.SW_FENCE_H, P.FIT, share=P.SW_FENCE_SHARE, skip=("-y",), lifts=False)),
+          LateRails("board", P.BOARD, P.SW_FENCE_T, P.UNDER_MOTOR, P.FIT, share=P.FENCE_SHARE, skip=("+x", "+y"), lifts=False),
+          LateRails("switch", P.SWITCH, P.SW_FENCE_T, P.SW_FENCE_H, P.FIT, share=P.SW_FENCE_SHARE, skip=("-y",), lifts=False)),
 )
 
 
@@ -132,10 +134,12 @@ def outside():
 
 
 def finished(body):
-    """Inside corners rounded, but not those of the low fences, whose parts sit closer than the rounding; then the hubs' thrust faces."""
-    fenced = [b.grown(P.SW_FENCE_T + 2 * P.FIT) for b in (P.BOARD, P.SWITCH)]
-    free = lambda p: p.Z < P.RIM_Z - P.EPS and not any(all(lo < c < hi for lo, c, hi in zip(b.lo, p, b.hi)) for b in fenced)  # noqa: E731
-    return one(round_inside(one(body), "Z", free) + axle_seats())
+    """Inside corners rounded, then the low fences, whose parts sit closer than that rounding, and the hubs' thrust faces."""
+    body = round_inside(one(body), "Z", lambda p: p.Z < P.RIM_Z - P.EPS)
+    fences = [s for bay in CHASSIS.bays if isinstance(bay, LateRails) for s in bay.walls(P.DECK_Z)]
+    around = P.SWITCH.grown(P.FIT + P.SW_FENCE_T)
+    pad = around.with_coord(Face(2, 1), P.SWITCH.lo[2]).with_coord(Face(2, -1), P.DECK_Z - P.ROOT)
+    return one(body + fences + [pad.solid()] + axle_seats())
 
 
 def switch_cuts():
@@ -146,11 +150,9 @@ def switch_cuts():
 
 
 def tub():
-    (x0, y0, z0), (x1, y1, _) = P.SWITCH.grown(P.FIT + P.ROOT).lo, P.SWITCH.grown(P.FIT + P.ROOT).hi
-    pad = span(x0, x1, y0, y1, P.DECK_Z - P.ROOT, P.SWITCH.lo[2])
     pins = both(rod_x(P.PIN_R - P.EPS / 2, P.KNUCKLE_X0 - 1, P.KNUCKLE_X1 + 1, P.PIVOT_Y, P.PIVOT_Z))
     bores = [insert_bore(x, y, z) for _, x, y, z in tub_inserts()]
-    return CHASSIS.tub([*beams(), *battery_blocks(), *clamp_feet(), knuckles(), pad], [*switch_cuts(), *axle_bores(), pins, *bores],
+    return CHASSIS.tub([*beams(), *battery_blocks(), *clamp_feet(), knuckles()], [*switch_cuts(), *axle_bores(), pins, *bores],
                        outside(), room(), finished)
 
 
