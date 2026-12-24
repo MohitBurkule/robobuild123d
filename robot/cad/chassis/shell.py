@@ -164,6 +164,8 @@ class Lid:
     bottom: float
     top: float
     play: float = 0.0       # gap to the walls it sinks between
+    seat_r: float = 0.0     # inside corner radius of a sunk lid's seat along its left and right edge
+    relief: tuple = ()      # (in, up) of a bevel under those edges of the plate that clears the round corner
 
     @property
     def root(self) -> float:
@@ -171,8 +173,13 @@ class Lid:
         return (self.bottom + self.top) / 2
 
     def plate(self):
-        return extrude_z(self.plan.sketch(self.play), self.bottom, self.top)
+        plate = extrude_z(self.plan.sketch(self.play), self.bottom, self.top)
+        if not self.relief:
+            return plate
+        under = plate.faces().sort_by(bd.Axis.Z)[0]
+        return bd.chamfer(under.edges().filter_by(bd.Axis.Y), *self.relief, reference=under)
 
     def recess(self, top: float):
         """Cutter for a sunk lid's seat."""
-        return extrude_z(self.plan.sketch(), self.bottom, top + OPEN)
+        seat = extrude_z(self.plan.sketch(), self.bottom, top + OPEN)
+        return bd.fillet(seat.edges().filter_by(bd.Axis.Y).group_by(bd.Axis.Z)[0], self.seat_r) if self.seat_r else seat

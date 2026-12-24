@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import pytest
 
 bd = pytest.importorskip("build123d")
@@ -438,6 +440,30 @@ def test_way_of_zero_cuts_only_the_motor():
     m = Gearmotor.of(TABBED)
     full, bare = (MotorSeat("m", m, 0, 0, WHEEL_R, (), 1.2, 0.4, 0.2, way=w).cuts(HALF, SEAM)[0].bounding_box().size for w in (None, 0.0))
     assert (full.X, full.Y) == near((m.length + 0.4, m.width + 0.8)) and (bare.X, bare.Y) == near((m.length, m.width))
+
+
+def test_a_whole_wall_keeps_a_hole_only_and_asks_for_room_inside():
+    m, plan = Gearmotor.of(PLAIN), Plan.rect(HALF, REAR, FRONT)
+    seat = MotorSeat("motor", m, MotorSeat.x_at_wall(m, HALF, WALL, 0.1), AXLES[0], WHEEL_R, ((HALF - 12, HALF - WALL),), 1.5, 0.25, 0.1,
+                     out=m.tip - m.face + 1, rise=SEAM - WHEEL_R)
+    tub = Chassis(Shell(plan, WALL, FLOOR - WALL, FLOOR, SEAM), Lid(plan, SEAM, SEAM + 1.6), (seat,)).tub()
+    wall, above = HALF - WALL / 2, WHEEL_R + m.collar_r + 1
+    assert sound(tub) and not solid_at(tub, wall, AXLES[0], WHEEL_R) and solid_at(tub, wall, AXLES[0], above)
+    narrow = Plan.rect(HALF / 2, REAR, FRONT)
+    tight = replace(seat, x=MotorSeat.x_at_wall(m, HALF / 2, WALL, 0.1))
+    with pytest.raises(ChassisUnfit, match="motor lacks .* to slide out of the wall"):
+        Chassis(Shell(narrow, WALL, FLOOR - WALL, FLOOR, SEAM), Lid(narrow, SEAM, SEAM + 1.6), (tight,)).tub()
+
+
+def test_sunk_lid_clears_the_round_corner_of_its_seat():
+    plan, seat = Plan.rect(HALF, REAR, FRONT), Plan.rect(HALF - WALL, REAR, FRONT)
+    r, shell = 1.2, Shell(plan, 3 * WALL, FLOOR - WALL, FLOOR, SEAM + 1.6)
+    round_seat = Lid(seat, SEAM, SEAM + 1.6, 0.2, seat_r=r, relief=(r, r / 2))
+    tub, lid = Chassis(shell, round_seat).tub(), Chassis(shell, round_seat).lid()
+    corner = HALF - WALL - 0.1, 0, SEAM + 0.1
+    assert sound(tub) and sound(lid) and solid_at(tub, *corner) and not solid_at(Chassis(shell, Lid(seat, SEAM, SEAM + 1.6)).tub(), *corner)
+    hit = tub & lid
+    assert hit is None or hit.volume < 1e-3
 
 
 def test_motors_that_do_not_sit_opposite():
