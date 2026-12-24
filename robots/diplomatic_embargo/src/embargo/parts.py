@@ -57,7 +57,7 @@ def outside():
 
 
 def tub():
-    body = C.switch_mount(P, CHASSIS.tub(cuts=[C.lead_gap(P)], block=outside()))
+    body = C.switch_mount(P, CHASSIS.tub(cuts=[C.lead_gap(P), *C.saddle_ends(P)], block=outside()))
     # hinge pin: pressed through the cheeks, slides in from the right through the pod
     body -= rod_x(P.PIN_BORE / 2, -P.PIN_X - P.LID_GAP, P.POD_X0 - P.RUN, P.HINGE_Y, P.HINGE_Z)
     body -= rod_x(P.PIN_FREE / 2, P.POD_X0 - P.RUN, BIG, P.HINGE_Y, P.HINGE_Z)

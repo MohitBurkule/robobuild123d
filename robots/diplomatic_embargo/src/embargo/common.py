@@ -6,6 +6,7 @@ import math
 import build123d as bd
 from robot.cad.chassis import Chassis, Clamp, Cradle, Lid, MotorSeat, Plan, Rails, Shell, Stop
 from robot.cad.parts_lib import both, rod_x, side_profile as slab_x, span as box  # noqa: F401
+from robot.shapes import pair
 
 BIG = 200.0
 
@@ -54,11 +55,11 @@ def lid_plan(P):
 
 
 def _motor_seat(P, name, y):
-    """Two saddles under an upright gearmotor and a post behind its solder tabs; the bay's end wall is close beside it."""
+    """Two saddles under an upright gearmotor, their ends just in the bay's end wall, and a post behind its solder tabs."""
     half, gap = P.RIB / 2, P.LID_GAP / 2
     ribs = tuple((P.MOTOR_X + dx - half, P.MOTOR_X + dx + half) for dx in P.MOTOR_RIB_X)
     stop = Stop(-1, P.MOTOR_HALF_Y + P.MOTOR_GAP, P.RIB, P.STOP_H - gap, P.MOT.tail + P.MOTOR_TAIL + P.LID_GAP)
-    return MotorSeat(name, P.MOT, P.MOTOR_X, y, 0.0, ribs, P.RIB, P.MOTOR_GAP, slip=P.LID_GAP, stop=stop,
+    return MotorSeat(name, P.MOT, P.MOTOR_X, y, 0.0, ribs, P.SNUG, P.MOTOR_GAP, slip=P.LID_GAP, stop=stop,
                      slot_gap=P.AXLE_SLOT / 2 - P.MOT.collar_r, grip=-gap, under=gap, way=P.MOTOR_GAP)
 
 
@@ -79,6 +80,13 @@ def chassis(P, posts=()):
         clamp=Clamp(0.0, P.RIB / 2, over=P.TONGUE_CLEAR),
         loose=(("radio", P.RADIO.at(0, P.MID_Y, P.ESC_Z - P.ESC_SIZE[2] / 2)), *P.PACK.leads("battery", battery)),
     )
+
+
+def saddle_ends(P):
+    """Cuts the saddles off flush with the motors on the side of the battery, away from the switch's screws."""
+    inner = ((P.WHEEL_YF - P.MOTOR_HALF_Y, -1), (P.WHEEL_YR + P.MOTOR_HALF_Y, 1))
+    return [half for y, s in inner for x in P.MOTOR_RIB_X
+            for half in pair(box(P.MOTOR_X + x - P.RIB, P.MOTOR_X + x + P.RIB, min(y, y + s * P.RIB), max(y, y + s * P.RIB), P.BOTTOM + P.SKIN, -P.MOTOR_HALF_Z))]
 
 
 def lead_gap(P):

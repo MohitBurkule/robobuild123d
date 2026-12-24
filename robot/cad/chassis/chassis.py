@@ -48,7 +48,8 @@ def _overlap(a: Box3, b: Box3) -> tuple:
 
 @dataclass(frozen=True)
 class Chassis:
-    """`motors`: right-hand `MotorSeat`s or `MotorFace`s, mirrored to the `sides` that they name. `bays`: `Cradle`s, `Rails` and `Strap`s on the floor.
+    """`motors`: right-hand `MotorSeat`s or `MotorFace`s, mirrored to the `sides` that they name. `bays`: `Cradle`s, `Rails`, `Strap`s and
+    `Window`s.
     `presses`: lid ribs. `loose`: (name, Box3) of what lies in the tub without a fitting of its own, such as a stiff lead:
     its room stays free. `brackets`: right-hand screw blocks under the rim, mirrored."""
 
