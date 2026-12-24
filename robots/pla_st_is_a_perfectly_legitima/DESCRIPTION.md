@@ -1,5 +1,9 @@
 # PLA-ST is a Perfectly Legitimate Choice of Material: full rebuild description from reference photos
 
+> **Built model, 2026-12-23.** The text below was written from the photos by eye, before the cameras were solved. Where it differs from
+> `src/plast/params.py`, the code is right: the solve of all three photos (`fit/`) gives a chassis 92 mm wide and 95 mm long, wheels of
+> 31 mm, an arm that is a powered lifter (servo in the left tower, link up to a bolt between the rails) and a wedge that hangs on the arm.
+
 Slug `pla_st_is_a_perfectly_legitima` (listed as `pla_st` in hard20). Three photos:
 - `robots/pla_st_is_a_perfectly_legitima/reference/pla-st_is_a_perfectly_legitimate_choice_of_material.aws63.webp` (485 × 475 px): AWS 63. An uncut photo on a speckled grey table. The camera is **front-right and high**, about 50–55° down, looking along the robot's length from the front. All four wheels are visible. The wedge is **wrapped in grey duct tape**.
 - `...aws65.webp` (680 × 478 px): AWS 65. An uncut photo on a wooden table. The camera is at the **front-left**, about 30–35° down, so the robot's **left side** faces the camera, with the front pointing to the image left. It is the best photo for the **arm's side profile**, the **left side towers** and the **mecanum hubs**. The wedge is bare, dented aluminium.

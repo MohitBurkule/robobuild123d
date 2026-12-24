@@ -71,7 +71,12 @@ def _inner():
     c = _rect(w - P.BOX_X, P.BOX_X - w, P.REAR_Y + w, P.FRONT_Y - w)
     c += _rect(w - P.TOWER_X, P.TOWER_X - w, P.TOWER_Y[0] + w, P.TOWER_Y[1] - w)
     c -= total(_post_plan(x, y) for _, x, y, _ in lid_screws())
-    return Pos(0, 0, P.IN_Z) * extrude(_round(c, c.vertices()), P.THRU)
+
+    def flush(v):
+        """The corner of a rear post that continues in the edge of the step's roof stays square."""
+        return abs(abs(v.X) - P.NOTCH_X) < P.SNUG and abs(v.Y - P.NOTCH_Y) < P.SNUG
+
+    return Pos(0, 0, P.IN_Z) * extrude(_round(c, [v for v in c.vertices() if not flush(v)]), P.THRU)
 
 
 def _round(plan, corners):
@@ -106,6 +111,8 @@ def _rear_step(b):
     b -= box(-x, x, -P.THRU * 2, P.NOTCH_Y, z, P.THRU) + box(-P.THRU, P.THRU, -P.THRU * 2, P.POCKET_Y, z, P.THRU)
     b += box(-x - w, x + w, y0, P.NOTCH_Y, z - w, z) + box(-P.BOX_X, P.BOX_X, y0, P.POCKET_Y, z - w, z)
     b += both(lambda s: box(s * x, s * P.BOX_X, P.POCKET_Y, P.POCKET_Y + w, z - w, P.BOX_TOP))
+    r = P.EASE[0]                                                       # round corner between that roof and the posts
+    b += both(lambda s: box(s * (x - r), s * x, P.POCKET_Y, P.NOTCH_Y, z, z + r) - cyl_y(r, P.POCKET_Y - 1, P.NOTCH_Y + 1, s * (x - r), z + r))
     return b + both(lambda s: box(s * x, s * (x + w), P.POCKET_Y, P.REAR_LID_SCREWS[-1][1], z - w, P.BOX_TOP))
 
 

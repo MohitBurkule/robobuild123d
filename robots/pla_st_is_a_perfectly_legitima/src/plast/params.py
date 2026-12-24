@@ -55,7 +55,7 @@ def lever_end(at, deg=LEVER_DEG):
 ARM_PIN, HORN_PIN = lever_end(PIVOT), lever_end(SERVO_OUT)
 LUG_X, LUG_R = 4.2, 4.0
 POCKET_Y = -128.6                   # rear corners step down behind their lid screws, so a driver reaches the pivot bolt
-NOTCH_X, NOTCH_Y, NOTCH_Z = 17.2, -122.3, 15.8      # the rear box steps down under the arm legs
+NOTCH_X, NOTCH_Y, NOTCH_Z = 17.2, -122.0, 15.8      # the rear box steps down under the arm legs
 
 # ---- arm: two rails, legs, pivot bosses and the front cross-piece in one print
 RAIL_IN, RAIL_OUT = 4.4, 9.6
@@ -123,7 +123,7 @@ SWITCH_AT = (SWITCH_X, REAR_Y + 2.25 - SWITCH_FLANGE, SWITCH_Z)
 
 # ---- battery saddle: thin frame between the pack and the clear lid
 SADDLE_SKIRT = 5.0                   # the back panel reaches down behind the pack
-SADDLE_X, SADDLE_T, SADDLE_RAIL = (11.0, 37.8), 1.2, 2.4
+SADDLE_X, SADDLE_T, SADDLE_RAIL = (9.4, 37.8), 1.2, 2.4
 
 # ---- side skirts: clear sheet, flared out below a bend
 SKIRT_T, SKIRT_Y = 0.75, (-133.0, -40.5)
