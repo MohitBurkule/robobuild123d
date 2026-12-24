@@ -4,4 +4,4 @@ Source: AWS (Antweight World Series) fan wiki page `IO` (https://aws.fandom.com/
 
 - `reference/io.aws63.webp` — wiki file `File:IO.aws63.jpg`
 
-TODO for next agent: build `robots/io/` CAD to match these photos (see robots/revron, robots/expandabot for layout).
+The CAD in this folder is built from this one photo. See BUILD_NOTES.md.

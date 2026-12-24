@@ -1,5 +1,7 @@
 # Io: full rebuild description from reference photos
 
+> Early reading of the photo, kept for its detail. Where it differs from `BUILD_NOTES.md` and `src/io_bot/params.py` (sizes, kit draft), those two are right.
+
 Source photo:
 - `robots/io/reference/io.aws63.webp`: AWS 63, 675 × 777 px, **not cut out**. Taken at an event on a white speckled table, looking down from about **55–65° above the floor**, from the robot's **front-left**. Another robot (carbon-fibre deck, red frame, black foam wheels) is at the top-left, and blue plastic boxes and a "Competitor/Robot/T…" card are at the right: **background, not part of Io**. The photo is small. Io's **flipper is raised** (about 55–60° from the deck), which hides the middle of the robot.
 
