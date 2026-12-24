@@ -24,10 +24,10 @@ class FilletLost(ValueError):
     """The kernel called a fillet a success, but it took a wall or a corner of the part with it."""
 
 
-def unshrunk(before, after, what: str, spare=SHRUNK):
+def unshrunk(before, after, what: str, spare=SHRUNK, axes="XYZ"):
     """`after`, if it is as large as `before`, but for `spare`: a fillet that fails without a word leaves a lower or a narrower body."""
     a, b = before.bounding_box(), after.bounding_box()
-    lost = {f"{sign}{name}": d for name in "XYZ" for sign, d in (("-", getattr(b.min, name) - getattr(a.min, name)), ("+", getattr(a.max, name) - getattr(b.max, name)))
+    lost = {f"{sign}{name}": d for name in axes for sign, d in (("-", getattr(b.min, name) - getattr(a.min, name)), ("+", getattr(a.max, name) - getattr(b.max, name)))
             if d > spare}
     if lost:
         raise FilletLost(f"{what} took a piece of the part: " + ", ".join(f"{d:.2f} mm at {side.lower()}" for side, d in lost.items()))

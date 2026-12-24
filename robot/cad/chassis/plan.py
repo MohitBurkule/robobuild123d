@@ -80,14 +80,15 @@ class Plan:
         return Plan(half, bow=half[0][1] - (mid - (r - d)))
 
     def problems(self, inset=0.0) -> list[str]:
-        """Why the outline moved in by `inset` is no outline: it crosses itself, or one of its sides has shrunk to nothing."""
+        """Why the outline is no outline, or leaves no room once it is moved in by `inset`. A step in it that is shorter than
+        `inset` is no problem: the sides beside it meet without it."""
         was, now = ([c[:2] for c in self.corners(d)] for d in (0.0, inset))
-        sides = [list(zip(ring, ring[1:] + ring[:1])) for ring in (was, now)]
-        gone = [p for (p, q), (a, b) in zip(*sides) if (q[0] - p[0]) * (b[0] - a[0]) + (q[1] - p[1]) * (b[1] - a[1]) < -SAME]
-        if gone:
-            return [f"the side from ({x:g}, {y:g}) on is too short to be moved in by {inset:g} mm" for x, y in gone]
-        where = f" once moved in by {inset:g} mm" if inset else ""
-        return [f"the outline crosses itself{where}"] if self_intersecting(now) else []
+        if self_intersecting(was):
+            return ["the outline crosses itself"]
+        sides = [[(q[0] - p[0], q[1] - p[1]) for p, q in zip(ring, ring[1:] + ring[:1])] for ring in (was, now)]
+        turned = all(a[0] * b[0] + a[1] * b[1] < 0 for a, b in zip(*sides))         # narrower and shorter than twice the inset
+        area = sum(_cross(p, q) for p, q in zip(now, now[1:] + now[:1])) / 2
+        return [f"nothing is left of the outline moved in by {inset:g} mm"] if turned or area <= SAME else []
 
     @property
     def _arc(self) -> tuple[float, float]:

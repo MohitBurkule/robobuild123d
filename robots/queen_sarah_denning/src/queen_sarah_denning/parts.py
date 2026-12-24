@@ -167,13 +167,6 @@ def drill(part, pid):
 
 
 # ---- chassis ----------------------------------------------------------------------------------------------------------
-class WheelBayMotor(MotorFace):
-    """Motor bolted to the inside of the wheel bay's wall, which stands in from the side of the tub."""
-
-    def cuts(self, outside, top):
-        return super().cuts(P.WELL_X, top)
-
-
 class ServoWalls(ServoSeat):
     """The servo lies over the right motor, so it has no posts on the floor there: a wall under its body and a slotted one
     at its front end carry it from the bulkhead; its rear post hangs on the bulkhead (`servo_post`)."""
@@ -205,7 +198,7 @@ def _build_chassis():
         # the finished tub is rounded in one go (`round_inside`), so the plan leaves its corners square
         Shell(PLAN, P.WALL, P.FLOOR_Z, P.FLOOR_TOP, P.DECK_Z, keep=bulkheads, corner_r=0, notch_r=0),
         Lid(Plan.rect(P.TUB_R, 0, P.KNEE_Y), P.DECK_Z, P.HEIGHT),
-        motors=(WheelBayMotor("motor", P.MOT, P.MOTOR_X, P.WHEEL_Y, P.WHEEL_R, P.MOTOR_GAP, *_motor_wall()),),
+        motors=(MotorFace("motor", P.MOT, P.MOTOR_X, P.WHEEL_Y, P.WHEEL_R, P.MOTOR_GAP, *_motor_wall(), wall_x=P.WELL_X),),
         bays=(Cradle("battery", P.BAT_BOX, (), stops=(
                   *(Stop(k, P.BAR_BOSS / 2, P.BAR_BOSS, P.BAT_TOP - P.BAT_BOX.lo[2], P.FIT, P.BAR_LEAD) for k in (1, -1)), behind, *ahead)),
               Cradle("receiver", P.ESC_BOX, (), stops=(

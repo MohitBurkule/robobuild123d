@@ -2,12 +2,11 @@
 
 Tub and lid come from robot.cad.chassis; side plates, leaning front wall, struts and hinge knuckles are this robot's own."""
 from dataclasses import replace
-from types import SimpleNamespace
 
 import build123d as bd
 
 from robot.cad.chassis import Chassis, Clamp, Lid, MotorSeat, Plan, Post, Press, Rails, Shell, Stop
-from robot.cad.clamshell import BASE, CLEAR_D, Box, Motor, d_wheel, insert_bore, screw_line, soften_near
+from robot.cad.clamshell import BASE, CLEAR_D, Motor, d_wheel, insert_bore, screw_line, soften_near
 from robot.cad.parts_lib import both, rod_along, span
 from robot.shapes import prism_x, rod_x, rod_z
 
@@ -16,23 +15,9 @@ from .params import *  # noqa: F401,F403
 # ------------------------------------------------------------------------------------------------ tub and lid
 PLAN = Plan.rect(SIDE_X, REAR_Y, FRONT_Y)
 BAY = Plan.rect(IN_X, REAR_Y + WALL, FRONT_Y - WALL, 1.5 * ROUND)
-STANDING = replace(ESC, size=(ESC.size[0], ESC.size[2], ESC.size[1]))      # `Pack` lies flat or turns, but does not stand up
 BATTERY_BOX = BATTERY.at(0, BATTERY_Y, IN_Z)
-ESC_BOX = STANDING.at(0, ESC_Y, IN_Z)
+ESC_BOX = ESC.at(0, ESC_Y, IN_Z)
 SWITCH_BOX = SWITCH.at(*SWITCH_AT, LID_Z - FIT - SWITCH.size[2])
-
-
-class SunkLid(Lid):
-    """A lid whose seat between the walls has a rounded foot; the lid is bevelled there."""
-
-    def recess(self, top):
-        seat = super().recess(top).solid()
-        return seat.fillet(ROUND, seat.edges().group_by(bd.Axis.Z)[0])
-
-    def bevels(self):
-        plate, reach = self.plate().solid(), POST_R + 2 * ROUND
-        rim = plate - plate.chamfer(ROUND, None, plate.edges().group_by(bd.Axis.Z)[0])
-        return [rim & span(x - reach, x + reach, y - reach, y + reach, self.bottom, self.top) for x, y in LID_SCREWS]
 
 
 def motor_seat(tag, y):
@@ -47,23 +32,13 @@ def motor_seat(tag, y):
 
 CHASSIS = Chassis(
     Shell(PLAN, WALL, Z0, IN_Z, Z1, tuple(Post(x, y, POST_R, square=True) for x, y in LID_SCREWS), corner_r=ROUND, notch_r=ROUND, floor_r=ROUND),
-    SunkLid(BAY, LID_Z, Z1, SLIDE),
+    Lid(BAY, LID_Z, Z1, SLIDE, seat_r=ROUND, all_round=True),
     motors=tuple(motor_seat(tag, y) for tag, y in zip("fr", AXLES)),
     bays=(Rails("battery", BATTERY_BOX, RIB, FENCE_UP, 2 * FIT, share=(0.9, 0.5)), Rails("esc", ESC_BOX, RIB, FENCE_UP, 2 * FIT, lap="ring")),
     presses=(Press("battery", BATTERY_BOX, PRESS_T, PRESS_L["battery"], FIT), Press("esc", ESC_BOX, PRESS_T, PRESS_L["esc"], FIT)),
-    clamp=Clamp(0, PRESS_T / 2, over=TONGUE_GAP),
+    clamp=Clamp(0, PRESS_T / 2, over=TONGUE_GAP, bridge=RIB, bridge_play=(FIT, FIT)),
     loose=(("switch", SWITCH_BOX.grown(FIT)),),
 )
-
-
-def bought():
-    """Where the bought parts are, as `clamshell.records` asks for it."""
-    def box(b, part_id, **how):
-        return Box(part_id, *b.center[:2], **how)
-    return SimpleNamespace(
-        lid_screws=LID_SCREWS, front_screws=(), lid_z=LID_Z, z1=Z1, lid_t=LID_T, motors=[Motor(tag, y, IN_X, MOTOR_ID) for tag, y in zip("fr", AXLES)],
-        battery=box(BATTERY_BOX, BATTERY_ID), esc=box(ESC_BOX, ESC_ID, standing=True), switch=box(SWITCH_BOX, SWITCH_ID, turned=True),
-        switch_z=SWITCH_BOX.center[2], standing_z=lambda b: IN_Z + b.size[2] / 2)
 
 
 def _switch_posts():
@@ -123,12 +98,17 @@ def tub():
     return CHASSIS.tub([both(_side_plate()), _front_wall(), both(strut), both(foot), *_knuckles(), *_switch_posts()], [pin, *bores], finish=_loaded)
 
 
+def _bevels():
+    """Bevel along the lid's edge near its screws, where the seat's foot is round."""
+    lid = CHASSIS.lid_plate
+    plate, reach = lid.plate().solid(), POST_R + 2 * ROUND
+    rim = plate - plate.chamfer(ROUND, None, plate.edges().group_by(bd.Axis.Z)[0])
+    return [rim & span(x - reach, x + reach, y - reach, y + reach, lid.bottom, lid.top) for x, y in LID_SCREWS]
+
+
 def lid():
-    """The chassis' lid, joined to the tongues in the shaft slots."""
-    half = MOTOR.collar_r + SLOT_GAP - FIT
-    bridges = [both(span(IN_X - SLIDE - RIB, SIDE_X - FIT, y - half, y + half, LID_Z, Z1)) for y in AXLES]
     slot = bd.Pos(*SWITCH_AT, 0) * span(*SWITCH_SLOT[0], *SWITCH_SLOT[1], LID_Z - 1, Z1 + 1)
-    return CHASSIS.lid(bridges, [slot, *CHASSIS.lid_plate.bevels(), *(rod_z(CLEAR_D / 2, LID_Z - 1, Z1 + 1, x, y) for x, y in LID_SCREWS)])
+    return CHASSIS.lid(cuts=[slot, *_bevels(), *(rod_z(CLEAR_D / 2, LID_Z - 1, Z1 + 1, x, y) for x, y in LID_SCREWS)])
 
 
 def fork(i):
@@ -152,7 +132,7 @@ def hinge_pin():
 
 
 def wheel():
-    w = d_wheel(bought().motors[0], WHEEL_X, WHEEL_R, WHEEL_W, tread=TREAD)
+    w = d_wheel(Motor("f", AXLES[0], IN_X, MOTOR_ID), WHEEL_X, WHEEL_R, WHEEL_W, tread=TREAD)
     x = WHEEL_W / 2 - HOLLOW
     ring = rod_along((x, 0, 0), (1, 0, 0), RIM_R, HOLLOW + 1) - rod_along((x - 1, 0, 0), (1, 0, 0), HUB_R, HOLLOW + 3)
     return w - ring.fillet(ROUND, ring.edges().group_by(bd.Axis.X)[0])

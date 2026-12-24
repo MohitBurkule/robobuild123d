@@ -16,6 +16,7 @@ from robot.cad.chassis import (  # noqa: E402
     Bracket, Chassis, ChassisUnfit, Clamp, FilletLost, Gearmotor, Lid, MotorFace, MotorSeat, Pack, Plan, Post, Press, Rails, RailSide, Servo, ServoFrame,
     ServoSeat, Shell, Stance, SwitchPosts,
 )
+from robot.cad.chassis.shell import unshrunk  # noqa: E402
 from robot.cad.chassis.records import Drive, Held, LidScrews, inserts, records  # noqa: E402
 from robot.cad.clamshell import Box, Clamshell, Motor  # noqa: E402
 from robot.cad.clamshell import records as clamshell_records  # noqa: E402
@@ -71,7 +72,8 @@ def test_inset_gives_the_same_outline_as_a_plan():
 def test_outline_that_crosses_itself_is_named():
     bow_tie = Plan(((20.0, REAR, 0), (20.0, 0.0, 0), (30.0, -10.0, 0), (5.0, -20.0, 0), (30.0, FRONT, 0)))
     assert not PLAN.problems(WALL) and "crosses itself" in bow_tie.problems()[0]
-    assert "too short" in Plan.rect(1.5, REAR, FRONT).problems(WALL)[0] and "too short" in Plan.rect(1.5, -1.5, 1.5).problems(WALL)[0]
+    assert "nothing is left" in Plan.rect(1.5, REAR, FRONT).problems(WALL)[0] and "nothing is left" in Plan.rect(1.5, -1.5, 1.5).problems(WALL)[0]
+    assert not Plan.tee(HALF, HALF - WALL / 2, REAR, 0.0, FRONT, 0.0, 0.0, 0.0).problems(WALL)       # a step shorter than the wall
     with pytest.raises(ChassisUnfit, match="lid: .* crosses itself"):
         tub_of(Lid(bow_tie, SEAM, SEAM + LID_T)).tub()
 
@@ -291,13 +293,14 @@ def test_servo_on_end_slides_into_its_frame(rot, axis):
 
 
 # ------------------------------------------------------------------------------------------------ silent fillet failure
-def test_finish_that_loses_a_wall_is_caught():
+def test_finish_that_loses_the_rim_is_caught():
     c = tub_of(Lid(PLAN, SEAM, SEAM + LID_T))
     low = Box3((-HALF, REAR, 0), (HALF, FRONT, SEAM - 3)).solid()
     with pytest.raises(FilletLost, match=r"3.00 mm at \+z"):
         c.tub(finish=lambda body: body & low)
-    with pytest.raises(FilletLost, match=r"at -y"):
-        c.lid(finish=lambda body: body & Box3((-HALF, REAR + 1, 0), (HALF, FRONT, 2 * SEAM)).solid())
+    assert c.tub(finish=lambda body: body & low, trims=True).bounding_box().max.Z == near(SEAM - 3)
+    with pytest.raises(FilletLost, match=r"rounding took .* 1.00 mm at -y"):
+        unshrunk(low, low & Box3((-HALF, REAR + 1, 0), (HALF, FRONT, 2 * SEAM)).solid(), "rounding")
     assert sound(c.tub(finish=lambda body: body))
 
 

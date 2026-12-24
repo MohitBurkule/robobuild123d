@@ -21,8 +21,8 @@ Built in, so a robot does not have to think of it:
   - no thin gap between a screw post and a wall: the post is filled up to the wall
   - all upright inside corners, and if asked the floor corners, are rounded
   - nothing on the inside can poke through the outside
-  - a fillet that takes a wall with it, which the kernel calls a success, raises `FilletLost`; an outline that crosses itself or is
-    too small for its wall is a misfit like any other
+  - a fillet that takes the rim with it, which the kernel calls a success, raises `FilletLost`; an outline that crosses itself or
+    has no room inside its wall is a misfit like any other
 
 Frame: X right, Y forward, Z up, z = 0 floor of the arena, the robot's middle on x = 0. `motors` are given for the right
 side only and are mirrored. A robot's odd shapes (plough bosses, plug wells) are its own solids, handed to `.tub(adds, cuts)`.

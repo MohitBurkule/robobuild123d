@@ -708,8 +708,9 @@ Less usual tubs, all options of the same classes:
   one whose lid is its belly.
 - **Spec records**: `robot.cad.chassis.records.records(CHASSIS, LidScrews(...), Drive(wheel_x), {"battery": Held(PACK, ...), ...})` writes the
   motors, wheels, packs, inserts, screws and wires from the chassis itself; `inserts(...)` does the same for screws on any face.
-An outline that crosses itself, or is too narrow for its wall, is a `ChassisUnfit`; a fillet that silently takes a wall or the rim with
-it (the kernel calls that a success) raises `FilletLost` and names the side and the mm.
+An outline that crosses itself, or has no room inside its wall, is a `ChassisUnfit`. A `finish` whose fillet silently takes the rim or the
+floor of the tub with it (the kernel calls that a success) raises `FilletLost` with the mm; one that cuts the tub lower on purpose says
+`.tub(trims=True)`.
 `.tub(finish=)` and `.lid(finish=)` take a function that rounds the inside corners before the cuts, usually
 `soften`; give the shell `corner_r=0, notch_r=0` then. A tub that is a sculpture (my_first_bot: tilted lid, wheels in wells
 inside the body; infernal: facets on slanted planes round such wells; io: a rounded bumper round a flat floor, no walls; jiggy_sawdust:

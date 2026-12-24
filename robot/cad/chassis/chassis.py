@@ -75,8 +75,8 @@ class Chassis:
 
     def problems(self) -> list[str]:
         boxes, shell = self.boxes(), self.shell
-        out, doors, lid = shell.plan.problems() or shell.plan.problems(shell.wall), self._doors(), self.lid_plate
-        out += [f"lid: {p}" for p in lid.plan.problems() or lid.plan.problems(lid.play)]
+        doors, lid = self._doors(), self.lid_plate
+        out = shell.plan.problems(shell.wall) + [f"lid: {p}" for p in lid.plan.problems(lid.play)]
         if out:
             return out
         if lid.tilt and (short := lid.under(*(f(y for _, y, _ in shell.plan.half) for f in (min, max)))[1] + lid.rim - shell.top) > TOUCH:
@@ -168,12 +168,12 @@ class Chassis:
                 out.append(f"{name} passes the slope of the tub by {over.volume:.0f} mm3")
         return out
 
-    def tub(self, adds=(), cuts=(), block=None, room=None, finish=None, seat="first"):
+    def tub(self, adds=(), cuts=(), block=None, room=None, finish=None, seat="first", trims=False):
         """The tub. `adds` and `cuts` are the robot's own solids: adds go on before the bought parts' ways out are cut.
         `block` replaces the plain outside, for one with feet or a nose that the rooms are to be cut from as well;
         `room` bounds the rooms, for a nose or a deck that slopes.
-        `finish(body)` rounds the corners, before anything is cut that a fillet must not grow into; `FilletLost` if that takes
-        a piece of the tub's outside. `seat`: whether a sunk lid's seat is cut "first", so that `finish` sees its corners, "last",
+        `finish(body)` rounds the corners, before anything is cut that a fillet must not grow into; `FilletLost` if the tub is
+        lower afterwards, unless it `trims` the tub on purpose. `seat`: whether a sunk lid's seat is cut "first", so that `finish` sees its corners, "last",
         so that no filler of `finish` stands in it, or "both"."""
         if seat not in SEAT_TURNS:
             raise ValueError(f"seat must be one of {', '.join(SEAT_TURNS)}, not {seat!r}")
@@ -188,7 +188,9 @@ class Chassis:
         sunk = lid.sunk(shell.top)
         if sunk and seat != "last":
             body = body - lid.recess(shell.top)
-        body = unshrunk(body, finish(body), "`finish`") if finish else body
+        if finish:
+            body, plain = finish(body), body
+            body = body if trims else unshrunk(plain, body, "`finish`", axes="Z")
         if sunk and seat != "first":
             body = body - lid.recess(shell.top)
         core, room = (extrude_z(shell.plan.sketch(d), shell.bottom, top + OPEN) for d in (MIN_SKIN, shell.wall))
@@ -226,5 +228,5 @@ class Chassis:
         cuts = [*(c for b in self.bays for c in b.lid_cuts(lid)), *cuts]
         body = lid.plate()
         body = body + solids + list(adds) if solids or adds else body
-        body = unshrunk(body, finish(body), "`finish`") if finish else body
+        body = finish(body) if finish else body
         return one(body - cuts if cuts else body)
