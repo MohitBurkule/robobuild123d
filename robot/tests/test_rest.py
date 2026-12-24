@@ -3,7 +3,17 @@
 import numpy as np
 from types import SimpleNamespace
 
-from robot.checks import rest
+import pytest
+
+from robot import spec as spec_mod, world as world_mod
+from robot.checks import Ctx, Options, arm_sweep, rest
+
+
+@pytest.fixture(autouse=True)
+def _spinners_unless_told(request, monkeypatch):
+    """The stand-in specs below declare no joints: their weapons turn all the way round."""
+    if "real" not in request.node.name:
+        monkeypatch.setattr(arm_sweep, "arm_sweeps", lambda spec, world: {})
 
 
 def _body(vertices, part_idx=0, kind="weapon", bid="weapon1", origin=(0, 0, 0)):
@@ -72,3 +82,21 @@ def test_vertical_axis_never_drops_the_weapon():
     ctx = _ctx([b], [_resolved(_part(spin_axis=[0, 0, 1]))], min_clear=1.0)
     ids = [f.id for f in rest.run(ctx)]
     assert "rest.weapon_drag" not in ids
+
+
+def _lifter(lo, hi, tilt=20.0):
+    """A plate hinged behind its middle, drawn raised by `tilt` degrees, tip about 8 mm up."""
+    return {"name": "t", "ground_z": 0.0, "robot_type": "lifter", "parts": [
+        {"id": "tub", "kind": "structure", "material": "pla", "process": "fdm", "at": [0, -30, 10],
+         "shape": {"type": "box", "size": [60, 60, 15]}},
+        {"id": "plate", "kind": "weapon", "material": "pla", "process": "fdm", "at": [0, 0, 5], "rot": [tilt, 0, 0],
+         "shape": {"type": "place", "at": [0, 20, 0], "shape": {"type": "box", "size": [50, 40, 2]}},
+         "weapon": {"kind": "lifter"}, "joint": {"kind": "revolute", "axis": [1, 0, 0], "pivot": [0, 0, 0], "min": lo, "max": hi}}]}
+
+
+@pytest.mark.parametrize("lo, hi, bad", [(0, 60, False), (-15, 60, False), (-40, 60, True)])
+def test_real_hinged_lifter_is_judged_over_its_travel(lo, hi, bad):
+    r = world_mod.resolve(spec_mod.Spec(_lifter(lo, hi)), fast=True)
+    assert not r.load_errors
+    ctx = Ctx(r, world_mod.World.start(r), Options(fast=True))
+    assert any(f.id == "rest.weapon_drag" for f in rest.run(ctx)) is bad, ctx.metrics
