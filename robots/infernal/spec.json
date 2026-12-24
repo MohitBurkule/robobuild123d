@@ -1,0 +1,2253 @@
+{
+ "name": "Infernal",
+ "profile": "aws2025",
+ "robot_type": "lifter",
+ "locomotion": "roller",
+ "generator": "make_spec.py",
+ "reference_copy": {
+  "robot": "Infernal",
+  "source": "AWS wiki photos aws69 and aws71"
+ },
+ "proven_design": {
+  "robot": "Infernal",
+  "source": "AWS 69 and AWS 71 competitor photos (reference/)"
+ },
+ "electronics": {
+  "failsafe": true,
+  "weapon_remote_disable": true,
+  "radio": "2.4 GHz",
+  "cells": 2
+ },
+ "claims": [
+  {
+   "id": "c_mass",
+   "text": "weighs 150 g or less",
+   "metric": "mass_total_g",
+   "op": "<=",
+   "value": 150.0
+  },
+  {
+   "id": "c_fit",
+   "text": "fits the 150 mm square",
+   "metric": "footprint_mm",
+   "op": "<=",
+   "value": 150.0
+  }
+ ],
+ "reference": [
+  {
+   "image": "reference/infernal.aws71.webp",
+   "mask": "reference/infernal.aws71_mask.png",
+   "view": "front_right_iso",
+   "approximate": true
+  },
+  {
+   "image": "reference/infernal.aws69.webp",
+   "mask": "reference/infernal.aws69_mask.png",
+   "view": "front_left_iso",
+   "approximate": true
+  }
+ ],
+ "parts": [
+  {
+   "id": "tub",
+   "kind": "structure",
+   "material": "petg",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_infernal.py",
+    "params": {
+     "part": "tub"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#1b1c20",
+   "label": "black printed body: faceted flanks, front bay, motor cradles, servo posts",
+   "print_orientation": "+z"
+  },
+  {
+   "id": "deck",
+   "kind": "armor",
+   "material": "aluminium",
+   "process": "waterjet",
+   "shape": {
+    "type": "model",
+    "file": "src/build_infernal.py",
+    "params": {
+     "part": "deck"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#b9bec4",
+   "label": "1 mm aluminium top plate, front edge trapped under the front plate",
+   "serviceable": true
+  },
+  {
+   "id": "front_plate",
+   "kind": "wedge",
+   "material": "aluminium",
+   "process": "waterjet",
+   "shape": {
+    "type": "model",
+    "file": "src/build_infernal.py",
+    "params": {
+     "part": "front_plate"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    -39.9,
+    0.0,
+    0.0
+   ],
+   "color": "#b9bec4",
+   "label": "1.5 mm aluminium front plate"
+  },
+  {
+   "id": "patch",
+   "kind": "other",
+   "material": "tape",
+   "process": "laser",
+   "shape": {
+    "type": "model",
+    "file": "src/build_infernal.py",
+    "params": {
+     "part": "patch"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    -39.9,
+    0.0,
+    0.0
+   ],
+   "color": "#1b1c20",
+   "label": "black area of the vinyl sticker",
+   "retained": "adhesive"
+  },
+  {
+   "id": "eye_r",
+   "kind": "other",
+   "material": "tape",
+   "process": "laser",
+   "shape": {
+    "type": "model",
+    "file": "src/build_infernal.py",
+    "params": {
+     "part": "eye_r"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    -39.9,
+    0.0,
+    0.0
+   ],
+   "color": "#d8332a",
+   "label": "red flame eye of the sticker",
+   "retained": "adhesive"
+  },
+  {
+   "id": "eye_l",
+   "kind": "other",
+   "material": "tape",
+   "process": "laser",
+   "shape": {
+    "type": "model",
+    "file": "src/build_infernal.py",
+    "params": {
+     "part": "eye_l"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    -39.9,
+    0.0,
+    0.0
+   ],
+   "color": "#d8332a",
+   "label": "red flame eye of the sticker",
+   "retained": "adhesive"
+  },
+  {
+   "id": "guard_r",
+   "kind": "armor",
+   "material": "polycarbonate",
+   "process": "waterjet",
+   "shape": {
+    "type": "model",
+    "file": "src/build_infernal.py",
+    "params": {
+     "part": "guard_r"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#cfe0da",
+   "label": "1.5 mm clear polycarbonate wheel guard"
+  },
+  {
+   "id": "guard_l",
+   "kind": "armor",
+   "material": "polycarbonate",
+   "process": "waterjet",
+   "shape": {
+    "type": "model",
+    "file": "src/build_infernal.py",
+    "params": {
+     "part": "guard_l"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#cfe0da",
+   "label": "1.5 mm clear polycarbonate wheel guard"
+  },
+  {
+   "id": "fin_r",
+   "kind": "weapon",
+   "material": "polycarbonate",
+   "process": "waterjet",
+   "shape": {
+    "type": "model",
+    "file": "src/build_infernal.py",
+    "params": {
+     "part": "fin_r"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#cfe0da",
+   "label": "2 mm clear polycarbonate lifter fin, turns on the idler screw",
+   "actuated_by": "servo",
+   "weapon": {
+    "kind": "lifter",
+    "motor": "servo"
+   },
+   "rotates_with": "fin_r",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     0.0,
+     -67.3,
+     18.5
+    ],
+    "min": 0.0,
+    "max": 95.0,
+    "default": 0.0
+   }
+  },
+  {
+   "id": "fin_l",
+   "kind": "other",
+   "material": "polycarbonate",
+   "process": "waterjet",
+   "shape": {
+    "type": "model",
+    "file": "src/build_infernal.py",
+    "params": {
+     "part": "fin_l"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#cfe0da",
+   "label": "2 mm clear polycarbonate lifter fin, bolted to the servo horn",
+   "parent": "fin_r",
+   "rotates_with": "fin_r"
+  },
+  {
+   "id": "beam",
+   "kind": "other",
+   "material": "petg",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_infernal.py",
+    "params": {
+     "part": "beam"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#1b1c20",
+   "label": "printed cross beam between the fins",
+   "parent": "fin_r",
+   "rotates_with": "fin_r",
+   "print_orientation": "+z"
+  },
+  {
+   "id": "horn",
+   "kind": "other",
+   "material": "nylon",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_infernal.py",
+    "params": {
+     "part": "horn"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#eceae4",
+   "label": "white servo horn",
+   "parent": "fin_r",
+   "rotates_with": "fin_r",
+   "print_orientation": "+x"
+  },
+  {
+   "id": "idler",
+   "kind": "structure",
+   "material": "petg",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_infernal.py",
+    "params": {
+     "part": "idler"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#1b1c20",
+   "label": "bracket behind the servo, carries the right fin's pivot screw",
+   "print_orientation": "-x"
+  },
+  {
+   "id": "pad",
+   "kind": "other",
+   "material": "tpu",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_infernal.py",
+    "params": {
+     "part": "pad"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#1b1c20",
+   "label": "soft TPU block under the top plate, presses on the battery",
+   "print_orientation": "+z"
+  },
+  {
+   "id": "motor_r",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    25.75,
+    -65.8,
+    8.7
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "clamp",
+   "retained_reason": "drops between ribs; the cap under the screwed top plate shuts it in",
+   "rotates_with": "fixed",
+   "exposed": true,
+   "exposed_reason": "copy of the real robot: both photos show the open servo window beside the motors and the gearbox end beside the wheel"
+  },
+  {
+   "id": "motor_cap_r",
+   "kind": "other",
+   "material": "petg",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_infernal.py",
+    "params": {
+     "part": "motor_cap_r"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#eceae4",
+   "label": "white block that clamps the gearmotor under the top plate's tab",
+   "print_orientation": "+z"
+  },
+  {
+   "id": "wheel_r",
+   "kind": "wheel",
+   "material": "tpu",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_infernal.py",
+    "params": {
+     "part": "wheel_r"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#1b1c20",
+   "label": "printed TPU wheel with fine ribbed tread",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     43.075,
+     -65.8,
+     8.7
+    ],
+    "min": 0.0,
+    "max": 360.0,
+    "default": 0.0
+   },
+   "print_orientation": "-x"
+  },
+  {
+   "id": "motor_l",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    -25.75,
+    -65.8,
+    8.7
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    180.0
+   ],
+   "retained": "clamp",
+   "retained_reason": "drops between ribs; the cap under the screwed top plate shuts it in",
+   "rotates_with": "fixed",
+   "exposed": true,
+   "exposed_reason": "copy of the real robot: both photos show the open servo window beside the motors and the gearbox end beside the wheel"
+  },
+  {
+   "id": "motor_cap_l",
+   "kind": "other",
+   "material": "petg",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_infernal.py",
+    "params": {
+     "part": "motor_cap_l"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#eceae4",
+   "label": "white block that clamps the gearmotor under the top plate's tab",
+   "print_orientation": "+z"
+  },
+  {
+   "id": "wheel_l",
+   "kind": "wheel",
+   "material": "tpu",
+   "process": "fdm",
+   "shape": {
+    "type": "model",
+    "file": "src/build_infernal.py",
+    "params": {
+     "part": "wheel_l"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#1b1c20",
+   "label": "printed TPU wheel with fine ribbed tread",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     -43.075,
+     -65.8,
+     8.7
+    ],
+    "min": 0.0,
+    "max": 360.0,
+    "default": 0.0
+   },
+   "print_orientation": "+x"
+  },
+  {
+   "id": "servo",
+   "kind": "servo",
+   "catalog": "servo_kst_ds215mg",
+   "at": [
+    0.0,
+    -61.55,
+    18.5
+   ],
+   "rot": [
+    90.0,
+    0.0,
+    -90.0
+   ],
+   "retained": "screws",
+   "exposed": true,
+   "exposed_reason": "copy of the real robot: aws69 and aws71 show the servo lying in the window of the top plate, under the lifter"
+  },
+  {
+   "id": "battery",
+   "kind": "battery",
+   "catalog": "lipo_2s_180",
+   "at": [
+    -23.6,
+    -34.8,
+    7.7
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    180.0
+   ],
+   "retained": "pocket",
+   "retained_reason": "corner fences on four sides, soft block under the screwed top plate presses on it"
+  },
+  {
+   "id": "esc",
+   "kind": "esc",
+   "catalog": "bbb_malenki_nano",
+   "at": [
+    9.5,
+    -34.6,
+    3.95
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "adhesive"
+  },
+  {
+   "id": "switch",
+   "kind": "switch",
+   "catalog": "switch_bbb_ant_rvrn2",
+   "at": [
+    34.0,
+    -35.05,
+    7.35
+   ],
+   "rot": [
+    180.0,
+    0.0,
+    90.0
+   ],
+   "tool_free": true,
+   "marked": true,
+   "label": "POWER ON/OFF",
+   "off_dir": [
+    0,
+    -1,
+    0
+   ],
+   "retained": "screws"
+  },
+  {
+   "id": "washer_front_r",
+   "kind": "other",
+   "material": "steel",
+   "process": "laser",
+   "shape": {
+    "type": "model",
+    "file": "src/build_infernal.py",
+    "params": {
+     "part": "washer"
+    }
+   },
+   "at": [
+    32.7,
+    -15.8036,
+    13.5139
+   ],
+   "rot": [
+    -39.9,
+    0.0,
+    0.0
+   ],
+   "color": "#c9cdd3",
+   "label": "M2 steel washer, 5 mm"
+  },
+  {
+   "id": "insert_front_r",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    32.7,
+    -17.728,
+    11.2124
+   ],
+   "rot": [
+    -39.9,
+    0.0,
+    0.0
+   ],
+   "label": "M2 heat-set insert in tub",
+   "retained": "press_fit"
+  },
+  {
+   "id": "washer_deck_r",
+   "kind": "other",
+   "material": "steel",
+   "process": "laser",
+   "shape": {
+    "type": "model",
+    "file": "src/build_infernal.py",
+    "params": {
+     "part": "washer"
+    }
+   },
+   "at": [
+    41.6,
+    -49.9,
+    18.4
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#c9cdd3",
+   "label": "M2 steel washer, 5 mm"
+  },
+  {
+   "id": "insert_deck_r",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    41.6,
+    -49.9,
+    15.9
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "label": "M2 heat-set insert in tub",
+   "retained": "press_fit"
+  },
+  {
+   "id": "insert_guard_r",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    47.4,
+    -49.4,
+    12.4
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ],
+   "label": "M2 heat-set insert in tub",
+   "retained": "press_fit"
+  },
+  {
+   "id": "washer_front_l",
+   "kind": "other",
+   "material": "steel",
+   "process": "laser",
+   "shape": {
+    "type": "model",
+    "file": "src/build_infernal.py",
+    "params": {
+     "part": "washer"
+    }
+   },
+   "at": [
+    -32.7,
+    -15.8036,
+    13.5139
+   ],
+   "rot": [
+    -39.9,
+    0.0,
+    0.0
+   ],
+   "color": "#c9cdd3",
+   "label": "M2 steel washer, 5 mm"
+  },
+  {
+   "id": "insert_front_l",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -32.7,
+    -17.728,
+    11.2124
+   ],
+   "rot": [
+    -39.9,
+    0.0,
+    0.0
+   ],
+   "label": "M2 heat-set insert in tub",
+   "retained": "press_fit"
+  },
+  {
+   "id": "washer_deck_l",
+   "kind": "other",
+   "material": "steel",
+   "process": "laser",
+   "shape": {
+    "type": "model",
+    "file": "src/build_infernal.py",
+    "params": {
+     "part": "washer"
+    }
+   },
+   "at": [
+    -41.6,
+    -49.9,
+    18.4
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#c9cdd3",
+   "label": "M2 steel washer, 5 mm"
+  },
+  {
+   "id": "insert_deck_l",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -41.6,
+    -49.9,
+    15.9
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "label": "M2 heat-set insert in tub",
+   "retained": "press_fit"
+  },
+  {
+   "id": "insert_guard_l",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -47.4,
+    -49.4,
+    12.4
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ],
+   "label": "M2 heat-set insert in tub",
+   "retained": "press_fit"
+  },
+  {
+   "id": "insert_switch_rear",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    34.0,
+    -42.55,
+    3.6
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "label": "M2 heat-set insert in tub",
+   "retained": "press_fit"
+  },
+  {
+   "id": "insert_switch_front",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    34.0,
+    -27.55,
+    3.6
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "label": "M2 heat-set insert in tub",
+   "retained": "press_fit"
+  },
+  {
+   "id": "insert_idler_0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    4.25,
+    -77.275,
+    11.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "label": "M2 heat-set insert in tub",
+   "retained": "press_fit"
+  },
+  {
+   "id": "insert_idler_1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    10.45,
+    -77.275,
+    11.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "label": "M2 heat-set insert in tub",
+   "retained": "press_fit"
+  },
+  {
+   "id": "insert_pivot",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    15.7,
+    -67.3,
+    18.5
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ],
+   "label": "M2 heat-set insert in idler",
+   "retained": "press_fit"
+  },
+  {
+   "id": "insert_beam_r",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    15.7,
+    -45.3,
+    29.0
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ],
+   "label": "M2 heat-set insert in beam",
+   "retained": "press_fit",
+   "parent": "fin_r",
+   "rotates_with": "fin_r"
+  },
+  {
+   "id": "insert_beam_l",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -15.7,
+    -45.3,
+    29.0
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ],
+   "label": "M2 heat-set insert in beam",
+   "retained": "press_fit",
+   "parent": "fin_r",
+   "rotates_with": "fin_r"
+  },
+  {
+   "id": "nut_horn_0",
+   "kind": "nut",
+   "catalog": "nut_m2",
+   "at": [
+    -22.0,
+    -59.2,
+    21.6
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ],
+   "parent": "fin_r",
+   "rotates_with": "fin_r"
+  },
+  {
+   "id": "nut_horn_1",
+   "kind": "nut",
+   "catalog": "nut_m2",
+   "at": [
+    -22.0,
+    -52.0,
+    24.5
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ],
+   "parent": "fin_r",
+   "rotates_with": "fin_r"
+  }
+ ],
+ "fasteners": [
+  {
+   "id": "bolt_front_r",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    32.7,
+    -15.4829,
+    13.8974
+   ],
+   "dir": [
+    0.0,
+    -0.6414,
+    -0.7672
+   ],
+   "through": [
+    "washer_front_r",
+    "front_plate"
+   ],
+   "threads_into": "insert_front_r",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 2.0
+   },
+   "washer": true,
+   "reason": "pan head on a washer stands proud as on the real robot, two screws only"
+  },
+  {
+   "id": "bolt_deck_r",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    41.6,
+    -49.9,
+    18.9
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "washer_deck_r",
+    "deck"
+   ],
+   "threads_into": "insert_deck_r",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 1.5
+   },
+   "washer": true,
+   "reason": "pan head on a washer stands proud as on the real robot, two screws only"
+  },
+  {
+   "id": "bolt_guard_r0",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    50.4,
+    -49.4,
+    12.4
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "guard_r"
+   ],
+   "threads_into": "insert_guard_r",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 1.5
+   },
+   "reason": "round head stands proud as on the real robot"
+  },
+  {
+   "id": "bolt_guard_r1",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    50.4,
+    -78.2,
+    7.0
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "guard_r"
+   ],
+   "threads_into": "tub",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 1.5,
+    "pilot_d": 1.6
+   },
+   "reason": "thread-forming screw, over three diameters deep; no room for an insert beside the wheel"
+  },
+  {
+   "id": "bolt_front_l",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    -32.7,
+    -15.4829,
+    13.8974
+   ],
+   "dir": [
+    0.0,
+    -0.6414,
+    -0.7672
+   ],
+   "through": [
+    "washer_front_l",
+    "front_plate"
+   ],
+   "threads_into": "insert_front_l",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 2.0
+   },
+   "washer": true,
+   "reason": "pan head on a washer stands proud as on the real robot, two screws only"
+  },
+  {
+   "id": "bolt_deck_l",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    -41.6,
+    -49.9,
+    18.9
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "washer_deck_l",
+    "deck"
+   ],
+   "threads_into": "insert_deck_l",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 1.5
+   },
+   "washer": true,
+   "reason": "pan head on a washer stands proud as on the real robot, two screws only"
+  },
+  {
+   "id": "bolt_guard_l0",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    -50.4,
+    -49.4,
+    12.4
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "guard_l"
+   ],
+   "threads_into": "insert_guard_l",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 1.5
+   },
+   "reason": "round head stands proud as on the real robot"
+  },
+  {
+   "id": "bolt_guard_l1",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    -50.4,
+    -78.2,
+    7.0
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "guard_l"
+   ],
+   "threads_into": "tub",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 1.5,
+    "pilot_d": 1.6
+   },
+   "reason": "thread-forming screw, over three diameters deep; no room for an insert beside the wheel"
+  },
+  {
+   "id": "bolt_servo_rear",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    -8.2,
+    -75.3,
+    18.5
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "servo"
+   ],
+   "threads_into": "tub",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 2.0,
+    "pilot_d": 1.6
+   },
+   "access_before": [
+    "deck",
+    "fin_l",
+    "fin_r",
+    "beam",
+    "horn",
+    "guard_l"
+   ],
+   "reason": "thread-forming servo screw, three diameters deep in the post"
+  },
+  {
+   "id": "bolt_switch_rear",
+   "designation": "M2x4",
+   "material": "steel",
+   "at": [
+    34.0,
+    -42.55,
+    5.6
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "switch"
+   ],
+   "threads_into": "insert_switch_rear",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 4.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 0.5
+   },
+   "access_before": [
+    "front_plate",
+    "deck"
+   ]
+  },
+  {
+   "id": "bolt_servo_front",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    -8.2,
+    -47.8,
+    18.5
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "servo"
+   ],
+   "threads_into": "tub",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 2.0,
+    "pilot_d": 1.6
+   },
+   "access_before": [
+    "deck",
+    "fin_l",
+    "fin_r",
+    "beam",
+    "horn",
+    "guard_l"
+   ],
+   "reason": "thread-forming servo screw, three diameters deep in the post"
+  },
+  {
+   "id": "bolt_switch_front",
+   "designation": "M2x4",
+   "material": "steel",
+   "at": [
+    34.0,
+    -27.55,
+    5.6
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "switch"
+   ],
+   "threads_into": "insert_switch_front",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 4.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 0.5
+   },
+   "access_before": [
+    "front_plate",
+    "deck"
+   ]
+  },
+  {
+   "id": "bolt_idler_0",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    4.25,
+    -77.275,
+    17.0
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "idler"
+   ],
+   "threads_into": "insert_idler_0",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 4.5
+   }
+  },
+  {
+   "id": "bolt_idler_1",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    10.45,
+    -77.275,
+    17.0
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "idler"
+   ],
+   "threads_into": "insert_idler_1",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 4.5
+   }
+  },
+  {
+   "id": "bolt_pivot",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    19.2,
+    -67.3,
+    18.5
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "fin_r"
+   ],
+   "threads_into": "insert_pivot",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 2.0
+   },
+   "access_before": [
+    "deck"
+   ],
+   "reason": "one screw is the pivot: the fin turns on its shank"
+  },
+  {
+   "id": "bolt_beam_r",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    19.2,
+    -45.3,
+    29.0
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "fin_r"
+   ],
+   "threads_into": "insert_beam_r",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 2.0
+   },
+   "reason": "one screw per end as on the real robot: the beam only ties the fins together, turning on its screws would do no harm"
+  },
+  {
+   "id": "bolt_beam_l",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    -19.2,
+    -45.3,
+    29.0
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "fin_l"
+   ],
+   "threads_into": "insert_beam_l",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 2.0
+   },
+   "reason": "one screw per end as on the real robot: the beam only ties the fins together, turning on its screws would do no harm"
+  },
+  {
+   "id": "bolt_horn_0",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    -17.2,
+    -59.2,
+    21.6
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "fin_l",
+    "horn"
+   ],
+   "threads_into": "nut_horn_0",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "nut",
+    "side": "head",
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 4.0,
+    "nut_af": 4.0,
+    "nut_m": 1.6,
+    "nut_z": 4.0,
+    "nut_fit": "surface"
+   },
+   "access_before": [
+    "servo",
+    "deck",
+    "beam",
+    "fin_r",
+    "idler"
+   ],
+   "reason": "horn and fin are bolted together on the bench; nuts outside as in aws69"
+  },
+  {
+   "id": "bolt_horn_1",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    -17.2,
+    -52.0,
+    24.5
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "fin_l",
+    "horn"
+   ],
+   "threads_into": "nut_horn_1",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "nut",
+    "side": "head",
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 4.0,
+    "nut_af": 4.0,
+    "nut_m": 1.6,
+    "nut_z": 4.0,
+    "nut_fit": "surface"
+   },
+   "access_before": [
+    "servo",
+    "deck",
+    "beam",
+    "fin_r",
+    "idler"
+   ],
+   "reason": "horn and fin are bolted together on the bench; nuts outside as in aws69"
+  }
+ ],
+ "wires": [
+  {
+   "id": "w_bat_sw",
+   "from": "battery.xt30",
+   "to": "switch.in",
+   "kind": "power",
+   "awg": 22,
+   "slack_mm": 8.0
+  },
+  {
+   "id": "w_sw_esc",
+   "from": "switch.out",
+   "to": "esc.bat",
+   "kind": "power",
+   "awg": 22,
+   "slack_mm": 8.0
+  },
+  {
+   "id": "w_esc_mr",
+   "from": "esc.m2",
+   "to": "motor_r.terminals",
+   "kind": "motor",
+   "awg": 26,
+   "slack_mm": 8.0
+  },
+  {
+   "id": "w_esc_ml",
+   "from": "esc.m1",
+   "to": "motor_l.terminals",
+   "kind": "motor",
+   "awg": 26,
+   "slack_mm": 8.0
+  },
+  {
+   "id": "w_esc_servo",
+   "from": "esc.wpn",
+   "to": "servo.signal",
+   "kind": "signal",
+   "awg": 26,
+   "slack_mm": 8.0,
+   "external": true,
+   "exposed_reason": "copy of the real robot: aws69 shows the orange servo lead lying open in the window of the top plate, in front of the servo"
+  }
+ ],
+ "connections": [
+  {
+   "a": "patch",
+   "b": "front_plate",
+   "method": "tape",
+   "reason": "self-adhesive vinyl sticker, stuck flat on the plate; decoration, carries no load"
+  },
+  {
+   "a": "eye_r",
+   "b": "front_plate",
+   "method": "tape",
+   "reason": "self-adhesive vinyl sticker, stuck flat on the plate; decoration, carries no load"
+  },
+  {
+   "a": "eye_l",
+   "b": "front_plate",
+   "method": "tape",
+   "reason": "self-adhesive vinyl sticker, stuck flat on the plate; decoration, carries no load"
+  },
+  {
+   "a": "motor_r",
+   "b": "wheel_r",
+   "method": "press_fit",
+   "reason": "D-bore in the TPU hub grips the flat of the 3 mm motor shaft and carries the drive torque",
+   "interference_mm": 0.1,
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_r",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "gearmotor sits between two ribs, the gearbox wall and a rear stop, so the tub takes the drive torque",
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_r",
+   "b": "motor_cap_r",
+   "method": "interlock",
+   "reason": "the cap lies on the gearbox, so the motor cannot lift out",
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_cap_r",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "keys on both sides of the cap drop into slots of the ribs and stop it sliding",
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_cap_r",
+   "b": "deck",
+   "method": "interlock",
+   "reason": "the top plate's tab shuts the cap in from above",
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_l",
+   "b": "wheel_l",
+   "method": "press_fit",
+   "reason": "D-bore in the TPU hub grips the flat of the 3 mm motor shaft and carries the drive torque",
+   "interference_mm": 0.1,
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_l",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "gearmotor sits between two ribs, the gearbox wall and a rear stop, so the tub takes the drive torque",
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_l",
+   "b": "motor_cap_l",
+   "method": "interlock",
+   "reason": "the cap lies on the gearbox, so the motor cannot lift out",
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_cap_l",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "keys on both sides of the cap drop into slots of the ribs and stop it sliding",
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_cap_l",
+   "b": "deck",
+   "method": "interlock",
+   "reason": "the top plate's tab shuts the cap in from above",
+   "mechanical_key": true
+  },
+  {
+   "a": "washer_front_r",
+   "b": "front_plate",
+   "method": "screw",
+   "reason": "clamped under the screw head, spreads its load on the sheet",
+   "mechanical_key": true
+  },
+  {
+   "a": "insert_front_r",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into its printed bore; the knurl keys it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "washer_deck_r",
+   "b": "deck",
+   "method": "screw",
+   "reason": "clamped under the screw head, spreads its load on the sheet",
+   "mechanical_key": true
+  },
+  {
+   "a": "insert_deck_r",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into its printed bore; the knurl keys it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "insert_guard_r",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into its printed bore; the knurl keys it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "washer_front_l",
+   "b": "front_plate",
+   "method": "screw",
+   "reason": "clamped under the screw head, spreads its load on the sheet",
+   "mechanical_key": true
+  },
+  {
+   "a": "insert_front_l",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into its printed bore; the knurl keys it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "washer_deck_l",
+   "b": "deck",
+   "method": "screw",
+   "reason": "clamped under the screw head, spreads its load on the sheet",
+   "mechanical_key": true
+  },
+  {
+   "a": "insert_deck_l",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into its printed bore; the knurl keys it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "insert_guard_l",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into its printed bore; the knurl keys it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "insert_switch_rear",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into its printed bore; the knurl keys it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "insert_switch_front",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into its printed bore; the knurl keys it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "insert_idler_0",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into its printed bore; the knurl keys it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "insert_idler_1",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into its printed bore; the knurl keys it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "insert_pivot",
+   "b": "idler",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into its printed bore; the knurl keys it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "insert_beam_r",
+   "b": "beam",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into its printed bore; the knurl keys it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "insert_beam_l",
+   "b": "beam",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into its printed bore; the knurl keys it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "horn",
+   "b": "servo",
+   "method": "shaft",
+   "reason": "horn hub on the servo's splined output with its centre screw; the spline carries the lift torque",
+   "mechanical_key": true
+  },
+  {
+   "a": "fin_r",
+   "b": "idler",
+   "method": "shaft",
+   "reason": "the fin turns on the pivot screw, in line with the servo output",
+   "clearance_mm": 0.2
+  },
+  {
+   "a": "deck",
+   "b": "front_plate",
+   "method": "interlock",
+   "reason": "front edge of the top plate is trapped under the screwed front plate",
+   "mechanical_key": true
+  },
+  {
+   "a": "battery",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "corner fences on all four sides with 0.3 mm clearance"
+  },
+  {
+   "a": "battery",
+   "b": "deck",
+   "method": "interlock",
+   "reason": "soft TPU block under the screwed top plate presses on the pack"
+  },
+  {
+   "a": "pad",
+   "b": "battery",
+   "method": "tape",
+   "reason": "soft TPU block taped on top of the pack; the top plate presses on it, nothing pulls it off"
+  },
+  {
+   "a": "pad",
+   "b": "deck",
+   "method": "interlock",
+   "reason": "squeezed under the screwed top plate"
+  },
+  {
+   "a": "esc",
+   "b": "tub",
+   "method": "glue",
+   "reason": "receiver / ESC board bonded to the floor with silicone inside its printed fence, so shocks go into the soft bond"
+  }
+ ],
+ "allow_overlap": [
+  {
+   "a": "motor_r",
+   "b": "wheel_r",
+   "max_depth_mm": 2.0,
+   "reason": "D-shaft pressed into the TPU D-bore; in the sweep the bore's flat passes the round side of the shaft [expires 2028-12-31]"
+  },
+  {
+   "a": "motor_l",
+   "b": "wheel_l",
+   "max_depth_mm": 2.0,
+   "reason": "D-shaft pressed into the TPU D-bore; in the sweep the bore's flat passes the round side of the shaft [expires 2028-12-31]"
+  },
+  {
+   "a": "insert_front_r",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore [expires 2028-12-31]"
+  },
+  {
+   "a": "insert_deck_r",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore [expires 2028-12-31]"
+  },
+  {
+   "a": "insert_guard_r",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore [expires 2028-12-31]"
+  },
+  {
+   "a": "insert_front_l",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore [expires 2028-12-31]"
+  },
+  {
+   "a": "insert_deck_l",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore [expires 2028-12-31]"
+  },
+  {
+   "a": "insert_guard_l",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore [expires 2028-12-31]"
+  },
+  {
+   "a": "insert_switch_rear",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore [expires 2028-12-31]"
+  },
+  {
+   "a": "insert_switch_front",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore [expires 2028-12-31]"
+  },
+  {
+   "a": "insert_idler_0",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore [expires 2028-12-31]"
+  },
+  {
+   "a": "insert_idler_1",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore [expires 2028-12-31]"
+  },
+  {
+   "a": "insert_pivot",
+   "b": "idler",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore [expires 2028-12-31]"
+  },
+  {
+   "a": "insert_beam_r",
+   "b": "beam",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore [expires 2028-12-31]"
+  },
+  {
+   "a": "insert_beam_l",
+   "b": "beam",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore [expires 2028-12-31]"
+  },
+  {
+   "a": "horn",
+   "b": "servo",
+   "max_depth_mm": 0.1,
+   "reason": "horn pressed on the servo's output spline [expires 2028-12-31]"
+  }
+ ],
+ "service_pose": [
+  {
+   "parts": [
+    "fin_r",
+    "fin_l",
+    "beam",
+    "horn",
+    "insert_beam_r",
+    "insert_beam_l",
+    "nut_horn_0",
+    "nut_horn_1",
+    "bolt_beam_r",
+    "bolt_beam_l",
+    "bolt_horn_0",
+    "bolt_horn_1"
+   ],
+   "axis_at": [
+    0.0,
+    -67.3,
+    18.5
+   ],
+   "axis_dir": [
+    1,
+    0,
+    0
+   ],
+   "deg": 90.0,
+   "reason": "the servo swings the lifter upright, inside its joint range, so that the top plate lifts off past it"
+  }
+ ],
+ "teardown": [
+  {
+   "parts": [
+    "motor_r",
+    "wheel_r"
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ],
+   "reason": "wheel is pressed on the shaft on the bench, then the pair drops into the open cradle"
+  },
+  {
+   "parts": [
+    "motor_l",
+    "wheel_l"
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ],
+   "reason": "wheel is pressed on the shaft on the bench, then the pair drops into the open cradle"
+  },
+  {
+   "parts": [
+    "servo",
+    "fin_r",
+    "fin_l",
+    "beam",
+    "horn",
+    "idler"
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ],
+   "reason": "lifter, horn and idler bracket go on the servo on the bench, then the whole unit drops in"
+  }
+ ],
+ "notes": "Generated by robots/infernal/make_spec.py from src/infernal/params.py."
+}

@@ -1,0 +1,179 @@
+{
+ "spec": "/home/user/robobuild123d/robots/iceberg/spec.json",
+ "rendered_at": 1798072181.7683096,
+ "bodies": [
+  "floor",
+  "deck",
+  "frame",
+  "battery",
+  "rxesc",
+  "wesc",
+  "switch",
+  "pod_r",
+  "guard_r",
+  "clip_r",
+  "fork_r",
+  "motor_r",
+  "belt_r",
+  "pulleyr_r",
+  "star_rr",
+  "wheel_rr",
+  "pulleyf_r",
+  "star_fr",
+  "wheel_fr",
+  "nut_fork_r0",
+  "nut_fork_r1",
+  "pod_l",
+  "guard_l",
+  "clip_l",
+  "fork_l",
+  "motor_l",
+  "belt_l",
+  "pulleyr_l",
+  "star_rl",
+  "wheel_rl",
+  "pulleyf_l",
+  "star_fl",
+  "wheel_fl",
+  "nut_fork_l0",
+  "nut_fork_l1",
+  "weapon_motor_stator",
+  "cup",
+  "disc",
+  "ring",
+  "weapon_motor_can",
+  "weapon_shaft",
+  "bearing",
+  "rod",
+  "nut_rod",
+  "nut_disc0",
+  "nut_disc1",
+  "nut_disc2",
+  "s_top_rear",
+  "s_bot_rear",
+  "s_top_side_r",
+  "s_bot_side_r",
+  "s_top_side_l",
+  "s_bot_side_l",
+  "s_top_wing_r0",
+  "s_bot_wing_r0",
+  "s_top_wing_r1",
+  "s_bot_wing_r1",
+  "s_top_wing_l0",
+  "s_bot_wing_l0",
+  "s_top_wing_l1",
+  "s_bot_wing_l1",
+  "s_top_pod_r0",
+  "s_bot_pod_r0",
+  "s_top_pod_r1",
+  "s_bot_pod_r1",
+  "s_top_pod_l0",
+  "s_bot_pod_l0",
+  "s_top_pod_l1",
+  "s_bot_pod_l1",
+  "s_axle_r",
+  "s_fork_r0",
+  "s_fork_r1",
+  "s_axle_l",
+  "s_fork_l0",
+  "s_fork_l1",
+  "s_stator0",
+  "s_stator1",
+  "s_stator2",
+  "s_stator3",
+  "s_cup0",
+  "s_cup1",
+  "s_cup2",
+  "s_cup3",
+  "s_disc0",
+  "s_disc1",
+  "s_disc2",
+  "s_rod"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    -14.650000000000002,
+    -20.6,
+    8.75
+   ],
+   "to": [
+    -4.0,
+    -28.0,
+    10.9
+   ]
+  },
+  "w_sw_rx": {
+   "from": [
+    4.0,
+    -28.0,
+    10.9
+   ],
+   "to": [
+    7.399999999999999,
+    -13.6,
+    5.75
+   ]
+  },
+  "w_sw_wesc": {
+   "from": [
+    4.0,
+    -28.0,
+    10.9
+   ],
+   "to": [
+    28.5,
+    -18.7,
+    13.4
+   ]
+  },
+  "w_wesc_wm": {
+   "from": [
+    25.5,
+    3.3,
+    13.4
+   ],
+   "to": [
+    10.200000000000001,
+    29.874011537017758,
+    23.92598846298224
+   ]
+  },
+  "w_rx_mr": {
+   "from": [
+    30.4,
+    -5.6,
+    5.75
+   ],
+   "to": [
+    8.649999999999999,
+    -25.5,
+    10.3
+   ]
+  },
+  "w_rx_ml": {
+   "from": [
+    7.399999999999999,
+    -5.6,
+    5.75
+   ],
+   "to": [
+    -8.649999999999999,
+    -31.5,
+    10.3
+   ]
+  },
+  "w_rx_wesc": {
+   "from": [
+    30.4,
+    -13.6,
+    5.75
+   ],
+   "to": [
+    22.5,
+    -18.7,
+    13.4
+   ]
+  }
+ }
+}

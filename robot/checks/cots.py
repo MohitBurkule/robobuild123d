@@ -17,14 +17,17 @@ DIM_TOL_MM = 0.3
 # Standard ball bearings: designation -> (bore, OD, width) mm. Flanged (F/MF) share the ring dims; flange adds OD.
 BEARINGS = {
     "681": (1, 3, 1), "682": (2, 5, 1.5), "683": (3, 7, 2), "684": (4, 9, 2.5), "685": (5, 11, 3), "686": (6, 13, 3.5),
-    "MR52": (2, 5, 2), "MR63": (3, 6, 2), "MR74": (4, 7, 2), "MR83": (3, 8, 3), "MR84": (4, 8, 3), "MR85": (5, 8, 2.5),
-    "MR95": (5, 9, 3), "MR105": (5, 10, 4), "MR106": (6, 10, 3), "MR115": (5, 11, 4), "MR117": (7, 11, 3), "MR128": (8, 12, 3.5),
+    "MR52": (2, 5, 2.5), "681X": (1.5, 4, 2), "MR63": (3, 6, 2), "MR74": (4, 7, 2), "MR83": (3, 8, 3), "MR84": (4, 8, 3), "MR85": (5, 8, 2.5),
+    "MR95": (5, 9, 3), "MR104": (4, 10, 4), "MR105": (5, 10, 4), "MR106": (6, 10, 3), "MR115": (5, 11, 4), "MR117": (7, 11, 3), "MR128": (8, 12, 3.5),
     "MF52": (2, 5, 2), "MF63": (3, 6, 2.5), "MF74": (4, 7, 2.5), "MF83": (3, 8, 3), "MF84": (4, 8, 3), "MF85": (5, 8, 2.5),
     "MF95": (5, 9, 3), "MF105": (5, 10, 4), "MF106": (6, 10, 3), "MF128": (8, 12, 3.5),
     "F683": (3, 7, 3), "F684": (4, 9, 4), "F685": (5, 11, 5), "F693": (3, 8, 4), "F694": (4, 11, 4),
     "693": (3, 8, 4), "694": (4, 11, 4), "695": (5, 13, 4), "623": (3, 10, 4), "624": (4, 13, 5), "625": (5, 16, 5),
     "603": (3, 9, 5), "604": (4, 12, 4), "605": (5, 14, 5), "608": (8, 22, 7),
 }
+# Shielded (ZZ / 2RS) widths where they differ from the open bearing (NMB, SKF miniature): either is the real part.
+SHIELDED_W = {"682": 2.3, "683": 3, "684": 4, "685": 5, "686": 5, "MR52": 2.5, "MR63": 2.5, "MR74": 2.5, "MR84": 3,
+              "MR85": 2.5, "MR95": 3, "MR105": 4, "MR106": 3, "MR117": 3, "MR128": 3.5}
 _BRG = re.compile(r"\b((?:MF|MR|F)?\d{2,4})(?:ZZ|2RS|RS|Z)?\b", re.I)
 METRIC_D = {1.6, 2.0, 2.5, 3.0, 4.0, 5.0, 6.0}
 STD_LEN = {2, 2.5, 3, 4, 5, 6, 8, 10, 12, 14, 16, 18, 20, 22, 25, 28, 30, 35, 40, 45, 50}
@@ -88,6 +91,8 @@ def run(ctx):
                 have = _ext(rp.geom.mesh.bounds)
                 flanged = code.startswith(("F", "MF"))
                 ok_od = abs(have[1] - od) <= DIM_TOL_MM or (flanged and od <= have[1] <= od + 1.5 + DIM_TOL_MM)
+                if abs(have[0] - SHIELDED_W.get(code, wd)) < abs(have[0] - wd):
+                    wd = SHIELDED_W[code]
                 if not (ok_od and abs(have[0] - wd) <= DIM_TOL_MM + (0.8 if flanged else 0)):
                     out.append(fail("cots.dims_mismatch", G, BLOCKER, "Bearing model does not match its designation",
                                     f"`{p.id}` is {code} ({bore} x {od} x {wd} mm) but is modelled {have[2]:.1f} x {have[1]:.1f} x {have[0]:.1f} mm.")

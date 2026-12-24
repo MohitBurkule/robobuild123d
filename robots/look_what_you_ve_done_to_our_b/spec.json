@@ -1,0 +1,1919 @@
+{
+ "name": "Look What You've Done To Our Breakfast",
+ "profile": "aws2025",
+ "robot_type": "wedge",
+ "locomotion": "roller",
+ "generator": "make_spec.py",
+ "reference_copy": {
+  "robot": "Look What You've Done To Our Breakfast",
+  "source": "AWS fan wiki photos aws68, aws71, aws74"
+ },
+ "proven_design": {
+  "robot": "Look What You've Done To Our Breakfast",
+  "source": "AWS fan wiki photo aws74"
+ },
+ "electronics": {
+  "failsafe": true,
+  "weapon_remote_disable": false,
+  "radio": "2.4 GHz",
+  "cells": 2
+ },
+ "can_run_inverted": true,
+ "reference": [
+  {
+   "image": "reference/look_what_you_ve_done_to_our_breakfast.aws71.webp",
+   "mask": "reference/look_what_you_ve_done_to_our_breakfast.aws71_mask.png",
+   "view": "iso",
+   "approximate": true
+  },
+  {
+   "image": "reference/look_what_you_ve_done_to_our_breakfast.aws74.webp",
+   "mask": "reference/look_what_you_ve_done_to_our_breakfast.aws74_mask.png",
+   "view": "iso",
+   "approximate": true
+  }
+ ],
+ "claims": [
+  {
+   "id": "c_mass",
+   "text": "150 g or less",
+   "metric": "mass_total_g",
+   "op": "<=",
+   "value": 150.0
+  },
+  {
+   "id": "c_fit",
+   "text": "fits the 150 mm square",
+   "metric": "footprint_mm",
+   "op": "<=",
+   "value": 150.0
+  }
+ ],
+ "parts": [
+  {
+   "id": "body",
+   "kind": "structure",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "abs",
+   "process": "fdm",
+   "print_orientation": "-z",
+   "color": "#0a66ab",
+   "label": "body in one print: deck, walls, both end wedges",
+   "shape": {
+    "type": "model",
+    "file": "src/build_breakfast.py",
+    "params": {
+     "part": "body"
+    }
+   }
+  },
+  {
+   "id": "base",
+   "kind": "structure",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "abs",
+   "process": "fdm",
+   "print_orientation": "+z",
+   "color": "#0a66ab",
+   "serviceable": true,
+   "label": "belly plate, 6 x M2 countersunk",
+   "shape": {
+    "type": "model",
+    "file": "src/build_breakfast.py",
+    "params": {
+     "part": "base"
+    }
+   }
+  },
+  {
+   "id": "ramp_skin",
+   "kind": "other",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "pc",
+   "process": "laser",
+   "color": "#8fa6c4",
+   "retained": "adhesive",
+   "label": "clear polycarbonate skin on the front ramp",
+   "shape": {
+    "type": "model",
+    "file": "src/build_breakfast.py",
+    "params": {
+     "part": "ramp_skin"
+    }
+   }
+  },
+  {
+   "id": "hub_rf",
+   "kind": "pulley",
+   "at": [
+    56.0,
+    15.65,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "abs",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "-x",
+   "color": "#a32b2a",
+   "rotates_with": "hub_rf",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     56.0,
+     15.65,
+     0.0
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   },
+   "label": "red three-spoke hub, D bore",
+   "shape": {
+    "type": "model",
+    "file": "src/build_breakfast.py",
+    "params": {
+     "part": "hub_r"
+    }
+   }
+  },
+  {
+   "id": "wheel_rf",
+   "kind": "wheel",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "rubber",
+   "process": "molded",
+   "color": "#33342f",
+   "tyre_of": "hub_rf",
+   "parent": "hub_rf",
+   "rotates_with": "hub_rf",
+   "label": "black rubber tyre",
+   "shape": {
+    "type": "model",
+    "file": "src/build_breakfast.py",
+    "params": {
+     "part": "tyre"
+    }
+   }
+  },
+  {
+   "id": "motor_rf",
+   "kind": "motor",
+   "catalog": "bbb_n20_600rpm",
+   "at": [
+    35.9,
+    15.65,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "clamp",
+   "retained_reason": "bracket with two M2 screws pulls the gearbox up against the deck ribs",
+   "rotates_with": "fixed",
+   "ratings": {
+    "nominal_v": 6.0,
+    "rpm_nominal": 600.0,
+    "stall_current_a": 0.8,
+    "no_load_current_a": 0.1,
+    "stall_torque_gcm": 600.0
+   }
+  },
+  {
+   "id": "bracket_rf",
+   "kind": "other",
+   "at": [
+    40.0,
+    15.65,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "abs",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "+x",
+   "color": "#33342f",
+   "label": "motor bracket, 18 mm hole pitch",
+   "shape": {
+    "type": "model",
+    "file": "src/build_breakfast.py",
+    "params": {
+     "part": "bracket"
+    }
+   }
+  },
+  {
+   "id": "ins_bracket_rf_0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    40.0,
+    24.65,
+    3.65
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_bracket_rf_1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    40.0,
+    6.65,
+    3.65
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "hub_rb",
+   "kind": "pulley",
+   "at": [
+    56.0,
+    -15.65,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "abs",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "-x",
+   "color": "#a32b2a",
+   "rotates_with": "hub_rb",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     56.0,
+     -15.65,
+     0.0
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   },
+   "label": "red three-spoke hub, D bore",
+   "shape": {
+    "type": "model",
+    "file": "src/build_breakfast.py",
+    "params": {
+     "part": "hub_r"
+    }
+   }
+  },
+  {
+   "id": "wheel_rb",
+   "kind": "wheel",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "rubber",
+   "process": "molded",
+   "color": "#33342f",
+   "tyre_of": "hub_rb",
+   "parent": "hub_rb",
+   "rotates_with": "hub_rb",
+   "label": "black rubber tyre",
+   "shape": {
+    "type": "model",
+    "file": "src/build_breakfast.py",
+    "params": {
+     "part": "tyre"
+    }
+   }
+  },
+  {
+   "id": "motor_rb",
+   "kind": "motor",
+   "catalog": "bbb_n20_600rpm",
+   "at": [
+    35.9,
+    -15.65,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "clamp",
+   "retained_reason": "bracket with two M2 screws pulls the gearbox up against the deck ribs",
+   "rotates_with": "fixed",
+   "ratings": {
+    "nominal_v": 6.0,
+    "rpm_nominal": 600.0,
+    "stall_current_a": 0.8,
+    "no_load_current_a": 0.1,
+    "stall_torque_gcm": 600.0
+   }
+  },
+  {
+   "id": "bracket_rb",
+   "kind": "other",
+   "at": [
+    40.0,
+    -15.65,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "abs",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "+x",
+   "color": "#33342f",
+   "label": "motor bracket, 18 mm hole pitch",
+   "shape": {
+    "type": "model",
+    "file": "src/build_breakfast.py",
+    "params": {
+     "part": "bracket"
+    }
+   }
+  },
+  {
+   "id": "ins_bracket_rb_0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    40.0,
+    -6.65,
+    3.65
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_bracket_rb_1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    40.0,
+    -24.65,
+    3.65
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "hub_lf",
+   "kind": "pulley",
+   "at": [
+    -56.0,
+    15.65,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "abs",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "+x",
+   "color": "#a32b2a",
+   "rotates_with": "hub_lf",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     -56.0,
+     15.65,
+     0.0
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   },
+   "label": "red three-spoke hub, D bore",
+   "shape": {
+    "type": "model",
+    "file": "src/build_breakfast.py",
+    "params": {
+     "part": "hub_l"
+    }
+   }
+  },
+  {
+   "id": "wheel_lf",
+   "kind": "wheel",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "rubber",
+   "process": "molded",
+   "color": "#33342f",
+   "tyre_of": "hub_lf",
+   "parent": "hub_lf",
+   "rotates_with": "hub_lf",
+   "label": "black rubber tyre",
+   "shape": {
+    "type": "model",
+    "file": "src/build_breakfast.py",
+    "params": {
+     "part": "tyre"
+    }
+   }
+  },
+  {
+   "id": "motor_lf",
+   "kind": "motor",
+   "catalog": "bbb_n20_600rpm",
+   "at": [
+    -35.9,
+    15.65,
+    0.0
+   ],
+   "rot": [
+    180.0,
+    0.0,
+    180.0
+   ],
+   "retained": "clamp",
+   "retained_reason": "bracket with two M2 screws pulls the gearbox up against the deck ribs",
+   "rotates_with": "fixed",
+   "ratings": {
+    "nominal_v": 6.0,
+    "rpm_nominal": 600.0,
+    "stall_current_a": 0.8,
+    "no_load_current_a": 0.1,
+    "stall_torque_gcm": 600.0
+   }
+  },
+  {
+   "id": "bracket_lf",
+   "kind": "other",
+   "at": [
+    -40.0,
+    15.65,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "abs",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "+x",
+   "color": "#33342f",
+   "label": "motor bracket, 18 mm hole pitch",
+   "shape": {
+    "type": "model",
+    "file": "src/build_breakfast.py",
+    "params": {
+     "part": "bracket"
+    }
+   }
+  },
+  {
+   "id": "ins_bracket_lf_0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -40.0,
+    24.65,
+    3.65
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_bracket_lf_1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -40.0,
+    6.65,
+    3.65
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "hub_lb",
+   "kind": "pulley",
+   "at": [
+    -56.0,
+    -15.65,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "abs",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "+x",
+   "color": "#a32b2a",
+   "rotates_with": "hub_lb",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     -56.0,
+     -15.65,
+     0.0
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   },
+   "label": "red three-spoke hub, D bore",
+   "shape": {
+    "type": "model",
+    "file": "src/build_breakfast.py",
+    "params": {
+     "part": "hub_l"
+    }
+   }
+  },
+  {
+   "id": "wheel_lb",
+   "kind": "wheel",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "rubber",
+   "process": "molded",
+   "color": "#33342f",
+   "tyre_of": "hub_lb",
+   "parent": "hub_lb",
+   "rotates_with": "hub_lb",
+   "label": "black rubber tyre",
+   "shape": {
+    "type": "model",
+    "file": "src/build_breakfast.py",
+    "params": {
+     "part": "tyre"
+    }
+   }
+  },
+  {
+   "id": "motor_lb",
+   "kind": "motor",
+   "catalog": "bbb_n20_600rpm",
+   "at": [
+    -35.9,
+    -15.65,
+    0.0
+   ],
+   "rot": [
+    180.0,
+    0.0,
+    180.0
+   ],
+   "retained": "clamp",
+   "retained_reason": "bracket with two M2 screws pulls the gearbox up against the deck ribs",
+   "rotates_with": "fixed",
+   "ratings": {
+    "nominal_v": 6.0,
+    "rpm_nominal": 600.0,
+    "stall_current_a": 0.8,
+    "no_load_current_a": 0.1,
+    "stall_torque_gcm": 600.0
+   }
+  },
+  {
+   "id": "bracket_lb",
+   "kind": "other",
+   "at": [
+    -40.0,
+    -15.65,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "abs",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "+x",
+   "color": "#33342f",
+   "label": "motor bracket, 18 mm hole pitch",
+   "shape": {
+    "type": "model",
+    "file": "src/build_breakfast.py",
+    "params": {
+     "part": "bracket"
+    }
+   }
+  },
+  {
+   "id": "ins_bracket_lb_0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -40.0,
+    -6.65,
+    3.65
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_bracket_lb_1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -40.0,
+    -24.65,
+    3.65
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_base_0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    46.0,
+    37.05,
+    -7.7
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_base_1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    0.0,
+    37.05,
+    -7.7
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_base_2",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -46.0,
+    37.05,
+    -7.7
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_base_3",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    27.0,
+    -25.85,
+    -7.7
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_base_4",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    0.0,
+    -25.85,
+    -7.7
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_base_5",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -27.0,
+    -25.85,
+    -7.7
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "battery",
+   "kind": "battery",
+   "catalog": "lipo_2s_350",
+   "at": [
+    0.0,
+    0.0,
+    -3.55
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    -90.0
+   ],
+   "retained": "pocket",
+   "retained_reason": "ribs on the belly plate on four sides, posts from the deck above it"
+  },
+  {
+   "id": "rx_esc",
+   "kind": "esc",
+   "catalog": "bbb_malenki_nano",
+   "at": [
+    0.0,
+    0.0,
+    3.35
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    -90.0
+   ],
+   "retained": "pocket",
+   "retained_reason": "posts and fences from the deck on four sides, lies on the battery"
+  },
+  {
+   "id": "switch",
+   "kind": "switch",
+   "catalog": "switch_bbb_ant_rvrn2",
+   "at": [
+    18.9,
+    26.4,
+    5.15
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "tool_free": true,
+   "marked": true,
+   "label": "POWER ON/OFF",
+   "off_dir": [
+    1,
+    0,
+    0
+   ],
+   "retained": "screws"
+  },
+  {
+   "id": "nut_switch_0",
+   "kind": "nut",
+   "catalog": "nut_m2",
+   "at": [
+    26.4,
+    26.4,
+    6.1
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    30.0
+   ]
+  },
+  {
+   "id": "nut_switch_1",
+   "kind": "nut",
+   "catalog": "nut_m2",
+   "at": [
+    11.4,
+    26.4,
+    6.1
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    30.0
+   ]
+  }
+ ],
+ "fasteners": [
+  {
+   "id": "scr_bracket_rf_0",
+   "designation": "M2x10",
+   "material": "steel",
+   "at": [
+    40.0,
+    24.65,
+    11.2
+   ],
+   "dir": [
+    0,
+    0,
+    -1
+   ],
+   "through": [
+    "body"
+   ],
+   "threads_into": "ins_bracket_rf_0",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 10.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 6.05
+   },
+   "washer": false,
+   "reason": "proud pan head on the deck, as in aws74: the photo shows every deck screw standing on the surface"
+  },
+  {
+   "id": "scr_bracket_rf_1",
+   "designation": "M2x10",
+   "material": "steel",
+   "at": [
+    40.0,
+    6.65,
+    11.2
+   ],
+   "dir": [
+    0,
+    0,
+    -1
+   ],
+   "through": [
+    "body"
+   ],
+   "threads_into": "ins_bracket_rf_1",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 10.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 6.05
+   },
+   "washer": false,
+   "reason": "proud pan head on the deck, as in aws74: the photo shows every deck screw standing on the surface"
+  },
+  {
+   "id": "scr_bracket_rb_0",
+   "designation": "M2x10",
+   "material": "steel",
+   "at": [
+    40.0,
+    -6.65,
+    11.2
+   ],
+   "dir": [
+    0,
+    0,
+    -1
+   ],
+   "through": [
+    "body"
+   ],
+   "threads_into": "ins_bracket_rb_0",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 10.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 6.05
+   },
+   "washer": false,
+   "reason": "proud pan head on the deck, as in aws74: the photo shows every deck screw standing on the surface"
+  },
+  {
+   "id": "scr_bracket_rb_1",
+   "designation": "M2x10",
+   "material": "steel",
+   "at": [
+    40.0,
+    -24.65,
+    11.2
+   ],
+   "dir": [
+    0,
+    0,
+    -1
+   ],
+   "through": [
+    "body"
+   ],
+   "threads_into": "ins_bracket_rb_1",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 10.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 6.05
+   },
+   "washer": false,
+   "reason": "proud pan head on the deck, as in aws74: the photo shows every deck screw standing on the surface"
+  },
+  {
+   "id": "scr_bracket_lf_0",
+   "designation": "M2x10",
+   "material": "steel",
+   "at": [
+    -40.0,
+    24.65,
+    11.2
+   ],
+   "dir": [
+    0,
+    0,
+    -1
+   ],
+   "through": [
+    "body"
+   ],
+   "threads_into": "ins_bracket_lf_0",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 10.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 6.05
+   },
+   "washer": false,
+   "reason": "proud pan head on the deck, as in aws74: the photo shows every deck screw standing on the surface"
+  },
+  {
+   "id": "scr_bracket_lf_1",
+   "designation": "M2x10",
+   "material": "steel",
+   "at": [
+    -40.0,
+    6.65,
+    11.2
+   ],
+   "dir": [
+    0,
+    0,
+    -1
+   ],
+   "through": [
+    "body"
+   ],
+   "threads_into": "ins_bracket_lf_1",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 10.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 6.05
+   },
+   "washer": false,
+   "reason": "proud pan head on the deck, as in aws74: the photo shows every deck screw standing on the surface"
+  },
+  {
+   "id": "scr_bracket_lb_0",
+   "designation": "M2x10",
+   "material": "steel",
+   "at": [
+    -40.0,
+    -6.65,
+    11.2
+   ],
+   "dir": [
+    0,
+    0,
+    -1
+   ],
+   "through": [
+    "body"
+   ],
+   "threads_into": "ins_bracket_lb_0",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 10.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 6.05
+   },
+   "washer": false,
+   "reason": "proud pan head on the deck, as in aws74: the photo shows every deck screw standing on the surface"
+  },
+  {
+   "id": "scr_bracket_lb_1",
+   "designation": "M2x10",
+   "material": "steel",
+   "at": [
+    -40.0,
+    -24.65,
+    11.2
+   ],
+   "dir": [
+    0,
+    0,
+    -1
+   ],
+   "through": [
+    "body"
+   ],
+   "threads_into": "ins_bracket_lb_1",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 10.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 6.05
+   },
+   "washer": false,
+   "reason": "proud pan head on the deck, as in aws74: the photo shows every deck screw standing on the surface"
+  },
+  {
+   "id": "scr_base_0",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    46.0,
+    37.05,
+    -11.2
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ],
+   "through": [
+    "base"
+   ],
+   "threads_into": "ins_base_0",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 6.0,
+    "head": "countersunk",
+    "head_std": "ISO 10642",
+    "head_dk": 4.4,
+    "head_k": 1.2,
+    "grip": 2.0
+   }
+  },
+  {
+   "id": "scr_base_1",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    0.0,
+    37.05,
+    -11.2
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ],
+   "through": [
+    "base"
+   ],
+   "threads_into": "ins_base_1",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 6.0,
+    "head": "countersunk",
+    "head_std": "ISO 10642",
+    "head_dk": 4.4,
+    "head_k": 1.2,
+    "grip": 2.0
+   }
+  },
+  {
+   "id": "scr_base_2",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    -46.0,
+    37.05,
+    -11.2
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ],
+   "through": [
+    "base"
+   ],
+   "threads_into": "ins_base_2",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 6.0,
+    "head": "countersunk",
+    "head_std": "ISO 10642",
+    "head_dk": 4.4,
+    "head_k": 1.2,
+    "grip": 2.0
+   }
+  },
+  {
+   "id": "scr_base_3",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    27.0,
+    -25.85,
+    -11.2
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ],
+   "through": [
+    "base"
+   ],
+   "threads_into": "ins_base_3",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 6.0,
+    "head": "countersunk",
+    "head_std": "ISO 10642",
+    "head_dk": 4.4,
+    "head_k": 1.2,
+    "grip": 2.0
+   }
+  },
+  {
+   "id": "scr_base_4",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    0.0,
+    -25.85,
+    -11.2
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ],
+   "through": [
+    "base"
+   ],
+   "threads_into": "ins_base_4",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 6.0,
+    "head": "countersunk",
+    "head_std": "ISO 10642",
+    "head_dk": 4.4,
+    "head_k": 1.2,
+    "grip": 2.0
+   }
+  },
+  {
+   "id": "scr_base_5",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    -27.0,
+    -25.85,
+    -11.2
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ],
+   "through": [
+    "base"
+   ],
+   "threads_into": "ins_base_5",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 6.0,
+    "head": "countersunk",
+    "head_std": "ISO 10642",
+    "head_dk": 4.4,
+    "head_k": 1.2,
+    "grip": 2.0
+   }
+  },
+  {
+   "id": "scr_switch_0",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    26.4,
+    26.4,
+    11.2
+   ],
+   "dir": [
+    0,
+    0,
+    -1
+   ],
+   "through": [
+    "body",
+    "switch"
+   ],
+   "threads_into": "nut_switch_0",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 4.3
+   },
+   "washer": false,
+   "reason": "proud pan head on the deck, as in aws74: the photo shows every deck screw standing on the surface"
+  },
+  {
+   "id": "scr_switch_1",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    11.4,
+    26.4,
+    11.2
+   ],
+   "dir": [
+    0,
+    0,
+    -1
+   ],
+   "through": [
+    "body",
+    "switch"
+   ],
+   "threads_into": "nut_switch_1",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 4.3
+   },
+   "washer": false,
+   "reason": "proud pan head on the deck, as in aws74: the photo shows every deck screw standing on the surface"
+  }
+ ],
+ "wires": [
+  {
+   "id": "w_bat_sw",
+   "from": "battery.xt30",
+   "to": "switch.in",
+   "kind": "power",
+   "awg": 22,
+   "slack_mm": 8.0
+  },
+  {
+   "id": "w_sw_esc",
+   "from": "switch.out",
+   "to": "rx_esc.bat",
+   "kind": "power",
+   "awg": 22,
+   "slack_mm": 8.0
+  },
+  {
+   "id": "w_m_rf",
+   "from": "rx_esc.m2",
+   "to": "motor_rf.terminals",
+   "kind": "motor",
+   "awg": 26,
+   "slack_mm": 8.0
+  },
+  {
+   "id": "w_m_rb",
+   "from": "rx_esc.m2",
+   "to": "motor_rb.terminals",
+   "kind": "motor",
+   "awg": 26,
+   "slack_mm": 8.0
+  },
+  {
+   "id": "w_m_lf",
+   "from": "rx_esc.m1",
+   "to": "motor_lf.terminals",
+   "kind": "motor",
+   "awg": 26,
+   "slack_mm": 8.0
+  },
+  {
+   "id": "w_m_lb",
+   "from": "rx_esc.m1",
+   "to": "motor_lb.terminals",
+   "kind": "motor",
+   "awg": 26,
+   "slack_mm": 8.0
+  }
+ ],
+ "connections": [
+  {
+   "a": "ramp_skin",
+   "b": "body",
+   "method": "tape",
+   "reason": "double-sided tape over the whole ramp face (about 25 cm2), as on the real robot, where no screw is visible; a hit only peels off a 3 g wear strip, the printed ramp below carries the load"
+  },
+  {
+   "a": "ins_bracket_rf_0",
+   "b": "bracket_rf",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_bracket_rf_1",
+   "b": "bracket_rf",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "motor_rf",
+   "b": "bracket_rf",
+   "method": "interlock",
+   "reason": "the bracket's legs hold both flanks of the gearbox and its bar closes it from below",
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_rf",
+   "b": "body",
+   "method": "interlock",
+   "reason": "gearbox sits between the side wall, two deck ribs above it and a stop rib behind the can",
+   "mechanical_key": true
+  },
+  {
+   "a": "hub_rf",
+   "b": "motor_rf",
+   "method": "press_fit",
+   "reason": "hub's D bore pressed on the 3 mm D shaft; the flat carries the drive torque",
+   "interference_mm": 0.1,
+   "mechanical_key": true
+  },
+  {
+   "a": "wheel_rf",
+   "b": "hub_rf",
+   "method": "press_fit",
+   "reason": "tyre stretched over the hub rim and glued, so it cannot creep under drive torque",
+   "interference_mm": 0.2,
+   "mechanical_key": true
+  },
+  {
+   "a": "ins_bracket_rb_0",
+   "b": "bracket_rb",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_bracket_rb_1",
+   "b": "bracket_rb",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "motor_rb",
+   "b": "bracket_rb",
+   "method": "interlock",
+   "reason": "the bracket's legs hold both flanks of the gearbox and its bar closes it from below",
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_rb",
+   "b": "body",
+   "method": "interlock",
+   "reason": "gearbox sits between the side wall, two deck ribs above it and a stop rib behind the can",
+   "mechanical_key": true
+  },
+  {
+   "a": "hub_rb",
+   "b": "motor_rb",
+   "method": "press_fit",
+   "reason": "hub's D bore pressed on the 3 mm D shaft; the flat carries the drive torque",
+   "interference_mm": 0.1,
+   "mechanical_key": true
+  },
+  {
+   "a": "wheel_rb",
+   "b": "hub_rb",
+   "method": "press_fit",
+   "reason": "tyre stretched over the hub rim and glued, so it cannot creep under drive torque",
+   "interference_mm": 0.2,
+   "mechanical_key": true
+  },
+  {
+   "a": "ins_bracket_lf_0",
+   "b": "bracket_lf",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_bracket_lf_1",
+   "b": "bracket_lf",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "motor_lf",
+   "b": "bracket_lf",
+   "method": "interlock",
+   "reason": "the bracket's legs hold both flanks of the gearbox and its bar closes it from below",
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_lf",
+   "b": "body",
+   "method": "interlock",
+   "reason": "gearbox sits between the side wall, two deck ribs above it and a stop rib behind the can",
+   "mechanical_key": true
+  },
+  {
+   "a": "hub_lf",
+   "b": "motor_lf",
+   "method": "press_fit",
+   "reason": "hub's D bore pressed on the 3 mm D shaft; the flat carries the drive torque",
+   "interference_mm": 0.1,
+   "mechanical_key": true
+  },
+  {
+   "a": "wheel_lf",
+   "b": "hub_lf",
+   "method": "press_fit",
+   "reason": "tyre stretched over the hub rim and glued, so it cannot creep under drive torque",
+   "interference_mm": 0.2,
+   "mechanical_key": true
+  },
+  {
+   "a": "ins_bracket_lb_0",
+   "b": "bracket_lb",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_bracket_lb_1",
+   "b": "bracket_lb",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "motor_lb",
+   "b": "bracket_lb",
+   "method": "interlock",
+   "reason": "the bracket's legs hold both flanks of the gearbox and its bar closes it from below",
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_lb",
+   "b": "body",
+   "method": "interlock",
+   "reason": "gearbox sits between the side wall, two deck ribs above it and a stop rib behind the can",
+   "mechanical_key": true
+  },
+  {
+   "a": "hub_lb",
+   "b": "motor_lb",
+   "method": "press_fit",
+   "reason": "hub's D bore pressed on the 3 mm D shaft; the flat carries the drive torque",
+   "interference_mm": 0.1,
+   "mechanical_key": true
+  },
+  {
+   "a": "wheel_lb",
+   "b": "hub_lb",
+   "method": "press_fit",
+   "reason": "tyre stretched over the hub rim and glued, so it cannot creep under drive torque",
+   "interference_mm": 0.2,
+   "mechanical_key": true
+  },
+  {
+   "a": "ins_base_0",
+   "b": "body",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_base_1",
+   "b": "body",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_base_2",
+   "b": "body",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_base_3",
+   "b": "body",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_base_4",
+   "b": "body",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_base_5",
+   "b": "body",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "battery",
+   "b": "base",
+   "method": "interlock",
+   "reason": "ribs on the belly plate locate the pack on all four sides with 0.15 mm clearance"
+  },
+  {
+   "a": "battery",
+   "b": "body",
+   "method": "interlock",
+   "reason": "end posts from the deck stop 0.15 mm above the pack, the screwed belly plate closes it from below"
+  },
+  {
+   "a": "rx_esc",
+   "b": "body",
+   "method": "interlock",
+   "reason": "deck posts and fences locate the board on four sides and from above"
+  },
+  {
+   "a": "rx_esc",
+   "b": "battery",
+   "method": "interlock",
+   "reason": "the board lies on the pack with 0.15 mm clearance, so it cannot drop out of its posts"
+  }
+ ],
+ "allow_overlap": [
+  {
+   "a": "ins_bracket_rf_0",
+   "b": "bracket_rf",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "ins_bracket_rf_1",
+   "b": "bracket_rf",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "hub_rf",
+   "b": "motor_rf",
+   "max_depth_mm": 2.0,
+   "reason": "D bore pressed on the D shaft: the turning hub's flat passes the round side of the shaft in the sweep"
+  },
+  {
+   "a": "ins_bracket_rb_0",
+   "b": "bracket_rb",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "ins_bracket_rb_1",
+   "b": "bracket_rb",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "hub_rb",
+   "b": "motor_rb",
+   "max_depth_mm": 2.0,
+   "reason": "D bore pressed on the D shaft: the turning hub's flat passes the round side of the shaft in the sweep"
+  },
+  {
+   "a": "ins_bracket_lf_0",
+   "b": "bracket_lf",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "ins_bracket_lf_1",
+   "b": "bracket_lf",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "hub_lf",
+   "b": "motor_lf",
+   "max_depth_mm": 2.0,
+   "reason": "D bore pressed on the D shaft: the turning hub's flat passes the round side of the shaft in the sweep"
+  },
+  {
+   "a": "ins_bracket_lb_0",
+   "b": "bracket_lb",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "ins_bracket_lb_1",
+   "b": "bracket_lb",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "hub_lb",
+   "b": "motor_lb",
+   "max_depth_mm": 2.0,
+   "reason": "D bore pressed on the D shaft: the turning hub's flat passes the round side of the shaft in the sweep"
+  },
+  {
+   "a": "ins_base_0",
+   "b": "body",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "ins_base_1",
+   "b": "body",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "ins_base_2",
+   "b": "body",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "ins_base_3",
+   "b": "body",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "ins_base_4",
+   "b": "body",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "ins_base_5",
+   "b": "body",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  }
+ ]
+}

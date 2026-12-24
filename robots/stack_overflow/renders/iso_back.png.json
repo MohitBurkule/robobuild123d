@@ -1,81 +1,145 @@
 {
- "spec": "/tmp/work10_stack_overflow/robots/stack_overflow/spec.json",
- "rendered_at": 1795087489.8107708,
+ "spec": "/home/user/robobuild123d/robots/stack_overflow/spec.json",
+ "rendered_at": 1798077591.9194875,
  "bodies": [
-  "chassis",
-  "wheel_l0",
-  "wheel_r0",
+  "frame",
+  "floor",
+  "rear",
+  "wedge",
+  "side_r",
+  "green_r",
+  "front_r",
+  "lid_r",
+  "post_corner_r",
+  "post_mid_r",
+  "block_r",
+  "side_l",
+  "green_l",
+  "front_l",
+  "lid_l",
+  "post_corner_l",
+  "post_mid_l",
+  "block_l",
+  "motor_r",
+  "hub_r",
+  "wheel_r",
+  "motor_l",
+  "hub_l",
+  "wheel_l",
   "arm",
-  "dt_hub_wheel_l0",
-  "dt_hub_wheel_r0",
-  "dm_wheel_l0",
-  "dm_wheel_r0",
-  "el_battery",
-  "el_esc",
-  "el_switch",
-  "wa_act",
-  "fs_look_chassis_0",
-  "fs_look_chassis_1"
+  "arm_gear",
+  "sleeve",
+  "pinion",
+  "pivot_pin",
+  "bearing_pin",
+  "lift_motor",
+  "battery",
+  "rx_esc",
+  "switch",
+  "scr_side_mid_r",
+  "scr_side_corner_r",
+  "scr_front_r0",
+  "scr_front_r1",
+  "scr_lid_post_mid_r",
+  "scr_lid_post_corner_r",
+  "scr_lid_block_r",
+  "scr_floor_post_mid_r",
+  "scr_floor_post_corner_r",
+  "scr_floor_block_r0",
+  "scr_floor_block_r1",
+  "scr_rear_r0",
+  "scr_rear_r1",
+  "scr_floor_frame_r0",
+  "scr_floor_frame_r1",
+  "scr_side_mid_l",
+  "scr_side_corner_l",
+  "scr_front_l0",
+  "scr_front_l1",
+  "scr_lid_post_mid_l",
+  "scr_lid_post_corner_l",
+  "scr_lid_block_l",
+  "scr_floor_post_mid_l",
+  "scr_floor_post_corner_l",
+  "scr_floor_block_l0",
+  "scr_floor_block_l1",
+  "scr_rear_l0",
+  "scr_rear_l1",
+  "scr_floor_frame_l0",
+  "scr_floor_frame_l1",
+  "scr_wedge_0",
+  "scr_wedge_1",
+  "scr_wedge_2",
+  "scr_wedge_3",
+  "scr_wedge_4",
+  "scr_face_r0",
+  "scr_face_r1",
+  "scr_face_l0",
+  "scr_face_l1",
+  "scr_arm_0",
+  "scr_arm_1",
+  "scr_arm_2",
+  "scr_switch_post_mid_l",
+  "scr_switch_post_corner_l"
  ],
  "wires": {
   "w_bat_sw": {
    "from": [
-    10.5,
-    6.735557395310443e-16,
-    -2.5
+    33.05,
+    7.800000000000001,
+    9.01
    ],
    "to": [
-    -3.5,
-    -14.0,
-    -3.0
+    -43.6,
+    13.600000000000001,
+    16.45
    ]
   },
   "w_sw_esc": {
    "from": [
-    4.5,
-    -14.0,
-    -3.0
+    -43.6,
+    16.6,
+    16.45
    ],
    "to": [
-    6.499999999999999,
-    -17.0,
-    4.5
+    35.35,
+    2.3000000000000007,
+    16.9
    ]
   },
-  "w_m1": {
+  "w_m_r": {
    "from": [
-    -5.499999999999999,
-    15.0,
-    4.5
+    23.35,
+    2.3000000000000007,
+    16.9
    ],
    "to": [
-    21.5,
-    -30.0,
-    0.0
+    9.0,
+    -12.5,
+    14.9
    ]
   },
-  "w_m2": {
+  "w_m_l": {
    "from": [
-    -5.500000000000001,
-    -17.0,
-    4.5
+    23.35,
+    34.3,
+    16.9
    ],
    "to": [
-    -21.5,
-    -30.0,
-    0.0
+    -9.0,
+    -18.5,
+    14.9
    ]
   },
-  "w_wpn": {
+  "w_lift": {
    "from": [
-    6.500000000000001,
-    15.0,
-    4.5
+    35.35,
+    34.3,
+    16.9
    ],
    "to": [
-    -11.149999999999999,
-    -20.0,
-    14.0
+    -30.200000000000003,
+    12.0,
+    21.9675
    ]
   }
  }

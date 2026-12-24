@@ -138,6 +138,7 @@ BUILDABLE = {
     "wedge": {"front": ("wedge",), "drive_layout": ("2WD",)},
     "lifter": {"front": ("forks",), "attachment": ("servo_horn",), "drive_layout": ("2WD",)},
     "hspin_bar": {"front": ("wedgelets", "skirt", "wedge"), "mount": ("top",), "attachment": ("hub_motor",), "drive_layout": ("2WD",)},
+    "undercutter": {"front": ("weapon_is_front",), "mount": ("under",), "attachment": ("hub_motor",), "drive_layout": ("2WD",)},
     "vspin_drisk": {"front": ("forks", "wedgelets"), "mount": ("front",), "attachment": ("drisk",), "drive_layout": ("2WD", "4WD"),
                     "chassis": ("clamshell",), "disc_stack": ("single", "spider_pair")},
 }
@@ -326,11 +327,18 @@ PRESETS = {
                       wheel_dia=22, weapon_esc="c_bbb_antweight_spinner_brushless_esc",
                       battery="c_typical_2s_300mah_lipo_lihv_betafpv_tbs_",
                       drive_esc="c_malenki_nano_antweight_esc_receiver", rx="integrated",
-                      skirts="rear"),  # full side skirts put it 2 g over 150 g; the 180 mAh pack does not wire
+                      skirts="rear"),  # the 180 mAh pack is 3 g lighter but its xt30 lands in a dead-end wire corner
+    "undercutter": dict(weapon="undercutter", mount="under", orientation="flat", attachment="hub_motor", front="weapon_is_front",
+                        wheel_dia=30, weapon_esc="c_bbb_antweight_spinner_brushless_esc",
+                        battery="c_typical_2s_300mah_lipo_lihv_betafpv_tbs_",
+                        drive_esc="c_malenki_nano_antweight_esc_receiver", rx="integrated", skirts="rear", invertible=False),
     "vspin_drisk": dict(weapon="vspin_drisk", mount="front", orientation="vertical", attachment="drisk", front="forks",
-                        drive_layout="2WD", wheel_dia=22, weapon_esc="c_bbb_antweight_spinner_brushless_esc",
-                        battery="lipo_2s_180", invertible=False, drive_esc="c_malenki_nano_antweight_esc_receiver",
-                        rx="integrated"),
+                        # 18 mm wheels: on 22 mm it is 1.8 g over 150 g and the upper upright screws lose driver access
+                        drive_layout="2WD", wheel_dia=18, weapon_esc="c_bbb_antweight_spinner_brushless_esc",
+                        # research-class 2S 300 mAh pack, as hspin_bar: the builtin 180 mAh browns out at the 1806's
+                        # 17 A peak and runs ~87 s of the 180 s fight (thermal.brownout / physics.runtime)
+                        battery="c_typical_2s_300mah_lipo_lihv_betafpv_tbs_", invertible=False,
+                        drive_esc="c_malenki_nano_antweight_esc_receiver", rx="integrated"),
 }
 
 

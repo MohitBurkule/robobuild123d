@@ -2,7 +2,9 @@
 
 import copy
 
+import numpy as np
 import pytest
+import trimesh
 
 from robot import spec
 from robot.checks import Options, verify
@@ -633,3 +635,233 @@ def test_blade_still_triggers_orientation_next_to_a_ramp_wedge():
     m_blade_orientation(d)
     res, _ = run(d)
     assert any(not f.passed and "blade_l" in f.message for f in res["arch.blade_orientation"])
+
+
+def _clamshell(d):
+    """Split the tub into two 5 mm halves on the z=0 plane; both carry a bore tangent to the seam at x=25."""
+    d["parts"] = [p for p in d["parts"] if p["id"] != "tub"]
+    d["parts"].append(P("tub", "structure", sub(box(60, 60, 5, (0, 0, -2.5)), cyl(2, 12, (25, 0, 0), (0, 90, 0)))))
+    d["parts"].append(P("tub_lid", "structure", sub(box(60, 60, 5, (0, 0, 2.5)), cyl(2, 12, (25, 0, 0), (0, 90, 0)))))
+    return d
+
+
+def test_cut_breakout_ignores_a_bore_the_mating_half_carries_across_the_seam():
+    g, _ = run(_clamshell(spinner()))
+    assert passed(g, "arch.cut_breakout"), [(f.severity, f.message) for f in g.get("arch.cut_breakout", [])]
+
+
+def test_cut_breakout_still_fails_at_a_free_edge():
+    d = _clamshell(spinner())
+    for p in d["parts"]:
+        if p["id"] == "tub_lid":
+            p["shape"] = sub(box(60, 60, 5, (0, 0, 2.5)), cyl(2, 12, (27.5, 0, 3.5), (0, 90, 0)), cyl(2, 12, (25, 0, 0), (0, 90, 0)))
+    res, _ = run(d)
+    assert failed(res, "arch.cut_breakout"), [(f.severity, f.message) for f in res.get("arch.cut_breakout", [])]
+
+
+def test_cut_breakout_ignores_a_bore_that_opens_into_the_mate_declared_slot():
+    d = _clamshell(spinner())
+    for p in d["parts"]:
+        if p["id"] == "tub":
+            p["shape"] = sub(box(60, 60, 5, (0, 0, -2.5)), cyl(2, 12, (25, 0, 0), (0, 90, 0)), box(12, 16, 5, (25, 0, -2.5)))
+    res, _ = run(d)
+    assert passed(res, "arch.cut_breakout"), [(f.severity, f.message) for f in res.get("arch.cut_breakout", [])]
+
+
+# ----------------------------------------------------------------------------------- a blade is known by what it does
+
+def _with_lip(name, kind, size, at, copy_of=None, material="aluminium"):
+    """The wedge robot with its left blade turned into another part."""
+    d = wedge()
+    p = _part(d, "blade_l")
+    p.update(id=name, kind=kind, shape=box(*size, at), material=material)
+    for f in d["fasteners"]:
+        if f["id"].startswith("bolt_bl"):
+            f["through"] = [name]
+            f["at"][0], f["at"][2] = at[0], at[2] + size[2] / 2 + 0.2
+    for c in d["connections"]:
+        c["a"] = name if c["a"] == "blade_l" else c["a"]
+    if copy_of:
+        d["reference_copy"] = {"robot": "X", "source": copy_of}
+    return [f for f in run(d)[0].get("arch.blade_root_stress", []) if name in f.message and not f.passed]
+
+
+@pytest.mark.parametrize("kind", ["wedge", "fork", "plate"])
+@pytest.mark.parametrize("name", ["blade_x", "fork_x", "nose"])
+def test_a_thin_front_lip_blocks_whatever_it_is_called(name, kind):
+    f = _with_lip(name, kind, (20, 80, 0.6), (15, 70, -5.7))
+    assert [x.severity for x in f] == ["blocker"]
+
+
+@pytest.mark.parametrize("name,kind", [("blade_x", "wedge"), ("fork_x", "fork")])
+def test_a_ground_fork_is_a_warning_only_on_a_sourced_copy(name, kind):
+    tine = ((3, 80, 2.0), (15, 70, -5))
+    assert [x.severity for x in _with_lip(name, kind, *tine)] == ["blocker"]
+    assert [x.severity for x in _with_lip(name, kind, *tine, copy_of="photo aws74")] == ["warning"]
+    wide = ((20, 80, 0.6), (15, 70, -5.7))
+    assert [x.severity for x in _with_lip(name, kind, *wide, copy_of="photo aws74")] == ["blocker"]
+
+
+@pytest.mark.parametrize("kind", ["armor", "structure", "wedge"])
+def test_a_thick_plastic_nose_is_judged_by_its_stress(kind):
+    """GNC's 7 mm ABS nose blocks passed as armour: 95 MPa in a plastic that yields at 19."""
+    nose = ((17, 80, 7.0), (15, 70, -2.5))
+    f = _with_lip("nose", kind, *nose, material="abs")
+    assert [x.severity for x in f] == ["blocker"]
+    assert not _with_lip("nose", kind, *nose, material="aluminium")
+    assert [x.severity for x in _with_lip("nose", kind, *nose, material="tpu")] == ["warning"]   # springs back
+
+
+def test_a_printed_nose_is_a_warning_only_with_the_photo_that_shows_it(tmp_path):
+    from robot.checks.copymode import printed_front
+    from robot.spec import Spec
+
+    (tmp_path / "reference").mkdir()
+    (tmp_path / "reference" / "ref.png").write_bytes(b"x")
+    good = {"photo": "ref.png", "shows": "layer lines run across the whole orange nose block"}
+
+    def photo(entry, source="AWS wiki photo", pid="nose"):
+        copy = {"robot": "X", "source": source, "printed_front": {pid: entry}}
+        return printed_front(Spec({"name": "x", "parts": [], "reference_copy": copy}, base_dir=tmp_path), "nose")
+
+    assert photo(good) == "ref.png"
+    assert photo(good, source="") is None and photo(good, pid="other") is None
+    for bad in ({**good, "photo": "gone.png"}, {**good, "photo": "../reference/ref.png"}, {**good, "shows": "printed"}, "ref.png", {}):
+        assert photo(bad) is None
+
+
+def _split_nose(thick, joint):
+    """Stress findings of a nose in two halves, the front one held by the rear one alone."""
+    d = wedge()
+    p = _part(d, "blade_l")
+    z = -6 + thick / 2
+    p.update(id="scoop", kind="wedge", shape=box(17, 40, thick, (15, 50, z)), material="petg")
+    p["process"] = "fdm"
+    lip = {**p, "id": "scoop_lip", "shape": box(17, 40, thick, (15, 90, z))}
+    if joint == "fused":
+        lip["fused_with"] = "scoop"
+    else:
+        d["connections"].append({"a": "scoop_lip", "b": "scoop", "method": joint, "mechanical_key": True})
+    d["parts"].append(lip)
+    for f in d["fasteners"]:
+        if f["id"].startswith("bolt_bl"):
+            f["through"] = ["scoop"]
+            f["at"][0], f["at"][2] = 15, z + thick / 2 + 0.2
+    for c in d["connections"]:
+        c["a"] = "scoop" if c["a"] == "blade_l" else c["a"]
+    f = run(d)[0].get("arch.blade_root_stress", [])
+    return {x.message.split("`")[1]: x for x in f if "scoop" in x.message}
+
+
+@pytest.mark.parametrize("thick,want", [(3.0, False), (28.0, True)])
+def test_a_nose_split_into_two_fused_parts_is_judged_as_one(thick, want):
+    """DanTomThor's scoop and its lip each counted as the other's support, and neither got a stress."""
+    got = _split_nose(thick, "fused")
+    assert {i: x.passed for i, x in got.items()} == {"scoop": want, "scoop_lip": want}
+    assert all("MPa" in x.message and (x.passed or x.severity == "blocker") for x in got.values())
+
+
+@pytest.mark.parametrize("thick,want", [(3.0, False), (28.0, True)])
+def test_a_tip_that_hangs_on_a_nose_does_not_support_it(thick, want):
+    """Dragoon's steel tips are bolted to the front pod alone, yet their bolts counted as the pod's root."""
+    got = _split_nose(thick, "glue")["scoop"]
+    assert got.passed is want and "MPa" in got.message
+    assert want or got.severity == "blocker"
+
+
+@pytest.mark.parametrize("height,want", [(7.0, "warning"), (4.0, "blocker")])
+def test_a_documented_printed_nose_keeps_its_stress_numbers(monkeypatch, height, want):
+    from robot.checks import copymode
+    monkeypatch.setattr(copymode, "printed_front", lambda spec, pid: "ref.png" if pid == "nose" else None)
+    f = _with_lip("nose", "armor", (17, 80, height), (15, 70, -6 + height / 2), material="abs")
+    assert [x.severity for x in f] == [want] and "MPa" in f[0].message   # a thin lip stays a blocker
+
+
+def test_a_separate_prong_does_not_carry_the_tip_load(monkeypatch):
+    """Two prongs on one base are no single beam: a second one far to the side changes nothing for the first."""
+    from shapely.geometry import box as sbox
+
+    from robot.checks import architecture as A
+
+    def mpa(height):   # a new height, so the run cache has no answer yet
+        f = _with_lip("nose", "armor", (17, 80, height), (15, 70, -2.5), material="abs")
+        return float(f[0].message.split("→ ")[1].split(" MPa")[0])
+
+    alone, real, cuts = mpa(7.001), A._plane_section, []
+    monkeypatch.setattr(A, "_plane_section", lambda *a: cuts.append(1) or real(*a).union(sbox(60, -1, 62, 1)))
+    assert mpa(7.002) == pytest.approx(alone, rel=0.02) and cuts
+
+
+def test_a_hollow_plough_is_no_solid_pad():
+    """It stood out less than it is tall and passed as a pad, but its thin walls are what bends."""
+    def ramp(inset, width):   # tall at the tub, 3 mm high at the front
+        pts = [[34 + inset, -6 + inset], [58 - 3 * inset, -6 + inset], [58 - 3 * inset, -3 - inset / 2], [34 + inset, 18 - 2 * inset]]
+        body = {"type": "place", "shape": {"type": "prism", "points": pts, "height": width}, "at": [0, 0, 0], "rot": [90, 0, 90]}
+        return {"type": "place", "shape": body, "at": [15, 0, 0], "rot": [0, 0, 0]}
+
+    def stress(shape):
+        d = wedge()
+        p = _part(d, "blade_l")
+        p.update(id="nose", kind="armor", shape=shape, material="abs")
+        for f in d["fasteners"]:
+            if f["id"].startswith("bolt_bl"):
+                f["through"], f["at"] = ["nose"], [f["at"][0], 36, 0]
+        for c in d["connections"]:
+            c["a"] = "nose" if c["a"] == "blade_l" else c["a"]
+        out = run(d)[0]["arch.blade_root_stress"]
+        return max(float(f.message.split("→ ")[1].split(" MPa")[0]) for f in out if "nose" in f.message)
+
+    assert stress(sub(ramp(0, 24), ramp(0.6, 22.8))) > 2.5 * stress(ramp(0, 24))
+
+
+def test_cut_beside_an_inner_cavity_is_no_breakout():
+    d = spinner()
+    for p in d["parts"]:
+        if p["id"] == "tub":   # the hole runs 0.5 mm beside a closed cavity, far from the outer edge
+            hollow = {"type": "subtract", "base": box(60, 60, 12), "cut": [box(20, 20, 6)]}
+            p["shape"] = {"type": "subtract", "base": hollow, "cut": [cyl(1.5, 12, (12, 0, 0))]}
+    res, _ = run(d)
+    assert not failed(res, "arch.cut_breakout"), [f.message for f in res["arch.cut_breakout"]]
+
+
+def test_section_of_a_tube_is_a_ring():
+    from robot.checks.architecture import _plane_section
+    outer, bore = trimesh.creation.box((10, 10, 40)), trimesh.creation.box((8, 8, 40))
+    bore.invert()
+    tube = trimesh.util.concatenate([outer, bore])
+    assert _plane_section(tube, np.zeros(3), np.array([0, 0, 1.0]), np.array([1.0, 0, 0])).area == pytest.approx(36)
+
+
+def test_a_wide_lip_is_cut_along_its_front_edge():
+    """The nearest support may lie to the side of the corner; the skewed cut then ran out through the front edge."""
+    from robot.checks.architecture import _wide_edge
+    lip = np.array([[x, y, z] for x in (-50, 50) for y in (0, 14) for z in (0, 2)], float)
+    assert _wide_edge(lip) == 100
+    assert _wide_edge(np.vstack([lip, [[0, 30, 0], [4, 30, 0]]])) == 0   # a tine in front of a wide root
+    f = _with_lip("nose", "plate", (60, 40, 2.0), (12, 50, -5), material="abs")
+    m = f[0].message
+    load, z, mpa = 300 * float(m.split("tip, ")[1].split(" mm")[0]), float(m.split("(Z ")[1].split(" ")[0]), float(m.split("→ ")[1].split(" ")[0])
+    assert z == pytest.approx(60 * 2.0 ** 2 / 6, rel=0.05) and mpa == pytest.approx(0.9 * load / z, rel=0.05)
+
+
+def test_a_high_shelf_and_a_side_wall_are_no_lips():
+    assert not _with_lip("shelf", "plate", (20, 80, 0.6), (15, 70, 7.0))
+    assert not _with_lip("side", "plate", (1, 60, 14), (15, 60, 1.0))
+
+
+def test_a_plate_bolted_flat_on_a_nose_stiffens_it():
+    """Only a plate that lies on the cut piece and reaches back past the root helps."""
+    from types import SimpleNamespace as NS
+
+    import trimesh
+
+    from robot.checks import architecture as A
+
+    a = NS(mat=lambda b: "petg", printed=lambda b: False)
+    slab = lambda y, z: NS(mesh=trimesh.creation.box((20, 40, 3), trimesh.transformations.translation_matrix((0, y, z))))  # noqa: E731
+    root, cut, ld, u = (np.array(v, float) for v in ((0, 0, 0), (0, 5, 0), (0, 1, 0), (1, 0, 0)))
+    nose = A._plane_section(slab(0, 0).mesh, cut, ld, u)
+    add = lambda s: A._stiffening(a, 22.0, [s], nose, root, cut, ld, u)  # noqa: E731
+    assert add(slab(0, 3)) > 0.5 * A._weakest_z(nose)
+    assert add(slab(24, 3)) == 0      # starts in front of the root
+    assert add(slab(0, 8)) == 0       # stands off

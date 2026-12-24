@@ -1,0 +1,126 @@
+{
+ "spec": "/home/user/robobuild123d/robots/stronghold/spec_aws72.json",
+ "rendered_at": 1798076612.7651143,
+ "bodies": [
+  "chassis",
+  "baseplate",
+  "lid",
+  "front_plate",
+  "arms",
+  "arm_shaft",
+  "arm_gear",
+  "pinion",
+  "fork_r",
+  "foot_r",
+  "wheel_r",
+  "hub_r",
+  "fork_l",
+  "foot_l",
+  "wheel_l",
+  "hub_l",
+  "drive_r",
+  "drive_l",
+  "arm_motor",
+  "battery",
+  "esc",
+  "switch",
+  "ins_plate_l",
+  "ins_foot0_l",
+  "ins_foot1_l",
+  "ins_foot2_l",
+  "ins_plate_r",
+  "ins_foot0_r",
+  "ins_foot1_r",
+  "ins_foot2_r",
+  "ins_base0",
+  "ins_base1",
+  "ins_base2",
+  "ins_base3",
+  "ins_base4",
+  "ins_base5",
+  "ins_lid0",
+  "ins_lid1",
+  "ins_fork_r",
+  "ins_fork_l",
+  "scr_plate_l",
+  "scr_foot0_l",
+  "scr_foot1_l",
+  "scr_foot2_l",
+  "scr_plate_r",
+  "scr_foot0_r",
+  "scr_foot1_r",
+  "scr_foot2_r",
+  "scr_base0",
+  "scr_base1",
+  "scr_base2",
+  "scr_base3",
+  "scr_base4",
+  "scr_base5",
+  "scr_lid0",
+  "scr_lid1",
+  "scr_fork_r",
+  "scr_fork_l"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    -11.0,
+    -26.4,
+    8.1
+   ],
+   "to": [
+    -14.0,
+    -51.6,
+    31.700000000000003
+   ]
+  },
+  "w_sw_esc": {
+   "from": [
+    -6.0,
+    -51.6,
+    31.700000000000003
+   ],
+   "to": [
+    -16.0,
+    -30.8,
+    14.5
+   ]
+  },
+  "w_drive_r": {
+   "from": [
+    16.0,
+    -18.8,
+    14.5
+   ],
+   "to": [
+    7.800000000000001,
+    -39.0,
+    17.0
+   ]
+  },
+  "w_drive_l": {
+   "from": [
+    -16.0,
+    -18.8,
+    14.5
+   ],
+   "to": [
+    -7.800000000000001,
+    -45.0,
+    17.0
+   ]
+  },
+  "w_arm": {
+   "from": [
+    16.0,
+    -30.8,
+    14.5
+   ],
+   "to": [
+    -2.8000000000000007,
+    -26.647,
+    25.0
+   ]
+  }
+ }
+}

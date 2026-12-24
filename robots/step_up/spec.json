@@ -1,0 +1,1721 @@
+{
+ "name": "Step Up",
+ "profile": "aws2025",
+ "robot_type": "lifter",
+ "locomotion": "roller",
+ "generator": "make_spec.py",
+ "reference_copy": {
+  "robot": "Step Up",
+  "source": "AWS 64, 65 and 72 photos on the AWS fan wiki (reference/)"
+ },
+ "proven_design": {
+  "robot": "Step Up",
+  "source": "AWS 64, 65 and 72 photos on the AWS fan wiki (reference/)"
+ },
+ "electronics": {
+  "failsafe": true,
+  "weapon_remote_disable": true,
+  "radio": "2.4 GHz",
+  "cells": 2
+ },
+ "weapon_lock": {
+  "type": "external_pin",
+  "note": "servo paddle stores no energy; the switch isolates the servo"
+ },
+ "can_run_inverted": false,
+ "reference": [
+  {
+   "image": "reference/step_up.aws72.webp",
+   "mask": "reference/step_up.aws72_mask.png",
+   "view": "iso",
+   "approximate": true
+  }
+ ],
+ "claims": [
+  {
+   "id": "c_mass",
+   "text": "150 g or less",
+   "metric": "mass_total_g",
+   "op": "<=",
+   "value": 150.0
+  },
+  {
+   "id": "c_fit",
+   "text": "fits the 150 mm square",
+   "metric": "footprint_mm",
+   "op": "<=",
+   "value": 150.0
+  }
+ ],
+ "parts": [
+  {
+   "id": "tub",
+   "kind": "structure",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "+z",
+   "color": "#6cbf4b",
+   "label": "green tub: floor, walls, motor cradles, servo seat",
+   "shape": {
+    "type": "model",
+    "file": "src/build_step_up.py",
+    "params": {
+     "part": "tub"
+    }
+   }
+  },
+  {
+   "id": "rear_plate",
+   "kind": "structure",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "+z",
+   "color": "#ece9e2",
+   "fused_with": "tub",
+   "label": "white rear plate, printed in one with the tub",
+   "shape": {
+    "type": "model",
+    "file": "src/build_step_up.py",
+    "params": {
+     "part": "rear_plate"
+    }
+   }
+  },
+  {
+   "id": "scoop",
+   "kind": "armor",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "+z",
+   "color": "#ece9e2",
+   "label": "white half-pipe scoop, 3 x M2 from the front",
+   "shape": {
+    "type": "model",
+    "file": "src/build_step_up.py",
+    "params": {
+     "part": "scoop"
+    }
+   }
+  },
+  {
+   "id": "skin",
+   "kind": "structure",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "-z",
+   "color": "#6cbf4b",
+   "serviceable": true,
+   "label": "green top skin with the box over the servo, 5 x M2 from below",
+   "shape": {
+    "type": "model",
+    "file": "src/build_step_up.py",
+    "params": {
+     "part": "skin"
+    }
+   }
+  },
+  {
+   "id": "paddle",
+   "kind": "weapon",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "-y",
+   "color": "#ece9e2",
+   "rotates_with": "paddle",
+   "weapon": {
+    "kind": "lifter",
+    "motor": "servo"
+   },
+   "actuated_by": "servo",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     -1.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     0.0,
+     43.3,
+     17.5
+    ],
+    "min": 0.0,
+    "max": 110.0,
+    "default": 0.0
+   },
+   "label": "white angle-section paddle, swings down over the scoop",
+   "shape": {
+    "type": "model",
+    "file": "src/build_step_up.py",
+    "params": {
+     "part": "paddle"
+    }
+   }
+  },
+  {
+   "id": "horn",
+   "kind": "other",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "-x",
+   "color": "#dcdcd4",
+   "parent": "paddle",
+   "rotates_with": "paddle",
+   "label": "long servo arm on the output spline",
+   "shape": {
+    "type": "model",
+    "file": "src/build_step_up.py",
+    "params": {
+     "part": "horn"
+    }
+   }
+  },
+  {
+   "id": "letter_S",
+   "kind": "other",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "-z",
+   "color": "#1d211c",
+   "fused_with": "skin",
+   "label": "letter S of the hand-written \"Step up\", printed into the skin",
+   "shape": {
+    "type": "model",
+    "file": "src/build_step_up.py",
+    "params": {
+     "part": "letter_S"
+    }
+   }
+  },
+  {
+   "id": "letter_t",
+   "kind": "other",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "-z",
+   "color": "#1d211c",
+   "fused_with": "skin",
+   "label": "letter t of the hand-written \"Step up\", printed into the skin",
+   "shape": {
+    "type": "model",
+    "file": "src/build_step_up.py",
+    "params": {
+     "part": "letter_t"
+    }
+   }
+  },
+  {
+   "id": "letter_e",
+   "kind": "other",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "-z",
+   "color": "#1d211c",
+   "fused_with": "skin",
+   "label": "letter e of the hand-written \"Step up\", printed into the skin",
+   "shape": {
+    "type": "model",
+    "file": "src/build_step_up.py",
+    "params": {
+     "part": "letter_e"
+    }
+   }
+  },
+  {
+   "id": "letter_p",
+   "kind": "other",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "-z",
+   "color": "#1d211c",
+   "fused_with": "skin",
+   "label": "letter p of the hand-written \"Step up\", printed into the skin",
+   "shape": {
+    "type": "model",
+    "file": "src/build_step_up.py",
+    "params": {
+     "part": "letter_p"
+    }
+   }
+  },
+  {
+   "id": "letter_u",
+   "kind": "other",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "-z",
+   "color": "#1d211c",
+   "fused_with": "skin",
+   "label": "letter u of the hand-written \"Step up\", printed into the skin",
+   "shape": {
+    "type": "model",
+    "file": "src/build_step_up.py",
+    "params": {
+     "part": "letter_u"
+    }
+   }
+  },
+  {
+   "id": "letter_p2",
+   "kind": "other",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "-z",
+   "color": "#1d211c",
+   "fused_with": "skin",
+   "label": "letter p of the hand-written \"Step up\", printed into the skin",
+   "shape": {
+    "type": "model",
+    "file": "src/build_step_up.py",
+    "params": {
+     "part": "letter_p2"
+    }
+   }
+  },
+  {
+   "id": "tape",
+   "kind": "other",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "-y",
+   "color": "#6cbf4b",
+   "fused_with": "paddle",
+   "parent": "paddle",
+   "rotates_with": "paddle",
+   "label": "green strip on the paddle, printed into it",
+   "shape": {
+    "type": "model",
+    "file": "src/build_step_up.py",
+    "params": {
+     "part": "tape"
+    }
+   }
+  },
+  {
+   "id": "ins_skin_0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    29.2,
+    40.6,
+    14.55
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_skin_1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -35.0,
+    41.0,
+    14.55
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_skin_2",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    31.6,
+    -14.6,
+    14.55
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_skin_3",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -31.6,
+    -14.6,
+    14.55
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_skin_4",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    0.0,
+    -34.0,
+    14.55
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_scoop_0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -35.0,
+    47.95,
+    10.0
+   ],
+   "rot": [
+    90.0,
+    0.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_scoop_1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    17.0,
+    47.95,
+    10.0
+   ],
+   "rot": [
+    90.0,
+    0.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_scoop_2",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    37.6,
+    47.95,
+    10.0
+   ],
+   "rot": [
+    90.0,
+    0.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "wheel_rf",
+   "kind": "wheel",
+   "catalog": "bbb_wheel_34x6_5",
+   "at": [
+    47.7,
+    27.4,
+    17.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "wheel_rf",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     47.7,
+     27.4,
+     17.0
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   },
+   "label": "34 mm kit wheel, three spokes"
+  },
+  {
+   "id": "motor_rf",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    28.75,
+    27.4,
+    17.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "clamp",
+   "retained_reason": "drops between ribs and a stop; bars under the screwed skin close it from above",
+   "rotates_with": "fixed"
+  },
+  {
+   "id": "wheel_rb",
+   "kind": "wheel",
+   "catalog": "bbb_wheel_34x6_5",
+   "at": [
+    47.7,
+    -27.4,
+    17.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "wheel_rb",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     47.7,
+     -27.4,
+     17.0
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   },
+   "label": "34 mm kit wheel, three spokes"
+  },
+  {
+   "id": "motor_rb",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    28.75,
+    -27.4,
+    17.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "clamp",
+   "retained_reason": "drops between ribs and a stop; bars under the screwed skin close it from above",
+   "rotates_with": "fixed"
+  },
+  {
+   "id": "wheel_lf",
+   "kind": "wheel",
+   "catalog": "bbb_wheel_34x6_5",
+   "at": [
+    -47.7,
+    27.4,
+    17.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    180.0
+   ],
+   "rotates_with": "wheel_lf",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     -47.7,
+     27.4,
+     17.0
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   },
+   "label": "34 mm kit wheel, three spokes"
+  },
+  {
+   "id": "motor_lf",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    -28.75,
+    27.4,
+    17.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    180.0
+   ],
+   "retained": "clamp",
+   "retained_reason": "drops between ribs and a stop; bars under the screwed skin close it from above",
+   "rotates_with": "fixed"
+  },
+  {
+   "id": "wheel_lb",
+   "kind": "wheel",
+   "catalog": "bbb_wheel_34x6_5",
+   "at": [
+    -47.7,
+    -27.4,
+    17.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    180.0
+   ],
+   "rotates_with": "wheel_lb",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     -47.7,
+     -27.4,
+     17.0
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   },
+   "label": "34 mm kit wheel, three spokes"
+  },
+  {
+   "id": "motor_lb",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    -28.75,
+    -27.4,
+    17.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    180.0
+   ],
+   "retained": "clamp",
+   "retained_reason": "drops between ribs and a stop; bars under the screwed skin close it from above",
+   "rotates_with": "fixed"
+  },
+  {
+   "id": "servo",
+   "kind": "servo",
+   "catalog": "servo_cs07",
+   "at": [
+    -2.55,
+    37.8,
+    17.5
+   ],
+   "rot": [
+    -90.0,
+    0.0,
+    90.0
+   ],
+   "retained": "clamp",
+   "retained_reason": "ears stand in slotted posts, the box of the screwed skin closes them from above",
+   "exposed": true,
+   "exposed_reason": "AWS 64 photo: the servo shows through the open notch in the scoop beside the arm"
+  },
+  {
+   "id": "battery",
+   "kind": "battery",
+   "catalog": "lipo_2s_180",
+   "at": [
+    11.0,
+    -2.5,
+    13.35
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    180.0
+   ],
+   "retained": "pocket",
+   "retained_reason": "corner posts on four sides, two ribs under the skin hold it down"
+  },
+  {
+   "id": "rx_esc",
+   "kind": "esc",
+   "catalog": "malenki_nano",
+   "at": [
+    -18.0,
+    0.5,
+    10.8
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "adhesive",
+   "retained_reason": "foam tape on the floor inside four corner posts"
+  },
+  {
+   "id": "switch",
+   "kind": "switch",
+   "catalog": "switch_bbb_ant_rvrn2",
+   "at": [
+    21.5,
+    13.0,
+    12.85
+   ],
+   "rot": [
+    180.0,
+    0.0,
+    0.0
+   ],
+   "tool_free": true,
+   "marked": true,
+   "label": "POWER ON/OFF",
+   "off_dir": [
+    -1,
+    0,
+    0
+   ],
+   "retained": "screws"
+  },
+  {
+   "id": "ins_switch_0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    29.0,
+    13.0,
+    9.05
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_switch_1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    14.0,
+    13.0,
+    9.05
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  }
+ ],
+ "fasteners": [
+  {
+   "id": "scr_skin_0",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    29.2,
+    40.6,
+    8.45
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "tub"
+   ],
+   "threads_into": "ins_skin_0",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "head",
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 4.55,
+    "insert_d": 2.9,
+    "insert_len": 3.0
+   }
+  },
+  {
+   "id": "scr_skin_1",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    -35.0,
+    41.0,
+    8.45
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "tub"
+   ],
+   "threads_into": "ins_skin_1",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "head",
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 4.55,
+    "insert_d": 2.9,
+    "insert_len": 3.0
+   }
+  },
+  {
+   "id": "scr_skin_2",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    31.6,
+    -14.6,
+    8.45
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "tub"
+   ],
+   "threads_into": "ins_skin_2",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "head",
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 4.55,
+    "insert_d": 2.9,
+    "insert_len": 3.0
+   }
+  },
+  {
+   "id": "scr_skin_3",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    -31.6,
+    -14.6,
+    8.45
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "tub"
+   ],
+   "threads_into": "ins_skin_3",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "head",
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 4.55,
+    "insert_d": 2.9,
+    "insert_len": 3.0
+   }
+  },
+  {
+   "id": "scr_skin_4",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    0.0,
+    -34.0,
+    8.45
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "tub"
+   ],
+   "threads_into": "ins_skin_4",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "head",
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 4.55,
+    "insert_d": 2.9,
+    "insert_len": 3.0
+   }
+  },
+  {
+   "id": "scr_scoop_0",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    -35.0,
+    52.3877,
+    10.0
+   ],
+   "dir": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "through": [
+    "scoop"
+   ],
+   "threads_into": "ins_scoop_0",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "head",
+    "length": 6.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "grip": 2.888,
+    "csk_angle": 90.0,
+    "csk_d": 4.1,
+    "csk_depth": 1.2,
+    "sink": 0.0,
+    "insert_d": 2.9,
+    "insert_len": 3.0
+   }
+  },
+  {
+   "id": "scr_scoop_1",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    17.0,
+    52.3877,
+    10.0
+   ],
+   "dir": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "through": [
+    "scoop"
+   ],
+   "threads_into": "ins_scoop_1",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "head",
+    "length": 6.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "grip": 2.888,
+    "csk_angle": 90.0,
+    "csk_d": 4.1,
+    "csk_depth": 1.2,
+    "sink": 0.0,
+    "insert_d": 2.9,
+    "insert_len": 3.0
+   }
+  },
+  {
+   "id": "scr_scoop_2",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    37.6,
+    52.3877,
+    10.0
+   ],
+   "dir": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "through": [
+    "scoop"
+   ],
+   "threads_into": "ins_scoop_2",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "head",
+    "length": 6.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "grip": 2.888,
+    "csk_angle": 90.0,
+    "csk_d": 4.1,
+    "csk_depth": 1.2,
+    "sink": 0.0,
+    "insert_d": 2.9,
+    "insert_len": 3.0
+   }
+  },
+  {
+   "id": "scr_arm_0",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    -24.3,
+    40.268,
+    28.0739
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "paddle"
+   ],
+   "threads_into": "horn",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 1.8,
+    "pilot_d": 1.6
+   },
+   "reason": "thread-forming screw into the servo arm, as on the real robot (its tips show in all three photos); 5 mm of grip is 2.5 diameters"
+  },
+  {
+   "id": "scr_arm_1",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    -24.3,
+    39.0276,
+    32.3996
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "paddle"
+   ],
+   "threads_into": "horn",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 1.8,
+    "pilot_d": 1.6
+   },
+   "reason": "thread-forming screw into the servo arm, as on the real robot (its tips show in all three photos); 5 mm of grip is 2.5 diameters"
+  },
+  {
+   "id": "scr_switch_0",
+   "designation": "M2x4",
+   "material": "steel",
+   "at": [
+    29.0,
+    13.0,
+    11.1
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "switch"
+   ],
+   "threads_into": "ins_switch_0",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "head",
+    "length": 4.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 0.5,
+    "insert_d": 2.9,
+    "insert_len": 3.0
+   },
+   "access_before": [
+    "skin"
+   ]
+  },
+  {
+   "id": "scr_switch_1",
+   "designation": "M2x4",
+   "material": "steel",
+   "at": [
+    14.0,
+    13.0,
+    11.1
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "switch"
+   ],
+   "threads_into": "ins_switch_1",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "head",
+    "length": 4.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 0.5,
+    "insert_d": 2.9,
+    "insert_len": 3.0
+   },
+   "access_before": [
+    "skin"
+   ]
+  }
+ ],
+ "wires": [
+  {
+   "id": "w_bat_sw",
+   "from": "battery.xt30",
+   "to": "switch.in",
+   "kind": "power",
+   "awg": 24,
+   "slack_mm": 8.0
+  },
+  {
+   "id": "w_sw_esc",
+   "from": "switch.out",
+   "to": "rx_esc.bat",
+   "kind": "power",
+   "awg": 24,
+   "slack_mm": 8.0
+  },
+  {
+   "id": "w_m_rf",
+   "from": "rx_esc.m1",
+   "to": "motor_rf.terminals",
+   "kind": "motor",
+   "awg": 26,
+   "slack_mm": 8.0
+  },
+  {
+   "id": "w_m_rb",
+   "from": "rx_esc.m1",
+   "to": "motor_rb.terminals",
+   "kind": "motor",
+   "awg": 26,
+   "slack_mm": 8.0
+  },
+  {
+   "id": "w_m_lf",
+   "from": "rx_esc.m2",
+   "to": "motor_lf.terminals",
+   "kind": "motor",
+   "awg": 26,
+   "slack_mm": 8.0
+  },
+  {
+   "id": "w_m_lb",
+   "from": "rx_esc.m2",
+   "to": "motor_lb.terminals",
+   "kind": "motor",
+   "awg": 26,
+   "slack_mm": 8.0
+  },
+  {
+   "id": "w_servo",
+   "from": "rx_esc.wpn",
+   "to": "servo.signal",
+   "kind": "signal",
+   "awg": 26,
+   "slack_mm": 8.0
+  }
+ ],
+ "connections": [
+  {
+   "a": "ins_skin_0",
+   "b": "skin",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_skin_1",
+   "b": "skin",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_skin_2",
+   "b": "skin",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_skin_3",
+   "b": "skin",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_skin_4",
+   "b": "skin",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_scoop_0",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_scoop_1",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_scoop_2",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "motor_rf",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "gearbox sits between the side wall, two ribs and a rear stop, so the tub takes the drive torque",
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_rf",
+   "b": "skin",
+   "method": "interlock",
+   "reason": "bars under the skin end 0.15 mm above the motor and five M2 screws hold the skin, so the motor cannot lift out",
+   "mechanical_key": true
+  },
+  {
+   "a": "wheel_rf",
+   "b": "motor_rf",
+   "method": "press_fit",
+   "reason": "wheel's D bore pressed on the 3 mm D shaft; the flat carries the drive torque",
+   "interference_mm": 0.05,
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_rb",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "gearbox sits between the side wall, two ribs and a rear stop, so the tub takes the drive torque",
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_rb",
+   "b": "skin",
+   "method": "interlock",
+   "reason": "bars under the skin end 0.15 mm above the motor and five M2 screws hold the skin, so the motor cannot lift out",
+   "mechanical_key": true
+  },
+  {
+   "a": "wheel_rb",
+   "b": "motor_rb",
+   "method": "press_fit",
+   "reason": "wheel's D bore pressed on the 3 mm D shaft; the flat carries the drive torque",
+   "interference_mm": 0.05,
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_lf",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "gearbox sits between the side wall, two ribs and a rear stop, so the tub takes the drive torque",
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_lf",
+   "b": "skin",
+   "method": "interlock",
+   "reason": "bars under the skin end 0.15 mm above the motor and five M2 screws hold the skin, so the motor cannot lift out",
+   "mechanical_key": true
+  },
+  {
+   "a": "wheel_lf",
+   "b": "motor_lf",
+   "method": "press_fit",
+   "reason": "wheel's D bore pressed on the 3 mm D shaft; the flat carries the drive torque",
+   "interference_mm": 0.05,
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_lb",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "gearbox sits between the side wall, two ribs and a rear stop, so the tub takes the drive torque",
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_lb",
+   "b": "skin",
+   "method": "interlock",
+   "reason": "bars under the skin end 0.15 mm above the motor and five M2 screws hold the skin, so the motor cannot lift out",
+   "mechanical_key": true
+  },
+  {
+   "a": "wheel_lb",
+   "b": "motor_lb",
+   "method": "press_fit",
+   "reason": "wheel's D bore pressed on the 3 mm D shaft; the flat carries the drive torque",
+   "interference_mm": 0.05,
+   "mechanical_key": true
+  },
+  {
+   "a": "ins_switch_0",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_switch_1",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "servo",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "both ears stand in slots of the tub that take the push along X and Y",
+   "mechanical_key": true
+  },
+  {
+   "a": "servo",
+   "b": "skin",
+   "method": "interlock",
+   "reason": "the box of the screwed skin lies 0.2 mm over the servo case, so it cannot lift out",
+   "mechanical_key": true
+  },
+  {
+   "a": "horn",
+   "b": "servo",
+   "method": "shaft",
+   "reason": "hub of the servo arm on the splined output with its centre screw; the spline carries the torque",
+   "mechanical_key": true
+  },
+  {
+   "a": "battery",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "corner posts on all four sides with 0.15 mm clearance"
+  },
+  {
+   "a": "battery",
+   "b": "skin",
+   "method": "interlock",
+   "reason": "two ribs under the screwed skin sit just above it, so it cannot lift off the floor"
+  },
+  {
+   "a": "rx_esc",
+   "b": "tub",
+   "method": "tape",
+   "reason": "3.5 g board on foam tape, corner posts on all four sides take the sideways push",
+   "mechanical_key": true
+  }
+ ],
+ "allow_overlap": [
+  {
+   "a": "ins_skin_0",
+   "b": "skin",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "ins_skin_1",
+   "b": "skin",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "ins_skin_2",
+   "b": "skin",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "ins_skin_3",
+   "b": "skin",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "ins_skin_4",
+   "b": "skin",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "ins_scoop_0",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "ins_scoop_1",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "ins_scoop_2",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "wheel_rf",
+   "b": "motor_rf",
+   "max_depth_mm": 2.0,
+   "reason": "D bore pressed on the D shaft: the turning wheel's flat passes the round side of the shaft in the sweep"
+  },
+  {
+   "a": "wheel_rb",
+   "b": "motor_rb",
+   "max_depth_mm": 2.0,
+   "reason": "D bore pressed on the D shaft: the turning wheel's flat passes the round side of the shaft in the sweep"
+  },
+  {
+   "a": "wheel_lf",
+   "b": "motor_lf",
+   "max_depth_mm": 2.0,
+   "reason": "D bore pressed on the D shaft: the turning wheel's flat passes the round side of the shaft in the sweep"
+  },
+  {
+   "a": "wheel_lb",
+   "b": "motor_lb",
+   "max_depth_mm": 2.0,
+   "reason": "D bore pressed on the D shaft: the turning wheel's flat passes the round side of the shaft in the sweep"
+  },
+  {
+   "a": "ins_switch_0",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "ins_switch_1",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  }
+ ],
+ "teardown": [
+  {
+   "parts": [
+    "motor_rf",
+    "wheel_rf"
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "parts": [
+    "motor_rb",
+    "wheel_rb"
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "parts": [
+    "motor_lf",
+    "wheel_lf"
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "parts": [
+    "motor_lb",
+    "wheel_lb"
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ]
+  }
+ ]
+}

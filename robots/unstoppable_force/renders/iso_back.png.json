@@ -1,0 +1,134 @@
+{
+ "spec": "/home/user/robobuild123d/robots/unstoppable_force/spec.json",
+ "rendered_at": 1798076981.8974392,
+ "bodies": [
+  "body",
+  "arm_r",
+  "arm_l",
+  "lid",
+  "rotor",
+  "axle",
+  "collar",
+  "washer",
+  "bearing",
+  "nut",
+  "wmotor_stator",
+  "wmotor_bell",
+  "drive_r",
+  "hub_r",
+  "wheel_r",
+  "drive_l",
+  "hub_l",
+  "wheel_l",
+  "battery",
+  "rx",
+  "wesc",
+  "switch",
+  "ins_lid_r1",
+  "ins_arm_r0",
+  "ins_arm_r1",
+  "ins_lid_l1",
+  "ins_arm_l0",
+  "ins_arm_l1",
+  "s_lid_r0",
+  "s_lid_r1",
+  "s_arm_r0",
+  "s_arm_r1",
+  "s_lid_l0",
+  "s_lid_l1",
+  "s_arm_l0",
+  "s_arm_l1",
+  "s_wm_12a",
+  "s_wm_12b",
+  "s_wm_16a",
+  "s_wm_16b",
+  "s_bell_a",
+  "s_bell_b"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    0.0,
+    -13.8,
+    12.5
+   ],
+   "to": [
+    -13.4,
+    22.0,
+    25.9
+   ]
+  },
+  "w_sw_wesc": {
+   "from": [
+    -5.4,
+    22.0,
+    25.9
+   ],
+   "to": [
+    -11.0,
+    -4.2,
+    12.0
+   ]
+  },
+  "w_sw_rx": {
+   "from": [
+    -5.4,
+    22.0,
+    25.9
+   ],
+   "to": [
+    -16.0,
+    -8.0,
+    7.75
+   ]
+  },
+  "w_phase": {
+   "from": [
+    11.0,
+    -1.2,
+    12.0
+   ],
+   "to": [
+    24.0,
+    41.8,
+    19.0
+   ]
+  },
+  "w_m_r": {
+   "from": [
+    16.0,
+    4.0,
+    7.75
+   ],
+   "to": [
+    8.649999999999999,
+    6.8,
+    19.5
+   ]
+  },
+  "w_m_l": {
+   "from": [
+    -16.0,
+    4.0,
+    7.75
+   ],
+   "to": [
+    -8.649999999999999,
+    0.799999999999998,
+    19.5
+   ]
+  },
+  "w_sig": {
+   "from": [
+    16.0,
+    -8.0,
+    7.75
+   ],
+   "to": [
+    -11.0,
+    1.8,
+    12.0
+   ]
+  }
+ }
+}

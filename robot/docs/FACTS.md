@@ -107,16 +107,41 @@ with numbers, and needs nothing else. Run the full tier (`--llm` without `--tier
 - `fit.interference` now says the measured move: "move `X` +0.6 mm along y (1.5 mm free that side)", or that no side has room (then grow the pocket or pick a smaller part).
 - Keep spec.json generated from the CAD masters (a `make_spec.py` next to it); hand-edited `at` values go stale when a master changes.
 
+## ground.pitch_rest (2026-11-17)
+- Runs when the support polygon is < 3 contacts or the COM is < 2 mm inside it (2-wheel robots).
+- Pitches the robot about the wheel contact line toward the COM; the first body to touch the floor is the rest contact.
+- Weapon/hub/weapon_motor first = WARNING (blade grinds floor); fix gives the max skid height at a distance: h <= s x tan(angle) - 0.5.
+- Plain structure first = WARNING (drags). Give floor-touching parts kind `skid` or `caster` (ball caster) so they count as support.
+
+## Spinner-in-motion checks (dynamics group, robot/checks/spin_dyn.py)
+- `dynamics.brake_dive`: braking/accel at 1 g shifts the COM by its height; the pitch first-contact must not be the weapon.
+- `dynamics.spinup_kick`: weapon motor torque Kt*I (Kt = 60/(2 pi kv), I = ESC rating or 30 A) vs tyre grip (vertical axis: yaw) or weight x lever (horizontal axis: rock/hop).
+- `dynamics.gyro_lift`: horizontal-axis spinner, 15 rad/s turn: I w Omega vs weight x lever; lifts a wheel.
+- `dynamics.floor_margin`: weapon rim within 10 mm of the floor must clear 0.5 mm tyre squash + 3 deg floor seam over its reach.
+- `dynamics.invert_weapon`: if `can_run_inverted`, the weapon must not be the highest point (it would rest on it).
+- A spinning weapon within 2 mm of the floor no longer counts as a floor contact in traction/tip checks.
+
+## craft group (designer red flags, inner tier)
+- `craft.stray_part`: a part > 0.5 mm below the floor or > 15 mm outside the structure box (weapons, wheels, wedges, skids exempt).
+- `craft.brick`: printed structure part > 60% of its bounding box (shell + rib it).
+- `craft.sharp_edges`: main body only; share of convex silhouette edge length with >= 60 deg corner > 60% (Revron tub 39%, block-out tubs ~100%).
+- `craft.weapon_scale`: spinner swept diameter < 0.6 x body width.
+- `craft.flat_slab`: 3-8 mm solid plate > 1500 mm2, > 85% solid.
+- `dynamics.blade_wobble`: 30% of impact out of plane bends the blade (cantilever from hub, E from material) + 0.3 deg shaft tilt; free span must clear floor and non-rotor parts along the spin axis by wobble + 0.5 mm.
+
 ## Photo builds after the camera audit (ref PRs 148-175, 2026-12)
 - **`likeness.view` after merging dev**: dev now scores each photo ONLY at its REFERENCE.json `view` + `elevation`.
-  Cameras are a grid: azimuth every 30 deg, elevation 25 or 45; `front_right_iso` = az 30/60, `front_left_iso` =
-  az 120/150, `front` = az 90 only. When a label is wrong, fix it from the photo (as the CAMERA_AUDIT PRs did) and say
+  The camera is fitted (perspective, roll +-10 deg) within 15 deg of the view: `front_right_iso` = az 15-75,
+  `front_left_iso` = az 105-165, `front` = az 75-105, and within 15 deg of a declared elevation. When a label is wrong, fix it from the photo (as the CAMERA_AUDIT PRs did) and say
   why in `view_source`, never from the score alone. Handedness: a robot whose front points to the image LEFT shows
   you its LEFT side (camera front-left, az 120-150); front pointing image RIGHT shows its RIGHT side (front-right).
-  Pick the elevation by how much top you see (25 = low, 45 = high).
+  Leave `elevation` out unless the photo clearly shows it (25 = low, 45 = high); the fit finds it.
 - **Mass of round-4 builds**: big prints were hollowed with 2.5 mm walls (the chassis alone is often 60-80 g).
   `python3 -m robot.tools.shell_wall spec.json 1.5 --pocket-shrink 1.0` sets every such cavity wall to 1.5 mm and
   thins the solid blocks kept round pockets and wheel wells by 1 mm per side (speed_demon chassis 77 -> 51 g).
+- **`integrity.solids` "0 closed solid(s) and 1 open/invalid shell(s)" on a round-4 hollow chassis**: the cavity
+  (copies shifted along x, y, z only) touches every inside corner of a wheel well or side notch with zero wall.
+  `python3 -m robot.tools.shell_wall spec.json keep --corners chassis` adds the xy-diagonal copies (wall kept).
 - **`robot likeness` writes `renders/likeness_*.png`**: these overlays are not robot renders (wire.render_wires
   skips them); delete them before committing, or keep them in `compare/`.
 - **integrity.volume after an intended resize** (e.g. a thinner plate): set `volume_mm3` on the part to the new volume.

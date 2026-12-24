@@ -1,0 +1,164 @@
+{
+ "spec": "/home/user/robobuild123d/robots/gyronino/spec.json",
+ "rendered_at": 1798069093.1547804,
+ "bodies": [
+  "body",
+  "arm_r",
+  "end_plate",
+  "rear_plate",
+  "floor",
+  "housing",
+  "horns",
+  "foot_r",
+  "foot_l",
+  "ring",
+  "bar",
+  "gear_ring",
+  "gear_bar",
+  "pinion",
+  "shaft",
+  "brg_ring",
+  "brg_gear_ring",
+  "brg_gear_bar",
+  "brg_bar",
+  "spacer0",
+  "spacer1",
+  "spacer2",
+  "spacer3",
+  "spacer4",
+  "spacer5",
+  "motor",
+  "motor_bell",
+  "motor_shaft",
+  "battery",
+  "weapon_esc",
+  "rx",
+  "switch",
+  "i_end0",
+  "i_end1",
+  "i_end2",
+  "i_end3",
+  "i_rear0",
+  "i_rear1",
+  "i_horn0",
+  "i_horn1",
+  "i_floor0",
+  "i_floor1",
+  "i_house0",
+  "i_house1",
+  "i_house2",
+  "i_house3",
+  "i_arm0",
+  "i_arm1",
+  "i_arm2",
+  "i_arm3",
+  "i_foot_l0",
+  "i_foot_l1",
+  "i_ring0",
+  "i_bar0",
+  "i_ring1",
+  "i_bar1",
+  "i_ring2",
+  "i_bar2",
+  "i_ring3",
+  "i_bar3",
+  "s_end0",
+  "s_end1",
+  "s_end2",
+  "s_end3",
+  "s_rear0",
+  "s_rear1",
+  "s_horn0",
+  "s_horn1",
+  "s_floor0",
+  "s_floor1",
+  "s_motor0",
+  "s_motor1",
+  "s_motor2",
+  "s_motor3",
+  "s_house0",
+  "s_house1",
+  "s_house2",
+  "s_house3",
+  "s_arm0",
+  "s_arm1",
+  "s_arm2",
+  "s_arm3",
+  "s_foot_l0",
+  "s_foot_l1",
+  "s_shaft_r",
+  "s_shaft_l",
+  "s_ring0",
+  "s_bar0",
+  "s_ring1",
+  "s_bar1",
+  "s_ring2",
+  "s_bar2",
+  "s_ring3",
+  "s_bar3",
+  "s_switch0",
+  "s_switch1"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    -30.5,
+    22.12,
+    10.899999999999999
+   ],
+   "to": [
+    9.0,
+    20.0,
+    31.15
+   ]
+  },
+  "w_sw_esc": {
+   "from": [
+    12.0,
+    20.0,
+    31.15
+   ],
+   "to": [
+    -31.5,
+    35.0,
+    17.95
+   ]
+  },
+  "w_motor": {
+   "from": [
+    -8.5,
+    35.0,
+    20.95
+   ],
+   "to": [
+    -14.81161307657226,
+    57.900000000000006,
+    8.25
+   ]
+  },
+  "w_sw_rx": {
+   "from": [
+    12.0,
+    20.0,
+    31.15
+   ],
+   "to": [
+    1.0999999999999996,
+    7.920000000000002,
+    7.85
+   ]
+  },
+  "w_sig": {
+   "from": [
+    24.1,
+    7.920000000000002,
+    7.85
+   ],
+   "to": [
+    -31.5,
+    35.0,
+    23.95
+   ]
+  }
+ }
+}

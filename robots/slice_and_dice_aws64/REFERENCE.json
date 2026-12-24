@@ -1,0 +1,10 @@
+{
+ "robot_type": "horizontal_spinner",
+ "wheels": 2,
+ "weapon": {"kind": "bar", "axis": "z", "position": "front"},
+ "photos": ["slice_and_dice.aws64.webp"],
+ "crop": {"slice_and_dice.aws64.webp": [0.5, 0, 1, 1]},
+ "view": {"slice_and_dice.aws64.webp": "front_right_iso"},
+ "elevation": {"slice_and_dice.aws64.webp": 45},
+ "view_source": {"slice_and_dice.aws64.webp": "Corrected from the photo: the crop is the right half (the blue triangular horizontal spinner, TB; the left half is the other cluster bot). Its apex and spinner point to the image lower right, so the camera sees its right side from high above: front_right_iso, elevation 45."}
+}

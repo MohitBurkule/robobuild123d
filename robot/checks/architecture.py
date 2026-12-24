@@ -24,9 +24,9 @@ from itertools import combinations
 import numpy as np
 import trimesh
 from shapely import affinity
-from shapely.geometry import MultiPoint, Point
+from shapely.geometry import MultiPoint, Point, Polygon
 
-from .. import catalog, measure
+from .. import catalog, measure, xform
 from ..finding import BLOCKER, WARNING, fail, ok
 from . import _physics as ph
 
@@ -108,7 +108,8 @@ def _plane_section(mesh, c, n, u):
         return None
     from functools import reduce
 
-    return reduce(lambda x, y: x.symmetric_difference(y), polys)
+    # polygonize gives a tube as a ring plus its bore; outlines without their holes cancel out to the ring alone
+    return reduce(lambda x, y: x.symmetric_difference(y), [Polygon(g.exterior) for g in polys])
 
 
 class A:
@@ -121,6 +122,7 @@ class A:
         self.solids = [b for b in self.bodies if not b.fastener]
         self._contact = {}
         self._area = {}
+        self.links = None
         self.F = ph.impact_n(ctx)
         self.chassis = self._chassis()
         self.fast = [f for f in self.spec.fasteners if catalog.parse_designation(f.designation)]
@@ -238,7 +240,7 @@ class A:
                 for p in self.spec.parts:
                     if p.id in s:
                         continue
-                    rw = _extra(p, "rotates_with")
+                    rw = _extra(p, "rotates_with") or p.rotates_with
                     if rw == "fixed":
                         continue
                     if rw == wid or (p.parent in s and p.kind not in ("weapon_motor",)) or p.kind == "hub" and any(
@@ -464,7 +466,7 @@ def _supports(a):
     ts = np.arange(float(tv.min()) + 0.1, float(tv.max()) - 0.1, 0.25)
     P = origin + np.outer(ts, axis)
     cands = [b for b in a.solids if b is not sh and b is not wb and b.id not in rot and b.kind in ph.SUPPORT + ("bearing",)
-             and measure.aabb_overlap(b.aabb, sh.aabb)]
+             and measure.aabb_overlap(b.aabb, sh.aabb) and not _rides_rotor(a, b, rot | {p.id})]
     ts = np.arange(float(tv.min()) + 0.1, float(tv.max()) - 0.1, 0.5)
     P = origin + np.outer(ts, axis)
     u_, v_ = _perp(axis)
@@ -505,6 +507,12 @@ def _supports(a):
     return a._sup
 
 
+def _rides_rotor(a, b, rot):
+    """A bearing pressed in the rotor itself runs on a shaft that stands still: it carries the weapon, not the shaft, so the
+    support on that side is whatever holds the shaft further out."""
+    return b.kind == "bearing" and any(c.method != "shaft" and {c.a, c.b} & rot for c in a.conns(b.id))
+
+
 def _hub_support(a, p, sh, origin, axis, s):
     """Motor-as-hub: the weapon motor's own bearings carry side `s` when `sh` is its own extended shaft and its stator is
     screwed to a static upright on that side (no shaft passes through the stator). (t, motor body, static host) or None."""
@@ -527,9 +535,21 @@ def _hub_support(a, p, sh, origin, axis, s):
     hosts = [h for h in hosts if float(((h.mesh.vertices - origin) @ axis).mean()) * s > 0]
     if not hosts:
         return None
+    # The seat is where the motor actually surrounds the shaft (its base boss), not the middle of its extent: an
+    # outrunner's winding window is open round the shaft, so a midpoint sample lands in air and fails every motor.
     mt = (mb.mesh.vertices - origin) @ axis
-    t = 0.5 * float(mt.max() if s > 0 else mt.min())  # between the weapon plane and the stator's mounting face
-    return (t, mb, hosts[0])
+    d = a._lay["d"] if isinstance(getattr(a, "_lay", None), dict) else 3.0
+    lo, hi = sorted((0.0, float(mt.max() if s > 0 else mt.min())))
+    ts = np.arange(lo + 0.2, hi - 0.2, 0.5)
+    u_, v_ = _perp(axis)
+    rr = d / 2 + 0.5
+    P = origin + np.outer(ts, axis)
+    ring = [P + rr * (math.cos(k) * u_ + math.sin(k) * v_) for k in np.linspace(0, 2 * math.pi, 8, endpoint=False)]
+    hit = np.array([bool(mb.inside(P[i][None])[0]) or sum(bool(mb.inside(R[i][None])[0]) for R in ring) >= 5
+                    for i in range(len(ts))])
+    if not hit.any():
+        return None
+    return (float(ts[hit].mean()), mb, hosts[0])
 
 
 def weapon(a):
@@ -571,7 +591,17 @@ def weapon(a):
         tc = float(hc @ axis)
         hperp = hc - axis * tc
         both_sides_one_body = len(sup) == 2 and (sup[1.0][2] or sup[1.0][1]) is (sup[-1.0][2] or sup[-1.0][1])
-        crosses = (not both_sides_one_body) and tc * s < -2.0
+        # A support whose body reaches across the weapon plane only crosses the weapon if it does so inside the disc it
+        # sweeps: an overhead bridge's posts anchor below the plane but outside the bar circle (and below its band),
+        # which ties the chassis together instead of sweeping the disc.
+        R_w = float(ph.perp_radius(wb.mesh.vertices, origin, axis).max()) + 1.0
+        wv = (wb.mesh.vertices - origin) @ axis
+        band = (float(wv.min()) - 1.0, float(wv.max()) + 1.0)
+        v = h.mesh.vertices - origin
+        tv_ = v @ axis
+        far = v[(tv_ * s < -2.0) & (tv_ >= band[0]) & (tv_ <= band[1])]
+        through = len(far) > 0 and float(ph.perp_radius(far, origin, axis).max()) < R_w
+        crosses = (not both_sides_one_body) and tc * s < -2.0 and through
         away = np.linalg.norm(cperp) > 1 and np.linalg.norm(hperp) > 1 and float(_unit(hperp) @ _unit(cperp)) < -0.2
         msg = (f"`{h.id}` holds side {s:+.0f} at {t:.1f} mm; its body centre sits {tc:.1f} mm along the axis and points "
                f"{'away from' if away else 'toward'} the chassis from the axle.")
@@ -846,6 +876,9 @@ def _graph(a, kinds=STRUCT + ("insert", "nut", "bearing")):
     return adj
 
 
+CASTER_FLOOR_MM = 1.0  # a caster this close to the floor carries the pivot's load into it
+
+
 def load_path(a, p, origin, axis, sup):
     out = []
     if not sup:
@@ -853,6 +886,11 @@ def load_path(a, p, origin, axis, sup):
     adj = _graph(a)
     ch = a.chassis.id
     for s, (t, b, host) in sup.items():
+        if host is not None and host.kind == "caster" and abs(float(host.aabb[0][2]) - ph.floor_z(a.ctx)) <= CASTER_FLOOR_MM:
+            out.append(ok("arch.load_path", G, "Caster pivot rides the floor",
+                          f"Side {s:+.0f}: `{b.id}` sits in caster `{host.id}`, which bears on the arena floor, not the chassis; "
+                          "the rotor's side load is carried by the motor side (cantilever)."))
+            continue
         start = (host or b).id
         prev = {start: None}
         q = [start]
@@ -1141,7 +1179,10 @@ def motors(a):
                     if sf_decl:
                         sd = -np.asarray({"x": [1, 0, 0], "y": [0, 1, 0], "z": [0, 0, 1]}[sf_decl[-1]], float) * (1 if sf_decl[0] == "+" else -1)
                     half = float(np.ptp(rp.geom.mesh.vertices @ sd)) / 2 if hasattr(rp.geom, "mesh") else 7.0
-                    cen = float(rp.geom.mesh.vertices.mean(axis=0) @ sd) if hasattr(rp.geom, "mesh") else 0.0
+                    # volume centroid: a vertex mean walks with tessellation density (lead wires, rim fans) and flips
+                    # the half verdict on parts whose tip sits near the middle
+                    cen = float(np.asarray(rp.geom.centroid, float) @ sd) if hasattr(rp.geom, "centroid") else \
+                        float(rp.geom.mesh.vertices.mean(axis=0) @ sd)
                     x = float(loc @ sd) - cen  # > 0: toward the shaft output (bell) face
                     at_bell = x > 0
                     grp = {a.group_of(i) for i in a.coupled(f) if i != b.id} - {None}
@@ -1429,21 +1470,260 @@ def cantilevers(a):
 
 # --------------------------------------------------------------------------------------------------------------- blades
 
+LIP_FLOOR_MM = 3.0    # a lip rides within this of the floor
+LIP_EDGE_MM = 8.0     # its front edge is this low; an upright or a side wall ends in a tall one
+LIP_SHEET_MM = 5.0    # a lip cut from sheet or a slim bar; thicker than this it is a block
+TINE_WIDE_MM = 10.0   # a tine is no wider than this and at least TINE_SLENDER times as long
+TINE_SLENDER = 3.0
+_BLADE_NAME = re.compile(r"blade|wedgelet|scoop")
+
+
 def _is_blade(p):
-    return p.kind == "wedge" or (p.kind in STRUCT and re.search(r"blade|wedgelet|fork_blade|scoop", p.id))
+    return p.kind == "wedge" or (p.kind in STRUCT and bool(_BLADE_NAME.search(p.id)))
+
+
+def _extents(b):
+    """Side lengths of the smallest upright box round the part, sorted (a tine that points outward is measured along itself)."""
+    from shapely.geometry import MultiPoint
+
+    V = b.mesh.vertices
+    xs, ys = MultiPoint(V[:, :2]).minimum_rotated_rectangle.exterior.coords.xy
+    e = [math.dist((xs[q], ys[q]), (xs[q + 1], ys[q + 1])) for q in range(2)]
+    return sorted(e + [float(np.ptp(V[:, 2]))]), min(e), max(e)
+
+
+def _front_lip(a, b, p):
+    """What a blade, fork or nose block does, whatever it is called or made of: a part that is not the chassis nor turns
+    with the weapon, whose low front end is the front of the robot's body and runs just above the floor. Its thickness does
+    not matter here: the bending stress decides whether it is strong enough."""
+    if p.kind not in STRUCT or b.id == a.chassis.id or any(b.id in s for s in a.rotor.values()):
+        return False
+    if any(b in (x[1], x[2]) for x in _supports(a).values()):
+        return False   # an upright with a low foot; `strength` cuts and judges it
+    V = b.mesh.vertices
+    front = V[V[:, 1] > V[:, 1].max() - 3.0]
+    ext = b.aabb[1] - b.aabb[0]
+    if float(np.ptp(front[:, 2])) > LIP_EDGE_MM or float(ext[2]) > float(ext[1]):
+        return False
+    return (float(front[:, 2].min()) - ph.floor_z(a.ctx) <= LIP_FLOOR_MM
+            and float(b.aabb[1][1]) > float(a.chassis.aabb[1][1]) - 1.0)
+
+
+def _tine(b):
+    """A ground fork: a lip that is a narrow bar pointing forward."""
+    _, across, along = _extents(b)
+    ext = b.aabb[1] - b.aabb[0]
+    return across <= TINE_WIDE_MM and along >= TINE_SLENDER * across and float(ext[1]) > float(ext[0])
+
+
+def _wide_edge(V):
+    """Length of the straight front edge that spans the part from side to side, else 0."""
+    edge = V[V[:, 1] > V[:, 1].max() - 1.0]
+    span = float(np.ptp(edge[:, 0]))
+    return span if span >= 0.5 * float(np.ptp(V[:, 0])) else 0.0
+
+
+def _fused_mates(a, b):
+    """Structure printed in one piece with `b`, directly or through another part; the chassis itself stays a support."""
+    links = [(q.id, q.fused_with) for q in a.spec.parts if q.fused_with]
+    ids, todo = {b.id}, [b.id]
+    while todo:
+        x = todo.pop()
+        for y in (d if c == x else c for c, d in links if x in (c, d)):
+            if y not in ids and y != a.chassis.id:
+                ids.add(y)
+                todo.append(y)
+    return [s for s in a.solids if s is not b and s.id in ids and s.kind in STRUCT]
+
+
+def _links(a):
+    """Which parts hold on to which: seats between structural parts, fasteners and declared connections."""
+    if a.links is None:
+        a.links = links = {}
+        structs = [s for s in a.solids if s.kind in STRUCT]
+        pairs = [(x.id, y.id) for i, x in enumerate(structs) for y in structs[i + 1:] if a.contact(x, y)]
+        pairs += [(c.a, c.b) for c in a.spec.connections]
+        pairs += [(q.id, q.fused_with) for q in a.spec.parts if q.fused_with]
+        pairs += [(x, y) for f in a.fast for x in a.coupled(f) for y in a.coupled(f) if x < y]
+        for x, y in pairs:
+            links.setdefault(x, set()).add(y)
+            links.setdefault(y, set()).add(x)
+    return a.links
+
+
+def _carried(a, ids):
+    """Parts that hang on `ids` alone: without them no link leads to the chassis, so they hold nothing up."""
+    def reach(blocked):
+        seen, todo = {a.chassis.id}, [a.chassis.id]
+        while todo:
+            for y in _links(a).get(todo.pop(), ()):
+                if y not in seen and y not in blocked:
+                    seen.add(y)
+                    todo.append(y)
+        return seen
+
+    return reach(()) - reach(ids) - set(ids)
+
+
+def _held(a, ids, bolts, support):
+    """(bolts, supports, stiffeners) of `ids`: what leads to the chassis holds it, what hangs on it can only stiffen it.
+
+    Where the spec shows no way to the chassis, everything counts as a support.
+    """
+    hang = _carried(a, ids)
+    fs = [f for f in bolts if not hang.union(ids).issuperset(a.coupled(f))]
+    sup = [s for s in support if s.id not in hang]
+    return (fs, sup, [s for s in support if s.id in hang]) if fs or sup else (bolts, support, [])
+
+
+def _yield(a, b):
+    mp = catalog.mech(a.mat(b))
+    return mp[0] * (catalog.PRINTED_Z_FACTOR if a.printed(b) else 1.0) if mp else None
+
+
+def _weakest_z(poly):
+    """Section modulus of `poly` about its weakest axis, or None."""
+    from .strength import section_modulus
+
+    z = [I / cf for I, cf, _ in (section_modulus(affinity.rotate(poly, ang, origin=(0, 0))) for ang in range(0, 180, 15)) if cf > 0]
+    return min(z, default=None)
+
+
+def _stiffening(a, sy, stiffeners, poly, root, cut, ld, u):
+    """Section modulus that plates lying on the cut piece add, in terms of its own material.
+
+    A plate helps only where it lies against that piece and reaches back past the root; both bend side by side, so the moduli add up.
+    """
+    extra = 0.0
+    for s in stiffeners:
+        ys, here = _yield(a, s), _plane_section(s.mesh, cut, ld, u)
+        if ys is None or here is None or _plane_section(s.mesh, root, ld, u) is None:
+            continue
+        on = [g for g in getattr(here, "geoms", [here]) if g.area >= 2.0 and g.distance(poly) <= CONTACT_GAP]
+        extra += sum(_weakest_z(g) or 0.0 for g in on) * ys / sy
+    return extra
+
+
+def _joined(b, mates):
+    """`b` and the parts fused to it as one body."""
+    from .. import geom
+    from ..world import Body
+
+    one = Body(b.id, b.kind, b.geom, np.eye(4), b.color)
+    man = b.manifold
+    for m in mates:
+        man = man + m.manifold
+    one._man, one._mesh = man, geom.from_manifold(man)
+    return one
+
+
+def _badness(f):
+    """Orders findings: passed, warning, blocker."""
+    return 0 if f.passed else 1 + (f.severity == BLOCKER)
+
+
+def _root_bending(a, b, shape, p, lip, fork, fs, support, stiffeners=()):
+    """Bending of `b` under a 300 N tip load, as a finding, or a text saying why it was not checked.
+
+    `shape` is the body that bends: `b` itself, or `b` joined with the parts it is fused to.
+    """
+    from .copymode import printed_front
+
+    sy = _yield(a, b)
+    if sy is None or not (fs or support):
+        return f"Blade root stress of `{b.id}`: no material strength, or neither bolts nor a seat"
+    V = shape.mesh.vertices
+    tip = V[int(np.argmax(V[:, 1] - 0.5 * V[:, 2]))]  # front-most, lowest point
+    # Root: the supported point (contact with structure, else a bolt) nearest the tip.
+    bp, _ = shape.surface(1.0)
+    cand = [np.asarray(f.at, float) for f in fs]
+    for s_ in support:
+        sel = np.all((bp >= s_.aabb[0] - 0.5) & (bp <= s_.aabb[1] + 0.5), axis=1)
+        if sel.any():
+            Q = bp[sel][:3000]
+            cand += list(Q[s_.distance(Q) <= CONTACT_GAP])
+    if not cand:
+        return f"Blade root stress of `{b.id}`: its seat was not found"
+    C = np.array(cand)
+    k = int(np.argmin(np.linalg.norm(C - tip, axis=1)))
+    root = C[k]
+    lever = tip - root
+    if _wide_edge(V) > float(np.linalg.norm(lever)):   # a wide lip bends along its front edge, not round one corner
+        lever[0] = 0.0
+        root = tip - lever
+    L = float(np.linalg.norm(lever))
+    thick = float(_extents(b)[0][0])
+    if L < 1.0:
+        return ok("arch.blade_root_stress", G, "Blade supported to its tip", f"`{b.id}` is backed by structure up to the tip.")
+    ld = _unit(lever)
+    worst, stub = None, False
+    from shapely.geometry import Point
+
+    u, v = _perp(ld)
+    for kf in (0.1, 0.2, 0.3, 0.45, 0.6):
+        cut = root + lever * kf
+        poly = _plane_section(shape.mesh, cut, ld, u)
+        if poly is None:
+            continue
+        # Pieces that are separate in this cut do not bend as one beam: the one the lever runs through carries the load.
+        pieces = [g for g in getattr(poly, "geoms", [poly]) if g.area >= 2.0]
+        poly = min(pieces, key=lambda g: g.distance(Point(0, 0)), default=None)
+        if poly is None or L * (1 - kf) < 3.0:
+            continue  # the last 3 mm of a pointed tip is a contact patch, not a beam
+        # A foot or a pad stands out less than its material is thick (walls, not outline): crushed, not bent.
+        if thick > LIP_SHEET_MM and not _is_blade(p) and L * (1 - kf) < 2 * poly.area / poly.length:
+            stub = True
+            continue
+        Zk = _weakest_z(poly)
+        if not Zk:
+            continue
+        Zk += _stiffening(a, sy, stiffeners, poly, root, cut, ld, u)
+        sk = BLADE_TIP_N * L * (1 - kf) / Zk
+        if worst is None or sk > worst[0]:
+            mrr = poly.minimum_rotated_rectangle
+            xs, ys = mrr.exterior.coords.xy
+            e = sorted(math.dist((xs[q], ys[q]), (xs[q + 1], ys[q + 1])) for q in range(2))
+            worst = (sk, Zk, (e[-1], e[0]))
+    if worst is None:
+        if L < 6.0 or stub:
+            return ok("arch.blade_root_stress", G, "Blade supported to its tip", f"`{b.id}` is backed by structure to within {L:.1f} mm of the tip.")
+        return f"Blade root stress of `{b.id}`: no cross-section at the root"
+    sig, Zmin, dims = worst
+    w2, t_ = dims
+    m = f"`{b.id}`: {BLADE_TIP_N:.0f} N at the tip, {L:.1f} mm from its last support, root ~{w2:.1f} x {t_:.1f} mm (Z {Zmin:.0f} mm³) → {sig:.0f} MPa (yield {sy:.0f})."
+    # A warning: a sourced fork, a printed nose shown in a photo of the real robot, an elastomer (bends and springs back), a part held without bolts (its real root is a
+    # joint, not the contact found here), a folded sheet wedge, and a wedge body that ends above the floor.
+    photo = printed_front(a.spec, b.id) if thick > LIP_SHEET_MM else None   # a thin lip stays a blocker
+    mild = fork or a.cls(b) == "elastomer" or not fs or photo is not None
+    if photo:
+        m += f" The real robot runs it printed (`{photo}`)."
+    weak_kind = lip and (thick <= LIP_SHEET_MM or a.printed(b) or a.cls(b) == "printed")
+    sev = BLOCKER if not mild and (weak_kind or _BLADE_NAME.search(b.id)) else WARNING
+    if sig > sy:
+        return (fail("arch.blade_root_stress", G, sev, "Blade bends at the root", m).on(b.id).expect(f"<= {sy / 1.5:.0f} MPa", f"{sig:.0f} MPa")
+                .fix("Thicker blade, shorter overhang or support the root closer to the tip."))
+    if sig > sy / 1.5:
+        return fail("arch.blade_root_stress", G, WARNING, "Blade root is marginal", m).on(b.id)
+    return ok("arch.blade_root_stress", G, "Blade root strong enough", m)
 
 
 def blades(a):
+    from .copymode import sourced
+
     out = []
     structs = [b for b in a.solids if b.kind in STRUCT]
     for b in a.solids:
         p = a.part(b.id)
-        if p is None or not _is_blade(p):
+        lip = p is not None and _front_lip(a, b, p)
+        if p is None or not (lip or _is_blade(p)):
             continue
         fs = a.fasteners_of(b.id)
+        # A real robot's ground forks may be this thin or sit on one screw: a warning on a copy that names its source.
+        fork = lip and _tine(b) and sourced(a.spec)
+        hinged = p.joint is not None and p.joint.kind != "fixed"
         fused = bool(p.fused_with) or any(c.method in ("glue", "interlock") for c in a.conns(b.id))
-        if len(fs) < 2 and not fused:
-            out.append(fail("arch.blade_bolts", G, BLOCKER, "Blade held by fewer than two bolts",
+        if len(fs) < 2 and not fused and not hinged:
+            out.append(fail("arch.blade_bolts", G, WARNING if fork or not _is_blade(p) else BLOCKER, "Blade held by fewer than two bolts",
                             f"`{b.id}` has {len(fs)} bolts; one bolt is a pivot.").on(b.id).fix("Use ≥ 2 bolts (3 for a long blade)."))
         else:
             out.append(ok("arch.blade_bolts", G, "Blade bolted at ≥ 2 points", f"`{b.id}`: {len(fs)} bolts."))
@@ -1455,75 +1735,22 @@ def blades(a):
                        .fix("Seat the blade root flat on the chassis or in a slot."))
         else:
             out.append(ok("arch.blade_root_support", G, "Blade root seated", f"`{b.id}` bears on {area:.0f} mm² of structure."))
-        # Root bending under a 300 N tip load.
-        mp = catalog.mech(a.mat(b))
-        if mp is None or not fs:
-            a.ctx.not_checked.append(f"Blade root stress of `{b.id}`: no material strength or no bolts")
-            continue
-        sy = mp[0] * (catalog.PRINTED_Z_FACTOR if a.printed(b) else 1.0)
-        V = b.mesh.vertices
-        tip = V[int(np.argmax(V[:, 1] - 0.5 * V[:, 2]))]  # front-most, lowest point
-        # Root: the supported point (contact with structure, else a bolt) nearest the tip.
-        bp, _ = b.surface(1.0)
-        cand = [np.asarray(f.at, float) for f in fs]
-        for s_ in support:
-            sel = np.all((bp >= s_.aabb[0] - 0.5) & (bp <= s_.aabb[1] + 0.5), axis=1)
-            if sel.any():
-                Q = bp[sel][:3000]
-                cand += list(Q[s_.distance(Q) <= CONTACT_GAP])
-        C = np.array(cand)
-        k = int(np.argmin(np.linalg.norm(C - tip, axis=1)))
-        root = C[k]
-        lever = tip - root
-        L = float(np.linalg.norm(lever))
-        if L < 1.0:
-            out.append(ok("arch.blade_root_stress", G, "Blade supported to its tip", f"`{b.id}` is backed by structure up to the tip."))
-            continue
-        ld = _unit(lever)
-        worst = None
-        from shapely.geometry import LineString
-        from shapely.ops import polygonize, unary_union
-
-        from .strength import section_modulus
-
-        u, v = _perp(ld)
-        for kf in (0.1, 0.2, 0.3, 0.45, 0.6):
-            cut = root + lever * kf
-            poly = _plane_section(b.mesh, cut, ld, u)
-            if poly is None:
-                continue
-            if poly.is_empty or poly.area < 2.0 or L * (1 - kf) < 3.0:
-                continue  # the last 3 mm of a pointed tip is a contact patch, not a beam
-            Zk = None
-            for ang in range(0, 180, 15):
-                I, cf, A_ = section_modulus(affinity.rotate(poly, ang, origin=(0, 0)))
-                if cf > 0 and (Zk is None or I / cf < Zk):
-                    Zk = I / cf
-            if not Zk:
-                continue
-            sk = BLADE_TIP_N * L * (1 - kf) / Zk
-            if worst is None or sk > worst[0]:
-                mrr = poly.minimum_rotated_rectangle
-                xs, ys = mrr.exterior.coords.xy
-                e = sorted(math.dist((xs[q], ys[q]), (xs[q + 1], ys[q + 1])) for q in range(2))
-                worst = (sk, Zk, (e[-1], e[0]))
-        if worst is None:
-            if L < 6.0:
-                out.append(ok("arch.blade_root_stress", G, "Blade supported to its tip", f"`{b.id}` is backed by structure to within {L:.1f} mm of the tip."))
-            else:
-                a.ctx.not_checked.append(f"Blade root stress of `{b.id}`: no cross-section at the root")
-            continue
-        sig, Zmin, dims = worst
-        w2, t_ = dims
-        m = f"`{b.id}`: {BLADE_TIP_N:.0f} N at the tip, {L:.1f} mm from the bolts, from its last support, root ~{w2:.1f} x {t_:.1f} mm (Z {Zmin:.0f} mm³) → {sig:.0f} MPa (yield {sy:.0f})."
-        small_blade = bool(re.search(r"blade|wedgelet|scoop", b.id))
-        if sig > sy:
-            out.append(fail("arch.blade_root_stress", G, BLOCKER if small_blade else WARNING, "Blade bends at the root", m).on(b.id).expect(f"<= {sy / 1.5:.0f} MPa", f"{sig:.0f} MPa")
-                       .fix("Thicker blade, shorter overhang or support the root closer to the tip."))
-        elif sig > sy / 1.5:
-            out.append(fail("arch.blade_root_stress", G, WARNING, "Blade root is marginal", m).on(b.id))
+        # The worst of these counts: as it stands, without what only hangs on it, and as one piece with what it is fused to: two halves of a nose do not hold each other up.
+        mates = _fused_mates(a, b)
+        ids = {b.id, *(m.id for m in mates)}
+        held = _held(a, ids, fs, support)
+        views = [_root_bending(a, b, b, p, lip, fork, fs, support)]   # the end that stands out past every neighbour
+        if held[2]:
+            views.append(_root_bending(a, b, b, p, lip, fork, *held))  # the whole overhang from what really holds it
+        if mates:
+            seats = [s for s in structs if s.id not in ids and any(a.contact(m, s) for m in (b, *mates))]
+            bolts = list({id(f): f for i in ids for f in a.fasteners_of(i) if not ids.issuperset(a.coupled(f))}.values())
+            views.append(_root_bending(a, b, _joined(b, mates), p, lip, fork, *_held(a, ids, bolts, seats)))
+        found = [v for v in views if not isinstance(v, str)]
+        if found:
+            out.append(max(reversed(found), key=_badness))   # equal: the one-piece view, it has the full overhang
         else:
-            out.append(ok("arch.blade_root_stress", G, "Blade root strong enough", m))
+            a.ctx.not_checked.append(views[0])
     return out
 
 
@@ -1722,6 +1949,36 @@ def symmetry(a):
 
 # --------------------------------------------------------------------------------------------------------------- balance
 
+REST_PITCH_MAX = 8.0  # deg a robot may lean at rest before we call it tipped over
+FLOOR_BAND_MM = 0.6   # parts this close to the floor touch it
+
+
+def resting_pose(V, com):
+    """(angle deg, centre of mass, floor contacts) of the pose the robot settles in when its centre of mass lies outside its
+    level contacts: it leans that way until something else touches. None when nothing does within REST_PITCH_MAX."""
+    from shapely.geometry import MultiPoint, Point
+    from shapely.ops import nearest_points
+
+    fz = V[:, 2].min()
+    hull = MultiPoint(V[V[:, 2] <= fz + FLOOR_BAND_MM][:, :2]).convex_hull
+    c = Point(com[0], com[1])
+    foot = np.array(nearest_points(hull, c)[0].coords[0])
+    d = np.append(np.array(com[:2]) - foot, 0.0)
+    if np.linalg.norm(d) < 1e-9:
+        return None
+    axis = np.cross([0, 0, 1.0], d / np.linalg.norm(d))   # turning about it lowers the side the mass is on
+    o = np.append(foot, fz)
+    for deg in np.arange(0.2, REST_PITCH_MAX + 1e-9, 0.2):
+        R = xform.axis_angle(axis, deg)
+        Q = (V - o) @ R.T
+        P = Q[Q[:, 2] <= Q[:, 2].min() + FLOOR_BAND_MM][:, :2]
+        g = (np.asarray(com) - o) @ R.T
+        hull = MultiPoint(P).convex_hull
+        if hull.geom_type == "Polygon" and hull.contains(Point(g[0], g[1])):
+            return float(deg), g, hull
+    return None
+
+
 def balance(a):
     out = []
     tot, com = 0.0, np.zeros(3)
@@ -1752,7 +2009,17 @@ def balance(a):
     margin = hull.exterior.distance(c) if hull.geom_type == "Polygon" else 0.0
     a.ctx.metrics["arch_com_margin_mm"] = margin if inside else -margin
     m = f"Centre of mass ({com[0]:.1f}, {com[1]:.1f}) is {'inside' if inside else 'outside'} the floor contact polygon by {margin:.1f} mm."
-    if not inside or hull.geom_type != "Polygon":
+    rest = None
+    if not inside:
+        rest = resting_pose(np.vstack([b.mesh.vertices for b in a.solids]), com)
+    if rest is not None:
+        deg, g, hull = rest
+        margin = hull.exterior.distance(Point(g[0], g[1]))
+        a.ctx.metrics["arch_com_margin_mm"], a.ctx.metrics["rest_pitch_deg"] = margin, deg
+        out.append(ok("arch.com_support", G, "Robot rests leaning on a second contact",
+                      f"The centre of mass is outside the level contacts, so the robot leans {deg:.1f} deg until another part "
+                      f"touches the floor, and stands there with {margin:.1f} mm to spare."))
+    elif not inside or hull.geom_type != "Polygon":
         out.append(fail("arch.com_support", G, BLOCKER, "Robot tips over at rest", m).here(com)
                    .fix("Move the battery/motors so the centre of mass is between the wheels and the skids."))
     else:
@@ -2018,6 +2285,42 @@ def _base_of(shape):
     return shape
 
 
+def _seam_carries(mates, mate_voids, b, cc, ax, u, r, lim, piece):
+    """True when the material this piece lacks around the hole is supplied across the assembly.
+
+    Samples the ring at radius r + lim (where web material is required): points inside this piece are fine; every point
+    outside it must land inside the part itself (another lobe), a mating structural solid, or material a declared cut
+    opened out of a mating part (the clamshell split-plane bore continues into the mating half's own bore, a pocket or
+    a slot - intentional openings, not breakouts). Otherwise the hole genuinely breaks out of the assembly.
+    """
+    v = np.cross(ax, u)
+    ang = np.linspace(0, 2 * np.pi, 24, endpoint=False)
+    pts2 = np.stack([np.cos(ang), np.sin(ang)], axis=-1) * (r + lim)
+    inside = [piece.buffer(1e-6).contains(Point(p)) for p in pts2]
+    need = pts2[~np.array(inside, bool)]
+    if not len(need):
+        return True
+    pts3 = cc + np.outer(need[:, 0], u) + np.outer(need[:, 1], v)
+    pts3 = pts3[~b.inside(pts3)]
+    if not len(pts3):
+        return True
+    o = np.array([(x, y, z) for x in (-1, 0, 1) for y in (-1, 0, 1) for z in (-1, 0, 1) if (x, y, z) != (0, 0, 0)]) * 0.05
+    for m in mates:
+        hit = m.inside(pts3)
+        rest = np.atleast_2d(pts3[~hit])
+        if len(rest):
+            skin = (rest[:, None, :] + o[None, :, :]).reshape(-1, 3)
+            hit[np.flatnonzero(~hit)] = m.inside(skin).reshape(len(rest), -1).any(axis=1)
+        pts3 = pts3[~hit]
+        if not len(pts3):
+            return True
+    for m, mb in mate_voids:
+        pts3 = pts3[~(mb.inside(pts3) & ~m.inside(pts3))]
+        if not len(pts3):
+            return True
+    return False
+
+
 def cut_breakout(a):
     from .. import geom as geom_mod
 
@@ -2044,6 +2347,20 @@ def cut_breakout(a):
         wall = mat.min_wall_mm if mat else 0.9
         # An elastomer (TPU) web stretches instead of cracking out: 1 mm holds a screw or a standoff bore (RVRN wedglet).
         lim = 1.0 if (mat is not None and mat.cls == "elastomer") else max(1.0, 1.5 * wall)
+        mates = [s for s in a.solids if s is not b and s.kind in STRUCT and measure.aabb_overlap(s.aabb, b.aabb, 2.0)]
+        mate_voids = []
+        for m in mates:
+            mp = a.r.parts[m.part_idx] if m.part_idx is not None else None
+            if mp is None or not isinstance(mp.shape, dict):
+                continue
+            try:
+                mbg = geom_mod.geom_for(_base_of(mp.shape), a.spec.base_dir, geom_mod.FAST)
+            except Exception:  # noqa: BLE001
+                continue
+            mb = m.placed(m.M)
+            mb.geom = mbg
+            mb._mesh = None
+            mate_voids.append((m, mb))
         for Mc, r, hgt in cuts:
             W = b.M @ Mc
             c, ax = W[:3, 3], _unit(W[:3, 2])
@@ -2061,14 +2378,18 @@ def cut_breakout(a):
                 poly = _plane_section(bb.mesh, cc, ax, u)
                 if poly is None or poly.is_empty:
                     continue
-                piece = next((g_ for g_ in getattr(poly, "geoms", [poly]) if g_.buffer(1e-6).contains(Point(0, 0))), None)
+                piece = next((g_ for g_ in getattr(poly, "geoms", [poly]) if Polygon(g_.exterior).buffer(1e-6).contains(Point(0, 0))), None)
                 if piece is None:
                     continue
+                piece = Polygon(piece.exterior)   # judged to the outer edge; opening into the part's own cavity is no breakout
                 hole = Point(0, 0).buffer(r, 32)
                 if not piece.buffer(1e-6).contains(hole):
-                    web = 0.0
-                    break
-                web = min(web, float(piece.boundary.distance(Point(0, 0))) - r)
+                    w = 0.0
+                else:
+                    w = float(piece.boundary.distance(Point(0, 0))) - r
+                if w < lim and _seam_carries(mates, mate_voids, b, cc, ax, u, r, lim, piece):
+                    continue
+                web = min(web, w)
             if web >= 1e8:
                 continue
             if web < lim:

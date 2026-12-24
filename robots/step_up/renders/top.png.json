@@ -1,0 +1,139 @@
+{
+ "spec": "/home/user/robobuild123d/robots/step_up/spec.json",
+ "rendered_at": 1798078232.3555524,
+ "bodies": [
+  "tub",
+  "rear_plate",
+  "scoop",
+  "skin",
+  "paddle",
+  "horn",
+  "letter_S",
+  "letter_t",
+  "letter_e",
+  "letter_p",
+  "letter_u",
+  "letter_p2",
+  "tape",
+  "ins_skin_0",
+  "ins_skin_1",
+  "ins_skin_2",
+  "ins_skin_3",
+  "ins_skin_4",
+  "ins_scoop_0",
+  "ins_scoop_1",
+  "ins_scoop_2",
+  "wheel_rf",
+  "motor_rf",
+  "wheel_rb",
+  "motor_rb",
+  "wheel_lf",
+  "motor_lf",
+  "wheel_lb",
+  "motor_lb",
+  "servo",
+  "battery",
+  "rx_esc",
+  "switch",
+  "ins_switch_0",
+  "ins_switch_1",
+  "scr_skin_0",
+  "scr_skin_1",
+  "scr_skin_2",
+  "scr_skin_3",
+  "scr_skin_4",
+  "scr_scoop_0",
+  "scr_scoop_1",
+  "scr_scoop_2",
+  "scr_arm_0",
+  "scr_arm_1",
+  "scr_switch_0",
+  "scr_switch_1"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    10.999999999999998,
+    -13.5,
+    13.35
+   ],
+   "to": [
+    18.5,
+    13.0,
+    18.35
+   ]
+  },
+  "w_sw_esc": {
+   "from": [
+    21.5,
+    13.0,
+    18.35
+   ],
+   "to": [
+    -29.5,
+    -3.5,
+    10.8
+   ]
+  },
+  "w_m_rf": {
+   "from": [
+    -6.5,
+    4.5,
+    10.8
+   ],
+   "to": [
+    16.0,
+    30.4,
+    17.0
+   ]
+  },
+  "w_m_rb": {
+   "from": [
+    -6.5,
+    4.5,
+    10.8
+   ],
+   "to": [
+    16.0,
+    -24.4,
+    17.0
+   ]
+  },
+  "w_m_lf": {
+   "from": [
+    -29.5,
+    4.5,
+    10.8
+   ],
+   "to": [
+    -16.0,
+    24.4,
+    17.0
+   ]
+  },
+  "w_m_lb": {
+   "from": [
+    -29.5,
+    4.5,
+    10.8
+   ],
+   "to": [
+    -16.0,
+    -30.4,
+    17.0
+   ]
+  },
+  "w_servo": {
+   "from": [
+    -6.5,
+    -3.5,
+    10.8
+   ],
+   "to": [
+    -2.5500000000000007,
+    26.299999999999997,
+    17.5
+   ]
+  }
+ }
+}

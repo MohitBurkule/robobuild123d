@@ -1,0 +1,736 @@
+{
+ "note": "Hand-marked points used to solve the three cameras and the plan of the tub together. Lengths in mm at width 96, focal in units of the longer image side, rms in 1/1000 of it. Frame: +x robot right, +y forward, floor z = 0.",
+ "cameras": {
+  "aws69": {
+   "size": [
+    1331,
+    1206
+   ],
+   "position": [
+    -134.4,
+    97.5,
+    175.3
+   ],
+   "azimuth": 144.0,
+   "elevation": 46.6,
+   "focal": 1.9
+  },
+  "aws71": {
+   "size": [
+    1931,
+    1231
+   ],
+   "position": [
+    -103.1,
+    151.0,
+    81.3
+   ],
+   "azimuth": 124.3,
+   "elevation": 24.0,
+   "focal": 1.49
+  },
+  "aws72": {
+   "size": [
+    1078,
+    776
+   ],
+   "position": [
+    -238.6,
+    176.0,
+    194.3
+   ],
+   "azimuth": 143.6,
+   "elevation": 33.2,
+   "focal": 2.73
+  }
+ },
+ "rms": {
+  "aws69": 24.4,
+  "aws71": 7.7,
+  "aws72": 5.8
+ },
+ "solved_mm": {
+  "xFo": 28.2,
+  "yFo": 42.6,
+  "ySo": 23.0,
+  "yR1o": -19.6,
+  "xR2o": 32.0,
+  "yR2o": -33.9,
+  "xF": 32.4,
+  "yF": 44.4,
+  "xS": 48.0,
+  "yS": 27.4,
+  "yR1": -17.8,
+  "xR2": 32.3,
+  "yR2": -32.7,
+  "xn": 34.5,
+  "ynf": 24.9,
+  "ynr": -19.3,
+  "xp69": 19.5,
+  "yp69": 10.9,
+  "xp71": 25.2,
+  "yp71": 36.0,
+  "xs69": 24.4,
+  "ys69f": 27.6,
+  "xs69m": 29.5,
+  "ys69m": -8.9,
+  "xsf": 28.6,
+  "ysf": 39.3,
+  "xsr": 41.5,
+  "ysr": -22.6,
+  "H": 25.8,
+  "wx": 15.9,
+  "wy": 19.7,
+  "sx": -9.4,
+  "sy": 23.3,
+  "nx": -31.8,
+  "ny": 53.6,
+  "nz": 14.2,
+  "dx": -38.7,
+  "dy": 37.6,
+  "dz": 12.6
+ },
+ "marks": [
+  {
+   "photo": "aws69",
+   "point": "front corner",
+   "side": "left",
+   "height": "top",
+   "px": [
+    450,
+    862
+   ]
+  },
+  {
+   "photo": "aws69",
+   "point": "side front corner",
+   "side": "left",
+   "height": "top",
+   "px": [
+    840,
+    885
+   ]
+  },
+  {
+   "photo": "aws69",
+   "point": "side rear corner",
+   "side": "left",
+   "height": "top",
+   "px": [
+    1222,
+    626
+   ]
+  },
+  {
+   "photo": "aws69",
+   "point": "rear corner",
+   "side": "left",
+   "height": "top",
+   "px": [
+    1199,
+    434
+   ]
+  },
+  {
+   "photo": "aws69",
+   "point": "rear corner",
+   "side": "right",
+   "height": "top",
+   "px": [
+    733,
+    106
+   ]
+  },
+  {
+   "photo": "aws69",
+   "point": "side rear corner",
+   "side": "right",
+   "height": "top",
+   "px": [
+    525,
+    90
+   ]
+  },
+  {
+   "photo": "aws69",
+   "point": "side front corner",
+   "side": "right",
+   "height": "top",
+   "px": [
+    167,
+    265
+   ]
+  },
+  {
+   "photo": "aws69",
+   "point": "front corner",
+   "side": "right",
+   "height": "top",
+   "px": [
+    108,
+    447
+   ]
+  },
+  {
+   "photo": "aws69",
+   "point": "front corner",
+   "side": "left",
+   "height": "floor",
+   "px": [
+    470,
+    1050
+   ]
+  },
+  {
+   "photo": "aws69",
+   "point": "side front corner",
+   "side": "left",
+   "height": "floor",
+   "px": [
+    802,
+    1088
+   ]
+  },
+  {
+   "photo": "aws69",
+   "point": "side rear corner",
+   "side": "left",
+   "height": "floor",
+   "px": [
+    1192,
+    815
+   ]
+  },
+  {
+   "photo": "aws69",
+   "point": "pocket corner",
+   "side": "left",
+   "height": "top",
+   "px": [
+    708,
+    600
+   ]
+  },
+  {
+   "photo": "aws69",
+   "point": "pocket corner",
+   "side": "right",
+   "height": "top",
+   "px": [
+    440,
+    365
+   ]
+  },
+  {
+   "photo": "aws69",
+   "point": "front lid screw",
+   "side": "left",
+   "height": "top",
+   "px": [
+    583,
+    729
+   ]
+  },
+  {
+   "photo": "aws69",
+   "point": "front lid screw",
+   "side": "right",
+   "height": "top",
+   "px": [
+    250,
+    420
+   ]
+  },
+  {
+   "photo": "aws69",
+   "point": "rear lid screw",
+   "side": "left",
+   "height": "top",
+   "px": [
+    965,
+    552
+   ]
+  },
+  {
+   "photo": "aws69",
+   "point": "rear lid screw",
+   "side": "right",
+   "height": "top",
+   "px": [
+    549,
+    215
+   ]
+  },
+  {
+   "photo": "aws69",
+   "point": "wheel slot front",
+   "side": "left",
+   "height": "top",
+   "px": [
+    684,
+    780
+   ]
+  },
+  {
+   "photo": "aws69",
+   "point": "wheel slot rear",
+   "side": "left",
+   "height": "top",
+   "px": [
+    1100,
+    520
+   ]
+  },
+  {
+   "photo": "aws69",
+   "point": "wheel slot front",
+   "side": "right",
+   "height": "top",
+   "px": [
+    222,
+    354
+   ]
+  },
+  {
+   "photo": "aws69",
+   "point": "wheel slot rear",
+   "side": "right",
+   "height": "top",
+   "px": [
+    603,
+    157
+   ]
+  },
+  {
+   "photo": "aws71",
+   "point": "front corner",
+   "side": "left",
+   "height": "top",
+   "px": [
+    1103,
+    572
+   ]
+  },
+  {
+   "photo": "aws71",
+   "point": "side front corner",
+   "side": "left",
+   "height": "top",
+   "px": [
+    1545,
+    532
+   ]
+  },
+  {
+   "photo": "aws71",
+   "point": "side rear corner",
+   "side": "left",
+   "height": "top",
+   "px": [
+    1890,
+    318
+   ]
+  },
+  {
+   "photo": "aws71",
+   "point": "rear corner",
+   "side": "left",
+   "height": "top",
+   "px": [
+    1800,
+    215
+   ]
+  },
+  {
+   "photo": "aws71",
+   "point": "side front corner",
+   "side": "right",
+   "height": "top",
+   "px": [
+    290,
+    197
+   ]
+  },
+  {
+   "photo": "aws71",
+   "point": "front corner",
+   "side": "right",
+   "height": "top",
+   "px": [
+    262,
+    262
+   ]
+  },
+  {
+   "photo": "aws71",
+   "point": "front corner",
+   "side": "left",
+   "height": "floor",
+   "px": [
+    1065,
+    1018
+   ]
+  },
+  {
+   "photo": "aws71",
+   "point": "side front corner",
+   "side": "left",
+   "height": "floor",
+   "px": [
+    1530,
+    970
+   ]
+  },
+  {
+   "photo": "aws71",
+   "point": "side rear corner",
+   "side": "left",
+   "height": "floor",
+   "px": [
+    1835,
+    705
+   ]
+  },
+  {
+   "photo": "aws71",
+   "point": "front lid screw",
+   "side": "left",
+   "height": "top",
+   "px": [
+    1112,
+    505
+   ]
+  },
+  {
+   "photo": "aws71",
+   "point": "front lid screw",
+   "side": "right",
+   "height": "top",
+   "px": [
+    335,
+    287
+   ]
+  },
+  {
+   "photo": "aws71",
+   "point": "rear lid screw",
+   "side": "left",
+   "height": "top",
+   "px": [
+    1822,
+    270
+   ]
+  },
+  {
+   "photo": "aws71",
+   "point": "rear lid screw",
+   "side": "right",
+   "height": "top",
+   "px": [
+    818,
+    68
+   ]
+  },
+  {
+   "photo": "aws71",
+   "point": "wheel slot front",
+   "side": "left",
+   "height": "top",
+   "px": [
+    1382,
+    458
+   ]
+  },
+  {
+   "photo": "aws72",
+   "point": "front corner",
+   "side": "left",
+   "height": "top",
+   "px": [
+    455,
+    487
+   ]
+  },
+  {
+   "photo": "aws72",
+   "point": "side front corner",
+   "side": "left",
+   "height": "top",
+   "px": [
+    662,
+    518
+   ]
+  },
+  {
+   "photo": "aws72",
+   "point": "side rear corner",
+   "side": "left",
+   "height": "top",
+   "px": [
+    1035,
+    402
+   ]
+  },
+  {
+   "photo": "aws72",
+   "point": "rear corner",
+   "side": "left",
+   "height": "top",
+   "px": [
+    1030,
+    294
+   ]
+  },
+  {
+   "photo": "aws72",
+   "point": "rear corner",
+   "side": "right",
+   "height": "top",
+   "px": [
+    705,
+    68
+   ]
+  },
+  {
+   "photo": "aws72",
+   "point": "side rear corner",
+   "side": "right",
+   "height": "top",
+   "px": [
+    540,
+    55
+   ]
+  },
+  {
+   "photo": "aws72",
+   "point": "front corner",
+   "side": "right",
+   "height": "top",
+   "px": [
+    165,
+    202
+   ]
+  },
+  {
+   "photo": "aws72",
+   "point": "side front corner",
+   "side": "right",
+   "height": "top",
+   "px": [
+    245,
+    125
+   ]
+  },
+  {
+   "photo": "aws72",
+   "point": "front corner",
+   "side": "left",
+   "height": "floor",
+   "px": [
+    460,
+    692
+   ]
+  },
+  {
+   "photo": "aws72",
+   "point": "side front corner",
+   "side": "left",
+   "height": "floor",
+   "px": [
+    660,
+    715
+   ]
+  },
+  {
+   "photo": "aws72",
+   "point": "side rear corner",
+   "side": "left",
+   "height": "floor",
+   "px": [
+    995,
+    592
+   ]
+  },
+  {
+   "photo": "aws72",
+   "point": "front lid screw",
+   "side": "left",
+   "height": "top",
+   "px": [
+    474,
+    446
+   ]
+  },
+  {
+   "photo": "aws72",
+   "point": "front lid screw",
+   "side": "right",
+   "height": "top",
+   "px": [
+    217,
+    211
+   ]
+  },
+  {
+   "photo": "aws72",
+   "point": "rear lid screw",
+   "side": "left",
+   "height": "top",
+   "px": [
+    1019,
+    361
+   ]
+  },
+  {
+   "photo": "aws72",
+   "point": "rear lid screw",
+   "side": "right",
+   "height": "top",
+   "px": [
+    601,
+    63
+   ]
+  },
+  {
+   "photo": "aws72",
+   "point": "wheel slot front",
+   "side": "left",
+   "height": "top",
+   "px": [
+    627,
+    445
+   ]
+  },
+  {
+   "photo": "aws72",
+   "point": "wheel slot front",
+   "side": "right",
+   "height": "top",
+   "px": [
+    297,
+    152
+   ]
+  },
+  {
+   "photo": "aws72",
+   "point": "wheel slot rear",
+   "side": "right",
+   "height": "top",
+   "px": [
+    603,
+    82
+   ]
+  },
+  {
+   "photo": "aws72",
+   "point": "pocket corner",
+   "side": "left",
+   "height": "top",
+   "px": [
+    487,
+    437
+   ]
+  },
+  {
+   "photo": "aws72",
+   "point": "pocket corner",
+   "side": "right",
+   "height": "top",
+   "px": [
+    261,
+    220
+   ]
+  },
+  {
+   "photo": "aws71",
+   "point": "pocket corner",
+   "side": "right",
+   "height": "top",
+   "px": [
+    400,
+    300
+   ]
+  },
+  {
+   "photo": "aws71",
+   "point": "lid window",
+   "height": "top",
+   "px": [
+    712,
+    257
+   ]
+  },
+  {
+   "photo": "aws72",
+   "point": "lid window",
+   "height": "top",
+   "px": [
+    417,
+    217
+   ]
+  },
+  {
+   "photo": "aws71",
+   "point": "switch",
+   "height": "top",
+   "px": [
+    985,
+    352
+   ]
+  },
+  {
+   "photo": "aws72",
+   "point": "switch",
+   "height": "top",
+   "px": [
+    512,
+    330
+   ]
+  },
+  {
+   "photo": "aws69",
+   "point": "switch",
+   "height": "top",
+   "px": [
+    648,
+    440
+   ]
+  },
+  {
+   "photo": "aws71",
+   "point": "axle nut",
+   "side": "left",
+   "px": [
+    988,
+    850
+   ]
+  },
+  {
+   "photo": "aws72",
+   "point": "axle nut",
+   "side": "left",
+   "px": [
+    368,
+    580
+   ]
+  },
+  {
+   "photo": "aws71",
+   "point": "arm screw",
+   "side": "left",
+   "px": [
+    1280,
+    788
+   ]
+  },
+  {
+   "photo": "aws72",
+   "point": "arm screw",
+   "side": "left",
+   "px": [
+    537,
+    604
+   ]
+  }
+ ]
+}

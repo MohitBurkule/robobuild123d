@@ -1,0 +1,2446 @@
+{
+ "name": "Delta V",
+ "profile": "aws2025",
+ "robot_type": "vertical_spinner",
+ "locomotion": "roller",
+ "generator": "src/delta_v/make_spec.py",
+ "proven_design": {
+  "robot": "Delta V",
+  "source": "https://aws.fandom.com/wiki/Delta_V"
+ },
+ "reference_copy": {
+  "robot": "Delta V",
+  "source": "AWS wiki photos aws72, aws74, aws76"
+ },
+ "weapon_lock": {
+  "type": "removable_pin",
+  "mode": "tooth_stop",
+  "holes": [
+   "tub"
+  ],
+  "at": [
+   0.0,
+   -2.5,
+   14.0
+  ],
+  "note": "2.4 mm steel pin pushed in from one side plate through both slot walls, stops the tooth in the slot"
+ },
+ "reference": [
+  {
+   "image": "reference/delta_v.aws72.webp",
+   "mask": "reference/delta_v.aws72_mask.png",
+   "view": "iso",
+   "approximate": true
+  },
+  {
+   "image": "reference/delta_v.aws74.webp",
+   "mask": "reference/delta_v.aws74_mask.png",
+   "view": "iso",
+   "approximate": true
+  },
+  {
+   "image": "reference/delta_v.aws76.webp",
+   "mask": "reference/delta_v.aws76_mask.png",
+   "view": "iso",
+   "approximate": true
+  }
+ ],
+ "teardown": [
+  {
+   "parts": [
+    "tower",
+    "weapon_motor_stator",
+    "disc"
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ],
+   "note": "with the post off, the tower lifts out as one module with motor and disc"
+  }
+ ],
+ "parts": [
+  {
+   "id": "tub",
+   "kind": "structure",
+   "material": "abs",
+   "process": "fdm",
+   "color": "#232427",
+   "label": "Printed body: two bays round the disc slot, eye facets in front",
+   "shape": {
+    "type": "model",
+    "file": "src/build_delta_v.py",
+    "params": {
+     "part": "tub"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "+z"
+  },
+  {
+   "id": "lid",
+   "kind": "plate",
+   "material": "abs",
+   "process": "fdm",
+   "color": "#232427",
+   "label": "Lid: sits on a shelf behind the facet lip, four M2 behind",
+   "shape": {
+    "type": "model",
+    "file": "src/build_delta_v.py",
+    "params": {
+     "part": "lid"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "-z"
+  },
+  {
+   "id": "tower",
+   "kind": "structure",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#232427",
+   "label": "D-shaped weapon motor tower, bolted to the tub floor",
+   "shape": {
+    "type": "model",
+    "file": "src/build_delta_v.py",
+    "params": {
+     "part": "tower"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "+x"
+  },
+  {
+   "id": "post",
+   "kind": "structure",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#232427",
+   "label": "Outboard bearing post",
+   "shape": {
+    "type": "model",
+    "file": "src/build_delta_v.py",
+    "params": {
+     "part": "post"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "+x"
+  },
+  {
+   "id": "side_plate_r",
+   "kind": "armor",
+   "material": "abs",
+   "process": "fdm",
+   "color": "#232427",
+   "label": "Side plate over the wheel, round rear end",
+   "shape": {
+    "type": "model",
+    "file": "src/build_delta_v.py",
+    "params": {
+     "part": "side_plate_r"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "+x"
+  },
+  {
+   "id": "eye_r",
+   "kind": "other",
+   "material": "tape",
+   "process": "laser",
+   "color": "#f2f2f2",
+   "label": "Sleepy eye, printed vinyl sticker",
+   "shape": {
+    "type": "model",
+    "file": "src/build_delta_v.py",
+    "params": {
+     "part": "eye_r"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "volume_mm3": 8.82,
+   "retained": "adhesive",
+   "retained_reason": "printed vinyl sticker on the facet"
+  },
+  {
+   "id": "motor_r",
+   "kind": "motor",
+   "catalog": "n10_2200rpm_6v",
+   "at": [
+    18.349999999999998,
+    -57.5,
+    12.5
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "wheel_r",
+   "kind": "wheel",
+   "catalog": "durahubs_25",
+   "at": [
+    34.2,
+    -57.5,
+    12.5
+   ],
+   "rot": [
+    90,
+    0,
+    180
+   ],
+   "color": "#d8b469"
+  },
+  {
+   "id": "side_plate_l",
+   "kind": "armor",
+   "material": "abs",
+   "process": "fdm",
+   "color": "#232427",
+   "label": "Side plate over the wheel, round rear end",
+   "shape": {
+    "type": "model",
+    "file": "src/build_delta_v.py",
+    "params": {
+     "part": "side_plate_l"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "-x"
+  },
+  {
+   "id": "eye_l",
+   "kind": "other",
+   "material": "tape",
+   "process": "laser",
+   "color": "#f2f2f2",
+   "label": "Sleepy eye, printed vinyl sticker",
+   "shape": {
+    "type": "model",
+    "file": "src/build_delta_v.py",
+    "params": {
+     "part": "eye_l"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "volume_mm3": 8.82,
+   "retained": "adhesive",
+   "retained_reason": "printed vinyl sticker on the facet"
+  },
+  {
+   "id": "motor_l",
+   "kind": "motor",
+   "catalog": "n10_2200rpm_6v",
+   "at": [
+    -18.349999999999998,
+    -57.5,
+    12.5
+   ],
+   "rot": [
+    0,
+    0,
+    180
+   ]
+  },
+  {
+   "id": "wheel_l",
+   "kind": "wheel",
+   "catalog": "durahubs_25",
+   "at": [
+    -34.2,
+    -57.5,
+    12.5
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#d8b469"
+  },
+  {
+   "id": "wedge",
+   "kind": "wedge",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#232427",
+   "label": "Bolt-on wedge over the full width, notched for the disc",
+   "shape": {
+    "type": "model",
+    "file": "src/build_delta_v.py",
+    "params": {
+     "part": "wedge",
+     "front_of": "aws76"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "+y"
+  },
+  {
+   "id": "blade",
+   "kind": "wedge",
+   "material": "polycarbonate",
+   "process": "milled",
+   "color": "#cfe6e2",
+   "label": "Clear blade along the ramp, down to the floor",
+   "shape": {
+    "type": "model",
+    "file": "src/build_delta_v.py",
+    "params": {
+     "part": "blade",
+     "front_of": "aws76"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "stock": "1.5 mm polycarbonate sheet",
+   "parent": "wedge"
+  },
+  {
+   "id": "weapon_motor_stator",
+   "kind": "weapon_motor",
+   "catalog": "bbb_be1806_2300kv__fixed",
+   "at": [
+    -8.25,
+    -17.6,
+    35.7
+   ],
+   "rot": [
+    45.0,
+    0,
+    0
+   ],
+   "exposed": true,
+   "exposed_reason": "Delta V carries its outrunner in the open drum of the tower (AWS72, AWS74, AWS76 photos)"
+  },
+  {
+   "id": "disc",
+   "kind": "weapon",
+   "material": "steel",
+   "process": "laser",
+   "color": "#d9de55",
+   "label": "2.5 mm steel single hooked tooth disc",
+   "shape": {
+    "type": "model",
+    "file": "src/build_delta_v.py",
+    "params": {
+     "part": "disc",
+     "front_of": "aws76"
+    }
+   },
+   "at": [
+    0.0,
+    -17.6,
+    35.7
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "rotates_with": "disc",
+   "stock": "2.5 mm steel sheet",
+   "secondary_ops": [
+    "drilled",
+    "countersink"
+   ],
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "pivot": [
+     0.0,
+     -17.6,
+     35.7
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   },
+   "weapon": {
+    "kind": "disc",
+    "motor": "weapon_motor_stator",
+    "cells": 2,
+    "reduction": 1.0,
+    "spin_axis": [
+     1,
+     0,
+     0
+    ],
+    "teeth": 1
+   }
+  },
+  {
+   "id": "weapon_motor_can",
+   "kind": "other",
+   "catalog": "bbb_be1806_2300kv__bell",
+   "at": [
+    -8.25,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    45.0,
+    0,
+    0
+   ],
+   "parent": "disc",
+   "exposed": true,
+   "exposed_reason": "Delta V carries its outrunner in the open drum of the tower (AWS72, AWS74, AWS76 photos)",
+   "rotates_with": "disc"
+  },
+  {
+   "id": "hub",
+   "kind": "hub",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#232427",
+   "label": "Four-lug clamp flange: bell face to disc",
+   "shape": {
+    "type": "model",
+    "file": "src/build_delta_v.py",
+    "params": {
+     "part": "hub",
+     "front_of": "aws76"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "-x",
+   "parent": "disc",
+   "rotates_with": "disc"
+  },
+  {
+   "id": "weapon_shaft",
+   "kind": "shaft",
+   "material": "titanium",
+   "process": "turned",
+   "color": "#c9ccd1",
+   "label": "5 mm shaft, 4 mm hub seat, 2 mm pilot through the motor bore",
+   "shape": {
+    "type": "model",
+    "file": "src/build_delta_v.py",
+    "params": {
+     "part": "weapon_shaft"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "parent": "disc",
+   "shaft_of": "weapon_motor_can",
+   "exposed": true,
+   "exposed_reason": "Delta V carries its outrunner in the open drum of the tower (AWS72, AWS74, AWS76 photos)",
+   "rotates_with": "disc"
+  },
+  {
+   "id": "bearing",
+   "kind": "bearing",
+   "material": "steel",
+   "process": "cots",
+   "color": "#c9ccd1",
+   "label": "MR105ZZ outboard bearing",
+   "shape": {
+    "type": "model",
+    "file": "src/build_delta_v.py",
+    "params": {
+     "part": "bearing"
+    }
+   },
+   "at": [
+    0.0,
+    -17.6,
+    35.7
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "stock": "MR105ZZ 5 x 10 x 4",
+   "designation": "MR105ZZ"
+  },
+  {
+   "id": "battery",
+   "kind": "battery",
+   "catalog": "lipo_2s_450",
+   "at": [
+    30.599999999999994,
+    -23.5,
+    8.7
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "retained": "pocket"
+  },
+  {
+   "id": "rx_esc",
+   "kind": "esc",
+   "catalog": "malenki_nano",
+   "at": [
+    -36.5,
+    -25.8,
+    10.05
+   ],
+   "rot": [
+    90,
+    0,
+    -90
+   ],
+   "retained": "pocket"
+  },
+  {
+   "id": "weapon_esc",
+   "kind": "esc",
+   "catalog": "bbb_ant_esc",
+   "at": [
+    -28.4,
+    -24.0,
+    7.55
+   ],
+   "rot": [
+    90,
+    0,
+    90
+   ],
+   "retained": "pocket"
+  },
+  {
+   "id": "switch",
+   "kind": "switch",
+   "catalog": "switch_bbb_ant_rvrn2",
+   "at": [
+    -28.0,
+    -29.5,
+    20.35
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "tool_free": true,
+   "marked": true,
+   "retained": "screws",
+   "label": "Power switch ON/OFF in the lid",
+   "off_dir": [
+    0,
+    -1,
+    0
+   ]
+  },
+  {
+   "id": "nut_0",
+   "kind": "nut",
+   "catalog": "nut_m2",
+   "at": [
+    -2.3,
+    -14.4803405228864,
+    7.699333629688606
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "parent": "disc",
+   "rotates_with": "disc"
+  },
+  {
+   "id": "nut_1",
+   "kind": "nut",
+   "catalog": "nut_m2",
+   "at": [
+    -2.3,
+    -7.699333629688607,
+    -14.4803405228864
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "parent": "disc",
+   "rotates_with": "disc"
+  },
+  {
+   "id": "nut_2",
+   "kind": "nut",
+   "catalog": "nut_m2",
+   "at": [
+    -2.3,
+    14.480340522886399,
+    -7.699333629688608
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "parent": "disc",
+   "rotates_with": "disc"
+  },
+  {
+   "id": "nut_3",
+   "kind": "nut",
+   "catalog": "nut_m2",
+   "at": [
+    -2.3,
+    7.699333629688609,
+    14.480340522886399
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "parent": "disc",
+   "rotates_with": "disc"
+  }
+ ],
+ "fasteners": [
+  {
+   "id": "f_wedge_r0",
+   "designation": "M2x8",
+   "at": [
+    17.3,
+    3.0,
+    9.2
+   ],
+   "dir": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "through": [
+    "wedge"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 3.0,
+    "tap_d": 1.6,
+    "thread_depth": 5.5
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "titanium"
+  },
+  {
+   "id": "f_wedge_r1",
+   "designation": "M2x8",
+   "at": [
+    32.0,
+    3.0,
+    9.2
+   ],
+   "dir": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "through": [
+    "wedge"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 3.0,
+    "tap_d": 1.6,
+    "thread_depth": 5.5
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "titanium"
+  },
+  {
+   "id": "f_wedge_r2",
+   "designation": "M2x8",
+   "at": [
+    24.5,
+    3.0,
+    8.3
+   ],
+   "dir": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "through": [
+    "wedge"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 3.0,
+    "tap_d": 1.6,
+    "thread_depth": 5.5
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "titanium"
+  },
+  {
+   "id": "f_plate_r0",
+   "designation": "M2x8",
+   "at": [
+    42.0,
+    -14.5,
+    18.4
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "side_plate_r"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.2,
+    "tap_d": 1.6,
+    "thread_depth": 7.3
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "titanium"
+  },
+  {
+   "id": "f_plate_r1",
+   "designation": "M2x8",
+   "at": [
+    42.0,
+    -36.5,
+    18.4
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "side_plate_r"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.2,
+    "tap_d": 1.6,
+    "thread_depth": 7.3
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "titanium"
+  },
+  {
+   "id": "f_wedge_l0",
+   "designation": "M2x8",
+   "at": [
+    -17.3,
+    3.0,
+    9.2
+   ],
+   "dir": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "through": [
+    "wedge"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 3.0,
+    "tap_d": 1.6,
+    "thread_depth": 5.5
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "titanium"
+  },
+  {
+   "id": "f_wedge_l1",
+   "designation": "M2x8",
+   "at": [
+    -32.0,
+    3.0,
+    9.2
+   ],
+   "dir": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "through": [
+    "wedge"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 3.0,
+    "tap_d": 1.6,
+    "thread_depth": 5.5
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "titanium"
+  },
+  {
+   "id": "f_wedge_l2",
+   "designation": "M2x8",
+   "at": [
+    -24.5,
+    3.0,
+    8.3
+   ],
+   "dir": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "through": [
+    "wedge"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 3.0,
+    "tap_d": 1.6,
+    "thread_depth": 5.5
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "titanium"
+  },
+  {
+   "id": "f_plate_l0",
+   "designation": "M2x8",
+   "at": [
+    -42.0,
+    -9.95,
+    6.0
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "side_plate_l"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.2,
+    "tap_d": 1.6,
+    "thread_depth": 7.3
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "titanium"
+  },
+  {
+   "id": "f_plate_l1",
+   "designation": "M2x8",
+   "at": [
+    -42.0,
+    -39.9,
+    18.4
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "side_plate_l"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.2,
+    "tap_d": 1.6,
+    "thread_depth": 7.3
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "titanium"
+  },
+  {
+   "id": "f_lid_0",
+   "designation": "M2x8",
+   "at": [
+    26.7,
+    -45.8,
+    22.8
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.1,
+    "tap_d": 1.6,
+    "thread_depth": 7.4
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "titanium"
+  },
+  {
+   "id": "f_lid_1",
+   "designation": "M2x8",
+   "at": [
+    -26.7,
+    -45.8,
+    22.8
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.1,
+    "tap_d": 1.6,
+    "thread_depth": 7.4
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "titanium"
+  },
+  {
+   "id": "f_lid_2",
+   "designation": "M2x8",
+   "at": [
+    22.0,
+    -66.2,
+    22.8
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.1,
+    "tap_d": 1.6,
+    "thread_depth": 7.4
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "titanium"
+  },
+  {
+   "id": "f_lid_3",
+   "designation": "M2x8",
+   "at": [
+    -22.0,
+    -66.2,
+    22.8
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "lid"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.1,
+    "tap_d": 1.6,
+    "thread_depth": 7.4
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "titanium"
+  },
+  {
+   "id": "f_tower_0",
+   "designation": "M2x8",
+   "at": [
+    -16.7,
+    -32.1,
+    1.0
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "tub"
+   ],
+   "threads_into": "tower",
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 4.1,
+    "csk_depth": 0.85,
+    "sink": 0.0,
+    "grip": 2.2,
+    "tap_d": 1.6,
+    "thread_depth": 6.3
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "titanium",
+   "reason": "the feet stand on the floor pads and are pulled down onto them; the slot wall beside them only steadies the upright"
+  },
+  {
+   "id": "f_tower_1",
+   "designation": "M2x8",
+   "at": [
+    -16.7,
+    -13.6,
+    1.0
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "tub"
+   ],
+   "threads_into": "tower",
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 4.1,
+    "csk_depth": 0.85,
+    "sink": 0.0,
+    "grip": 2.2,
+    "tap_d": 1.6,
+    "thread_depth": 6.3
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "titanium",
+   "reason": "the feet stand on the floor pads and are pulled down onto them; the slot wall beside them only steadies the upright"
+  },
+  {
+   "id": "f_post_0",
+   "designation": "M2x8",
+   "at": [
+    11.9,
+    -28.1,
+    1.0
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "tub"
+   ],
+   "threads_into": "post",
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 4.1,
+    "csk_depth": 0.85,
+    "sink": 0.0,
+    "grip": 2.2,
+    "tap_d": 1.6,
+    "thread_depth": 6.3
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "titanium",
+   "reason": "the feet stand on the floor pads and are pulled down onto them; the slot wall beside them only steadies the upright"
+  },
+  {
+   "id": "f_post_1",
+   "designation": "M2x8",
+   "at": [
+    11.9,
+    -13.1,
+    1.0
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "tub"
+   ],
+   "threads_into": "post",
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 4.1,
+    "csk_depth": 0.85,
+    "sink": 0.0,
+    "grip": 2.2,
+    "tap_d": 1.6,
+    "thread_depth": 6.3
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "titanium",
+   "reason": "the feet stand on the floor pads and are pulled down onto them; the slot wall beside them only steadies the upright"
+  },
+  {
+   "id": "f_switch_0",
+   "designation": "M2x6",
+   "at": [
+    -28.0,
+    -37.0,
+    22.6
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "switch"
+   ],
+   "threads_into": "lid",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 0.5,
+    "tap_d": 1.6,
+    "thread_depth": 6.0
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "titanium",
+   "reason": "the ears lie on top of the two bosses under the lid and are clamped straight down"
+  },
+  {
+   "id": "f_switch_1",
+   "designation": "M2x6",
+   "at": [
+    -28.0,
+    -22.0,
+    22.6
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "switch"
+   ],
+   "threads_into": "lid",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 0.5,
+    "tap_d": 1.6,
+    "thread_depth": 6.0
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "titanium",
+   "reason": "the ears lie on top of the two bosses under the lid and are clamped straight down"
+  },
+  {
+   "id": "f_blade_0",
+   "designation": "M2x8",
+   "at": [
+    12.2,
+    14.4,
+    8.46
+   ],
+   "dir": [
+    0.0,
+    -0.43921,
+    -0.898384
+   ],
+   "through": [
+    "blade"
+   ],
+   "threads_into": "wedge",
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 4.1,
+    "csk_depth": 0.85,
+    "sink": 0.0,
+    "grip": 1.5,
+    "tap_d": 1.6,
+    "thread_depth": 7.0
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "titanium"
+  },
+  {
+   "id": "f_blade_1",
+   "designation": "M2x8",
+   "at": [
+    37.6,
+    14.4,
+    8.46
+   ],
+   "dir": [
+    0.0,
+    -0.43921,
+    -0.898384
+   ],
+   "through": [
+    "blade"
+   ],
+   "threads_into": "wedge",
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 4.1,
+    "csk_depth": 0.85,
+    "sink": 0.0,
+    "grip": 1.5,
+    "tap_d": 1.6,
+    "thread_depth": 7.0
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "titanium"
+  },
+  {
+   "id": "f_blade_2",
+   "designation": "M2x8",
+   "at": [
+    -12.2,
+    14.4,
+    8.46
+   ],
+   "dir": [
+    0.0,
+    -0.43921,
+    -0.898384
+   ],
+   "through": [
+    "blade"
+   ],
+   "threads_into": "wedge",
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 4.1,
+    "csk_depth": 0.85,
+    "sink": 0.0,
+    "grip": 1.5,
+    "tap_d": 1.6,
+    "thread_depth": 7.0
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "titanium"
+  },
+  {
+   "id": "f_blade_3",
+   "designation": "M2x8",
+   "at": [
+    -37.6,
+    14.4,
+    8.46
+   ],
+   "dir": [
+    0.0,
+    -0.43921,
+    -0.898384
+   ],
+   "through": [
+    "blade"
+   ],
+   "threads_into": "wedge",
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 4.1,
+    "csk_depth": 0.85,
+    "sink": 0.0,
+    "grip": 1.5,
+    "tap_d": 1.6,
+    "thread_depth": 7.0
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "titanium"
+  },
+  {
+   "id": "f_stator_0",
+   "designation": "M2x5",
+   "at": [
+    -20.6,
+    -23.2569,
+    41.3569
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "tower"
+   ],
+   "threads_into": "weapon_motor_stator",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 3.1
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "titanium"
+  },
+  {
+   "id": "f_stator_1",
+   "designation": "M2x5",
+   "at": [
+    -20.6,
+    -11.9431,
+    30.0431
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "tower"
+   ],
+   "threads_into": "weapon_motor_stator",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 3.1
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "titanium"
+  },
+  {
+   "id": "f_stator_2",
+   "designation": "M2x5",
+   "at": [
+    -20.6,
+    -13.3574,
+    39.9426
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "tower"
+   ],
+   "threads_into": "weapon_motor_stator",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 3.1
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "titanium"
+  },
+  {
+   "id": "f_stator_3",
+   "designation": "M2x5",
+   "at": [
+    -20.6,
+    -21.8426,
+    31.4574
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "tower"
+   ],
+   "threads_into": "weapon_motor_stator",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 3.1
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "titanium"
+  },
+  {
+   "id": "f_bell_0",
+   "designation": "M2x5",
+   "at": [
+    4.0,
+    -17.6,
+    40.1972
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "hub"
+   ],
+   "threads_into": "weapon_motor_can",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 3.0
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "titanium",
+   "access_before": [
+    "post",
+    "bearing"
+   ],
+   "reason": "hub goes on the bell before the bearing post is slid over the shaft"
+  },
+  {
+   "id": "f_bell_1",
+   "designation": "M2x5",
+   "at": [
+    4.0,
+    -13.1028,
+    35.7
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "hub"
+   ],
+   "threads_into": "weapon_motor_can",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 3.0
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "titanium",
+   "access_before": [
+    "post",
+    "bearing"
+   ],
+   "reason": "hub goes on the bell before the bearing post is slid over the shaft"
+  },
+  {
+   "id": "f_bell_2",
+   "designation": "M2x5",
+   "at": [
+    4.0,
+    -22.0972,
+    35.7
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "hub"
+   ],
+   "threads_into": "weapon_motor_can",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 3.0
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "titanium",
+   "access_before": [
+    "post",
+    "bearing"
+   ],
+   "reason": "hub goes on the bell before the bearing post is slid over the shaft"
+  },
+  {
+   "id": "f_bell_3",
+   "designation": "M2x5",
+   "at": [
+    4.0,
+    -17.6,
+    31.2028
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "hub"
+   ],
+   "threads_into": "weapon_motor_can",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 3.0
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "titanium",
+   "access_before": [
+    "post",
+    "bearing"
+   ],
+   "reason": "hub goes on the bell before the bearing post is slid over the shaft"
+  },
+  {
+   "id": "f_disc_0",
+   "designation": "M2x8",
+   "at": [
+    4.0,
+    -32.0803,
+    43.3993
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "hub",
+    "disc"
+   ],
+   "threads_into": "nut_0",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 5.5
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "titanium",
+   "access_before": [
+    "post",
+    "bearing",
+    "lid",
+    "tub",
+    "weapon_motor_can",
+    "weapon_motor_stator",
+    "tower"
+   ],
+   "reason": "disc and hub are clamped together on the bench, before the hub goes on the bell"
+  },
+  {
+   "id": "f_disc_1",
+   "designation": "M2x8",
+   "at": [
+    4.0,
+    -25.2993,
+    21.2197
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "hub",
+    "disc"
+   ],
+   "threads_into": "nut_1",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 5.5
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "titanium",
+   "access_before": [
+    "post",
+    "bearing",
+    "lid",
+    "tub",
+    "weapon_motor_can",
+    "weapon_motor_stator",
+    "tower"
+   ],
+   "reason": "disc and hub are clamped together on the bench, before the hub goes on the bell"
+  },
+  {
+   "id": "f_disc_2",
+   "designation": "M2x8",
+   "at": [
+    4.0,
+    -3.1197,
+    28.0007
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "hub",
+    "disc"
+   ],
+   "threads_into": "nut_2",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 5.5
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "titanium",
+   "access_before": [
+    "post",
+    "bearing",
+    "lid",
+    "tub",
+    "weapon_motor_can",
+    "weapon_motor_stator",
+    "tower"
+   ],
+   "reason": "disc and hub are clamped together on the bench, before the hub goes on the bell"
+  },
+  {
+   "id": "f_disc_3",
+   "designation": "M2x8",
+   "at": [
+    4.0,
+    -9.9007,
+    50.1803
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "hub",
+    "disc"
+   ],
+   "threads_into": "nut_3",
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 5.5
+   },
+   "tool": "hex1.3",
+   "removable": true,
+   "material": "titanium",
+   "access_before": [
+    "post",
+    "bearing",
+    "lid",
+    "tub",
+    "weapon_motor_can",
+    "weapon_motor_stator",
+    "tower"
+   ],
+   "reason": "disc and hub are clamped together on the bench, before the hub goes on the bell"
+  }
+ ],
+ "connections": [
+  {
+   "a": "lid",
+   "b": "tub",
+   "method": "screw",
+   "reason": "Front edge sits on a shelf behind the facet lip, four M2 behind it take the lifting load"
+  },
+  {
+   "a": "tower",
+   "b": "tub",
+   "method": "screw",
+   "reason": "Two M2 up through the floor pads; the lid opening braces the tower against side hits"
+  },
+  {
+   "a": "post",
+   "b": "tub",
+   "method": "screw",
+   "reason": "Two M2 up through the floor pads carry the bearing load into the tub floor"
+  },
+  {
+   "a": "weapon_motor_stator",
+   "b": "tower",
+   "method": "screw",
+   "reason": "Four M2 on the BE1806 16 and 12 mm pattern through the motor plate"
+  },
+  {
+   "a": "weapon_motor_can",
+   "b": "weapon_motor_stator",
+   "method": "shaft",
+   "reason": "The bell turns on the motor's own bearings round the fixed stator"
+  },
+  {
+   "a": "hub",
+   "b": "weapon_motor_can",
+   "method": "screw",
+   "reason": "Four M2 into the 9 mm pattern of the bell face carry the drive torque"
+  },
+  {
+   "a": "disc",
+   "b": "hub",
+   "method": "screw",
+   "reason": "Four M2 with nuts clamp the disc to the lugs, the sleeve centres it on the bell"
+  },
+  {
+   "a": "bearing",
+   "b": "post",
+   "method": "press_fit",
+   "reason": "MR105 pressed in the post housing takes the outboard weapon load",
+   "interference_mm": 0.04
+  },
+  {
+   "a": "weapon_shaft",
+   "b": "tower",
+   "method": "shaft",
+   "reason": "The 2 mm pilot runs through the motor and in a plain nylon bore in the tower, so both ends are carried"
+  },
+  {
+   "a": "weapon_shaft",
+   "b": "bearing",
+   "method": "shaft",
+   "reason": "The 5 mm shaft end runs in the bearing's inner race"
+  },
+  {
+   "a": "switch",
+   "b": "lid",
+   "method": "screw",
+   "reason": "Two M2 through the switch ears into the bosses under the lid"
+  },
+  {
+   "a": "weapon_shaft",
+   "b": "hub",
+   "method": "press_fit",
+   "interference_mm": 0.04,
+   "mechanical_key": true,
+   "reason": "4 mm seat of the shaft pressed into the hub bore, a flat keys it so it turns with the disc"
+  },
+  {
+   "a": "wedge",
+   "b": "tub",
+   "method": "screw",
+   "reason": "Three M2 through the pod pockets into bosses behind the front wall"
+  },
+  {
+   "a": "side_plate_r",
+   "b": "tub",
+   "method": "screw",
+   "reason": "Two M2 into bosses in the side wall, the plate shields the wheel"
+  },
+  {
+   "a": "motor_r",
+   "b": "tub",
+   "method": "snap",
+   "reason": "N10 sits in a cradle on four sides, the lid ribs hold it down"
+  },
+  {
+   "a": "wheel_r",
+   "b": "motor_r",
+   "method": "press_fit",
+   "interference_mm": 0.05,
+   "mechanical_key": true,
+   "reason": "D-bore hub pressed on the 3 mm D-shaft of the gearmotor"
+  },
+  {
+   "a": "eye_r",
+   "b": "tub",
+   "method": "tape",
+   "reason": "vinyl sticker on the facet, artwork only, carries no load"
+  },
+  {
+   "a": "side_plate_l",
+   "b": "tub",
+   "method": "screw",
+   "reason": "Two M2 into bosses in the side wall, the plate shields the wheel"
+  },
+  {
+   "a": "motor_l",
+   "b": "tub",
+   "method": "snap",
+   "reason": "N10 sits in a cradle on four sides, the lid ribs hold it down"
+  },
+  {
+   "a": "wheel_l",
+   "b": "motor_l",
+   "method": "press_fit",
+   "interference_mm": 0.05,
+   "mechanical_key": true,
+   "reason": "D-bore hub pressed on the 3 mm D-shaft of the gearmotor"
+  },
+  {
+   "a": "eye_l",
+   "b": "tub",
+   "method": "tape",
+   "reason": "vinyl sticker on the facet, artwork only, carries no load"
+  },
+  {
+   "a": "blade",
+   "b": "wedge",
+   "method": "screw",
+   "reason": "Four countersunk M2 clamp the blade into the step of the ramp"
+  },
+  {
+   "a": "battery",
+   "b": "tub",
+   "method": "snap",
+   "reason": "Pack slides in through the side hatch between inner stops and the screwed side plate, the lid ribs hold it down"
+  },
+  {
+   "a": "rx_esc",
+   "b": "tub",
+   "method": "snap",
+   "reason": "Board on edge between wall, posts and end stops, lid rib on top"
+  },
+  {
+   "a": "weapon_esc",
+   "b": "tub",
+   "method": "snap",
+   "reason": "Board on edge between wall pads, posts and end stops, lid rib on top"
+  }
+ ],
+ "wires": [
+  {
+   "id": "w_bat_sw",
+   "from": "battery.xt30",
+   "to": "switch.in",
+   "awg": 22,
+   "kind": "power",
+   "slack_mm": 8,
+   "via": [
+    [
+     17.0,
+     -44.0,
+     14.0
+    ],
+    [
+     6.0,
+     -49.6,
+     16.1
+    ],
+    [
+     -12.0,
+     -47.0,
+     16.1
+    ]
+   ]
+  },
+  {
+   "id": "w_sw_wesc",
+   "from": "switch.out",
+   "to": "weapon_esc.bat",
+   "awg": 22,
+   "kind": "power",
+   "slack_mm": 8,
+   "via": [
+    [
+     -28.0,
+     -33.5,
+     14.2
+    ],
+    [
+     -28.0,
+     -36.4,
+     12.0
+    ],
+    [
+     -28.0,
+     -36.4,
+     6.0
+    ]
+   ]
+  },
+  {
+   "id": "w_sw_rx",
+   "from": "switch.out",
+   "to": "rx_esc.bat",
+   "awg": 24,
+   "kind": "power",
+   "slack_mm": 8
+  },
+  {
+   "id": "w_rx_mr",
+   "from": "rx_esc.m2",
+   "to": "motor_r.terminals",
+   "awg": 26,
+   "kind": "motor",
+   "slack_mm": 8,
+   "via": [
+    [
+     -8.0,
+     -47.0,
+     14.3
+    ],
+    [
+     3.0,
+     -49.6,
+     14.3
+    ]
+   ]
+  },
+  {
+   "id": "w_rx_ml",
+   "from": "rx_esc.m1",
+   "to": "motor_l.terminals",
+   "awg": 26,
+   "kind": "motor",
+   "slack_mm": 8
+  },
+  {
+   "id": "w_rx_wesc",
+   "from": "rx_esc.wpn",
+   "to": "weapon_esc.rx",
+   "awg": 28,
+   "kind": "signal",
+   "slack_mm": 8
+  },
+  {
+   "id": "w_wesc_wm",
+   "from": "weapon_esc.motor",
+   "to": "weapon_motor_stator.phases",
+   "awg": 22,
+   "kind": "motor",
+   "slack_mm": 8,
+   "via": [
+    [
+     -10.0,
+     -41.0,
+     8.0
+    ],
+    [
+     -24.0,
+     -30.0,
+     14.0
+    ]
+   ],
+   "rotor_ok": "the motor's own leads: they leave the fixed stator base next to the bell and are tied to the tower plate"
+  }
+ ],
+ "electronics": {
+  "failsafe": true,
+  "weapon_remote_disable": true,
+  "radio": "AFHDS 2A (Malenki-Nano built-in)",
+  "cells": 2
+ },
+ "claims": [
+  {
+   "id": "c_mass",
+   "text": "150 g or less",
+   "metric": "mass_total_g",
+   "op": "<=",
+   "value": 150.0
+  },
+  {
+   "id": "c_footprint",
+   "text": "Fits a 150 mm square",
+   "metric": "footprint_mm",
+   "op": "<=",
+   "value": 150.0
+  }
+ ]
+}

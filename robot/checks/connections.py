@@ -23,6 +23,10 @@ JOINT_AXIS_REACH_MM = 25.0
 BONDED = {"adhesive", "glue"}   # a declared bond needs a real contact face, like tape (no strength limit is assumed)
 
 
+STICKER_MAX_T_MM = 0.15  # vinyl film with its glue is about 0.1 mm
+STICKER_MAX_G = 0.5
+
+
 def impact_part(p) -> bool:
     return p.kind in IMPACT
 
@@ -91,6 +95,21 @@ def contact_area_mm2(me, o, gap):
         return 0.0
     near = int((o.distance(P[m]) <= gap).sum())
     return near * float(me.mesh.area) / n
+
+
+def is_sticker(ctx, pid) -> bool:
+    """A decal: a foil that weighs next to nothing and that no other part, screw or joint hangs on."""
+    spec, b = ctx.r.spec, ctx.world.body(pid)
+    p = spec.part(pid)
+    if p is None or b is None or b.part_idx is None or p.kind != "other" or p.catalog or p.joint is not None:
+        return False
+    area, volume = float(b.mesh.area), abs(float(b.mesh.volume))
+    grams = part_mass_g(ctx.r.parts[b.part_idx], b)
+    if area <= 0 or 2 * volume / area > STICKER_MAX_T_MM or grams is None or grams > STICKER_MAX_G:
+        return False
+    joins = sum(pid in (c.a, c.b) for c in spec.connections)
+    held = any(pid in (f.through or []) or f.threads_into == pid for f in spec.fasteners)
+    return joins <= 1 and not held and not any(q.parent == pid or q.fused_with == pid for q in spec.parts)
 
 
 def _link(edges, a, b):
@@ -205,6 +224,11 @@ def run(ctx):
                                 f"`{c.a}`-`{c.b}` says screw but no fastener passes through both.").on(c.a, c.b)
                            .fix("Add a fastener whose `through` or `threads_into` lists both parts."))
             continue
+        if m in ("glue", "tape") and (is_sticker(ctx, c.a) or is_sticker(ctx, c.b)):
+            out.append(fail("connection.sticker", G, WARNING, "Sticker comes off in a fight",
+                            f"`{c.a}`-`{c.b}`: a thin decal held by {m}; it carries nothing, so losing it costs only its looks.").on(c.a, c.b))
+            _link(edges, c.a, c.b)
+            continue
         if m in ("glue", "tape"):
             if impact_part(pa) or impact_part(pb):
                 out.append(fail("connection.glue_on_impact", G, BLOCKER, "Adhesive on a part that takes hits",
@@ -246,12 +270,13 @@ def run(ctx):
         if p.retained is not None:
             me = w.bodies[i]
             tape = str(p.retained).lower() in catalog.TAPE_LIKE
+            sticker = is_sticker(ctx, p.id)   # may sit on armour or a wedge
             linked = []
             for j, o in enumerate(w.bodies):
                 if j == i or o.fastener or o.part_idx is None:
                     continue
                 op = r.spec.part(o.id)
-                if op is None or op.kind not in ("structure", "plate"):
+                if op is None or not (op.kind in ("structure", "plate") or sticker):
                     continue
                 if measure.min_gap(me, o, 1.0) <= 0.5:
                     linked.append(o)
@@ -314,6 +339,7 @@ def run(ctx):
                    .on(p.id).here(at)
                    .fix("Add a fastener through it, or list it in `connections` with a method and a reason; use `none` with a reason only if it is meant to be loose."))
     out += cover_retention(r)
+    out += split_cover(r, w)
     if loose == 0:
         out.append(ok("connection.joined", G, "Every part is attached",
                       f"All {len(r.spec.parts)} parts lead back to the chassis through screws, shared prints, captive pockets, joints or declared connections."))
@@ -369,4 +395,54 @@ def cover_retention(r):
     if good and not out:
         out.append(ok("connection.cover_fasteners", G, "Panels bolted down",
                       f"All {good} armour / cover panels and screw-retained parts are held by >= {COVER_MIN_FASTENERS} fasteners."))
+    return out
+
+
+def split_cover(r, w):
+    """Horizontal top/bottom cover panels on the chassis should be a single one-piece sheet rather than split into
+    multiple coplanar panels along an unbacked seam, unless an exceptional design requirement is declared via
+    `split_cover_deviation` (with a reason >= 20 chars)."""
+    horiz = []
+    for p in r.spec.parts:
+        if not is_cover(p) or getattr(p, "parent", None) or getattr(p, "joint", None):
+            continue
+        if any(tag in p.id.lower() for tag in ("wedge", "fork", "skirt")):
+            continue
+        b = w.body(p.id)
+        if b is None:
+            continue
+        lo, hi = b.aabb
+        dx, dy, dz = [float(x) for x in (hi - lo)]
+        if dz <= 4.0 and min(dx, dy) >= 3.0 * max(dz, 0.1):
+            horiz.append((p, float((lo[2] + hi[2]) / 2), dz))
+    if not horiz:
+        return []
+    groups = []
+    for p, zc, dz in horiz:
+        for g in groups:
+            if abs(zc - g[0][1]) <= max(dz, g[0][2]) + 0.5:
+                g.append((p, zc, dz))
+                break
+        else:
+            groups.append([(p, zc, dz)])
+    out = []
+    for g in groups:
+        if len(g) < 2:
+            continue
+        pids = [p.id for p, _, _ in g]
+        z_avg = sum(zc for _, zc, _ in g) / len(g)
+        whys = [str(p._extra.get("split_cover_deviation") or "").strip() for p, _, _ in g]
+        valid_why = next((why for why in whys if len(why) >= 20), None)
+        if valid_why and all(len(why) >= 20 for why in whys):
+            out.append(fail("connection.split_cover", G, WARNING, "Horizontal cover panel split (reasoned deviation)",
+                            f"Coplanar cover panels {', '.join(f'`{i}`' for i in pids)} share z={z_avg:.1f} mm; declared deviation: {valid_why}")
+                       .on(*pids))
+        else:
+            out.append(fail("connection.split_cover", G, BLOCKER, "Top/bottom cover panel unnecessarily split",
+                            f"Coplanar horizontal cover panels {', '.join(f'`{i}`' for i in pids)} at z={z_avg:.1f} mm split one deck/belly into "
+                            f"{len(g)} pieces; an unbacked seam cuts membrane stiffness and doubles part count.")
+                       .on(*pids).fix("Combine them into a single one-piece cover panel, or declare `split_cover_deviation` (reason >= 20 chars) on each piece for exceptional design requirements."))
+    if not out:
+        out.append(ok("connection.split_cover", G, "Horizontal cover panels are one-piece",
+                      f"{len(horiz)} horizontal cover/deck panel(s) checked; none are unnecessarily split across a coplanar seam."))
     return out
