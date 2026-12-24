@@ -99,7 +99,7 @@ join("belt", "core", "interlock", "stretched O-ring sits in the groove")
 for s, sx in SIDES:
     m, h, w = f"motor_{s}", f"hub_{s}", f"wheel_{s}"
     at = [sx * P.WHEEL_X, 0, P.AXLE_Z]
-    cots(m, "motor", P.MOTOR_ID, [sx * P.MOTOR_X, 0, P.AXLE_Z], [0, 0, 0 if sx > 0 else 180], retained="clamp", rotates_with="fixed",
+    cots(m, "motor", P.MOTOR.id, [sx * P.MOTOR_X, 0, P.AXLE_Z], P.MOTOR.spec_rot(sx), retained="clamp", rotates_with="fixed",
          retained_reason="lies in two notched stands against the wheel wall, the screwed lid closes it from above")
     made(h, "pulley", at=at, **PRINT, print_orientation="-x" if sx < 0 else "+x", color=P.BODY, rotates_with=h, joint=revolute(at), label="wheel hub with a D bore")
     made(w, "wheel", part="tyre", material="rubber", process="molded", color=P.TYRE, tyre_of=h, parent=h, rotates_with=h, label="ribbed soft tyre")
@@ -110,9 +110,9 @@ for s, sx in SIDES:
     allow(h, m, 2.0, "D bore on the D shaft: the turning flat passes the round side of the shaft in the sweep")
 
 # ------------------------------------------------------------------------------------------------ electronics
-cots("battery", "battery", P.BATTERY_ID, [P.BAT_X, P.BAT_Y, P.BAT_Z], [0, 0, 90], retained="pocket", retained_reason="printed stops on four sides, two ribs of the screwed lid above")
-cots("rx_esc", "esc", P.ESC_ID, [P.ESC_X, P.ESC_Y, P.ESC_Z], [0, 0, 90], retained="adhesive", retained_reason="2.3 g board on a foam pad inside printed stops")
-cots("wesc", "esc", P.WESC_ID, [P.WESC_X, P.WESC_Y, P.WESC_Z], [0, 0, 180], retained="adhesive", retained_reason="3 g board on a foam pad inside printed stops")
+cots("battery", "battery", P.BATTERY.id, P.BAT_BOX.center, P.BATTERY.spec_rot, retained="pocket", retained_reason="printed stops on four sides, two ribs of the screwed lid above")
+cots("rx_esc", "esc", P.ESC.id, P.ESC_BOX.center, P.ESC.spec_rot, retained="adhesive", retained_reason="2.3 g board on a foam pad inside printed stops")
+cots("wesc", "esc", P.WESC.id, P.WESC_BOX.center, P.WESC.spec_rot, retained="adhesive", retained_reason="3 g board on a foam pad inside printed stops")
 cots("switch", "switch", P.SWITCH_ID, [P.SWITCH_X, P.SWITCH_Y, P.SWITCH_Z], [0, 0, 0], tool_free=True, marked=True, label="POWER ON/OFF", off_dir=[-1, 0, 0], retained="screws")
 for s, sx in SIDES:
     screw(f"scr_switch_{s}", 2, P.SWITCH_SCREW_L, [P.SWITCH_X + sx * P.SW_HOLE, P.SWITCH_Y, P.LID_Z1 + P.SW_FLANGE_T], DOWN, ["switch"], "lid", P.SW_FLANGE_T,

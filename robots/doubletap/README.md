@@ -53,7 +53,8 @@ Drive torque in the `sim` block is a guess: the vendor publishes none.
 
 ## Change it
 
-Masters are the first block of `src/doubletap/params.py`; everything else follows. Wheel hub, trays and motor stands come from `robot/cad/ant_base.py`. Then:
+Masters are the first block of `src/doubletap/params.py`; everything else follows. Tub and lid come from `robot.cad.chassis`, the wheel hub from
+`robot/cad/ant_base.py`. Then:
 
 ```
 python3 robots/doubletap/make_spec.py

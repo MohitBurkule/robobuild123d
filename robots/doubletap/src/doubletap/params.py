@@ -4,7 +4,7 @@ Change the masters in the first block; everything below follows from them, from 
 """
 import math
 
-from robot.cad.parts_lib import catalog_size as size
+from robot.cad.chassis import Gearmotor, Pack
 from robot.cad.parts_lib import polar
 from robot.catalog import find
 
@@ -31,32 +31,28 @@ BLEND_MIN, BLEND = 1.02, 1.1             # radius of the inside corners; the sma
 # ------------------------------------------------------------------------------------------------ drive
 DECK = BELLY + FLOOR_T
 AXLE_Z = WHEEL_D / 2
-SHAFT = find(MOTOR_ID).shaft
-MOTOR_FACE = SHAFT["at"][0]
-MOTOR_BACK = -find(MOTOR_ID).ports["terminals"][0]
-CAN_BACK = 11.25                                        # CAT: end of the can, short of the terminals
-MOTOR_LEN, MOTOR_W, MOTOR_H = size(MOTOR_ID)
+MOTOR = Gearmotor.of(MOTOR_ID)
 LEAD_ROOM = 3.0                                         # half the gap between the two gearmotors, for their leads
-MOTOR_X = LEAD_ROOM + MOTOR_BACK
-STOP_HW, STOP_X = 1.5, MOTOR_X - CAN_BACK - 0.1         # stop between the cans, between their terminals
+MOTOR_X = LEAD_ROOM - MOTOR.back
+MOTOR_PLAY = 0.1                                        # at both ends of a gearmotor
+STOP_HW, STOP_X = 1.5, MOTOR_X + MOTOR.tail - MOTOR_PLAY    # stop between the cans, between their terminals
 STAND_REAR, STAND_FRONT, STAND_T, STAND_LIP = 5.0, 5.0, 1.6, 2.0    # stands: behind the motor's middle, behind its face; thickness; past the axle
-WELL_X0 = MOTOR_X + MOTOR_FACE + 0.1                    # wall between motor and wheel
+WELL_X0 = MOTOR_X + MOTOR.face + MOTOR_PLAY                # wall between motor and wheel
 WELL_X1 = WELL_X0 + WALL
 WHEEL_X = WELL_X1 + RUN + WHEEL_W / 2
 GUARD_X0 = WHEEL_X + WHEEL_W / 2 + RUN
 BODY_HW = GUARD_X0 + WALL
 WELL_R = WHEEL_D / 2 + 1.2
 WELL_Y = WELL_R + WALL
-SHAFT_SLOT = 4.8
+SLOT_GAP = 0.4                                          # round the bushing on the gearbox
 TYRE_T, RIB_N, RIB_H = 2.4, 32, 0.7
 HUB_R = WHEEL_D / 2 - TYRE_T
-FLAT_Z, BORE_FIT = 1.0, -0.02                           # CAT: D flat over the shaft axis; press fit
+BORE_FIT = -0.02                                        # press fit on the D shaft
 
 # ------------------------------------------------------------------------------------------------ body
-LID_Z0 = AXLE_Z + MOTOR_H / 2 + FIT
+LID_Z0 = AXLE_Z + MOTOR.height / 2 + FIT
 LID_Z1 = LID_Z0 + LID_T
 CORNER = 16.0                                           # 45 degree rear corners
-CORNER_INSET = math.tan(math.radians(22.5))
 REAR_IN = REAR_Y + WALL
 BOX_HW = WELL_X1                                        # front box between the side plates; its walls run on from the wheel wells'
 
@@ -105,14 +101,12 @@ PLATE_BOSS_R, PLATE_BOSS_L = 2.2, 8.6                   # M2 cut into nylon
 # ------------------------------------------------------------------------------------------------ boxes for the electronics
 PAD = 1.3                                               # foam under pack and boards
 TRAY_RUN, FOOT_W = 5.0, 1.6
-BAT_L, BAT_W, BAT_H = size(BATTERY_ID)                  # both lie lengthwise
-ESC_L, ESC_W, ESC_H = size(ESC_ID)
-WESC_L, WESC_W, WESC_H = size(WESC_ID)
-ESC_X, ESC_Y = -10.4, REAR_IN + SNUG + ESC_L / 2
-BAT_X, BAT_Y = 10.6, ESC_Y                                # their inner stops are one block
-WESC_X, WESC_Y = 12.0, 34.9
-BAT_Z, ESC_Z, WESC_Z = (DECK + PAD + h / 2 for h in (BAT_H, ESC_H, WESC_H))
-HOLD_HW = 9.0                                           # ribs of the lid over the pack
+BATTERY, ESC, WESC = Pack.of(BATTERY_ID, yaw=90), Pack.of(ESC_ID, yaw=90), Pack.of(WESC_ID, yaw=180)
+SIDE_BY_SIDE = REAR_IN + SNUG + ESC.size[1] / 2          # battery and drive board, their inner stops are one block
+BAT_BOX = BATTERY.at(10.6, SIDE_BY_SIDE, DECK + PAD)
+ESC_BOX = ESC.at(-10.4, SIDE_BY_SIDE, DECK + PAD)
+WESC_BOX = WESC.at(12.0, 34.9, DECK + PAD)
+HOLD_L = 18.0                                           # ribs of the lid over the pack
 SW_FLANGE_Z, SW_FLANGE_T, SW_HOLE = 1.75, 0.5, 7.5      # CAT
 SW_BODY = (10.6, 5.8)                                   # CAT
 WINDOW = 0.35                                           # round the switch body
@@ -131,6 +125,11 @@ LID_BORE = LID_SCREW_L - LID_T + 0.5
 def ring(n, r, start=0.0):
     """n points on a circle in the (y, z) plane."""
     return [polar(r, start + 360 * k / n) for k in range(n)]
+
+
+def foot_x(body):
+    """How far beside its middle a box has its feet and end stops."""
+    return (body.size[0] / 2 + SNUG) / 2
 
 
 BELT_C = math.hypot(AY - WM_Y, AZ - WM_Z)
