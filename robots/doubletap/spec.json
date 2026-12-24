@@ -1,0 +1,2499 @@
+{
+ "name": "Doubletap",
+ "profile": "aws2025",
+ "robot_type": "vertical_spinner",
+ "locomotion": "roller",
+ "generator": "make_spec.py",
+ "can_run_inverted": true,
+ "electronics": {
+  "failsafe": true,
+  "weapon_remote_disable": true,
+  "radio": "2.4 GHz",
+  "cells": 2
+ },
+ "teardown": [
+  {
+   "parts": [
+    "motor_r",
+    "hub_r",
+    "wheel_r"
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ],
+   "reason": "gearmotor lifts out with its wheel on"
+  },
+  {
+   "parts": [
+    "motor_l",
+    "hub_l",
+    "wheel_l"
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ],
+   "reason": "gearmotor lifts out with its wheel on"
+  }
+ ],
+ "sim": {
+  "forward": [
+   0,
+   1
+  ],
+  "strategy": "spinner",
+  "drive": {
+   "max_rad_s": 104.7,
+   "torque_Nm": 0.02
+  },
+  "weapon": {
+   "rpm": 22496,
+   "torque_Nm": 0.0254,
+   "spin": 1
+  },
+  "danger": [
+   {
+    "deg": 0,
+    "half_deg": 45,
+    "reach_mm": 95
+   }
+  ],
+  "battery": {
+   "cells": 2,
+   "mAh": 180,
+   "r_int_ohm": 0.1
+  }
+ },
+ "weapon_lock": {
+  "type": "removable_pin",
+  "holes": [
+   "plate_r",
+   "disc_r"
+  ],
+  "at": [
+   28.400000000000002,
+   60.3,
+   20.0
+  ],
+  "note": "2 mm steel pin through the right side plate into a hole in the disc"
+ },
+ "claims": [
+  {
+   "id": "c_mass",
+   "text": "150 g or less",
+   "metric": "mass_total_g",
+   "op": "<=",
+   "value": 150.0
+  },
+  {
+   "id": "c_fit",
+   "text": "fits the 150 mm square",
+   "metric": "footprint_mm",
+   "op": "<=",
+   "value": 150.0
+  }
+ ],
+ "parts": [
+  {
+   "id": "tub",
+   "kind": "structure",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "nylon",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "+z",
+   "color": "#20303c",
+   "label": "one-piece tub: electronics, wheel guards, front box with the weapon motor inside",
+   "shape": {
+    "type": "model",
+    "file": "src/build_doubletap.py",
+    "params": {
+     "part": "tub"
+    }
+   }
+  },
+  {
+   "id": "lid",
+   "kind": "structure",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "nylon",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "-z",
+   "color": "#33505f",
+   "serviceable": true,
+   "label": "lid; its ribs hold the battery down",
+   "shape": {
+    "type": "model",
+    "file": "src/build_doubletap.py",
+    "params": {
+     "part": "lid"
+    }
+   }
+  },
+  {
+   "id": "ins_lid_r0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    29.0,
+    -26.2,
+    23.65
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_lid_r1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    20.0,
+    14.3,
+    23.65
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_lid_l0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -29.0,
+    -26.2,
+    23.65
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_lid_l1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -20.0,
+    14.3,
+    23.65
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_lid_f",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    9.0,
+    46.8,
+    23.65
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "disc_r",
+   "kind": "weapon",
+   "at": [
+    0.0,
+    70.0,
+    20.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "pivot": [
+     0.0,
+     70.0,
+     20.0
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   },
+   "rotates_with": "drum",
+   "material": "hardox",
+   "process": "laser",
+   "secondary_ops": [
+    "drilled"
+   ],
+   "stock": "3 mm Hardox 500",
+   "color": "#9a9da1",
+   "label": "right disc, two teeth",
+   "weapon": {
+    "kind": "drum",
+    "motor": "weapon_motor_stator",
+    "cells": 2,
+    "reduction": 1.25,
+    "spin_axis": [
+     1,
+     0,
+     0
+    ],
+    "spin_dir": "ccw",
+    "supported_both_ends": true,
+    "teeth": 2
+   },
+   "shape": {
+    "type": "model",
+    "file": "src/build_doubletap.py",
+    "params": {
+     "part": "disc_r"
+    }
+   }
+  },
+  {
+   "id": "disc_l",
+   "kind": "other",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "role": "blade",
+   "material": "hardox",
+   "process": "laser",
+   "secondary_ops": [
+    "drilled"
+   ],
+   "stock": "3 mm Hardox 500",
+   "color": "#9a9da1",
+   "parent": "disc_r",
+   "rotates_with": "drum",
+   "label": "left disc, a quarter turn on",
+   "shape": {
+    "type": "model",
+    "file": "src/build_doubletap.py",
+    "params": {
+     "part": "disc_l"
+    }
+   }
+  },
+  {
+   "id": "core",
+   "kind": "pulley",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "nylon",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "+x",
+   "color": "#33505f",
+   "parent": "disc_r",
+   "rotates_with": "drum",
+   "label": "drum core with the belt groove and both bearing seats",
+   "shape": {
+    "type": "model",
+    "file": "src/build_doubletap.py",
+    "params": {
+     "part": "core"
+    }
+   }
+  },
+  {
+   "id": "axle",
+   "kind": "shaft",
+   "at": [
+    0.0,
+    70.0,
+    20.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "titanium",
+   "process": "turned",
+   "stock": "5 mm grade 5 rod, M3 thread in both ends",
+   "secondary_ops": [
+    "drilled"
+   ],
+   "color": "#9a9da1",
+   "label": "fixed axle",
+   "shape": {
+    "type": "model",
+    "file": "src/build_doubletap.py",
+    "params": {
+     "part": "axle"
+    }
+   }
+  },
+  {
+   "id": "plate_r",
+   "kind": "structure",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "cf_plate",
+   "process": "laser",
+   "stock": "3 mm carbon plate, cut by water jet or router",
+   "color": "#b9bfc6",
+   "label": "side plate that carries the drum",
+   "shape": {
+    "type": "model",
+    "file": "src/build_doubletap.py",
+    "params": {
+     "part": "plate_r"
+    }
+   }
+  },
+  {
+   "id": "bearing_r",
+   "kind": "bearing",
+   "at": [
+    26.9,
+    70.0,
+    20.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "steel",
+   "process": "cots",
+   "designation": "MF85ZZ",
+   "stock": "MF85ZZ 5 x 8 x 2.5, 9.2 flange",
+   "color": "#9a9da1",
+   "shape": {
+    "type": "model",
+    "file": "src/build_doubletap.py",
+    "params": {
+     "part": "bearing"
+    }
+   }
+  },
+  {
+   "id": "spacer_r",
+   "kind": "other",
+   "at": [
+    26.9,
+    70.0,
+    20.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "aluminium",
+   "process": "turned",
+   "stock": "6 mm rod, 5 mm bore, 1.5 long",
+   "color": "#9a9da1",
+   "shape": {
+    "type": "model",
+    "file": "src/build_doubletap.py",
+    "params": {
+     "part": "spacer"
+    }
+   }
+  },
+  {
+   "id": "washer_r",
+   "kind": "other",
+   "at": [
+    31.4,
+    70.0,
+    20.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "steel",
+   "process": "laser",
+   "stock": "M3 washer, 1 mm",
+   "color": "#9a9da1",
+   "shape": {
+    "type": "model",
+    "file": "src/build_doubletap.py",
+    "params": {
+     "part": "washer"
+    }
+   }
+  },
+  {
+   "id": "plate_l",
+   "kind": "structure",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "cf_plate",
+   "process": "laser",
+   "stock": "3 mm carbon plate, cut by water jet or router",
+   "color": "#b9bfc6",
+   "label": "side plate that carries the drum",
+   "shape": {
+    "type": "model",
+    "file": "src/build_doubletap.py",
+    "params": {
+     "part": "plate_l"
+    }
+   }
+  },
+  {
+   "id": "bearing_l",
+   "kind": "bearing",
+   "at": [
+    -26.9,
+    70.0,
+    20.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    180.0
+   ],
+   "material": "steel",
+   "process": "cots",
+   "designation": "MF85ZZ",
+   "stock": "MF85ZZ 5 x 8 x 2.5, 9.2 flange",
+   "color": "#9a9da1",
+   "shape": {
+    "type": "model",
+    "file": "src/build_doubletap.py",
+    "params": {
+     "part": "bearing"
+    }
+   }
+  },
+  {
+   "id": "spacer_l",
+   "kind": "other",
+   "at": [
+    -26.9,
+    70.0,
+    20.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    180.0
+   ],
+   "material": "aluminium",
+   "process": "turned",
+   "stock": "6 mm rod, 5 mm bore, 1.5 long",
+   "color": "#9a9da1",
+   "shape": {
+    "type": "model",
+    "file": "src/build_doubletap.py",
+    "params": {
+     "part": "spacer"
+    }
+   }
+  },
+  {
+   "id": "washer_l",
+   "kind": "other",
+   "at": [
+    -31.4,
+    70.0,
+    20.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    180.0
+   ],
+   "material": "steel",
+   "process": "laser",
+   "stock": "M3 washer, 1 mm",
+   "color": "#9a9da1",
+   "shape": {
+    "type": "model",
+    "file": "src/build_doubletap.py",
+    "params": {
+     "part": "washer"
+    }
+   }
+  },
+  {
+   "id": "weapon_motor_stator",
+   "kind": "weapon_motor",
+   "catalog": "brotherhobby_tc1404_3800kv__fixed",
+   "at": [
+    -21.1,
+    37.95,
+    15.6
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "stator_face": "-x"
+  },
+  {
+   "id": "cup",
+   "kind": "pulley",
+   "at": [
+    -15.1,
+    37.95,
+    15.6
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "nylon",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "+x",
+   "color": "#33505f",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "pivot": [
+     -15.1,
+     37.95,
+     15.6
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   },
+   "rotates_with": "cup",
+   "label": "motor pulley, screwed on the bell",
+   "shape": {
+    "type": "model",
+    "file": "src/build_doubletap.py",
+    "params": {
+     "part": "cup"
+    }
+   }
+  },
+  {
+   "id": "weapon_motor_can",
+   "kind": "other",
+   "catalog": "brotherhobby_tc1404_3800kv__bell",
+   "at": [
+    -6.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "parent": "cup",
+   "rotates_with": "cup",
+   "role": "rotor"
+  },
+  {
+   "id": "belt",
+   "kind": "belt",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "rubber",
+   "process": "cots",
+   "color": "#f2b632",
+   "label": "stock 35 x 2 O-ring",
+   "belt": {
+    "pulleys": [
+     "cup",
+     "core"
+    ],
+    "kind": "o_ring",
+    "stock": {
+     "id_mm": 35.0,
+     "cs_mm": 2.0
+    },
+    "length_mm": 110.0,
+    "width_mm": 2.0
+   },
+   "shape": {
+    "type": "model",
+    "file": "src/build_doubletap.py",
+    "params": {
+     "part": "belt"
+    }
+   }
+  },
+  {
+   "id": "motor_r",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    15.75,
+    0.0,
+    20.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "clamp",
+   "rotates_with": "fixed",
+   "retained_reason": "lies in two notched stands against the wheel wall, the screwed lid closes it from above"
+  },
+  {
+   "id": "hub_r",
+   "kind": "pulley",
+   "at": [
+    33.5,
+    0.0,
+    20.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "nylon",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "+x",
+   "color": "#20303c",
+   "rotates_with": "hub_r",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "pivot": [
+     33.5,
+     0.0,
+     20.0
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   },
+   "label": "wheel hub with a D bore",
+   "shape": {
+    "type": "model",
+    "file": "src/build_doubletap.py",
+    "params": {
+     "part": "hub_r"
+    }
+   }
+  },
+  {
+   "id": "wheel_r",
+   "kind": "wheel",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "rubber",
+   "process": "molded",
+   "color": "#f2b632",
+   "tyre_of": "hub_r",
+   "parent": "hub_r",
+   "rotates_with": "hub_r",
+   "label": "ribbed soft tyre",
+   "shape": {
+    "type": "model",
+    "file": "src/build_doubletap.py",
+    "params": {
+     "part": "tyre"
+    }
+   }
+  },
+  {
+   "id": "motor_l",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    -15.75,
+    0.0,
+    20.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    180.0
+   ],
+   "retained": "clamp",
+   "rotates_with": "fixed",
+   "retained_reason": "lies in two notched stands against the wheel wall, the screwed lid closes it from above"
+  },
+  {
+   "id": "hub_l",
+   "kind": "pulley",
+   "at": [
+    -33.5,
+    0.0,
+    20.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "nylon",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "-x",
+   "color": "#20303c",
+   "rotates_with": "hub_l",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "pivot": [
+     -33.5,
+     0.0,
+     20.0
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   },
+   "label": "wheel hub with a D bore",
+   "shape": {
+    "type": "model",
+    "file": "src/build_doubletap.py",
+    "params": {
+     "part": "hub_l"
+    }
+   }
+  },
+  {
+   "id": "wheel_l",
+   "kind": "wheel",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "rubber",
+   "process": "molded",
+   "color": "#f2b632",
+   "tyre_of": "hub_l",
+   "parent": "hub_l",
+   "rotates_with": "hub_l",
+   "label": "ribbed soft tyre",
+   "shape": {
+    "type": "model",
+    "file": "src/build_doubletap.py",
+    "params": {
+     "part": "tyre"
+    }
+   }
+  },
+  {
+   "id": "battery",
+   "kind": "battery",
+   "catalog": "lipo_2s_180",
+   "at": [
+    10.6,
+    -27.75,
+    12.4
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    90.0
+   ],
+   "retained": "pocket",
+   "retained_reason": "printed stops on four sides, two ribs of the screwed lid above"
+  },
+  {
+   "id": "rx_esc",
+   "kind": "esc",
+   "catalog": "bbb_malenki_nano",
+   "at": [
+    -10.4,
+    -27.75,
+    8.65
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    90.0
+   ],
+   "retained": "adhesive",
+   "retained_reason": "2.3 g board on a foam pad inside printed stops"
+  },
+  {
+   "id": "wesc",
+   "kind": "esc",
+   "catalog": "bbb_ant_esc",
+   "at": [
+    12.0,
+    34.9,
+    9.4
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    180.0
+   ],
+   "retained": "adhesive",
+   "retained_reason": "3 g board on a foam pad inside printed stops"
+  },
+  {
+   "id": "switch",
+   "kind": "switch",
+   "catalog": "switch_bbb_ant_rvrn2",
+   "at": [
+    -10.0,
+    -33.4,
+    24.5
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "tool_free": true,
+   "marked": true,
+   "label": "POWER ON/OFF",
+   "off_dir": [
+    -1,
+    0,
+    0
+   ],
+   "retained": "screws"
+  }
+ ],
+ "fasteners": [
+  {
+   "id": "scr_lid_r0",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    29.0,
+    -26.2,
+    26.25
+   ],
+   "dir": [
+    0,
+    0,
+    -1
+   ],
+   "through": [
+    "lid"
+   ],
+   "threads_into": "ins_lid_r0",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 1.1
+   }
+  },
+  {
+   "id": "scr_lid_r1",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    20.0,
+    14.3,
+    26.25
+   ],
+   "dir": [
+    0,
+    0,
+    -1
+   ],
+   "through": [
+    "lid"
+   ],
+   "threads_into": "ins_lid_r1",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 1.1
+   }
+  },
+  {
+   "id": "scr_lid_l0",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    -29.0,
+    -26.2,
+    26.25
+   ],
+   "dir": [
+    0,
+    0,
+    -1
+   ],
+   "through": [
+    "lid"
+   ],
+   "threads_into": "ins_lid_l0",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 1.1
+   }
+  },
+  {
+   "id": "scr_lid_l1",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    -20.0,
+    14.3,
+    26.25
+   ],
+   "dir": [
+    0,
+    0,
+    -1
+   ],
+   "through": [
+    "lid"
+   ],
+   "threads_into": "ins_lid_l1",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 1.1
+   }
+  },
+  {
+   "id": "scr_lid_f",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    9.0,
+    46.8,
+    26.25
+   ],
+   "dir": [
+    0,
+    0,
+    -1
+   ],
+   "through": [
+    "lid"
+   ],
+   "threads_into": "ins_lid_f",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 1.1
+   }
+  },
+  {
+   "id": "scr_axle_r",
+   "designation": "M3x6",
+   "material": "steel",
+   "at": [
+    32.4,
+    70.0,
+    20.0
+   ],
+   "dir": [
+    -1,
+    0,
+    0
+   ],
+   "through": [
+    "washer_r",
+    "plate_r"
+   ],
+   "threads_into": "axle",
+   "tool": "hex2",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 3.0,
+    "clearance_d": 3.4,
+    "into": "tapped",
+    "side": "both",
+    "tap_d": 2.5,
+    "thread_depth": 4.95,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 5.7,
+    "head_k": 1.65,
+    "grip": 1.05
+   }
+  },
+  {
+   "id": "scr_plate_r0",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    31.4,
+    27.25,
+    9.25
+   ],
+   "dir": [
+    -1,
+    0,
+    0
+   ],
+   "through": [
+    "plate_r"
+   ],
+   "threads_into": "tub",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "tap_d": 1.6,
+    "thread_depth": 5.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 3.0
+   }
+  },
+  {
+   "id": "scr_plate_r1",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    31.4,
+    48.7,
+    9.25
+   ],
+   "dir": [
+    -1,
+    0,
+    0
+   ],
+   "through": [
+    "plate_r"
+   ],
+   "threads_into": "tub",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "tap_d": 1.6,
+    "thread_depth": 5.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 3.0
+   }
+  },
+  {
+   "id": "scr_plate_r2",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    31.4,
+    27.25,
+    20.9
+   ],
+   "dir": [
+    -1,
+    0,
+    0
+   ],
+   "through": [
+    "plate_r"
+   ],
+   "threads_into": "tub",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "tap_d": 1.6,
+    "thread_depth": 5.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 3.0
+   }
+  },
+  {
+   "id": "scr_disc_r0",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    23.5,
+    76.8589,
+    26.8589
+   ],
+   "dir": [
+    -1,
+    0,
+    0
+   ],
+   "through": [
+    "disc_r"
+   ],
+   "threads_into": "core",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "tap_d": 1.6,
+    "thread_depth": 5.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 3.0
+   },
+   "rotates_with": "drum",
+   "reason": "the spigot carries the hit, the screws only hold the disc on it",
+   "access_before": [
+    "plate_r"
+   ]
+  },
+  {
+   "id": "scr_disc_r1",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    23.5,
+    63.1411,
+    26.8589
+   ],
+   "dir": [
+    -1,
+    0,
+    0
+   ],
+   "through": [
+    "disc_r"
+   ],
+   "threads_into": "core",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "tap_d": 1.6,
+    "thread_depth": 5.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 3.0
+   },
+   "rotates_with": "drum",
+   "reason": "the spigot carries the hit, the screws only hold the disc on it",
+   "access_before": [
+    "plate_r"
+   ]
+  },
+  {
+   "id": "scr_disc_r2",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    23.5,
+    63.1411,
+    13.1411
+   ],
+   "dir": [
+    -1,
+    0,
+    0
+   ],
+   "through": [
+    "disc_r"
+   ],
+   "threads_into": "core",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "tap_d": 1.6,
+    "thread_depth": 5.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 3.0
+   },
+   "rotates_with": "drum",
+   "reason": "the spigot carries the hit, the screws only hold the disc on it",
+   "access_before": [
+    "plate_r"
+   ]
+  },
+  {
+   "id": "scr_disc_r3",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    23.5,
+    76.8589,
+    13.1411
+   ],
+   "dir": [
+    -1,
+    0,
+    0
+   ],
+   "through": [
+    "disc_r"
+   ],
+   "threads_into": "core",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "tap_d": 1.6,
+    "thread_depth": 5.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 3.0
+   },
+   "rotates_with": "drum",
+   "reason": "the spigot carries the hit, the screws only hold the disc on it",
+   "access_before": [
+    "plate_r"
+   ]
+  },
+  {
+   "id": "scr_axle_l",
+   "designation": "M3x6",
+   "material": "steel",
+   "at": [
+    -32.4,
+    70.0,
+    20.0
+   ],
+   "dir": [
+    1,
+    0,
+    0
+   ],
+   "through": [
+    "washer_l",
+    "plate_l"
+   ],
+   "threads_into": "axle",
+   "tool": "hex2",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 3.0,
+    "clearance_d": 3.4,
+    "into": "tapped",
+    "side": "both",
+    "tap_d": 2.5,
+    "thread_depth": 4.95,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 5.7,
+    "head_k": 1.65,
+    "grip": 1.05
+   }
+  },
+  {
+   "id": "scr_plate_l0",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    -31.4,
+    27.25,
+    9.25
+   ],
+   "dir": [
+    1,
+    0,
+    0
+   ],
+   "through": [
+    "plate_l"
+   ],
+   "threads_into": "tub",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "tap_d": 1.6,
+    "thread_depth": 5.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 3.0
+   }
+  },
+  {
+   "id": "scr_plate_l1",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    -31.4,
+    48.7,
+    9.25
+   ],
+   "dir": [
+    1,
+    0,
+    0
+   ],
+   "through": [
+    "plate_l"
+   ],
+   "threads_into": "tub",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "tap_d": 1.6,
+    "thread_depth": 5.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 3.0
+   }
+  },
+  {
+   "id": "scr_disc_l0",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    -23.5,
+    76.8589,
+    26.8589
+   ],
+   "dir": [
+    1,
+    0,
+    0
+   ],
+   "through": [
+    "disc_l"
+   ],
+   "threads_into": "core",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "tap_d": 1.6,
+    "thread_depth": 5.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 3.0
+   },
+   "rotates_with": "drum",
+   "reason": "the spigot carries the hit, the screws only hold the disc on it",
+   "access_before": [
+    "plate_l"
+   ]
+  },
+  {
+   "id": "scr_disc_l1",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    -23.5,
+    63.1411,
+    26.8589
+   ],
+   "dir": [
+    1,
+    0,
+    0
+   ],
+   "through": [
+    "disc_l"
+   ],
+   "threads_into": "core",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "tap_d": 1.6,
+    "thread_depth": 5.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 3.0
+   },
+   "rotates_with": "drum",
+   "reason": "the spigot carries the hit, the screws only hold the disc on it",
+   "access_before": [
+    "plate_l"
+   ]
+  },
+  {
+   "id": "scr_disc_l2",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    -23.5,
+    63.1411,
+    13.1411
+   ],
+   "dir": [
+    1,
+    0,
+    0
+   ],
+   "through": [
+    "disc_l"
+   ],
+   "threads_into": "core",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "tap_d": 1.6,
+    "thread_depth": 5.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 3.0
+   },
+   "rotates_with": "drum",
+   "reason": "the spigot carries the hit, the screws only hold the disc on it",
+   "access_before": [
+    "plate_l"
+   ]
+  },
+  {
+   "id": "scr_disc_l3",
+   "designation": "M2x8",
+   "material": "steel",
+   "at": [
+    -23.5,
+    76.8589,
+    13.1411
+   ],
+   "dir": [
+    1,
+    0,
+    0
+   ],
+   "through": [
+    "disc_l"
+   ],
+   "threads_into": "core",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "tap_d": 1.6,
+    "thread_depth": 5.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 3.0
+   },
+   "rotates_with": "drum",
+   "reason": "the spigot carries the hit, the screws only hold the disc on it",
+   "access_before": [
+    "plate_l"
+   ]
+  },
+  {
+   "id": "scr_wm_0",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    -31.4,
+    41.132,
+    18.782
+   ],
+   "dir": [
+    1,
+    0,
+    0
+   ],
+   "through": [
+    "plate_l",
+    "tub"
+   ],
+   "threads_into": "weapon_motor_stator",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "tap_d": 1.6,
+    "thread_depth": 1.7000000000000002,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 4.3
+   }
+  },
+  {
+   "id": "scr_wm_1",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    -31.4,
+    34.768,
+    18.782
+   ],
+   "dir": [
+    1,
+    0,
+    0
+   ],
+   "through": [
+    "plate_l",
+    "tub"
+   ],
+   "threads_into": "weapon_motor_stator",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "tap_d": 1.6,
+    "thread_depth": 1.7000000000000002,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 4.3
+   }
+  },
+  {
+   "id": "scr_wm_2",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    -31.4,
+    34.768,
+    12.418
+   ],
+   "dir": [
+    1,
+    0,
+    0
+   ],
+   "through": [
+    "plate_l",
+    "tub"
+   ],
+   "threads_into": "weapon_motor_stator",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "tap_d": 1.6,
+    "thread_depth": 1.7000000000000002,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 4.3
+   }
+  },
+  {
+   "id": "scr_wm_3",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    -31.4,
+    41.132,
+    12.418
+   ],
+   "dir": [
+    1,
+    0,
+    0
+   ],
+   "through": [
+    "plate_l",
+    "tub"
+   ],
+   "threads_into": "weapon_motor_stator",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "tap_d": 1.6,
+    "thread_depth": 1.7000000000000002,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 4.3
+   }
+  },
+  {
+   "id": "scr_cup_0",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    -11.1,
+    39.7178,
+    17.3678
+   ],
+   "dir": [
+    -1,
+    0,
+    0
+   ],
+   "through": [
+    "cup"
+   ],
+   "threads_into": "weapon_motor_can",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "tap_d": 1.6,
+    "thread_depth": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 4.0
+   },
+   "rotates_with": "cup",
+   "reason": "pulley on the bell's own four M2 taps, fitted on the bench",
+   "access_before": [
+    "tub"
+   ]
+  },
+  {
+   "id": "scr_cup_1",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    -11.1,
+    36.1822,
+    17.3678
+   ],
+   "dir": [
+    -1,
+    0,
+    0
+   ],
+   "through": [
+    "cup"
+   ],
+   "threads_into": "weapon_motor_can",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "tap_d": 1.6,
+    "thread_depth": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 4.0
+   },
+   "rotates_with": "cup",
+   "reason": "pulley on the bell's own four M2 taps, fitted on the bench",
+   "access_before": [
+    "tub"
+   ]
+  },
+  {
+   "id": "scr_cup_2",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    -11.1,
+    36.1822,
+    13.8322
+   ],
+   "dir": [
+    -1,
+    0,
+    0
+   ],
+   "through": [
+    "cup"
+   ],
+   "threads_into": "weapon_motor_can",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "tap_d": 1.6,
+    "thread_depth": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 4.0
+   },
+   "rotates_with": "cup",
+   "reason": "pulley on the bell's own four M2 taps, fitted on the bench",
+   "access_before": [
+    "tub"
+   ]
+  },
+  {
+   "id": "scr_cup_3",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    -11.1,
+    39.7178,
+    13.8322
+   ],
+   "dir": [
+    -1,
+    0,
+    0
+   ],
+   "through": [
+    "cup"
+   ],
+   "threads_into": "weapon_motor_can",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "tap_d": 1.6,
+    "thread_depth": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 4.0
+   },
+   "rotates_with": "cup",
+   "reason": "pulley on the bell's own four M2 taps, fitted on the bench",
+   "access_before": [
+    "tub"
+   ]
+  },
+  {
+   "id": "scr_switch_r",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    -2.5,
+    -33.4,
+    26.75
+   ],
+   "dir": [
+    0,
+    0,
+    -1
+   ],
+   "through": [
+    "switch"
+   ],
+   "threads_into": "lid",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "tap_d": 1.6,
+    "thread_depth": 5.5,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 0.5
+   },
+   "reason": "the screws pull the switch flange flat on the lid; the wheels stand higher than its lever"
+  },
+  {
+   "id": "scr_switch_l",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    -17.5,
+    -33.4,
+    26.75
+   ],
+   "dir": [
+    0,
+    0,
+    -1
+   ],
+   "through": [
+    "switch"
+   ],
+   "threads_into": "lid",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "tap_d": 1.6,
+    "thread_depth": 5.5,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 0.5
+   },
+   "reason": "the screws pull the switch flange flat on the lid; the wheels stand higher than its lever"
+  }
+ ],
+ "wires": [
+  {
+   "id": "w_bat_sw",
+   "from": "battery.xt30",
+   "to": "switch.in",
+   "kind": "power",
+   "awg": 20,
+   "slack_mm": 8.0
+  },
+  {
+   "id": "w_sw_esc",
+   "from": "switch.out",
+   "to": "rx_esc.bat",
+   "kind": "power",
+   "awg": 24,
+   "slack_mm": 8.0
+  },
+  {
+   "id": "w_sw_wesc",
+   "from": "switch.out",
+   "to": "wesc.bat",
+   "kind": "power",
+   "awg": 20,
+   "slack_mm": 8.0
+  },
+  {
+   "id": "w_m_r",
+   "from": "rx_esc.m1",
+   "to": "motor_r.terminals",
+   "kind": "motor",
+   "awg": 26,
+   "slack_mm": 8.0
+  },
+  {
+   "id": "w_m_l",
+   "from": "rx_esc.m2",
+   "to": "motor_l.terminals",
+   "kind": "motor",
+   "awg": 26,
+   "slack_mm": 8.0
+  },
+  {
+   "id": "w_sig",
+   "from": "rx_esc.wpn",
+   "to": "wesc.rx",
+   "kind": "signal",
+   "awg": 28,
+   "slack_mm": 8.0
+  },
+  {
+   "id": "w_wm",
+   "from": "wesc.motor",
+   "to": "weapon_motor_stator.phases",
+   "kind": "motor",
+   "awg": 22,
+   "slack_mm": 8.0,
+   "rotor_ok": "the motor's own three leads leave its fixed base 1 mm behind the bell, a gap the motor maker sets; they go straight away from it",
+   "via": [
+    [
+     4.0,
+     31.0,
+     13.0
+    ],
+    [
+     2.0,
+     25.0,
+     13.0
+    ],
+    [
+     -18.0,
+     24.5,
+     15.6
+    ],
+    [
+     -25.5,
+     24.5,
+     15.6
+    ]
+   ]
+  }
+ ],
+ "connections": [
+  {
+   "a": "ins_lid_r0",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_lid_r1",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_lid_l0",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_lid_l1",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_lid_f",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "plate_r",
+   "b": "tub",
+   "method": "screw",
+   "reason": "M2 screws into bosses inside the front box; on the left the motor's screws run through the plate too"
+  },
+  {
+   "a": "disc_r",
+   "b": "core",
+   "method": "screw",
+   "reason": "disc on the core's spigot, four M2 screws"
+  },
+  {
+   "a": "bearing_r",
+   "b": "core",
+   "method": "press_fit",
+   "reason": "MF85ZZ pressed in the end of the core, flange sunk in the end face",
+   "interference_mm": 0.05,
+   "mechanical_key": true
+  },
+  {
+   "a": "bearing_r",
+   "b": "axle",
+   "method": "shaft",
+   "reason": "inner race slides on the 5 mm axle",
+   "clearance_mm": 0.02
+  },
+  {
+   "a": "spacer_r",
+   "b": "axle",
+   "method": "shaft",
+   "reason": "spacer between inner race and side plate",
+   "clearance_mm": 0.03
+  },
+  {
+   "a": "axle",
+   "b": "plate_r",
+   "method": "shaft",
+   "reason": "axle passes through the plate's eye, screw and washer close it",
+   "clearance_mm": 0.03
+  },
+  {
+   "a": "plate_l",
+   "b": "tub",
+   "method": "screw",
+   "reason": "M2 screws into bosses inside the front box; on the left the motor's screws run through the plate too"
+  },
+  {
+   "a": "disc_l",
+   "b": "core",
+   "method": "screw",
+   "reason": "disc on the core's spigot, four M2 screws"
+  },
+  {
+   "a": "bearing_l",
+   "b": "core",
+   "method": "press_fit",
+   "reason": "MF85ZZ pressed in the end of the core, flange sunk in the end face",
+   "interference_mm": 0.05,
+   "mechanical_key": true
+  },
+  {
+   "a": "bearing_l",
+   "b": "axle",
+   "method": "shaft",
+   "reason": "inner race slides on the 5 mm axle",
+   "clearance_mm": 0.02
+  },
+  {
+   "a": "spacer_l",
+   "b": "axle",
+   "method": "shaft",
+   "reason": "spacer between inner race and side plate",
+   "clearance_mm": 0.03
+  },
+  {
+   "a": "axle",
+   "b": "plate_l",
+   "method": "shaft",
+   "reason": "axle passes through the plate's eye, screw and washer close it",
+   "clearance_mm": 0.03
+  },
+  {
+   "a": "weapon_motor_stator",
+   "b": "tub",
+   "method": "screw",
+   "reason": "four M2 screws through the left side plate and the box wall"
+  },
+  {
+   "a": "weapon_motor_can",
+   "b": "cup",
+   "method": "screw",
+   "reason": "four M2 screws into the bell's taps"
+  },
+  {
+   "a": "weapon_motor_can",
+   "b": "weapon_motor_stator",
+   "method": "shaft",
+   "reason": "the motor's own shaft and bearings carry the bell"
+  },
+  {
+   "a": "belt",
+   "b": "cup",
+   "method": "interlock",
+   "reason": "stretched O-ring sits in the groove"
+  },
+  {
+   "a": "belt",
+   "b": "core",
+   "method": "interlock",
+   "reason": "stretched O-ring sits in the groove"
+  },
+  {
+   "a": "motor_r",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "gearbox lies in two notched stands between the wheel wall and a stop",
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_r",
+   "b": "lid",
+   "method": "interlock",
+   "reason": "lid sits 0.15 mm above the gearbox",
+   "mechanical_key": true
+  },
+  {
+   "a": "hub_r",
+   "b": "motor_r",
+   "method": "press_fit",
+   "reason": "D bore pressed on the 3 mm D shaft; the flat carries the torque",
+   "interference_mm": 0.1,
+   "mechanical_key": true
+  },
+  {
+   "a": "wheel_r",
+   "b": "hub_r",
+   "method": "press_fit",
+   "reason": "tyre stretched over the rim and bonded",
+   "interference_mm": 0.2,
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_l",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "gearbox lies in two notched stands between the wheel wall and a stop",
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_l",
+   "b": "lid",
+   "method": "interlock",
+   "reason": "lid sits 0.15 mm above the gearbox",
+   "mechanical_key": true
+  },
+  {
+   "a": "hub_l",
+   "b": "motor_l",
+   "method": "press_fit",
+   "reason": "D bore pressed on the 3 mm D shaft; the flat carries the torque",
+   "interference_mm": 0.1,
+   "mechanical_key": true
+  },
+  {
+   "a": "wheel_l",
+   "b": "hub_l",
+   "method": "press_fit",
+   "reason": "tyre stretched over the rim and bonded",
+   "interference_mm": 0.2,
+   "mechanical_key": true
+  },
+  {
+   "a": "battery",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "pack lies between printed stops on all four sides",
+   "mechanical_key": true
+  },
+  {
+   "a": "battery",
+   "b": "lid",
+   "method": "interlock",
+   "reason": "two ribs of the lid stand just above the pack",
+   "mechanical_key": true
+  },
+  {
+   "a": "rx_esc",
+   "b": "tub",
+   "method": "tape",
+   "reason": "foam pad on the floor inside printed stops",
+   "mechanical_key": true
+  },
+  {
+   "a": "wesc",
+   "b": "tub",
+   "method": "tape",
+   "reason": "foam pad on the floor inside printed stops",
+   "mechanical_key": true
+  }
+ ],
+ "allow_overlap": [
+  {
+   "a": "ins_lid_r0",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "ins_lid_r1",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "ins_lid_l0",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "ins_lid_l1",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "ins_lid_f",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "bearing_r",
+   "b": "core",
+   "max_depth_mm": 0.1,
+   "reason": "press fit, the outer ring turns with the core"
+  },
+  {
+   "a": "bearing_l",
+   "b": "core",
+   "max_depth_mm": 0.1,
+   "reason": "press fit, the outer ring turns with the core"
+  },
+  {
+   "a": "scr_cup_0",
+   "b": "scr_cup_1",
+   "max_depth_mm": 0.15,
+   "reason": "ISO 7380 M2 heads are 3.5 mm wide and clear each other at 3.54 mm pitch; the checker draws 3.8 mm heads"
+  },
+  {
+   "a": "scr_cup_1",
+   "b": "scr_cup_2",
+   "max_depth_mm": 0.15,
+   "reason": "ISO 7380 M2 heads are 3.5 mm wide and clear each other at 3.54 mm pitch; the checker draws 3.8 mm heads"
+  },
+  {
+   "a": "scr_cup_2",
+   "b": "scr_cup_3",
+   "max_depth_mm": 0.15,
+   "reason": "ISO 7380 M2 heads are 3.5 mm wide and clear each other at 3.54 mm pitch; the checker draws 3.8 mm heads"
+  },
+  {
+   "a": "scr_cup_3",
+   "b": "scr_cup_0",
+   "max_depth_mm": 0.15,
+   "reason": "ISO 7380 M2 heads are 3.5 mm wide and clear each other at 3.54 mm pitch; the checker draws 3.8 mm heads"
+  },
+  {
+   "a": "hub_r",
+   "b": "motor_r",
+   "max_depth_mm": 2.0,
+   "reason": "D bore on the D shaft: the turning flat passes the round side of the shaft in the sweep"
+  },
+  {
+   "a": "hub_l",
+   "b": "motor_l",
+   "max_depth_mm": 2.0,
+   "reason": "D bore on the D shaft: the turning flat passes the round side of the shaft in the sweep"
+  }
+ ]
+}
