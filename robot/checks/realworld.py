@@ -451,5 +451,6 @@ def run(ctx):
         try:
             out += fn(ctx)
         except Exception as e:  # noqa: BLE001  one sub-check crashing must not hide the others
-            out.append(note(f"{G}.crashed", G, f"{fn.__name__} crashed", f"{type(e).__name__}: {e}"))
+            out.append(fail(f"{G}.crashed", G, BLOCKER, "A check crashed", f"`{fn.__name__}` raised {type(e).__name__}: {e}. Its verdicts are unknown."))
+            ctx.not_checked.append(f"{G}.{fn.__name__} crashed")
     return out

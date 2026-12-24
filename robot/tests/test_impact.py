@@ -33,7 +33,7 @@ def test_no_weapon_metrics_is_not_checked():
 
 def test_inertia_from_energy_and_rpm():
     i_w, omega = impact.weapon_inertia(_ctx(_metrics()))
-    assert omega > 0 and abs(i_w - 2 * 8.0 / omega ** 2) < 1e-9
+    assert omega > 0 and abs(i_w - 2 * 8.0 / (0.85 * omega) ** 2) < 1e-9    # the energy is the one at 85 % speed
 
 
 def test_track_from_wheel_bodies():

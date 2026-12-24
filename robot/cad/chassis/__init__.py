@@ -8,7 +8,7 @@ rounded corners follow. A set of numbers that cannot work raises `ChassisUnfit` 
   plan.py      the outline seen from above (`Plan`), inset for the inside of the walls
   shell.py     `Shell` (floor, walls, rounded rooms), `Side` (a sloped nose), `Post` (screw post that grows into a near
                wall), `Bracket` (screw block under the rim, the floor below it free), `Lid`
-  fittings.py  what stands on the floor or hangs from the lid: `Cradle`, `Rails`, `Strap` (cable tie), `Stop`,
+  fittings.py  what stands on the floor or hangs from the lid: `Cradle`, `Rails`, `Strap` (cable tie), `Window` (out through the side), `Stop`,
                `MotorSeat` (motor drops in), `MotorFace` (motor bolted to the wall), `ServoSeat`, `Clamp`, `Press`
   chassis.py   `Chassis` puts them together and checks them: `.tub()`, `.lid()`, `.problems()`
   intent.py    `Intent` -> `Chassis` for a new robot: sizes, motor, battery, wheels in; bays placed by search
@@ -25,10 +25,10 @@ side only and are mirrored. A robot's odd shapes (plough bosses, plug wells) are
 
 from .bought import Gearmotor, Pack, Servo
 from .chassis import Chassis, ChassisUnfit
-from .fittings import Clamp, Cradle, MotorFace, MotorSeat, Press, Rails, ServoSeat, Stop, Strap
+from .fittings import Clamp, Cradle, MotorFace, MotorSeat, Press, Rails, ServoSeat, Stop, Strap, Window
 from .intent import Intent
 from .plan import Plan
 from .shell import Bracket, Lid, Post, Shell, Side
 
 __all__ = ["Bracket", "Chassis", "ChassisUnfit", "Clamp", "Cradle", "Gearmotor", "Intent", "Lid", "MotorFace", "MotorSeat", "Pack",
-           "Plan", "Post", "Press", "Rails", "Servo", "ServoSeat", "Shell", "Side", "Stop", "Strap"]
+           "Plan", "Post", "Press", "Rails", "Servo", "ServoSeat", "Shell", "Side", "Stop", "Strap", "Window"]

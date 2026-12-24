@@ -527,10 +527,11 @@ def clear_ids(spec, ref=None) -> set:
 
 
 def default_palette(spec, ref=None) -> str:
-    """`spec` (the robot's own colours) for a kit draft and for a copy of a real robot with photos, where the
-    render is compared with them; `material` (one light colour per material family) otherwise."""
-    raw = getattr(spec, "raw", {}) or {}
-    return "spec" if raw.get("kit_draft") or (ref or {}).get("photos") else "material"
+    """`spec` for a design that says how its parts look (part colours, a kit draft, a copy of a real robot with photos):
+    the pictures must show those colours. `material` (one light colour per material family) otherwise."""
+    raw = spec if isinstance(spec, dict) else getattr(spec, "raw", None) or {}
+    own = raw.get("kit_draft") or (ref or {}).get("photos") or any(p.get("color") for p in raw.get("parts") or [])
+    return "spec" if own else "material"
 
 
 def _ground(spec, world):
@@ -583,14 +584,21 @@ def cli(a):
     return 0
 
 
+def body_look(b) -> list:
+    """[colour, box low x y z, box high x y z] of a body as drawn: enough to tell a picture of an older design."""
+    c = "#" + "".join(f"{int(v):02x}" for v in list(b.color)[:3]) if b.color is not None else None
+    return [c, *(round(float(v), 2) for v in b.aabb.ravel())]
+
+
 def write_record(out, spec_path, w, routes):
-    """Sidecar `<png>.json`: what the render shows (bodies, wire endpoints), read by wire.render_present."""
+    """Sidecar `<png>.json`: what the render shows (bodies with colour and box, wire endpoints), read by wire.render_*."""
     import json
     import time
     from pathlib import Path
 
-    rec = {"spec": str(Path(spec_path).resolve()), "rendered_at": time.time(),
+    rec = {"spec": Path(spec_path).name, "rendered_at": time.time(),
            "bodies": [b.id for b in w.bodies if not b.is_wire],
+           "look": {b.id: body_look(b) for b in w.bodies if not b.is_wire},
            "wires": {rt.id: {"from": [float(v) for v in rt.points[0]], "to": [float(v) for v in rt.points[-1]]}
                      for rt in routes if len(rt.points) >= 2}}
     try:
@@ -609,8 +617,8 @@ def add_cli(sub):
     p.add_argument("--fast", action="store_true")
     p.add_argument("--quick", action="store_true", help="skip slow sweeps (no wire routes drawn)")
     p.add_argument("--palette", choices=("material", "spec"), default=None,
-                   help="material: light per-material colours (default); spec: colours as written in the spec "
-                        "(default for `robot kit` drafts)")
+                   help="spec: colours as written in the spec (default when its parts have a `color`); "
+                        "material: light per-material colours (default otherwise)")
     p.add_argument("--section-z", type=float, default=None, metavar="H",
                    help="cut the view at height H and keep what is below (e.g. top view under a closed deck)")
     p.add_argument("--no-checks", action="store_true",

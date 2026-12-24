@@ -1,0 +1,148 @@
+{
+ "robot_type": "wedge",
+ "wheels": 2,
+ "weapon": {
+  "kind": "none",
+  "note": "passive clear plastic flap hinged low on the front; no actuator visible, and the wiki lists the weapon as a wedge"
+ },
+ "photos": [
+  "tip_pit.aws62.webp"
+ ],
+ "crop": {
+  "tip_pit.aws62.webp": [
+   0,
+   0,
+   0.5,
+   0.85
+  ]
+ },
+ "mask_mode": {
+  "tip_pit.aws62.webp": "cut"
+ },
+ "view": {
+  "tip_pit.aws62.webp": "front"
+ },
+ "view_source": {
+  "tip_pit.aws62.webp": "Tip (left robot): the clear flap on the floor points at the camera and T-I-P reads upright, so the camera stands in front."
+ },
+ "not_robot": {
+  "tip_pit.aws62.webp": [
+   {
+    "what": "wooden table round the robot, with the white robot at the bottom left and the twin Pit on the right",
+    "poly": [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.5253,
+      0.0
+     ],
+     [
+      0.5253,
+      1.0
+     ],
+     [
+      0.0,
+      1.0
+     ],
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.0269,
+      0.1533
+     ],
+     [
+      0.0149,
+      0.2165
+     ],
+     [
+      0.0282,
+      0.4221
+     ],
+     [
+      0.0535,
+      0.5219
+     ],
+     [
+      0.0832,
+      0.5139
+     ],
+     [
+      0.0852,
+      0.5587
+     ],
+     [
+      0.1101,
+      0.6199
+     ],
+     [
+      0.1178,
+      0.6199
+     ],
+     [
+      0.1459,
+      0.8036
+     ],
+     [
+      0.1633,
+      0.8259
+     ],
+     [
+      0.4931,
+      0.6429
+     ],
+     [
+      0.4987,
+      0.5954
+     ],
+     [
+      0.4557,
+      0.3524
+     ],
+     [
+      0.4544,
+      0.217
+     ],
+     [
+      0.4426,
+      0.0863
+     ],
+     [
+      0.4201,
+      0.0029
+     ],
+     [
+      0.3846,
+      0.0029
+     ],
+     [
+      0.369,
+      0.0215
+     ],
+     [
+      0.2387,
+      0.0823
+     ],
+     [
+      0.0827,
+      0.1567
+     ],
+     [
+      0.073,
+      0.1427
+     ],
+     [
+      0.0269,
+      0.1533
+     ]
+    ]
+   }
+  ]
+ },
+ "unused": {
+  "tip_pit.aws63.webp": "Pit's flap lies across Tip's lid and the box wall covers its right wheel, so the photo does not show the whole robot. Used for the back pattern, the wheel face and the end wall"
+ }
+}

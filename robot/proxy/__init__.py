@@ -24,15 +24,17 @@ GROUPS = ("integrity", "reference_cad", "interference", "assembly", "wiring")
 BASELINE_NAME = "baseline_{name}.json"
 
 
-def baseline_path(spec_name: str) -> Path:
+def baseline_path(spec_name: str, base_dir=None) -> Path:
+    """One file per spec name and folder: copies of a template keep their own baseline."""
+    from ..cache import h
     from ..geom import cache_dir
 
-    return cache_dir() / "proxy" / BASELINE_NAME.format(name=spec_name)
+    return cache_dir() / "proxy" / BASELINE_NAME.format(name=f"{spec_name}_{h(str(Path(base_dir or '.').resolve()))[:12]}")
 
 
-def load_baseline(spec_name: str, path=None) -> dict:
+def load_baseline(spec_name: str, path=None, base_dir=None) -> dict:
     """{routes, assembly} from a full report (stored for later runs), else the stored one, else empty."""
-    keep = baseline_path(spec_name)
+    keep = baseline_path(spec_name, base_dir)
     if path:
         d = json.loads(Path(path).read_text())
         b = {k: d.get(k) or [] for k in ("routes", "assembly")}

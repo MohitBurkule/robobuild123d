@@ -58,8 +58,10 @@ PLATE_TOP = TUB_TOP + PLATE_T
 
 # --- weapon: disc in the centre slot
 DISC_T = 2.0
-TIP_R = 20.0
-ROOT_R = 16.0
+TIP_R = 20.0                                   # shaft to tooth tip; photos: 20 to 22
+ROOT_R = 14.5                                  # round body; photos: 13.5 to 15 (three-photo camera fit, aws73, aws74, aws76)
+TOOTH_FRONT, TOOTH_DEG, TOOTH_BACK = -34, -54, -68    # one tooth: front root, tip and back root in degrees above forward, aws74
+TOOTH_TIP_W = 3.0
 AXIS_Y = -3.0
 AXIS_Z = PLATE_TOP + 11.0                      # photos: 10 to 12.7 above the lid
 AXIS = (0, AXIS_Y, AXIS_Z)

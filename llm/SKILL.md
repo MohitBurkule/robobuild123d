@@ -5,13 +5,20 @@ Units are mm and degrees; X lateral (left +x), Y forward, Z up; wheel centres at
 
 ## Workflow (the whole skill is this loop)
 
+0. `robot doctor` - a missing Python package makes checks crash; that is the machine's fault, not the design's.
 1. Start from a template, never a blank file: `robot template wedge_2wd > spec.json` (templates: hspin_bar, revron, revron_ant, vspin_drisk, wedge_2wd).
-2. `robot verify spec.json --json report.json` - exit 0 means the design gate passed.
-3. Read the failures with `robot llm-report report.json` (compact, blockers first, each with `fixes`).
-   Re-run it with `--prev last_report.json` to see the delta: `fixed` / `new` / `still` finding ids, and the mass move.
-4. Fix the ROOT CAUSE the finding names (wrong part, wrong size, wrong place) - do not nudge numbers until a check goes quiet.
-5. Repeat until `blockers` is 0. Warnings are acceptable; blockers never are.
+2. While editing: `robot verify spec.json --tier inner --llm` (seconds). It prints the root causes with the measured numbers and the edit.
+3. Fix the ROOT CAUSE the finding names (wrong part, wrong size, wrong place) - do not nudge numbers until a check goes quiet.
+4. Repeat 2 and 3 until it says 0 blockers. It then says PARTIAL (exit 3): the slow groups have not been judged.
+5. `robot verify spec.json --llm` (the full tier, minutes). Exit 0 is the only pass; 2 means blockers, back to 3. Warnings are acceptable, blockers
+   never are. After fixing, `robot verify spec.json --failing --llm` runs only what failed, and the full tier once nothing does.
 6. `robot render spec.json iso out.png` to look at it, `robot export spec.json <slug> <dir>` when done.
+
+## Two files, do not mix them
+
+- `spec.json` is the robot itself: every part, screw and wire. `robot verify`, `render` and `export` read it. Edit it directly.
+- `design.json` is a short order for the generator (motor, body size, front). `robot build design.json` turns it into a spec.json. The patch language and
+  the MCP tools `validate` and `build` take this one. `robot build --schema` lists its keys.
 
 ## Rules profiles (E4)
 
@@ -22,12 +29,12 @@ The `profile` key of the spec selects a rules profile (`robot profiles` lists th
 
 ## Machine interfaces
 
-- `robot llm-report report.json [--prev old.json]` - the compact report for your context window.
 - `robot explain <finding-id>` - what one finding id means and how to act on it.
-- `robot mcp` - stdio JSON-RPC server exposing the same thing as tools: schema, catalog, validate, explain, diff, guide.
+- `robot mcp` - stdio JSON-RPC server exposing the same thing as tools: schema, catalog, validate, build, verify, explain, diff, guide.
+- `robot verify spec.json --json report.json`, then `robot llm-report report.json [--prev old.json]`: as JSON, with what your edit fixed or broke.
 - Design patch language (iterate without resending the file): ops `set` / `nudge` / `unset` on dotted paths;
-  `robot design_io.patch.apply(design, patch)` returns the new design plus errors with the allowed sibling paths.
-- One error envelope everywhere: `{"ok": false, "errors": [{"path", "message", "expected", "actual"}]}`.
+  in Python, `robot.design_io.patch.apply(design, patch)` returns the new design plus errors with the allowed sibling paths.
+- Errors in a design.json: `{"code", "field", "message", "allowed", "suggestion", "hint"}`.
 
 ## Finding-id discipline
 
@@ -75,6 +82,7 @@ What each id prefix means (from `robot explain`):
 - `kinematics.` Motion checks: weapon sweep, drive kinematics, declared rotation.
 - `retention.` A rotating part is not held in both axial directions by hardware.
 - `gear.` Declared gear pairs (spec key `gears`): axes, centre distance, tooth clash and engagement, ratio.
+- `link.` Declared linkages (spec key `linkages`): both parts turned together; clash, contact, whole range covered.
 - `gears.` Declared gear pairs (spec key `gears`): findings are named gear.*.
 - `tension.` Belt/o-ring tensioner travel and range.
 - `belt_wrap.` Belt wrap angle on a pulley is too small to transmit torque.
@@ -143,7 +151,7 @@ Later groups read the metrics of earlier ones; run order is fixed. `--tier inner
 | `spinner` | full |
 | `kinematics` | full |
 | `tension` | inner |
-| `gears` | inner | - gear.*: declared gear pairs turned together at their ratio (robot/checks/gears.py)
+| `gears` | inner | - gear.*, link.*: declared gear pairs and linkages turned together (robot/checks/gears.py, linkages.py)
 | `targets` | inner | - the spec's own declared target dimensions
 | `craft` | inner | - designer red flags: stray parts, bricks, box corners, tiny weapon, slabs
 | `wobble` | full | - MuJoCo weapon imbalance + mount flex + hit, real-mesh swept clearance
@@ -206,7 +214,7 @@ Later groups read the metrics of earlier ones; run order is fixed. `--tier inner
 ## Guide sections
 
 The full guide is `robot guide` (or `robot guide "<section>"` for one). Sections:
-`Commands`, `Spec layout (all keys optional except parts)`, `Rules checked (AWS 2025)`, `Common mistakes the verifier catches`, `Outline details and windows from the photo (looks)`, `Tips`, `Rules the tool enforces that are easy to miss`, `Process (how each made part is manufactured)`, `Reference photos (does it look like the real robot?)`, `Engineering defaults (screwed joints; checked by `joints.*`)`, `Material placement (checked by `material.*`)`, `Combat design rules (ground game; checked by `combat.R*`)`, `Reference proportions and reference CAD (checked by `reference.feature_ratio`, `reference_cad.*`, `plausibility.density`)`, `Design rules learned from reference matching (Revron/RVRN audit, 2026-10)`, `Modelling a part from a reference STEP (lessons from review/code/MISSES.md, 2026-10)`, `Sharp internal corners are opt-OUT (`mfg.sharp_internal_corner`, robot/checks/sharp_corner.py)`, `Design intent: check what a feature is FOR (`intent.*`, `intent` list in the spec)`, `Bought-in sizes, fit, containment, disassembly and coverage (`cots.*`, `fit.*`, `contain.*`, `disasm.*`, `coverage.*`)`, `Template engine (`robot gen`)`, `Reference BOM and build-guide details (`bom` group)`, `Combat failure modes (checked by `threat.CF-*`, `threat.CFX-*`)`, `Design-review gates (groups `ref_map`, `cots_fidelity`, `wire_review`, `fastener_record`, `belt_wrap`, `print_orient`)`, `Support in every orientation (`support.loose`)`, `CAD authoring tools (`robot/cad`): remove recurring modelling mistakes`, `Parametric build code (`param.*`, group `param`, opt out with `review.param.enabled: false`)`, `Geometry sanity (`geom.*`, group `geom`, per check opt out with `geom_ok`)`, `Waiver audit (`waiver.*`, group `waiver_audit`)`, `Manufacturability drafts (`dfm.*`, group `dfm`, per check opt out with `dfm_ok`)`, `Thermal and brownout (`thermal.*`, group `thermal`)`, `Hit reaction and gyroscopic wheel-lift (`impact.*`, group `impact`)`, `Dead pose (`rest.*`, group `rest`)`, `Clearance at rest (`clearance.*`, group `clearance`)`, `Between-fight service (`service.*`, group `service`)`, `Named fits (`robot/fits.py`)`, `Slice-based mass & print-time estimate (`robot/slice_est.py`)`, `DXF sheet/turned-part order pack (`robot/dxf_order.py`)`, `Requirements block (`requirements.*`, group `requirements`)`, `Fastener engagement vs the clamped stack (`engagement.*`, group `engagement`)`, `Tool access for every fastener (`tool_access.*`, group `tool_access`)`, `Wire chafe, bend radius, strain relief (`wire_care.*`, group `wire_care`)`, `RF placement (`rf.*`, group `rf`)`, `COM over the drive contact patch (`traction.*`, group `traction`)`, `Builder profile (`builder.*`, group `builder`)`, `Photo details that keep the outline (`robot plate`, `robot colors`)`, `Fixing collisions without hand maths (jiggle)`, `Look it up, don't guess`, `Small-LLM playbook (from Haiku runs, 2026-11-17)`, `Copying a real robot (`reference_copy`)`, `Photo pose (`robot pose-photo SPEC`)`
+`Commands`, `Spec layout (all keys optional except parts)`, `Rules checked (AWS 2025)`, `Common mistakes the verifier catches`, `Outline details and windows from the photo (looks)`, `Tips`, `Rules the tool enforces that are easy to miss`, `Process (how each made part is manufactured)`, `Reference photos (does it look like the real robot?)`, `Engineering defaults (screwed joints; checked by `joints.*`)`, `Material placement (checked by `material.*`)`, `Combat design rules (ground game; checked by `combat.R*`)`, `Reference proportions and reference CAD (checked by `reference.feature_ratio`, `reference_cad.*`, `plausibility.density`)`, `Design rules learned from reference matching (Revron/RVRN audit, 2026-10)`, `Modelling a part from a reference STEP (lessons from review/code/MISSES.md, 2026-10)`, `Sharp internal corners are opt-OUT (`mfg.sharp_internal_corner`, robot/checks/sharp_corner.py)`, `Design intent: check what a feature is FOR (`intent.*`, `intent` list in the spec)`, `Bought-in sizes, fit, containment, disassembly and coverage (`cots.*`, `fit.*`, `contain.*`, `disasm.*`, `coverage.*`)`, `Template engine (`robot gen`)`, `Reference BOM and build-guide details (`bom` group)`, `Combat failure modes (checked by `threat.CF-*`, `threat.CFX-*`)`, `Design-review gates (groups `ref_map`, `cots_fidelity`, `wire_review`, `fastener_record`, `belt_wrap`, `print_orient`)`, `Support in every orientation (`support.loose`)`, `CAD authoring tools (`robot/cad`): remove recurring modelling mistakes`, `Parametric build code (`param.*`, group `param`, opt out with `review.param.enabled: false`)`, `Geometry sanity (`geom.*`, group `geom`, per check opt out with `geom_ok`)`, `What an exception can and cannot do`, `Waiver audit (`waiver.*`, group `waiver_audit`)`, `Manufacturability drafts (`dfm.*`, group `dfm`, per check opt out with `dfm_ok`)`, `What spins, and what draws current (check revision 63)`, `Thermal and brownout (`thermal.*`, group `thermal`)`, `Hit reaction and gyroscopic wheel-lift (`impact.*`, group `impact`)`, `Dead pose (`rest.*`, group `rest`)`, `Clearance at rest (`clearance.*`, group `clearance`)`, `Between-fight service (`service.*`, group `service`)`, `Named fits (`robot/fits.py`)`, `Slice-based mass & print-time estimate (`robot/slice_est.py`)`, `DXF sheet/turned-part order pack (`robot/dxf_order.py`)`, `Requirements block (`requirements.*`, group `requirements`)`, `Fastener engagement vs the clamped stack (`engagement.*`, group `engagement`)`, `Tool access for every fastener (`tool_access.*`, group `tool_access`)`, `Wire chafe, bend radius, strain relief (`wire_care.*`, group `wire_care`)`, `RF placement (`rf.*`, group `rf`)`, `COM over the drive contact patch (`traction.*`, group `traction`)`, `Builder profile (`builder.*`, group `builder`)`, `Photo details that keep the outline (`robot plate`, `robot colors`)`, `Fixing collisions without hand maths (jiggle)`, `Look it up, don't guess`, `Small-LLM playbook (from Haiku runs, 2026-11-17)`, `Copying a real robot (`reference_copy`)`, `Photo pose (`robot pose-photo SPEC`)`
 
 ## Examples (in this pack, `examples/`)
 

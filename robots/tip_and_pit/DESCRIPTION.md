@@ -15,6 +15,7 @@ Scale anchors: AWS 150 g class (each robot about 75 g **(guess)**); the small Ph
 > - AWS63 shows Pit from **behind**, not from the front: P-I-T is upside down, the black end is on the image left and the flap stands up on the far side.
 > - The wheel axle is at the **rear** of the body, not under its middle. The back of the body is a round barrel about the axle that stands above the lid; the flat lid ends at a step in front of it.
 > - Body 72 x 41 x 18 mm, wheels 29 x 8 mm, with the lid screws taken as M2 countersunk for scale.
+> - 2026-12-24: Tip is modelled in `robots/tip_and_pit_tip`; this folder's CAD is Pit. The wheels have a white recessed face, not a dark spoked hub: only a thin ring and a small three-armed mark are dark.
 
 ---
 

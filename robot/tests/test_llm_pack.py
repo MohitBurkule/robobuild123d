@@ -36,9 +36,27 @@ def test_example_compact_has_blockers_with_fixes():
 def test_example_patch_applies_cleanly():
     d = json.loads(llm_pack.generate()["examples/patch_roundtrip.json"])
     assert d["errors"] == []
-    assert d["design_after"]["drive"]["motor"] == "n20_2000rpm_6v"
+    assert d["design_after"]["drive"]["motor"] == "n10"
     assert d["design_after"]["body"]["zt"] == 10.0
-    assert "profile" not in d["design_after"]
+    assert "rules" not in d["design_after"]
+    from robot.design_io import validate
+    assert validate(d["design_before"])[2] == [] and validate(d["design_after"])[2] == []
+
+
+def test_every_command_the_skill_names_parses(capsys):
+    """A model types what it reads: each `robot <command> ...` of the skill has to exist with those options."""
+    import re
+
+    import pytest
+
+    from robot import cli
+    skill = llm_pack.generate()["SKILL.md"]
+    for cmd in sorted({m.split()[0] for m in re.findall(r"`robot ([a-z][^`]*)`", skill)}):
+        with pytest.raises(SystemExit) as e:
+            cli.main([cmd, "--help"])
+        assert e.value.code == 0, cmd
+    assert cli.main(["guide", "What spins"]) == 0 and "Servo" in capsys.readouterr().out
+    assert cli.main(["guide", "no such heading"]) == 1
 
 
 def test_write_creates_all_files(tmp_path):

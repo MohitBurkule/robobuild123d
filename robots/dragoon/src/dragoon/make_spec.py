@@ -19,7 +19,7 @@ PILOT_FLOORS = ("the socket key carries the load; what stays square are the floo
 ROUNDED = ("lid", "front_pod_l", "front_pod_r")
 KEYED = ("motor_pod", "cheek")                          # posts deep in close tub sockets
 LOCAL = {"ring": weapon.build_disc, "wshaft": weapon.build_shaft, "wbearing": weapon.build_bearing,
-         "wheel_l": body.build_wheel, "wheel_r": body.build_wheel}
+         "wheel_l": body.build_tyre, "wheel_r": body.build_tyre, "hub_l": body.build_hub, "hub_r": body.build_hub}
 for _n, _s in (("l", -1.0), ("r", 1.0)):
     WORLD[f"front_pod_{_n}"] = lambda s=_s: front.build_pod(s)
     WORLD[f"fork_{_n}"] = lambda s=_s: front.build_fork(s)
@@ -66,6 +66,13 @@ _join = connector(order="a b method reason mechanical_key interference_mm")
 PRESS_MM = 0.05                     # interference of a press fit
 
 
+def _wheel(n, at, rot):
+    """A soft tyre on its hub; black at AWS72, white on blue at AWS74 and AWS76."""
+    return [_made(f"wheel_{n}", "wheel", "tpu", "fdm", P.TYRE, "soft ribbed tyre", at, rot=rot, print_orientation="+x",
+                  solid_fraction=P.TYRE_FILL, tyre_of=f"hub_{n}"),
+            _made(f"hub_{n}", "other", "nylon", "fdm", P.HUB, "hub with three windows, D bore on the gearmotor shaft", at, rot=rot, print_orientation="+x")]
+
+
 def _parts():
     axle = (P.WMOTOR_X, P.AXLE_Y, P.AXLE_Z)
     shown = {"exposed": True, "exposed_reason": "the real robot's motor bell face is open toward the ring (AWS76 photo)"}
@@ -84,24 +91,23 @@ def _parts():
         _bought("weapon_motor_can", "other", "gr1507_can", axle, rotates_with="ring", **shown),
         _made("wshaft", "shaft", "steel", "cots", P.STEEL, "GR1507 5 mm shaft (its mass is in the motor)", (P.WMOTOR_X - P.DISC_X, 0, 0),
               solid_fraction=0.01, shaft_of="weapon_motor_can", rotates_with="ring", parent="ring", **shown),
-        _made("ring", "weapon", "titanium", "waterjet", P.RUST, WEAPON_LABEL[P.BUILD],
+        _made("ring", "weapon", "titanium", "waterjet", P.DISC_COLOR, WEAPON_LABEL[P.BUILD],
               ring_at, rotates_with="ring", secondary_ops=["drilled"], min_web_mm=0.75, min_web_reason="GR1507 9 mm bolt circle round its 5 mm shaft",
               joint=revolute(list(ring_at), pivot_as=list),
               weapon={"kind": "disc", "motor": "weapon_motor_stator", "cells": 2, "reduction": 1.0, "spin_axis": [1, 0, 0],
                       "supported_both_ends": True, "teeth": 1}),
         _made("wbearing", "bearing", "steel", "cots", P.STEEL, "MR85ZZ in the cheek", (P.CHEEK_X0 + P.BEARING_W / 2, P.AXLE_Y, P.AXLE_Z),
               stock="MR85ZZ 5 x 8 x 2.5"),
-        _bought("battery", "battery", "lipo_2s_450", (P.BAT_X, P.BAT_Y, P.BAT_Z), (0, 0, 180), retained="pocket"),
-        _bought("rx", "esc", "malenki_nano", (P.RX_X, P.BOARD_Y, P.RX_Z), (90, 0, 90), retained="pocket"),
-        _bought("wesc", "esc", "bbb_ant_esc", (P.ESC_X, P.BOARD_Y, P.ESC_Z), (90, 0, -90), retained="pocket"),
+        _bought("battery", "battery", P.BATTERY, (P.BAT_X, P.BAT_Y, P.BAT_Z), P.PACK.spec_rot, retained="pocket"),
+        _bought("rx", "esc", P.RECEIVER, (P.RX_X, P.BOARD_Y, P.RX_Z), (90, 0, 90), retained="pocket"),
+        _bought("wesc", "esc", P.WEAPON_ESC, (P.ESC_X, P.BOARD_Y, P.ESC_Z), (90, 0, -90), retained="pocket"),
         _bought("switch", "switch", "switch_bbb_ant_rvrn2", (0, P.REAR_Y + P.SWITCH_SEAT, P.SWITCH_Z), (90, 0, 0),
                 tool_free=True, marked=True, label="power slide switch in the rear wall"),
     ]
     for n, s, turn in (("l", -1, 180), ("r", 1, 0)):
         parts += [
-            _bought(f"motor_{n}", "motor", "n10_2200rpm_6v", (s * P.MOTOR_X, P.WHEEL_Y, P.WHEEL_R), (0, 0, turn)),
-            _made(f"wheel_{n}", "wheel", "tpu", "fdm", P.BLACK, "ribbed black wheel, D bore on the gearmotor shaft",
-                  (s * P.WHEEL_X, P.WHEEL_Y, P.WHEEL_R), rot=[0, 0, turn], print_orientation="+x"),
+            _bought(f"motor_{n}", "motor", P.MOTOR, (s * P.MOTOR_X, P.WHEEL_Y, P.WHEEL_R), P.MOT.spec_rot(s)),
+            *_wheel(n, (s * P.WHEEL_X, P.WHEEL_Y, P.WHEEL_R), [0, 0, turn]),
             _made(f"front_pod_{n}", "wedge", "nylon" if P.FRONT == "ledge" else "pa_cf", "fdm", P.BLACK, POD_LABEL[P.FRONT], print_orientation="-y",
                   sharp_corners_ok="ribs and webs are rounded in the CAD; what stays square are the hex nut pockets, the fork slot and a few short corners where the thin floor wall meets the plate"),
             _made(f"guard_{n}", "armor", "pc", "laser", P.CLEAR, "clear polycarbonate side plate over the bay window and wheel"),
@@ -140,7 +146,8 @@ def _connections(parts):
     }
     for n in "lr":
         why[f"motor_{n}"] = ("tub", "snap", "gearmotor drops into a close pocket and a lid post holds it down")
-        why[f"wheel_{n}"] = (f"motor_{n}", "press_fit", "printed D bore pressed on the 3 mm gearmotor shaft")
+        why[f"hub_{n}"] = (f"motor_{n}", "press_fit", "printed D bore pressed on the 3 mm gearmotor shaft")
+        why[f"wheel_{n}"] = (f"hub_{n}", "press_fit", "soft tyre stretched over the hub rim")
         why[f"front_pod_{n}"] = ("tub", "screw", "two screws straight through the nose wall take the ramp loads")
         why[f"guard_{n}"] = ("tub", "screw", "two screws into side bosses keep the plate over bay and wheel")
         for k in range(len(P.TINE_X)):
@@ -167,7 +174,7 @@ def _wires():
     outside = P.POD_X0 - P.HOLD_W
     loop = [(lx, ly, P.DECK_Z + P.HOLD_W), (outside, behind, P.AXLE_Z), (P.STATOR_X, P.AXLE_Y - P.LEAD_R, P.AXLE_Z)]
     inside = (
-        ("w_bat", "battery.xt30", "switch.in", P.AWG_POWER, "power"),
+        ("w_bat", f"battery.{P.PACK.port}", "switch.in", P.AWG_POWER, "power"),
         ("w_sw_rx", "switch.out", "rx.bat", P.AWG_RX, "power"),
         ("w_sw_wesc", "switch.out", "wesc.bat", P.AWG_POWER, "power"),
         ("w_ml", "rx.m2", "motor_l.terminals", P.AWG_DRIVE, "motor"),

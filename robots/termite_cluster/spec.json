@@ -154,7 +154,7 @@
    ],
    "material": "pc",
    "process": "laser",
-   "color": "#9fb3a6",
+   "color": "#dbe6e1",
    "serviceable": true,
    "label": "0.5 mm clear polycarbonate lid, 2 x M2",
    "shape": {
@@ -273,6 +273,196 @@
    ],
    "retained": "pocket",
    "retained_reason": "printed pocket on the left wall, the screwed lid closes it"
+  },
+  {
+   "id": "sticker_white",
+   "kind": "other",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "tape",
+   "process": "laser",
+   "color": "#f7f7f5",
+   "retained": "adhesive",
+   "label": "square Team Termite sticker, white film",
+   "solids": 3,
+   "solids_reason": "separate printed areas of one film",
+   "shape": {
+    "type": "model",
+    "file": "src/build_termite.py",
+    "params": {
+     "part": "sticker_white"
+    }
+   }
+  },
+  {
+   "id": "sticker_yellow",
+   "kind": "other",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "tape",
+   "process": "laser",
+   "color": "#e8e337",
+   "retained": "adhesive",
+   "label": "smiley face of the sticker",
+   "shape": {
+    "type": "model",
+    "file": "src/build_termite.py",
+    "params": {
+     "part": "sticker_yellow"
+    }
+   }
+  },
+  {
+   "id": "sticker_black",
+   "kind": "other",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "tape",
+   "process": "laser",
+   "color": "#1b1b1b",
+   "retained": "adhesive",
+   "label": "eyes, smile and TEAM TERMITE lettering of the sticker",
+   "solids": 14,
+   "solids_reason": "separate printed areas of one film",
+   "shape": {
+    "type": "model",
+    "file": "src/build_termite.py",
+    "params": {
+     "part": "sticker_black"
+    }
+   }
+  },
+  {
+   "id": "sticker_steel",
+   "kind": "other",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "tape",
+   "process": "laser",
+   "color": "#7d7a80",
+   "retained": "adhesive",
+   "label": "body of the saw blade that bites the smiley",
+   "shape": {
+    "type": "model",
+    "file": "src/build_termite.py",
+    "params": {
+     "part": "sticker_steel"
+    }
+   }
+  },
+  {
+   "id": "sticker_silver",
+   "kind": "other",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "tape",
+   "process": "laser",
+   "color": "#c9c8d2",
+   "retained": "adhesive",
+   "label": "teeth of the saw blade",
+   "shape": {
+    "type": "model",
+    "file": "src/build_termite.py",
+    "params": {
+     "part": "sticker_silver"
+    }
+   }
+  },
+  {
+   "id": "label",
+   "kind": "other",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "tape",
+   "process": "laser",
+   "color": "#f1f1ee",
+   "retained": "adhesive",
+   "label": "white name label",
+   "solids": 7,
+   "solids_reason": "separate printed areas of one film",
+   "shape": {
+    "type": "model",
+    "file": "src/build_termite.py",
+    "params": {
+     "part": "label"
+    }
+   }
+  },
+  {
+   "id": "label_text",
+   "kind": "other",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "tape",
+   "process": "laser",
+   "color": "#2a2a2a",
+   "retained": "adhesive",
+   "label": "Termite Cluster / Defiant, print of the name label",
+   "solids": 23,
+   "solids_reason": "separate printed areas of one film",
+   "shape": {
+    "type": "model",
+    "file": "src/build_termite.py",
+    "params": {
+     "part": "label_text"
+    }
+   }
   },
   {
    "id": "hub_rf",
@@ -900,6 +1090,48 @@
   }
  ],
  "connections": [
+  {
+   "a": "sticker_white",
+   "b": "lid",
+   "method": "glue",
+   "reason": "self-adhesive film pressed on the flat top of the lid, it carries no load"
+  },
+  {
+   "a": "sticker_yellow",
+   "b": "lid",
+   "method": "glue",
+   "reason": "self-adhesive film pressed on the flat top of the lid, it carries no load"
+  },
+  {
+   "a": "sticker_black",
+   "b": "lid",
+   "method": "glue",
+   "reason": "self-adhesive film pressed on the flat top of the lid, it carries no load"
+  },
+  {
+   "a": "sticker_steel",
+   "b": "lid",
+   "method": "glue",
+   "reason": "self-adhesive film pressed on the flat top of the lid, it carries no load"
+  },
+  {
+   "a": "sticker_silver",
+   "b": "lid",
+   "method": "glue",
+   "reason": "self-adhesive film pressed on the flat top of the lid, it carries no load"
+  },
+  {
+   "a": "label",
+   "b": "lid",
+   "method": "glue",
+   "reason": "self-adhesive film pressed on the flat top of the lid, it carries no load"
+  },
+  {
+   "a": "label_text",
+   "b": "lid",
+   "method": "glue",
+   "reason": "self-adhesive film pressed on the flat top of the lid, it carries no load"
+  },
   {
    "a": "motor_rf",
    "b": "chassis",

@@ -538,8 +538,8 @@
     0.0,
     0.0
    ],
-   "color": "#e9a98c",
-   "label": "printed TPU gear-tread wheel inside the rear corner",
+   "color": "#8f9089",
+   "label": "printed clear TPU gear-tread wheel inside the rear corner",
    "joint": {
     "kind": "revolute",
     "axis": [
@@ -596,8 +596,8 @@
     0.0,
     0.0
    ],
-   "color": "#e9a98c",
-   "label": "printed TPU gear-tread wheel inside the rear corner",
+   "color": "#8f9089",
+   "label": "printed clear TPU gear-tread wheel inside the rear corner",
    "joint": {
     "kind": "revolute",
     "axis": [

@@ -56,7 +56,7 @@ parts = [
      "label": "black 3D-printed forked front lifter wedge with central window"},
     {"id": "crossbar", "kind": "other", "material": "steel", "process": "cots", "stock": "3 mm steel pin",
      "color": "#b8bec4", "shape": model("crossbar"), "parent": "wedge",
-     "at": rounded([0.0, cb_dist, 0.0]), "rot": [0.0, 0.0, 0.0], "rotates_with": "wedge", "retained": "press_fit",
+     "at": rounded([0.0, cb_dist, P.CROSSBAR_Z]), "rot": [0.0, 0.0, 0.0], "rotates_with": "wedge", "retained": "press_fit",
      "label": "steel crossbar spanning the forked wedge window"},
     {"id": "nose_pin", "kind": "other", "material": "pla", "process": "fdm", "print_orientation": "+z",
      "color": "#e6e8eb", "shape": model("nose_pin"), "at": rounded([0.0, P.BODY_Y1 + 0.5, P.NOSE_PIN_Z]), "rot": [0.0, 0.0, 0.0],
@@ -212,6 +212,12 @@ connections += [
      "reason": "BBB ant switch housing seats snugly in the printed PLA switch tray under the CF deck with its lever protruding through the slot."},
 ]
 
+# the horn's tip pushes the wedge's tail: matching joint angles through the whole lift, from the linkage's own geometry
+LINK_STEPS = 8
+lifts = [P.WEDGE_LIFT_MAX * i / LINK_STEPS for i in range(LINK_STEPS + 1)]
+linkages = [{"a": "horn", "b": "wedge",
+             "angles": [[round(P.horn_angle(0.0) - P.horn_angle(lift), 3), lift] for lift in lifts]}]
+
 allow_overlap = [
     {"a": "motor_l", "b": "wheel_l", "max_depth_mm": 1.5, "reason": "the hub D-bore is keyed onto the N10 D-shaft and turns WITH it; the catalog draws the shaft as a round 3 mm stand-in, so the bore flat overlaps it by 0.5 mm statically and a sweep of the wheel about a stationary shaft reaches the shaft core (up to its 1.5 mm radius), a relative motion that never happens"},
     {"a": "motor_r", "b": "wheel_r", "max_depth_mm": 1.5, "reason": "the hub D-bore is keyed onto the N10 D-shaft and turns WITH it; the catalog draws the shaft as a round 3 mm stand-in, so the bore flat overlaps it by 0.5 mm statically and a sweep of the wheel about a stationary shaft reaches the shaft core (up to its 1.5 mm radius), a relative motion that never happens"},
@@ -219,9 +225,6 @@ allow_overlap = [
     {"a": "hinge_pin_r", "b": "tub", "max_depth_mm": 0.15, "reason": "M2 hinge pin press-fit into clevis"},
     {"a": "nose_pin", "b": "tub", "max_depth_mm": 0.15, "reason": "nose stud press-fit into front bulkhead"},
     {"a": "wedge_pin", "b": "tub", "max_depth_mm": 0.15, "reason": "hinge pin press-fit into the bulkhead lugs"},
-    {"a": "horn", "b": "wedge", "max_depth_mm": 1.3,
-     "reason": "the horn tip pushes the wedge's tail, so the two always move together; the sweep turns one with the other held still. "
-               "tests/test_expandabot_classic.py turns both through the whole lift and measures the real gap"},
     {"a": "horn", "b": "servo", "max_depth_mm": 0.4, "reason": "printed horn keyed onto servo output spline"},
 ]
 for i in range(len(P.TOP_SCREWS_XY)):
@@ -260,6 +263,7 @@ spec = {
     "fasteners": fasteners,
     "wires": wires,
     "connections": connections,
+    "linkages": linkages,
     "allow_overlap": allow_overlap,
     "reference": [{"image": "reference/expandabot_classic.png", "mask": "reference/expandabot_classic_mask.png",
                    "view": "iso", "approximate": True}],
