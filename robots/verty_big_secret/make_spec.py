@@ -52,7 +52,7 @@ def wires():
     return out
 
 
-def build(tub, weapon, teeth, photos):
+def build(tub, weapon, teeth, photos, motor_base=M.ANODISED):
     s = M.build(tub, photos)
     s.update(name="verty big secret", proven_design=SOURCE, reference_copy=SOURCE, wires=wires())
     s["reference"] = [{"image": f"reference/{p}.webp", "mask": f"reference/{p}_mask.png", "view": "iso", "approximate": True}
@@ -65,11 +65,13 @@ def build(tub, weapon, teeth, photos):
         if p["id"] == "weapon":
             p["shape"]["params"]["part"] = weapon
             p["weapon"]["teeth"] = teeth
+        if p["id"] == "weapon_motor_stator":
+            p["color"] = motor_base
         if p["id"] in ("drive_r", "drive_l"):
             p.update(exposed=True, exposed_reason="only the output shaft stands outside the tub wall, inside its wheel, as on the real robot")
     return s
 
 
 if __name__ == "__main__":
-    for name, args in (("spec.json", ("tub_aws72", "fin", 3)), ("spec_aws74.json", ("tub", "saw", 5))):
-        write_spec(HERE, build(*args, (74, 76)), name, end="\n")
+    for name, args in (("spec.json", ("tub_aws72", "fin", 3, (74, 76), M.BLACK)), ("spec_aws74.json", ("tub", "saw", 5, (74, 76)))):
+        write_spec(HERE, build(*args), name, end="\n")
