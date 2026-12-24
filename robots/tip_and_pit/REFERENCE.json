@@ -1,0 +1,346 @@
+{
+ "robot_type": "wedge",
+ "wheels": 2,
+ "weapon": {
+  "kind": "none",
+  "note": "passive flap hinged low on the front (clear plastic on TIP, aluminium on PIT); no actuator visible, and the wiki lists the weapon as a wedge"
+ },
+ "photos": [
+  "tip_pit.aws63.webp"
+ ],
+ "crop": {
+  "tip_pit.aws63.webp": [
+   0.2,
+   0.12,
+   1,
+   1
+  ]
+ },
+ "mask_mode": {
+  "tip_pit.aws63.webp": "cut"
+ },
+ "view": {
+  "tip_pit.aws62.webp": "front",
+  "tip_pit.aws63.webp": "rear_left_iso"
+ },
+ "view_source": {
+  "tip_pit.aws62.webp": "Pit from the front: the flap on the floor points at the camera and P-I-T reads upright. Camera solve on 4 lid screws, lid corners, wheel rims and flap corner: azimuth 103-108, elevation 49-51",
+  "tip_pit.aws63.webp": "was `front`. Pit (near robot) seen from behind: P-I-T is upside down, the black end is on the image left (image right in aws62) and the flap stands up on the far side. Camera solve: azimuth 212-216, elevation 52"
+ },
+ "not_robot": {
+  "tip_pit.aws63.webp": [
+   {
+    "what": "twin robot and its flap",
+    "poly": [
+     [
+      0.0194,
+      0.4038
+     ],
+     [
+      0.0855,
+      0.3427
+     ],
+     [
+      0.4196,
+      0.0469
+     ],
+     [
+      0.4817,
+      0.0141
+     ],
+     [
+      0.5789,
+      0.1033
+     ],
+     [
+      0.5843,
+      0.2085
+     ],
+     [
+      0.2603,
+      0.4197
+     ],
+     [
+      0.3621,
+      0.615
+     ],
+     [
+      0.3497,
+      0.6948
+     ],
+     [
+      0.2331,
+      0.6103
+     ],
+     [
+      0.1554,
+      0.5822
+     ],
+     [
+      0.0311,
+      0.4601
+     ]
+    ]
+   },
+   {
+    "what": "blue part under the robot",
+    "poly": [
+     [
+      0.3108,
+      0.8075
+     ],
+     [
+      0.3419,
+      0.7512
+     ],
+     [
+      0.3714,
+      0.7653
+     ],
+     [
+      0.3885,
+      0.8451
+     ],
+     [
+      0.4351,
+      0.9296
+     ],
+     [
+      0.5012,
+      0.9812
+     ],
+     [
+      0.5361,
+      0.9577
+     ],
+     [
+      0.5478,
+      0.9249
+     ],
+     [
+      0.6333,
+      0.8563
+     ],
+     [
+      0.6333,
+      0.9906
+     ],
+     [
+      0.3885,
+      0.9859
+     ]
+    ]
+   },
+   {
+    "what": "paper beside the box",
+    "poly": [
+     [
+      0.0,
+      0.6573
+     ],
+     [
+      0.0466,
+      0.723
+     ],
+     [
+      0.2642,
+      0.9765
+     ],
+     [
+      0.272,
+      1.0
+     ],
+     [
+      0.0,
+      1.0
+     ]
+    ]
+   },
+   {
+    "what": "other robot parts beside the box",
+    "poly": [
+     [
+      0.6838,
+      0.0
+     ],
+     [
+      1.0,
+      0.0
+     ],
+     [
+      1.0,
+      0.3944
+     ],
+     [
+      0.9169,
+      0.2254
+     ],
+     [
+      0.8081,
+      0.1221
+     ]
+    ]
+   },
+   {
+    "what": "near wall of the box",
+    "poly": [
+     [
+      0.0,
+      0.4507
+     ],
+     [
+      0.0233,
+      0.4883
+     ],
+     [
+      0.1943,
+      0.6479
+     ],
+     [
+      0.373,
+      0.9014
+     ],
+     [
+      0.4662,
+      1.0
+     ],
+     [
+      0.2642,
+      1.0
+     ],
+     [
+      0.0,
+      0.6761
+     ]
+    ]
+   },
+   {
+    "what": "far wall of the box",
+    "poly": [
+     [
+      0.5905,
+      0.0
+     ],
+     [
+      0.6993,
+      0.0
+     ],
+     [
+      0.8236,
+      0.1221
+     ],
+     [
+      1.0,
+      0.3474
+     ],
+     [
+      1.0,
+      0.6573
+     ],
+     [
+      0.9806,
+      0.6573
+     ],
+     [
+      0.9751,
+      0.5258
+     ],
+     [
+      0.9363,
+      0.4225
+     ],
+     [
+      0.8625,
+      0.4038
+     ],
+     [
+      0.7848,
+      0.338
+     ],
+     [
+      0.7459,
+      0.3474
+     ],
+     [
+      0.6449,
+      0.1784
+     ],
+     [
+      0.5789,
+      0.1033
+     ]
+    ]
+   },
+   {
+    "what": "rim of the box and table behind it",
+    "poly": [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.5905,
+      0.0
+     ],
+     [
+      0.575,
+      0.0939
+     ],
+     [
+      0.4817,
+      0.0141
+     ],
+     [
+      0.4196,
+      0.0469
+     ],
+     [
+      0.0855,
+      0.3427
+     ],
+     [
+      0.0194,
+      0.4038
+     ],
+     [
+      0.0,
+      0.4413
+     ]
+    ]
+   },
+   {
+    "what": "white disc in the box",
+    "poly": [
+     [
+      0.6309,
+      0.8582
+     ],
+     [
+      0.9246,
+      0.6685
+     ],
+     [
+      0.9984,
+      0.6479
+     ],
+     [
+      0.9984,
+      0.9953
+     ],
+     [
+      0.6216,
+      0.9953
+     ]
+    ]
+   }
+  ]
+ },
+ "unused": {
+  "tip_pit.aws62.webp": "a purple robot covers the front third of the flap, so the photo does not show the whole robot. With the covered pixels left out the model matches it at IoU 0.94 (own camera solve against a hand trace)"
+ },
+ "pose": {
+  "tip_pit.aws63.webp": {
+   "flap": 55
+  }
+ }
+}
