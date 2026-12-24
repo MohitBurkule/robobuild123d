@@ -1,0 +1,18 @@
+{
+ "robot_type": "lifter",
+ "wheels": 4,
+ "wheels_source": "corrected from 2: aws71 shows a small black tyre on a white hub in both front pods, driven by an O-ring from the rear wheel; aws72 shows four wheels",
+ "weapon": {
+  "kind": "lifter",
+  "axis": "x"
+ },
+ "photos": [
+  "shoveron.aws71.webp"
+ ],
+ "view": {
+  "shoveron.aws71.webp": "front_left_iso"
+ },
+ "view_source": {
+  "shoveron.aws71.webp": "user camera pick (azimuth 120, elevation 35); replaces the automatic label"
+ }
+}
