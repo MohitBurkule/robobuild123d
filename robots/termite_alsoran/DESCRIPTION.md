@@ -1,6 +1,8 @@
 # Alsoran: what the photos show and how the model follows it
 
-All sizes in mm, from `fit/camera_fit.py` (18 landmarks in AWS 69, 17 in AWS 68, mean error under 1 mm). Scale: 20 mm wheels, as on Defiant.
+All sizes in mm, from `fit/camera_fit.py` (18 landmarks in AWS 69, 17 in AWS 68). The model drawn through those two cameras misses the
+landmarks by 0.9 mm (AWS 69) and 1.1 mm (AWS 68) on average, 3.2 mm at worst. The scale is an assumption: 20 mm wheels, as on Defiant.
+The rear wall stands 2.6 mm further back than the fit says, to clear the N10 gearboxes.
 This replaces the first estimates in section B of `robots/termite_cluster/DESCRIPTION.md`.
 
 | Feature | Photos | Model |

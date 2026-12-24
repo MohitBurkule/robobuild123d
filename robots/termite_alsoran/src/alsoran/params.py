@@ -69,10 +69,10 @@ PLATE_L = math.hypot(PLATE_Y1 - PLATE_Y0, PLATE_Z0 - PLATE_Z1)
 PLATE_DROP = PLATE_T / math.cos(math.radians(PLATE_A))                  # vertical thickness
 
 SCREW_L = 8.0
-PLATE_SCREWS = ((29.6, 47.0), (29.6, 52.2), (0.0, 44.6), (0.0, 58.4))   # (x, y) on the top face; the first two are mirrored
+PLATE_SCREWS = ((29.4, 44.8), (29.4, 49.0), (0.0, 43.0), (0.0, 56.4))   # (x, y) on the top face, read through both fitted cameras; the first two are mirrored
 
 # ------------------------------------------------------------------ name label, a film on the plate
-LABEL_Y0, LABEL_Y1, LABEL_X = 46.7, 57.2, 23.0
+LABEL_Y0, LABEL_Y1, LABEL_X = 43.9, 54.6, 23.4
 LABEL_T, LABEL_R = 0.1, 2.0
 NAME = ("Termite Cluster", "Alsoran")
 NAME_H = 4.3                      # em size
@@ -85,7 +85,7 @@ BEAM_Y0, BEAM_Z0 = 6.5, 20.3      # rear end, top
 BEAM_CAP = 3.5                    # depth of the cap at its outer edge
 BEAM_BOSS = (40.0, 57.5)          # full width where the plate's screws bite; the beam ends with it
 MID_X, MID_WEB = 2.0, 1.8         # centre beam: half width of the boss, web thickness
-MID_BOSS = (40.5, 63.0)
+MID_BOSS = (39.0, 63.0)
 MID_DEPTH = 12.0                  # depth of the boss
 MID_DOORS = ((13.0, 24.0), (28.0, 38.0))                                # wires cross under the centre beam here
 DOOR_H = 5.0
