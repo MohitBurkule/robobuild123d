@@ -116,7 +116,6 @@ LANE_RIB_X, LANE_RIB_T, LANE_RIB_H = 12.0, 3.0, 2.4
 LANE_X1 = 23.0                                    # the lane runs past the pack so wires can turn into the pods
 LEAD_HW, LEAD_Z = 5.0, 6.5                        # notch in that end stop for the leads of the right motor
 WIRE_Z = 13.0                                     # wires cross over the end stop between pack and motor
-STRIP_R = 1.2                                     # the fixed roof runs into the front rail with this radius
 FLAP_Y = 0.0                                      # the two screw flanges reach forward to here
 FLAP_X0, FLAP_X1 = STRIP_X + SLIP, 19.85
 SEAM = FLAP_X1 - BAT_HX                           # rear wall of each layer reaches this far past the pack into the other half

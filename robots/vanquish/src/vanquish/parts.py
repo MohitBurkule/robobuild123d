@@ -720,11 +720,8 @@ def lid_ribs(key):
 
 def lid(key):
     x, y = P.CORNER
-    a, b = P.LID_X0, P.GUSSET_X + P.FIT          # laps over the fixed roof
-    bx, by = P.LANE_X1 + P.WALL + P.FIT, P.REAR_Y + P.WALL + P.FIT      # clears the roof of the wire lane
-    r, slack = P.STRIP_R, P.STRIP_R / 3
-    turn = [(bx + slack - r + r * math.cos(t), by + slack - r + r * math.sin(t)) for t in (k * math.pi / 8 for k in range(5))]
-    pts = [(bx + slack, P.REAR_Y), *turn, (a, by + slack), *lid_front(a, b, P.REAR_Y, P.NOTCH_R)[1:3], (b, P.FRONT_Y), (x, P.FRONT_Y), (P.FORK_FACE, y), (P.FIN_X, P.FIN_Y0),
+    a, b = P.LID_X0, P.GUSSET_X + P.FIT          # laps over the fixed roof and the roof of the wire lane
+    pts = [(a, P.REAR_Y), *lid_front(a, b, P.REAR_Y, P.NOTCH_R)[1:3], (b, P.FRONT_Y), (x, P.FRONT_Y), (P.FORK_FACE, y), (P.FIN_X, P.FIN_Y0),
            (P.FIN_X, P.FIN_Y1), (P.WHEEL_FACE, P.FIN_Y1), (P.WHEEL_FACE, P.REAR_Y)]
     body = plan(pts, P.LID_Z0, P.TOP_Z)
     if key == "l":      # reaches over the inboard screw, ahead of the other half's roof flange
