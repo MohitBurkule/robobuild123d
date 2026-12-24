@@ -21,18 +21,18 @@ def table():
             arm = host == "arm"
             add(f"s_lid_{n}{k}", (s * x, y, P.TOP), (0, 0, -1), "M2x8" if arm else "M2x6", "button", "tapped" if arm else "insert", P.LID_T + P.GAP,
                 ["lid"], f"arm_{n}" if arm else f"ins_lid_{n}{k}")
-        for k, (y, z) in enumerate(P.ARM_SCREWS):
-            add(f"s_arm_{n}{k}", (s * P.corner_x(y), y, z), (s * nx, ny, 0), "M2x8", "csk", "insert", P.OUTER + P.GAP, ["body"],
+        x = P.corner_x(P.ARM_SCREW_Y)
+        for k, z in enumerate(P.ARM_SCREW_Z):
+            add(f"s_arm_{n}{k}", (s * x, P.ARM_SCREW_Y, z), (s * nx, ny, 0), "M2x8", "csk", "insert", P.OUTER + P.GAP, ["body"],
                 f"ins_arm_{n}{k}", lock="threadlock")
-    m = P.MOTOR_SIDE
     for d, phase in P.BASE_BC:
         for k in (0, 180):
             a = P.rad(phase + k)
-            add(f"s_wm_{int(d)}{'ab'[k > 0]}", (m * P.ARM_X1, P.AXIS_Y + d / 2 * math.cos(a), P.AXIS_Z + d / 2 * math.sin(a)), (-m, 0, 0),
-                "M2x8", "csk", "tapped", P.ARM_X1 - P.ARM_X0 - P.MOTOR_SINK + P.GAP, [P.motor_arm()], "wmotor_stator", lock="threadlock")
+            add(f"s_wm_{int(d)}{'ab'[k > 0]}", (P.ARM_X1, P.AXIS_Y + d / 2 * math.cos(a), P.AXIS_Z + d / 2 * math.sin(a)), (-1, 0, 0),
+                "M2x8", "csk", "tapped", P.ARM_X1 - P.ARM_X0 - P.MOTOR_SINK + P.GAP, ["arm_r"], "wmotor_stator", lock="threadlock")
     r = P.BELL_BC / 2 * math.sqrt(0.5)
     for k in (1, -1):
-        add(f"s_bell_{'ab'[k < 0]}", (m * (P.BELL_TOP - P.GAP - P.WEB_T), P.AXIS_Y + k * r, P.AXIS_Z - m * k * r), (m, 0, 0), "M2x5", "cap",
+        add(f"s_bell_{'ab'[k < 0]}", (P.BELL_TOP - P.GAP - P.WEB_T, P.AXIS_Y + k * r, P.AXIS_Z - k * r), (1, 0, 0), "M2x5", "cap",
             "tapped", P.WEB_T + P.GAP, ["rotor"], "wmotor_bell", lock="threadlock",
             reason="the web is clamped flat on the bell's end face along the screws; the teeth only pass beside the bell with air")
     return t

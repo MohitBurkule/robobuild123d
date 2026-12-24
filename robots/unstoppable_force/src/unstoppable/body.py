@@ -18,7 +18,7 @@ def outline(d=0.0):
     right = [tip, P.SIDE_F, P.SIDE_R, P.REAR]
     f = polygon(*right, *((-x, y) for x, y in reversed(right)))
     f = bd.offset(f, -d, kind=bd.Kind.INTERSECTION) if d else f
-    if P.REAR_ROUND:               # one common centre per corner at every depth, so the wall keeps its thickness
+    if P.REAR_ROUND:               # one centre per corner at every depth, so the wall keeps its thickness
         f = bd.fillet([v for v in f.vertices() if v.Y < P.WHEEL_Y], P.REAR_ROUND - d)
     return f
 
@@ -206,7 +206,7 @@ def arm(s, pid):
     a += plan(tongue(), z0, P.BODY_TOP)
     a = soften(a)
     y, z = P.AXIS_Y, P.AXIS_Z
-    if s == P.MOTOR_SIDE:
+    if s > 0:
         c = cyl_x(P.SINK_R, 0, P.ARM_X0 + P.MOTOR_SINK, y, z)
         c += cbox(0, P.ARM_X0 + P.MOTOR_SINK, y, P.FAR, z - P.SINK_R, z + P.SINK_R)      # open to the front, no thin horns
         c = c.solids()[0]
@@ -218,8 +218,8 @@ def arm(s, pid):
         a -= cyl_x(P.BEARING_LIP_R, 0, P.FAR, y, z)
         a -= cyl_x(P.BEARING["od"] / 2, P.ARM_X1 - P.BEARING["w"], P.FAR, y, z)
     nx, ny = P.corner_normal()
-    for ys, z in P.ARM_SCREWS:        # insert bores run through the tongue
-        at = bd.Plane(origin=(P.corner_x(ys), ys, z), z_dir=(nx, ny, 0))
+    for z in P.ARM_SCREW_Z:        # insert bores run through the tongue
+        at = bd.Plane(origin=(P.corner_x(P.ARM_SCREW_Y), P.ARM_SCREW_Y, z), z_dir=(nx, ny, 0))
         a -= at * bd.Cylinder(P.INSERT_R, 2 * P.TONGUE_T, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
     return drill(for_side(s, a), pid)
 

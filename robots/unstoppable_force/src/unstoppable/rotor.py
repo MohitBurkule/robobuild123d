@@ -1,10 +1,10 @@
-"""Rotor parts, drawn about the axle in the rotor's own frame with the motor at +x; `on_side` turns them over for a build with it at -x."""
+"""Rotor parts, drawn about the axle in the rotor's own frame with the motor at +x."""
 import math
 
 import build123d as bd
 
 from . import params as P
-from .geo import closed, cyl_x, for_side, polygon, side_plate
+from .geo import closed, cyl_x, polygon, side_plate
 from .screws import table
 
 
@@ -37,12 +37,8 @@ def web_x():
     return (x1 - P.WEB_T, x1), (P.ROTOR_X0 + P.WEB_FAR, P.ROTOR_X0)
 
 
-def on_side(make):
-    return lambda: for_side(P.MOTOR_SIDE, make())
-
-
 def bored(b):
-    b = for_side(P.MOTOR_SIDE, b - cyl_x(P.AXLE_R, P.ROTOR_X0 - 1, P.BELL_TOP + 1))
+    b -= cyl_x(P.AXLE_R, P.ROTOR_X0 - 1, P.BELL_TOP + 1)
     for f in table().values():
         if "rotor" in f.through:
             b -= bd.Pos(0, -P.AXIS_Y, -P.AXIS_Z) * f.cutter()
