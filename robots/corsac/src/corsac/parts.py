@@ -83,13 +83,6 @@ def full_plan(inset, y0):
     return r + [(-x, y) for x, y in reversed(r)]
 
 
-def screw_bosses():
-    """Lid screw columns at the hips."""
-    r, z0, z1 = P.R_BOSS, P.FLOOR_FRONT_Z - P.FUSE, P.LID_Z
-    ((hx, hy),) = P.LID_SCREWS
-    return both(box(P.BRACKET_X1 - P.WALL, P.HIP_X, P.STEP_Y, hy + r, z0, z1)) & slab(full_plan(P.FUSE, P.DIVIDE_Y), z0, z1)
-
-
 def belly():
     """Outline of the floor from the side: shallow under the battery, deep under the motors."""
     step = (P.BELLY_FRONT_Z - P.BELLY_REAR_Z) * P.RAMP
@@ -118,17 +111,27 @@ def above_wall():
     return box(-BIG, BIG, -BIG, BIG, P.LID_Z, BIG) + box(-x, x, P.NOSE_Y - 2 * P.WALL, BIG, P.deck_z(P.NOSE_Y) - P.SLOPE_T, BIG)
 
 
-def chamber():
-    """Front bay for battery, ESC and switch, with its floor and walls."""
+def block():
+    """Outside shape of the front bay, solid."""
     low = belly()
     shell = slab(full_plan(0, P.DIVIDE_Y), P.BELLY_REAR_Z, P.LID_Z)
     shell &= prism([*low[:3], (P.DIVIDE_Y, P.BELLY_REAR_Z), (P.DIVIDE_Y, P.LID_Z), (P.NOSE_Y, P.LID_Z)], -BIG, BIG)
-    shell -= both(box(P.BRACKET_X1, BIG, -BIG, BIG, -BIG, P.BELLY_FRONT_Z))        # hips stay flat below
-    t = P.FLOOR_T
+    return shell - both(box(P.BRACKET_X1, BIG, -BIG, BIG, -BIG, P.BELLY_FRONT_Z))        # hips stay flat below
+
+
+def screw_bosses():
+    """Lid screw columns that fill the hips."""
+    ((_, y),) = P.LID_SCREWS
+    return both(box(P.BRACKET_X1 - P.WALL, P.HIP_X, P.STEP_Y, y + P.R_BOSS, -BIG, BIG)) & block()
+
+
+def chamber():
+    """Front bay for battery, ESC and switch, with its floor and walls."""
+    low, t = belly(), P.FLOOR_T
     room = slab(full_plan(P.WALL, P.DIVIDE_Y + P.WALL), P.BELLY_REAR_Z, P.LID_Z + 1)
     room &= prism([(BIG, P.FLOOR_FRONT_Z), (low[1][0] + t / 2, P.FLOOR_FRONT_Z), (low[2][0] + t / 2, P.FLOOR_REAR_Z), (-BIG, P.FLOOR_REAR_Z), (-BIG, BIG), (BIG, BIG)], -BIG, BIG)
     flange = both(box(P.CAP_X0 - P.FIL, BIG, P.DIVIDE_Y - 1, P.STEP_Y, P.LID_Z - P.FLANGE_T, BIG))
-    return shell - room - flange - above_wall()
+    return block() - room - flange - above_wall()
 
 
 def rear():
