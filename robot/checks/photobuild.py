@@ -59,6 +59,12 @@ def is_own(spec, rj, name) -> bool:
     return not rj.get("build") or path is None or Path(path).name.replace(VARIANT, "") == declared(rj, name)[0]
 
 
+def is_variant(spec) -> bool:
+    """A trial of the robot with other masters: its sibling builds keep theirs, so the two are not held against each other."""
+    path = getattr(spec, "path", None)
+    return path is not None and VARIANT in Path(path).name
+
+
 def _load(spec, file):
     from .. import spec as spec_mod, world as world_mod
     base = Path(spec.base_dir)
@@ -155,7 +161,8 @@ def other(ctx, rj, name) -> SimpleNamespace:
     if file not in memo:
         try:
             r2, w2 = _load(ctx.r.spec, file)
-            memo[file] = (r2, w2, *compare(ctx.r, ctx.world, r2, w2))
+            bad, diff = compare(ctx.r, ctx.world, r2, w2)
+            memo[file] = (r2, w2, [] if is_variant(ctx.r.spec) else bad, diff)
         except Exception as e:  # noqa: BLE001 - an unbuildable sibling is a finding, not a crash
             memo[file] = (None, None, [f"it does not build: {e}"], [])
     r2, w2, bad, diff = memo[file]

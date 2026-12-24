@@ -116,15 +116,17 @@ class Cradle(Bay):
 @dataclass(frozen=True)
 class Rails(Bay):
     """Four low walls round a part that lies on the floor, open at the corners for its leads.
-    `share`: how much of each side has a wall. With `lap` the walls stand round the corners instead, that far along each side."""
+    `share`: how much of each side has a wall, or (of the sides across X, of those across Y); `skip` = faces without one, such as
+    "+x". With `lap` the walls stand round the corners instead, that far along each side."""
 
     name: str
     body: Box3
     t: float
     up: float
     gap: float = 0.0
-    share: float = 0.5
+    share: float | tuple = 0.5
     lap: float = 0.0
+    skip: tuple = ()
 
     def blocks(self, floor: float) -> list[Box3]:
         (x, y, _), (sx, sy, _) = self.body.center, self.body.size
@@ -133,9 +135,11 @@ class Rails(Bay):
             z, ends = (floor - ROOT, floor + self.up), [(i, j) for i in (-1, 1) for j in (-1, 1)]
             out = [span(x + i * hx, x + i * (hx + self.t), y + j * (hy - self.lap), y + j * (hy + self.t), *z) for i, j in ends]
             return out + [span(x + i * (hx - self.lap), x + i * (hx + self.t), y + j * hy, y + j * (hy + self.t), *z) for i, j in ends]
-        z, lx, ly = (floor - ROOT, floor + self.up), hx * self.share, hy * self.share
-        out = [span(x + s * hx, x + s * (hx + self.t), y - ly, y + ly, *z) for s in (-1, 1)]
-        return out + [span(x - lx, x + lx, y + s * hy, y + s * (hy + self.t), *z) for s in (-1, 1)]
+        kx, ky = self.share if isinstance(self.share, tuple) else (self.share, self.share)
+        z, lx, ly = (floor - ROOT, floor + self.up), hx * ky, hy * kx
+        out = {Face(0, s): span(x + s * hx, x + s * (hx + self.t), y - ly, y + ly, *z) for s in (-1, 1)}
+        out |= {Face(1, s): span(x - lx, x + lx, y + s * hy, y + s * (hy + self.t), *z) for s in (-1, 1)}
+        return [b for face, b in out.items() if face.name not in self.skip]
 
 
 @dataclass(frozen=True)
@@ -272,7 +276,7 @@ class MotorSeat(Placed):
         inner, outer = x1 - self.slip, outside + OPEN
         out = [box(x0 - slip, x1 + slip, y0 - gap, y1 + gap, z0 - under, top)]
         if m.back < m.tail:                             # beside the tabs only: a stop may stand between them
-            tabs = box(self.room.lo[0] - slip, x0, self.y + m.tab_gap / 2 - gap, y1 + gap, z0 - under, top)
+            tabs = box(self.room.lo[0] - slip, x0, self.y + m.tab_gap / 2 - min(gap, TAB_ROOM), y1 + gap, z0 - under, top)
             out += [tabs, tabs.mirror(bd.Plane.XZ.offset(-self.y))]
         return [*out, rod_x(h, inner, outer, self.y, self.z), box(inner, outer, self.y - h, self.y + h, self.z, top)]
 

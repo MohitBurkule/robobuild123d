@@ -117,6 +117,13 @@ def test_rails_round_the_corners_leave_the_middle_open():
     assert all(min(abs(b.lo[0]), abs(b.hi[0])) >= 10 + 0.2 - 3 - 1e-9 for b in blocks)
 
 
+def test_rails_leave_out_a_side_and_share_each_pair_differently():
+    body = Box3((-10, -5, FLOOR), (10, 5, FLOOR + 8))
+    left, back, front = Rails("board", body, 1.2, 4, share=(0.2, 0.8), skip=("+x",)).blocks(FLOOR)
+    assert left.size[1] == near(0.2 * 10) and left.hi[0] == near(-10)
+    assert back.size[0] == front.size[0] == near(0.8 * 20)
+
+
 def test_motor_seat_takes_its_own_grip_and_floor_clearance():
     m = Gearmotor.of(TABBED)
     blocks = MotorSeat("m", m, 0, 0, WHEEL_R, ((-3, -1),), 1.2, 0.25, slip=0.1, grip=8, under=0.9).blocks(FLOOR)
@@ -147,10 +154,11 @@ def test_servo_seat_needs_an_upright_ear_plate():
         ServoSeat("servo", Servo.of(SERVO), (0, 0, SERVO_Z), (2, 2), 9, 0.2, 0.2).blocks(FLOOR)
 
 
+@pytest.mark.parametrize("gap", [0.25, 0.35])
 @pytest.mark.parametrize("motor", [TABBED, PLAIN])
-def test_stop_behind_a_motor_leaves_its_terminals_free(motor):
+def test_stop_behind_a_motor_leaves_its_terminals_free(motor, gap):
     m = Gearmotor.of(motor)
-    seat = MotorSeat("m", m, 0, 0, WHEEL_R, ((-3, -1),), 1.2, 0.25)
+    seat = MotorSeat("m", m, 0, 0, WHEEL_R, ((-3, -1),), 1.2, gap)
     block = Stop.behind(m, 1.2, 0.0, 0.1).block(seat.body, FLOOR)
     if m.back < m.tail:
         assert block.hi[1] < m.tab_gap / 2 and block.lo[1] > -m.tab_gap / 2

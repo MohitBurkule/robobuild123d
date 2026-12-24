@@ -74,7 +74,7 @@ def _parts():
               parent="arm", tethered=True),
     ]
     for s, v in SIDE.items():
-        parts.append(_bought(f"motor_{s}", "motor", "n10_2200rpm_6v", [v * P.MOTOR_X, P.REAR_Y, P.WHEEL_R], [0, 0, 0] if v > 0 else [0, 0, 180],
+        parts.append(_bought(f"motor_{s}", "motor", P.MOTOR, [v * P.MOTOR_X, P.REAR_Y, P.WHEEL_R], P.MOT.spec_rot(v),
                              retained="pocket", exposed=True,
                              exposed_reason="only the bare output shaft leaves the pod, inside its wheel hub; the motor body sits in the pod"))
         for e in ("front", "rear"):
@@ -83,11 +83,11 @@ def _parts():
                                **({"driven": False} if e == "front" else {})))
         parts.append(_made(f"axle_{s}", "shaft", "steel", "turned", P.STEEL, "Headed front wheel axle"))
     parts += [
-        _bought("servo", "servo", "servo_cs07", [P.SERVO_X, P.SERVO_Y, P.SERVO_Z], [90, 0, -90], retained="pocket"),
-        _bought("battery", "battery", "lipo_2s_180", P.BAT_AT, [0, 0, 90], retained="clamp",
+        _bought("servo", "servo", P.SERVO, [P.SERVO_X, P.SERVO_Y, P.SERVO_Z], P.SWING_SERVO.rot, retained="pocket"),
+        _bought("battery", "battery", P.BATTERY, P.BAT_AT, P.PACK.spec_rot, retained="clamp",
                 retained_reason="boxed in by printed walls, a lid rib presses on it"),
-        _bought("rx", "esc", "malenki_nano", P.RX_AT, retained="clamp", retained_reason="boxed in by printed walls, a lid rib presses on it"),
-        _bought("wesc", "esc", "bbb_ant_esc", P.ESC_AT, [0, 0, 180], retained="clamp",
+        _bought("rx", "esc", P.RX, P.RX_AT, retained="clamp", retained_reason="boxed in by printed walls, a lid rib presses on it"),
+        _bought("wesc", "esc", P.WESC, P.ESC_AT, P.ESC_BOARD.spec_rot, retained="clamp",
                 retained_reason="boxed in by printed walls, a lid rib presses on it"),
         _bought("switch", "switch", "switch_bbb_ant_rvrn2", P.SWITCH_AT, [0, 0, 90], tool_free=True, marked=True, label="POWER ON/OFF",
                 off_dir=[0, -1, 0]),
@@ -135,7 +135,7 @@ def _wires():
     def lane(wid, first):
         return {"via": [[s * P.SLOT_X, *P.LANES[wid]] for s in (first, -first)]}
     return [
-        w("w_bat_sw", "battery.xt30", "switch.in", "power"),
+        w("w_bat_sw", f"battery.{P.PACK.port}", "switch.in", "power"),
         w("w_sw_rx", "switch.out", "rx.bat", "power", awg=AWG["motor"], **lane("w_sw_rx", -1)),
         w("w_sw_wesc", "switch.out", "wesc.bat", "power", **lane("w_sw_wesc", -1)),
         w("w_ml", "rx.m2", "motor_l.terminals", "motor", **lane("w_ml", 1)),
