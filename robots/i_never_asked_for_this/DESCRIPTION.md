@@ -5,7 +5,7 @@ Source photo (cut out onto white by the AWS wiki):
 
 This is the **only** photo, so the rear, the underside and the left outer guard are inferred by symmetry. It is still a clear, sharp, close photo, so the top and front can be described in full detail. Everything stated as fact is read from that photo. Anything inferred is marked **(guess)**. Dimensions in mm are **estimates**, scaled from the AWS antweight limit (150 g, must fit a 101.6 mm / 4 in cube) and cross-checked against the project kit draft (`kit.json`: body 92 × 80 × 24 mm, four wheels r 12 × 9 mm wide at y = −30 and +22, front plate profile from (y 44, z 26) to (y 64, z 1.5)). Ratios are given against **W = central body width ≈ 66 mm**.
 
-A note on colour: the whole photo has a **strong green colour cast** (the white background was masked, but the robot itself is lit green; even the grey aluminium wedge reads greenish). The body is either **very dark bottle-green** plastic or **black** plastic under green light. The kit draft chose `#1f4a38` (dark green). This description calls it **dark green/black** and treats the colour as uncertain.
+A note on colour: the body is **black**. The photo has a strong green colour cast, and the same photographer's set shows the same cast on robots known to be black: Mini E's side wall reads RGB (7, 77, 48) in its AWS 72 photo and is plain black in its AWS 43 photo by someone else; this robot's side guard reads (0, 85, 52), and even its aluminium wedge is greenish. "Dark green/black" below means this black.
 
 ---
 
@@ -366,6 +366,5 @@ Common lens: for each part, what attacks can reach it (spinners horizontal and v
 - The rear wall, the underside, and the left guard (mirror assumed).
 - Wedge material (aluminium vs galvanised steel, one plate vs two).
 - Whether the guards are integral with the body or separate pieces.
-- The true colour (dark green vs black under a green cast).
 - The exact overlay-strip shapes (described within ±5 mm).
 - All mm values are scaled estimates (±10–15%).

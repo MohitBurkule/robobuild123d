@@ -10,7 +10,8 @@ from .params import *  # noqa: F401,F403
 def _outline():
     """Plan of the box: straight sides and front, bowed rear."""
     a, b, c, d = (HALF_W, FRONT_Y), (HALF_W, SIDE_REAR_Y), (-HALF_W, SIDE_REAR_Y), (-HALF_W, FRONT_Y)
-    return bd.make_face([bd.Line(a, b), bd.ThreePointArc(b, (0, REAR_Y), c), bd.Line(c, d), bd.Line(d, a)])
+    face = bd.make_face([bd.Line(a, b), bd.ThreePointArc(b, (0, REAR_Y), c), bd.Line(c, d), bd.Line(d, a)])
+    return (bd.Sketch() + bd.fillet(face.vertices().filter_by(lambda v: v.Y < 0), CORNER_REAR)).faces()[0]
 
 
 def _wells(grow=0.0):

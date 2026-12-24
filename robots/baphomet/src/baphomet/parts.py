@@ -249,13 +249,12 @@ def at_wheel(solid):
     return bd.Pos(0, P.WHEEL_Y, P.WHEEL_R) * solid
 
 
-def windows(n, r, deg, fillet):
-    """n sector-shaped windows with rounded corners, in the YZ plane."""
+def windows(spans, r, fillet):
+    """Sector-shaped windows with rounded corners in the YZ plane, one per (middle, width) in degrees."""
     r0, r1 = r
     on = lambda q, a: (q * math.cos(P.rad(a)), q * math.sin(P.rad(a)))
     out = []
-    for k in range(n):
-        m = 360 * k / n
+    for m, deg in spans:
         a0, a1 = m - deg / 2, m + deg / 2
         cut = bd.make_face(bd.Line(on(r0, a0), on(r1, a0)) + bd.ThreePointArc(on(r1, a0), on(r1, m), on(r1, a1))
                            + bd.Line(on(r1, a1), on(r0, a1)) + bd.ThreePointArc(on(r0, a1), on(r0, m), on(r0, a0)))
@@ -268,7 +267,7 @@ def hub():
     h = ring_x(r, r - P.HUB_RIM_T, P.WHEEL_X0, P.WHEEL_X1)
     h += cyl_x(r - P.HUB_RIM_T / 2, P.HUB_WEB_X0, P.HUB_WEB_X0 + P.HUB_WEB_T) + cyl_x(P.HUB_BOSS_R, *P.HUB_BOSS_X)
     h = soften(h)
-    for w in windows(P.HUB_WINDOWS, P.HUB_WINDOW_R, P.HUB_WINDOW_DEG, P.HUB_WINDOW_FILLET):
+    for w in windows([(k * 360 / P.HUB_WINDOWS, P.HUB_WINDOW_DEG) for k in range(P.HUB_WINDOWS)], P.HUB_WINDOW_R, P.HUB_WINDOW_FILLET):
         h -= bd.extrude(w, P.FAR, dir=(1, 0, 0))
     r = P.SHAFT_R + P.GAP / 2
     bore = cyl_x(r, 0, P.FAR) - cbox(0, P.FAR, -r, r, P.SHAFT_FLAT + P.GAP / 2, r)
@@ -297,15 +296,19 @@ def on_axis(solid):
     return bd.Pos(0, P.AXIS_Y, P.AXIS_Z) * solid
 
 
-def ring_face():
-    pts = [(r * math.cos(P.rad(a + P.RING_POSE)), r * math.sin(P.rad(a + P.RING_POSE))) for a, r in P.RING_OUTLINE]
-    pts.append(pts[0])
+def smooth(outline):
+    """Curve through polar (angle, r) points as arcs, one per step: the kernel's volume and mass centre of a face bounded by the spline
+    itself were off by 1 %."""
+    pts = [(r * math.cos(P.rad(a + P.RING_POSE)), r * math.sin(P.rad(a + P.RING_POSE))) for a, r in outline]
     whole = bd.Spline(*pts)
     at = [0, *(whole.param_at_point(p) for p in pts[1:-1]), 1]
-    # cut as arcs, one per step: the kernel's volume and mass centre of the ring drawn as a spline were off by 1 %
-    wire = [bd.ThreePointArc(*(whole.position_at(u) for u in (a, (a + b) / 2, b))) for a, b in zip(at, at[1:])]
+    return [bd.ThreePointArc(*(whole.position_at(u) for u in (a, (a + b) / 2, b))) for a, b in zip(at, at[1:])]
+
+
+def ring_face():
+    wire = smooth(P.RING_FRONT) + smooth(P.RING_BACK)
     f = bd.make_face([bd.Plane.YZ * w for w in wire])
-    for w in windows(P.RING_WINDOWS, P.RING_WINDOW_R, P.RING_WINDOW_DEG, P.RING_WINDOW_FILLET):
+    for w in windows(P.RING_WINDOWS, P.RING_WINDOW_R, P.RING_WINDOW_FILLET):
         f -= w
     return (f - bd.Plane.YZ * bd.Circle(P.AXLE_CORE_R + P.GAP)).faces()[0]
 

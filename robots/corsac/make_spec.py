@@ -11,11 +11,12 @@ for _p in (os.path.abspath(os.path.join(HERE, "..", "..")), os.path.join(HERE, "
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
+from corsac import foxprint  # noqa: E402
 from corsac import params as P  # noqa: E402
 from corsac import parts as G  # noqa: E402
 from robot.specgen import connector, revolute, rounded, write_spec  # noqa: E402
 
-BLACK, WHITE, CLEAR, SILVER, GREY, BRASS = "#1b1c20", "#f2efe4", "#8fd6a4", "#c9cdd3", "#8d9096", "#c9a24b"
+BLACK, WHITE, CLEAR, SILVER, BRASS = "#1b1c20", "#f2efe4", "#8fd6a4", "#c9cdd3", "#c9a24b"
 PLASTIC = "abs"
 parts, fasteners, connections, overlaps = [], [], [], []
 BODY_AT, BODY_ROT = P.world((0.0, 0.0, 0.0)), [-P.PITCH_DEG, 0.0, 0.0]
@@ -105,8 +106,14 @@ def build(plain):
          actuated_by="servo", weapon={"kind": "lifter", "motor": "servo"},
          joint=revolute(pivot, [1.0, 0.0, 0.0], low=0.0, high=P.LIFT_MAX_DEG, default=0.0))
     on_arm = {"parent": "arm", "rotates_with": "arm"}
-    face_label = "plain fox face plate (AWS 72)" if plain else "fox face plate with saw teeth along the chin (AWS 74, AWS 76)"
-    made("face", "armor", face_label, "-z", GREY, "pc", part="face_plain" if plain else "face", at=W(P.face_pt(0, 0)), rot=[-P.PITCH_DEG - P.FACE_DEG, 0.0, 0.0], **on_arm)
+    face_label = "black printed face plate, plain chin (AWS 72)" if plain else "black printed face plate, saw teeth along the chin in one print with it (AWS 74, AWS 76)"
+    on_face = {"at": W(P.face_pt(0, 0)), "rot": [-P.PITCH_DEG - P.FACE_DEG, 0.0, 0.0], **on_arm}
+    made("face", "armor", face_label, "-z", BLACK, "pc", part="face_plain" if plain else "face", **on_face)
+    for name, color in foxprint.COLORS.items():
+        pieces = len(foxprint.areas()[name])
+        several = {"solids": pieces, "solids_reason": "separate colour areas of one printed sheet"} if pieces > 1 else {}
+        made(f"print_{name}", "other", f"fox face print on paper, {name}", None, color, "tape", "laser", retained="adhesive", **several, **on_face)
+        connect(f"print_{name}", "face", "tape", "paper print glued flat on the face plate over its whole area; decoration, carries no load")
     made("hinge_pin", "pin", "3 mm steel dowel, idler side of the arm hinge", None, SILVER, "steel", "cots", stock="3 mm dowel pin",
          retained="press_fit", at=(0, 0, 0), rot=(0, 0, 0), parent="arm")
     length = math.dist(P.ROD_AT, P.ROD_TIP)
