@@ -331,11 +331,23 @@ def face(teeth=True):
 
 def face_print(name):
     """One colour of the fox print, lying on the face plate, in the plate's own frame."""
-    ring = lambda r: slab(list(r.coords)[:-1], 0, print_face.SHEET_T)  # noqa: E731
     out = bd.Part()
     for o in print_face.outline(name):
-        out += ring(o.exterior) - [ring(hole) for hole in o.interiors]
+        sheet = bd.Face(_cut_line(o.exterior), [_cut_line(h) for h in o.interiors])
+        out += bd.extrude(sheet, amount=print_face.SHEET_T, dir=UP)
+    for x, y, r in print_face.heads():
+        out -= rod((x, y, -BIG), UP, r, 2 * BIG)
     return out
+
+
+def _cut_line(ring):
+    """Closed wire along a sheet outline, inside corners rounded."""
+    at = lambda z: (z.real, z.imag, 0)  # noqa: E731
+    marks = print_face.corners(ring)
+    edges = [bd.Edge.make_three_point_arc(at(a), at(m), at(b)) for _, a, m, b in marks if a is not None]
+    for (p, _, _, out), (q, into, _, _) in zip(marks, marks[1:] + marks[:1]):
+        edges.append(bd.Edge.make_line(at(p if out is None else out), at(q if into is None else into)))
+    return bd.Wire(edges)
 
 
 def to_face(p):

@@ -161,8 +161,8 @@ PLATE_FORK, PRINT_FORK, LONG_FORK = 2.0, 4.0, 97.7   # tine thicknesses, y of th
 BUILDS = {"main": Build(hw=45.2, cheek=(10.5, 7.1), fork_x=(41.9, 14.5), fork_t=(PLATE_FORK, PLATE_FORK), fork_tip=(81.0, 81.0),
                         outer_fork=("steel", "laser", STEEL), foot=0.0, wrap=0.0, arm_pose=0.0, hook_pose=0.0),
           "aws76": Build(hw=56.7, cheek=(8.9, 5.5), fork_x=(53.2, 12.9), fork_t=(PRINT_FORK, PLATE_FORK), fork_tip=(LONG_FORK, 79.8),
-                         outer_fork=("nylon", "fdm", BLACK), foot=21.0, wrap=3.0, arm_pose=-70.0, hook_pose=81.0)}
-FOOT_W, FOOT_TOE, FOOT_Y = 7.0, 9.0, 2.4        # shank width, toe length, shank forward of the weapon axis
+                         outer_fork=("nylon", "fdm", BLACK), foot=21.0, wrap=3.0, arm_pose=-90.0, hook_pose=90.0)}
+FOOT_W, FOOT_TOE, FOOT_Y = 7.0, 7.0, 5.0        # shank width, toe length, shank forward of the weapon axis
 
 
 # --- electronics

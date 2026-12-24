@@ -3,8 +3,12 @@
 Traced from the AWS 72 photo, squared up on the eight corners of the plate. The points are the robot's right half, (|x|, distance down
 the slope) in millimetres; the left half is its mirror image. Ink lines are gaps in the sheet through which the black plate shows.
 """
+import cmath
+import math
+
 from shapely import affinity
-from shapely.geometry import LineString, Point, Polygon
+from shapely.geometry import LineString, Polygon
+from shapely.geometry.polygon import orient
 from shapely.ops import unary_union
 
 from . import params as P
@@ -28,7 +32,8 @@ BROWS = [[(19.6, 25.5), (15.4, 28.7), (11.25, 33.0), (7.7, 37.5)], [(16.25, 25.5
 GREY, CREAM, WHITE = "#8c8d92", "#cfc9bd", "#f1f0ec"
 # part -> (colour, what it is)
 LAYERS = {"print_fur": (GREY, "grey fur"), "print_cream": (CREAM, "cream muzzle and inner ears"), "print_white": (WHITE, "whites of the eyes and ear tufts")}
-CUT_R = 0.12                            # smallest inside corner of a cut sheet
+CUT_R, SHARP = 0.12, math.radians(25)   # inside corners of a cut sheet, and from which turn on a corner is one
+WEB, EDGE = 0.25, 0.3                   # narrowest strip left standing, shortest edge
 
 
 def _both(shape):
@@ -36,28 +41,63 @@ def _both(shape):
 
 
 def outline(name):
-    """Plane outlines of one colour of the print: a list of polygons."""
+    """Plane outlines of one colour of the print: a list of polygons with sharp corners, the holes for the screw heads not cut."""
     half = [*P.FACE_TOP, P.FACE_CHIN]
-    sheet = Polygon(half + [(-x, y) for x, y in reversed(half)]).buffer(-SHEET_IN, join_style="mitre")
-    heads = unary_union([Point(x, y).buffer(P.BTN_D / 2 + P.GAP / 2, quad_segs=8) for x, y in P.FACE_SCREWS])
+    sheet = _offsets(Polygon(half + [(-x, y) for x, y in reversed(half)]), -SHEET_IN)
     muzzle, eye, ear, tuft, nose = (Polygon(p) for p in (MUZZLE + [(0.0, LOW), (40.0, LOW)], EYE, EAR, TUFT, NOSE))
     line = INK / 2
     if name == "print_fur":
-        lines = [p.buffer(line, join_style="mitre") for p in (muzzle, eye, ear)] + [LineString(b).buffer(line, quad_segs=6) for b in BROWS]
-        out = sheet - _both(unary_union([*lines, heads]))
-        keep = [_biggest(out)]
+        lines = [_offsets(p, line) for p in (muzzle, eye, ear)] + [LineString(b).buffer(line, cap_style="flat", join_style="mitre") for b in BROWS]
+        keep = [_biggest(sheet - _both(unary_union(lines)))]
     else:
-        areas = {"print_cream": (muzzle - eye.buffer(line, quad_segs=6) - nose.buffer(line, quad_segs=6), ear - tuft.buffer(line, quad_segs=6)), "print_white": (tuft, eye)}[name]
-        keep = [_biggest((a & sheet).buffer(-line, join_style="mitre") - heads) for a in areas]
+        areas = {"print_cream": (muzzle - _offsets(eye, line) - _offsets(nose, line), ear - _offsets(tuft, line)), "print_white": (tuft, eye)}[name]
+        keep = [_biggest(_offsets(a & sheet, -line)) for a in areas]
         keep += [affinity.scale(a, -1, 1, origin=(0, 0)) for a in keep]
-    return [_biggest(_offsets(k.simplify(P.SHAFT_FIT), -CUT_R, 2 * CUT_R, -CUT_R)) for k in keep]
+    return [_tidy(_biggest(_offsets(k, -WEB / 2, WEB / 2))) for k in keep]      # in and out again drops webs a knife cannot leave standing
+
+
+def heads():
+    """(x, y, radius) of the holes that clear the face screws."""
+    return [(s * x, y, P.BTN_D / 2 + P.GAP / 2) for x, y in P.FACE_SCREWS for s in (1, -1)]
+
+
+def corners(ring):
+    """The ring's corners in order as (point, entry, mid, exit): inside corners of the cut are rounded with CUT_R, others stay sharp
+    (entry, mid and exit None). `ring` runs with the sheet on its left."""
+    pts, out = [complex(*p) for p in list(ring.coords)[:-1]], []
+    for a, p, b in zip(pts[-1:] + pts[:-1], pts, pts[1:] + pts[:1]):
+        u, v = (p - a) / abs(p - a), (b - p) / abs(b - p)
+        turn = cmath.phase(v / u)
+        if turn > -SHARP:
+            out.append((p, None, None, None))
+            continue
+        r = min(CUT_R, 0.45 * min(abs(p - a), abs(b - p)) / math.tan(-turn / 2))
+        t, into = r * math.tan(-turn / 2), (v - u) / abs(v - u)
+        out.append((p, p - u * t, p + into * (r / math.cos(turn / 2) - r), p + v * t))
+    return out
 
 
 def _offsets(shape, *steps):
-    """In and out again drops webs a knife cannot leave standing, out and in again rounds the inside corners."""
     for d in steps:
-        shape = shape.buffer(d, quad_segs=6)
+        shape = shape.buffer(d, join_style="mitre")
     return shape
+
+
+def _tidy(shape):
+    """Same outline without edges shorter than EDGE."""
+    def ring(r):
+        pts = list(r.simplify(P.SHAFT_FIT).coords)[:-1]
+        k = 0
+        while k < len(pts):
+            a, b = pts[k], pts[(k + 1) % len(pts)]
+            if math.dist(a, b) < EDGE:
+                pts[k] = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+                pts.pop((k + 1) % len(pts))
+                k = 0
+            else:
+                k += 1
+        return pts
+    return orient(Polygon(ring(shape.exterior), [ring(h) for h in shape.interiors]))
 
 
 def _biggest(shape):

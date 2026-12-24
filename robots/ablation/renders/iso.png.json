@@ -1,6 +1,6 @@
 {
- "spec": "/home/user/robobuild123d/robots/ablation/spec.json",
- "rendered_at": 1798063891.5858915,
+ "spec": "/home/user/wt-ablation-tiger-corsac/robots/ablation/spec.json",
+ "rendered_at": 1798116232.4202495,
  "bodies": [
   "tub",
   "lid_r",
@@ -24,6 +24,7 @@
   "belt_r",
   "wedge_r",
   "eye_r",
+  "rim_r",
   "fork_ro",
   "fork_ri",
   "ins_r0",
@@ -38,6 +39,7 @@
   "belt_l",
   "wedge_l",
   "eye_l",
+  "rim_l",
   "fork_lo",
   "fork_li",
   "ins_l0",

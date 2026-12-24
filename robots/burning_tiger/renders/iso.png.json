@@ -1,12 +1,13 @@
 {
- "spec": "/home/user/robobuild123d/robots/burning_tiger/spec.json",
- "rendered_at": 1798061113.8334656,
+ "spec": "/home/user/wt-ablation-tiger-corsac/robots/burning_tiger/spec.json",
+ "rendered_at": 1798116026.7045207,
  "bodies": [
   "body",
   "lid",
   "nose_fork",
   "arm",
   "scoop_plate",
+  "tape_scoop",
   "clamp_strip",
   "tube_front",
   "tube_rear_r",

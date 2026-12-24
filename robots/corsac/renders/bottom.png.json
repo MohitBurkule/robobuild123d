@@ -1,11 +1,14 @@
 {
- "spec": "/home/user/robobuild123d/robots/corsac/spec.json",
- "rendered_at": 1798080354.0371566,
+ "spec": "/home/user/wt-ablation-tiger-corsac/robots/corsac/spec.json",
+ "rendered_at": 1798115095.6001992,
  "bodies": [
   "tub",
   "lid",
   "arm",
   "face",
+  "print_fur",
+  "print_cream",
+  "print_white",
   "hinge_pin",
   "side_rod",
   "cap_r",

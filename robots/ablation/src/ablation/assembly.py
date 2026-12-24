@@ -239,7 +239,7 @@ def _tagged(ps, name):
 
 def spec(name="main"):
     return {
-        "name": "ablation", "profile": "aws2025", "robot_type": "vertical_spinner", "locomotion": "roller",
+        "name": "ablation" if name == "main" else f"ablation_{name}", "profile": "aws2025", "robot_type": "vertical_spinner", "locomotion": "roller",
         "generator": MODEL,
         "reference": [{"image": f"reference/ablation.aws{n}.webp", "mask": f"reference/ablation.aws{n}_mask.png",
                        "view": "iso", "approximate": True} for n in PHOTOS],

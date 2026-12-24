@@ -1,12 +1,15 @@
 {
- "spec": "/home/user/robobuild123d/robots/burning_tiger/spec_wedges.json",
- "rendered_at": 1798076426.204048,
+ "spec": "/home/user/wt-ablation-tiger-corsac/robots/burning_tiger/spec_wedges.json",
+ "rendered_at": 1798115637.7481194,
  "bodies": [
   "body",
   "lid",
   "nose_wedge",
   "arm",
   "scoop_plate",
+  "tape_scoop",
+  "tape_r",
+  "tape_l",
   "clamp_strip",
   "tube_front",
   "tube_rear_r",
