@@ -730,6 +730,45 @@ def test_a_printed_nose_is_a_warning_only_with_the_photo_that_shows_it(tmp_path)
         assert photo(bad) is None
 
 
+def _split_nose(thick, joint):
+    """Stress findings of a nose in two halves, the front one held by the rear one alone."""
+    d = wedge()
+    p = _part(d, "blade_l")
+    z = -6 + thick / 2
+    p.update(id="scoop", kind="wedge", shape=box(17, 40, thick, (15, 50, z)), material="petg")
+    p["process"] = "fdm"
+    lip = {**p, "id": "scoop_lip", "shape": box(17, 40, thick, (15, 90, z))}
+    if joint == "fused":
+        lip["fused_with"] = "scoop"
+    else:
+        d["connections"].append({"a": "scoop_lip", "b": "scoop", "method": joint, "mechanical_key": True})
+    d["parts"].append(lip)
+    for f in d["fasteners"]:
+        if f["id"].startswith("bolt_bl"):
+            f["through"] = ["scoop"]
+            f["at"][0], f["at"][2] = 15, z + thick / 2 + 0.2
+    for c in d["connections"]:
+        c["a"] = "scoop" if c["a"] == "blade_l" else c["a"]
+    f = run(d)[0].get("arch.blade_root_stress", [])
+    return {x.message.split("`")[1]: x for x in f if "scoop" in x.message}
+
+
+@pytest.mark.parametrize("thick,want", [(3.0, False), (28.0, True)])
+def test_a_nose_split_into_two_fused_parts_is_judged_as_one(thick, want):
+    """DanTomThor's scoop and its lip each counted as the other's support, and neither got a stress."""
+    got = _split_nose(thick, "fused")
+    assert {i: x.passed for i, x in got.items()} == {"scoop": want, "scoop_lip": want}
+    assert all("MPa" in x.message and (x.passed or x.severity == "blocker") for x in got.values())
+
+
+@pytest.mark.parametrize("thick,want", [(3.0, False), (28.0, True)])
+def test_a_tip_that_hangs_on_a_nose_does_not_support_it(thick, want):
+    """Dragoon's steel tips are bolted to the front pod alone, yet their bolts counted as the pod's root."""
+    got = _split_nose(thick, "glue")["scoop"]
+    assert got.passed is want and "MPa" in got.message
+    assert want or got.severity == "blocker"
+
+
 @pytest.mark.parametrize("height,want", [(7.0, "warning"), (4.0, "blocker")])
 def test_a_documented_printed_nose_keeps_its_stress_numbers(monkeypatch, height, want):
     from robot.checks import copymode
@@ -808,3 +847,21 @@ def test_a_wide_lip_is_cut_along_its_front_edge():
 def test_a_high_shelf_and_a_side_wall_are_no_lips():
     assert not _with_lip("shelf", "plate", (20, 80, 0.6), (15, 70, 7.0))
     assert not _with_lip("side", "plate", (1, 60, 14), (15, 60, 1.0))
+
+
+def test_a_plate_bolted_flat_on_a_nose_stiffens_it():
+    """Only a plate that lies on the cut piece and reaches back past the root helps."""
+    from types import SimpleNamespace as NS
+
+    import trimesh
+
+    from robot.checks import architecture as A
+
+    a = NS(mat=lambda b: "petg", printed=lambda b: False)
+    slab = lambda y, z: NS(mesh=trimesh.creation.box((20, 40, 3), trimesh.transformations.translation_matrix((0, y, z))))  # noqa: E731
+    root, cut, ld, u = (np.array(v, float) for v in ((0, 0, 0), (0, 5, 0), (0, 1, 0), (1, 0, 0)))
+    nose = A._plane_section(slab(0, 0).mesh, cut, ld, u)
+    add = lambda s: A._stiffening(a, 22.0, [s], nose, root, cut, ld, u)  # noqa: E731
+    assert add(slab(0, 3)) > 0.5 * A._weakest_z(nose)
+    assert add(slab(24, 3)) == 0      # starts in front of the root
+    assert add(slab(0, 8)) == 0       # stands off
