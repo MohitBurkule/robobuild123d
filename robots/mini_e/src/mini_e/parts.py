@@ -1,32 +1,65 @@
 """Every made part of Mini E as a build123d solid in robot coordinates (the wheel in its own axle frame)."""
 import build123d as bd
 
-from robot.cad.clamshell import BASE, CLEAR_D3, Clamshell, d_wheel, poly
-from robot.cad.parts_lib import both, front_profile, rect, rod_along, span
+from robot.cad.chassis import Chassis, Clamp, Cradle, Lid, MotorSeat, Post, Press, Rails, Shell, Stop
+from robot.cad.clamshell import BASE, BOSS_R, CLEAR_D, CLEAR_D3, LOAD_REACH, ROUND, TAP_R, d_wheel, insert_bore, screw_line, soften_near
+from robot.cad.parts_lib import both, extrude_z, front_profile, rect, rod_along, span
+from robot.cad.rounding import near, soften
 
 from .params import *  # noqa: F401,F403
+
+
+class SunkLid(Lid):
+    """Lid whose lower edge is bevelled, and its seat rounded there."""
+
+    def plate(self):
+        plate = super().plate().solid()
+        return plate.chamfer(ROUND, None, plate.edges().group_by(bd.Axis.Z)[0])
+
+    def recess(self, top):
+        seat = super().recess(top).solid()
+        return seat.fillet(ROUND, seat.edges().group_by(bd.Axis.Z)[0])
+
+
+def _seat():
+    """Motor in a cradle: a long cheek on each side, three saddles, a post between the solder tabs."""
+    back, face = DRIVE.x + MOT.tail, DRIVE.face_x
+    saddles = tuple((x, x + SADDLE) for x in (back - RIB, (back + face - SADDLE) / 2, face - SADDLE))
+    up = MOT.height / 2 + CRADLE_UP
+    return MotorSeat("motor", MOT, DRIVE.x, AXLE_Y, 0, saddles, RIB, FIT, stop=Stop.behind(MOT, RIB, CRADLE_UP, 0), slot_gap=SHAFT_PLAY,
+                     grip=up, walls=(back - RIB, face))
+
+
+def _switch_posts():
+    """Two posts carry the ends of the switch and grip them; its tags hang free between them."""
+    (x0, y0, _), (x1, y1, _), up = SWITCH_BOX.lo, SWITCH_BOX.hi, LID_Z - SWITCH_BOX.lo[2]
+    ends = tuple(Stop(s, (y1 - y0) / 2 + FIT + RIB, RIB, up, FIT) for s in (-1, 1))
+    return Cradle("switch", SWITCH_BOX, ((x0 - FIT, x0 + RIB), (x1 - RIB, x1 + FIT)), RIB, up, FIT, stops=ends)
+
+
+def _chassis():
+    packs = {"battery": BATTERY_BOX, "receiver": ESC_BOX}
+    front = tuple((x - BOSS_R, x + BOSS_R, FRONT_Y - SCREW_DEPTH, FRONT_Y) for x in (-SCREW_X, SCREW_X))
+    return Chassis(
+        Shell(room_plan(0), WALL, Z0, FLOOR_Z, Z1, tuple(Post(x, y, BOSS_R, square=True) for x, y in LID_SCREWS), front,
+              corner_r=CORNER_R, notch_r=0),
+        SunkLid(room_plan(WALL), LID_Z, Z1, LID_PLAY),
+        motors=(_seat(),),
+        bays=(*(Rails(n, b, FENCE_T, FENCE_UP, 2 * FIT, lap=FENCE_LAP) for n, b in packs.items()), _switch_posts()),
+        presses=tuple(Press(n, b, PRESS_T, PRESS_L, FIT) for n, b in packs.items()),
+        clamp=Clamp(0, CLAMP_HALF, over=SHAFT_PLAY))
+
+
+CHASSIS = _chassis()
+SCREW_LOADS = [p for x, y in LID_SCREWS for p in screw_line((x, y, Z1), (0, 0, -1))]
+FRONT_LOADS = [p for x in (-SCREW_X, SCREW_X) for p in screw_line((x, FRONT_Y - WALL, SCREW_Z), (0, -1, 0))]
 
 
 def _outline():
     """Plan of the box: straight sides and front, bowed rear."""
     a, b, c, d = (HALF_W, FRONT_Y), (HALF_W, SIDE_REAR_Y), (-HALF_W, SIDE_REAR_Y), (-HALF_W, FRONT_Y)
     face = bd.make_face([bd.Line(a, b), bd.ThreePointArc(b, (0, REAR_Y), c), bd.Line(c, d), bd.Line(d, a)])
-    return (bd.Sketch() + bd.fillet(face.vertices().filter_by(lambda v: v.Y < 0), CORNER_REAR)).faces()[0]
-
-
-def _wells(grow=0.0):
-    r = rect(WELL_X0 - grow, WELL_X1 + (HALF_W if grow else 0), AXLE_Y - WELL_HY - grow, AXLE_Y + WELL_HY + grow)
-    return r + bd.mirror(r, bd.Plane.YZ)
-
-
-def shell():
-    outline = _outline()
-    bay = (bd.offset(outline, -WALL) & rect(-BAY_X, BAY_X, REAR_Y, FRONT_Y)) - _wells(WALL)
-    bay = bay.faces()[0]
-    return Clamshell(outer=outline, bay=bd.Sketch() + bd.fillet(bay.vertices(), CORNER_R), z0=Z0, z1=Z1, motors=MOTORS,
-                     battery=BATTERY, esc=ESC, switch=SWITCH, lid_screws=LID_SCREWS,
-                     front_screws=[(-SCREW_X, SCREW_Z), (SCREW_X, SCREW_Z)], front_y=FRONT_Y,
-                     front_tapped=True, front_depth=SCREW_DEPTH)
+    return bd.Sketch() + bd.fillet(face.vertices().filter_by(lambda v: v.Y < 0), CORNER_REAR)
 
 
 def _bevel():
@@ -35,19 +68,29 @@ def _bevel():
     return both(front_profile(tri, REAR_Y - 1, FACE_Y + 1))
 
 
-def _window_top():
-    """The wall outside a wheel stops where the bevel would thin it to a knife edge."""
-    z = Z1 - (EDGE_X - OUT_WALL + KEEP_T) * EDGE_Z / EDGE_X
-    return both(span(WELL_X1 - 1, HALF_W + 1, AXLE_Y - WELL_HY, AXLE_Y + WELL_HY, z, Z1 + 1))
+def _outside():
+    """The box with its bevels and the two wheel wells, open above and below. The wall outside a wheel stops where the bevel
+    would thin it to a knife edge."""
+    y0, y1 = AXLE_Y - WELL_HY, AXLE_Y + WELL_HY
+    well = rect(WELL_X0, WELL_X1, y0, y1)
+    well = extrude_z(bd.fillet(well.vertices(), CORNER_R), Z0 - 1, Z1 + 1)
+    low = span(WELL_X1 - 1, HALF_W + 1, y0, y1, Z1 - (EDGE_X - OUT_WALL + KEEP_T) * EDGE_Z / EDGE_X, Z1 + 1)
+    return extrude_z(_outline(), Z0, Z1) - [both(well), both(low), _bevel()]
 
 
 def tub():
-    well = bd.extrude(bd.Pos(0, 0, Z0 - 1) * bd.Sketch() + bd.fillet(_wells().vertices(), CORNER_R), Z1 - Z0 + 2, dir=(0, 0, 1))
-    return shell().tub(cut=[bd.Pos(0, 0, Z0 - 1) * well, _bevel(), _window_top()])
+    bores = [insert_bore((x, y, LID_Z), (0, 0, -1)) for x, y in LID_SCREWS]
+    bores += [insert_bore((x, FRONT_Y, SCREW_Z), (0, -1, 0), SCREW_DEPTH - BORE_WALL, TAP_R) for x in (-SCREW_X, SCREW_X)]
+    return CHASSIS.tub(cuts=bores, block=_outside(), finish=lambda t: soften(t, ROUND, near(SCREW_LOADS + FRONT_LOADS, LOAD_REACH)))
 
 
 def lid():
-    return shell().lid()
+    seat, (x0, x1, y0, y1), (x, y) = CHASSIS.motors[0], SWITCH_SLOT, SWITCH_AT
+    half = seat.slot_half - LID_PLAY
+    root = both(span(DRIVE.face_x - LID_PLAY - TONGUE_T, WELL_X0 - FIT, AXLE_Y - half, AXLE_Y + half, LID_Z, Z1))    # of the slot tongues
+    cuts = [span(x + x0, x + x1, y + y0, y + y1, LID_Z - 1, Z1 + 1)]
+    cuts += [rod_along((*at, LID_Z - 1), (0, 0, 1), CLEAR_D / 2, LID_T + 2) for at in LID_SCREWS]
+    return CHASSIS.lid([root], cuts, finish=lambda b: soften_near(b, SCREW_LOADS))
 
 
 def _beyond(at, normal, size=300.0):
@@ -109,4 +152,4 @@ def name():
     return bd.extrude(bd.Plane(origin=(0, FACE_Y, NAME_Z), x_dir=(-1, 0, 0), z_dir=(0, 1, 0)) * text, FILM_T)
 
 
-PARTS = {"name": name, "tub": tub, "lid": lid, "front_plate": front_plate, "wheel": lambda: d_wheel(MOTORS[0], WHEEL_X, WHEEL_R, WHEEL_W)}
+PARTS = {"name": name, "tub": tub, "lid": lid, "front_plate": front_plate, "wheel": lambda: d_wheel(DRIVE, WHEEL_X, WHEEL_R, WHEEL_W)}
