@@ -27,6 +27,7 @@ Corners already declared in an `intent` `fillet` entry are reported there (inten
 
 from __future__ import annotations
 
+import json
 import math
 from pathlib import Path
 
@@ -34,6 +35,7 @@ import numpy as np
 
 from .. import catalog
 from ..finding import BLOCKER, INFO, WARNING, fail, note, ok
+from . import one_print
 
 G = "mfg"
 CID = "mfg.sharp_internal_corner"
@@ -472,6 +474,58 @@ def _load_ref(entry):
     return ref_in_world(trimesh.load(path, force="mesh"), e, cfg)
 
 
+# ---------------------------------------------------------------- reference corners measured once and kept in the repository
+RECORD_NEAR_MM = 2.5     # a corner is the recorded one when all of it lies this close to recorded points (they sit about 1.5 mm apart)
+
+
+def recorded(ctx):
+    """{part: [(points, reference radius)]} from the file named in `reference_cad.corners`: what the reference measured where its files are at hand
+    (`python -m robot.checks.sharp_corner SPEC --record`). CI has no reference files and judges by it."""
+    from .reference_cad import _cfg
+
+    name = _cfg(ctx.r.spec).get("corners")
+    path = Path(getattr(ctx.r.spec, "base_dir", ".") or ".") / str(name or "")
+    if not name or not path.is_file():
+        return {}
+    return {pid: [(np.asarray(c["at"], float), float(c["ref_r_mm"])) for c in d["corners"]] for pid, d in json.loads(path.read_text()).items()}
+
+
+def recorded_radius(corners, reg):
+    """Reference radius of the recorded corner that holds this whole region, or None: a region that grew past it is a new corner."""
+    from scipy.spatial import cKDTree
+
+    P = np.array([h[0] for h in reg])
+    for pts, r in corners:
+        if cKDTree(pts).query(P)[0].max() <= RECORD_NEAR_MM:
+            return r
+    return None
+
+
+def record(spec_path):
+    """Write the corners that match the reference; needs the reference files."""
+    import hashlib
+
+    from .. import spec as spec_mod, world
+    from . import Ctx, Options
+    from .reference_cad import _cfg
+
+    r = world.resolve(spec_mod.load(spec_path))
+    name = _cfg(r.spec).get("corners")
+    if not name:
+        raise SystemExit("name the file in the spec: reference_cad.corners")
+    ctx = Ctx(r, world.World.start(r), Options(fast=False))
+    refs, ctx.matched_corners = _ref_meshes(ctx), []
+    run(ctx)
+    out = {}
+    for pid, reg, r_ref in ctx.matched_corners:
+        ref = refs[pid][0]
+        d = out.setdefault(pid, {"reference": ref.name, "sha256": hashlib.sha256(ref.read_bytes()).hexdigest(), "corners": []})
+        d["corners"].append({"ref_r_mm": round(r_ref, 2), "at": [np.round(h[0], 1).tolist() for h in reg]})
+    path = Path(getattr(r.spec, "base_dir", ".") or ".") / name
+    path.write_text(json.dumps(out, separators=(",", ":")) + "\n")
+    print(f"wrote {path}: {sum(len(d['corners']) for d in out.values())} corners of {len(out)} parts")
+
+
 def passes_by(spec, a, b) -> bool:
     """Parts `a` and `b` turn with different groups (a lifter beside the chassis) and no screw or declared connection
     joins them: they run past each other with clearance, so being near is not a joint."""
@@ -537,7 +591,7 @@ def run(ctx):
     from ._review import override_findings
     out += override_findings((raw or {}).get("sharp_corner"), DEFAULTS, "sharp_corner", CID, G)
     lines = intent_lines(raw)
-    refs = _ref_meshes(ctx)
+    refs, kept_corners = _ref_meshes(ctx), recorded(ctx)
     n_clean, rows = 0, []
     for rp in made:
         p = rp.part
@@ -551,6 +605,10 @@ def run(ctx):
         lim = max(prm["min_r_mm"], prm["load_min_r_mm"])
         try:
             hits = scan(body.mesh, lim, prm["window_mm"], prm["grid_mm"], prm["min_turn_deg"])
+            one = one_print.whole(ctx, body) if hits else None
+            if one is not None:      # a colour area of a bigger print: a corner that another colour fills is no notch
+                kept = [h[0] for h in scan(one.mesh, lim, prm["window_mm"], prm["grid_mm"], prm["min_turn_deg"])]
+                hits = [h for h in hits if kept and np.linalg.norm(np.asarray(kept) - h[0], axis=1).min() <= prm["grid_mm"]]
         except Exception as ex:  # noqa: BLE001 - fail closed
             out.append(fail(CID, G, WARNING, "Sharp-corner scan could not run", f"`{p.id}`: {type(ex).__name__}: {ex}").on(p.id))
             ctx.not_checked.append(f"Sharp internal corners of `{p.id}`")
@@ -585,6 +643,10 @@ def run(ctx):
                     if r_ref is not None and math.isfinite(r_ref) and r_ref > r_ours + prm["ref_tol_mm"] and \
                             not ref_rounder_shown(body.mesh, ref, worst[0], worst[1], r_ours, r_ref, worst[3]):
                         r_ref = r_ours   # the estimate read a blend the surfaces do not show: same corner as the original
+                    if sev == BLOCKER and r_ref is not None and math.isfinite(r_ref) and r_ours >= r_ref - prm["ref_tol_mm"]:
+                        getattr(ctx, "matched_corners", []).append((p.id, reg, r_ref))
+            if r_ref is None and not ref and p.id in kept_corners:
+                r_ref = recorded_radius(kept_corners[p.id], reg)
             row = {"part": p.id, "at": np.round(worst[0], 2).tolist(), "r_mm": round(r_ours, 2),
                    "turn_deg": round(worst[3], 0), "n": len(reg), "loads": loads[:3],
                    "ref_r_mm": None if r_ref is None else (round(r_ref, 2) if math.isfinite(r_ref) else "no corner"),
@@ -636,3 +698,11 @@ def _fmt(r):
     if r.get("why"):
         s += f" [{r['why']}]"
     return s
+
+
+if __name__ == "__main__":
+    import sys
+
+    if len(sys.argv) != 3 or sys.argv[2] != "--record":
+        raise SystemExit("usage: python -m robot.checks.sharp_corner SPEC --record")
+    record(sys.argv[1])

@@ -93,14 +93,11 @@ WG_MOUNT_GAP = 0.02         # clearance of the nose tab to the weapon mount boss
 WG_X0 = -38.5               # nose block outer face (also the cap cylinder's axis plane); the slabs follow by thickness
 WG_SLAB = (2.0, 1.0, 6.5, 7.5, 4.0)   # block | ring step | skin | cheek | nose tab thicknesses along X
 WG_BORES = dict(sa=WG_BORES_SA, sb=1.6, sb_head=2.5)   # radii of the standoff bores through the wedgelet (sb_head: from the ring step on)
-WG_TAB_FILM = 0.0           # TPU film limit: slivers thinner than this are dropped from the nose tab (0 = the STEP keeps its thin tip)
 WG_BOSS_GAP = 0.3          # clearance of the nose tab notch to the weapon mount boss (STEP RV17: notch edge 0.37 off the RV02 boss outline)
 WG_TAB_LEAN_DEG, WG_TAB_LEAN_FOOT = 15.4, 0.11   # the nose tab's notch wall leans this far off vertical, from a foot this much past the mount's offset wall (STEP RV17 edge (44.32, 6.10)-(44.69, 7.44))
-WG_MERGE_EPS = 0.01         # overlap that merges the toe land with the body
-ARC_N = 64                  # circle / arc facets per quarter turn
 QUARTER_TURN = 90   # deg, tyre shoulder arcs sweep a quarter turn
 FORK_DEV = dict(x=25.5, y=66.0, z=1.4, r=2.0)   # reference-diff deviation sphere at the fork tip land (STEP knife tip)
 SIDE_DEV_X, SIDE_DEV_R = 41.78, 4.0              # deviation sphere at the nose screw seat (STEP RV23 bore centre X, radius)
 SP_RH_BLEND = dict(r=0.6, x=42.23, y=(35.45 + SIZE_DL, 40.5 + SIZE_DL), z=8.0)   # RV24 (the mirrored panel) rounds the nose slot's roof / wall corner, r0.5-0.7 (RV23 leaves it sharp): |X| of the wall, its Y run, the roof Z
-WG_FAR = (-200, 200, -200, 200)   # Y, Z span of the slab that trims the fork tine to the slit: wider than any part
+WG_FAR = (-200, 200, -200, 200)   # Y, Z span of the slabs that trim the wedgelet and the fork tine's slit: wider than any part
 __all__ = [n for n in dir() if not n.startswith("__")]   # last line: every name above is exported

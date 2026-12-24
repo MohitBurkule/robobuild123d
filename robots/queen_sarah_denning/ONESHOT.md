@@ -82,14 +82,14 @@ Left (and why):
 Likeness (best silhouette IoU per photo, r3 -> r4): queen_sarah_denning.aws70.webp 0.68 -> 0.68; queen_sarah_denning.aws71.webp 0.89 -> 0.89
 
 ## Rebuild (Opus 5.6, 2026-12-23)
-The kit draft was thrown away. `queen.py` (parametric build123d parts) + `make_spec.py` (writes `spec.json`) replace it.
+The kit draft was thrown away. `src/queen_sarah_denning` (parametric build123d parts) + `make_spec.py` (writes `spec.json`) replace it.
 - Shape: `tools/solve_photos.py` solves one body and three cameras from hand-picked corners. The plan is a real taper (100 mm
   at the rear, 77 mm at the scoop), 45 mm tall, 110 mm long. The old notes read the taper as perspective; aws69 (from above) shows it is real.
 - That is why the old scoop never fitted both photos: no straight-sided box can.
 - Wheels are red and stand just outside the clear plates at the rear corners (aws70 left, aws69 both corners).
 - Struggles: the likeness gate scored the correct model 0.81 on aws71 with parallel cameras; the perspective solve on dev (#283) fixed that.
   Two polygons that share a spline edge overlap by their tessellation error, so the eye layers use sampled 1 mm chords.
-- Inside corners: `round_inside` fillets upright edges first (r 1.13), then level lines and circles (r 1.07), then what is left (r 1.01).
+- Inside corners: `round_inside` fillets upright edges first (r 1.13), then level lines and circles (r 1.07), then what is left (r 1.01), and refuses a fillet that opens the mesh.
   Trying curved boss-to-slope edges crashed the kernel, so bosses were moved apart until every fillet had room (2.2 mm between neighbours).
 - Motors drop out through a belly hatch; a wall behind it shields the battery.
 - Final full verify: 0 blockers, 144.9 g, likeness 0.88 (aws70) and 0.97 (aws71). `sharp_ok` is used only for the rim of the eye inlay

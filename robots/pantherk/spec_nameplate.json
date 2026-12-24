@@ -1036,7 +1036,8 @@
     "csk_d": 4.2,
     "csk_depth": 1.2,
     "sink": 0.0
-   }
+   },
+   "reason": "the photo shows no screws on the name plate, so a tongue of the tub floor holds it from below; a hit from the front presses the plate on the whole front wall, the screws only keep it from sliding off"
   },
   {
    "id": "s_front1",
@@ -1076,7 +1077,8 @@
     "csk_d": 4.2,
     "csk_depth": 1.2,
     "sink": 0.0
-   }
+   },
+   "reason": "the photo shows no screws on the name plate, so a tongue of the tub floor holds it from below; a hit from the front presses the plate on the whole front wall, the screws only keep it from sliding off"
   },
   {
    "id": "s_front2",
@@ -1116,7 +1118,8 @@
     "csk_d": 4.2,
     "csk_depth": 1.2,
     "sink": 0.0
-   }
+   },
+   "reason": "the photo shows no screws on the name plate, so a tongue of the tub floor holds it from below; a hit from the front presses the plate on the whole front wall, the screws only keep it from sliding off"
   },
   {
    "id": "s_guard0",

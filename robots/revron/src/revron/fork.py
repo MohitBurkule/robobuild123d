@@ -5,9 +5,9 @@ sheet); the eye and boss rings, tangent edges, window and tip land are relations
 STEP places the same part at two X offsets and two tilts, so there is no mirror."""
 import math
 from .params_drive import (FK_EYE_D, FK_PIN_D, FK_PIN_DIST, FK_PIN_ANG, FK_TIP, FK_RAIL, FK_FILLET, FK_T, FK_WEB, FK_KERF,
-                           FK_BOT_ANG, FK_X0, FK_TILT, FK_RES)
+                           FK_BOT_ANG, FK_X0, FK_TILT)
 from .params_chassis import SB, SB_X, SB_X_STOCK
-from .common import _ext, _round, _b
+from .common import _arc_face, _b, _meet, _solid
 
 
 def _tangent_top(t, r):
@@ -19,26 +19,25 @@ def _tangent_top(t, r):
 
 
 def fork_outline(window=True):
-    """fork_5 laser outline in the sketch frame (u back along the blade, v up), standoff axis at the origin; window=False leaves the
-    lightening window filled (the wedgelet's slit has no island in it)."""
-    from shapely.geometry import Point, Polygon
-    r_eye = FK_EYE_D / 2
-    a = math.radians(90 - FK_PIN_ANG)
-    pin = (FK_PIN_DIST * math.cos(a), FK_PIN_DIST * math.sin(a))
-    r_pin, r_hole = FK_PIN_D / 2, r_eye - FK_WEB
+    """fork_5 laser outline (a sketch face of true lines and arcs) in the sketch frame (u back along the blade, v up), standoff axis at the
+    origin; window=False leaves the lightening window filled (the wedgelet's slit has no island in it)."""
+    b = _b()
+    deg = lambda p: math.degrees(math.atan2(p[1], p[0]))   # noqa: E731
+    r_eye, r_pin = FK_EYE_D / 2, FK_PIN_D / 2
+    a_pin = 90 - FK_PIN_ANG
+    pin = (FK_PIN_DIST * math.cos(math.radians(a_pin)), FK_PIN_DIST * math.sin(math.radians(a_pin)))
     r_boss = r_pin + FK_WEB                                               # boss round the pin hole (the STEP's is tangent to the eye's top line: 0.02 smaller)
     tip = (-FK_TIP[0], -FK_TIP[1])
     al = math.radians(FK_BOT_ANG)
     t_top = _tangent_top(tip, r_eye)
-    t_low = (r_eye * math.sin(al), -r_eye * math.cos(al))                 # lower edge: tangent to the eye, FK_BOT_ANG off level, down to the tip's level
-    x_low = (r_eye - FK_TIP[1] * math.cos(al)) / math.sin(al)
-    q = lambda r, c=(0, 0): Point(*c).buffer(r, FK_RES)
-    eye = q(r_eye).union(q(r_boss, pin)).convex_hull
-    blade = Polygon([tip, t_top, (0, 0), t_low, (x_low, tip[1])])
+    x_low = (r_eye - FK_TIP[1] * math.cos(al)) / math.sin(al)             # lower edge: tangent to the eye, FK_BOT_ANG off level, down to the tip's level
     m = (t_top[1] - tip[1]) / (t_top[0] - tip[0])                          # upper edge slope: the land is where the knife is 3 kerfs wide
     land = 3 * FK_KERF
-    body = eye.union(blade).union(Polygon([tip, (tip[0] + land / m, tip[1]), (tip[0] + land / m, tip[1] + land), (tip[0], tip[1] + land)]))
-    body = _round(body, r_out=FK_KERF)                                   # kerf: tip corners r >= kerf
+    spread = math.degrees(math.acos((r_eye - r_boss) / FK_PIN_DIST))      # the eye and boss are joined by their two outer tangents, touching this far either side of the pin's direction
+    land_low, land_top = tip, (tip[0], tip[1] + land)
+    body = _arc_face(land_low, (x_low, tip[1]), ((0, 0), r_eye, FK_BOT_ANG - 90, a_pin - spread), (pin, r_boss, a_pin - spread, a_pin + spread),
+                     ((0, 0), r_eye, a_pin + spread, deg(t_top)), (tip[0] + land / m, land_top[1]), land_top)
+    body = body.fillet_2d(FK_KERF, _corners(body, land_low, land_top))      # kerf: tip corners r >= kerf
     # lightening window: the blade's two edges offset RAIL inwards, closed at the back by a RAIL run, the eye ring left standing
     n_low = (-math.sin(al), math.cos(al))
     w0 = (x_low, (FK_RAIL - r_eye + math.sin(al) * x_low) / math.cos(al))    # lower rail start (on the offset line, above the lower edge's corner)
@@ -46,26 +45,38 @@ def fork_outline(window=True):
     ut = (ut[0] / math.hypot(*ut), ut[1] / math.hypot(*ut))
     n_up = (ut[1], -ut[0])                                                 # inward normal of the upper edge
     # v0: the upper rail line n_up.(p - tip) = RAIL at the level of w0
-    vu = tip[0] + (FK_RAIL - n_up[1] * (w0[1] - tip[1])) / n_up[0]
-    v0 = (vu, w0[1])
-    tl = (math.cos(al), math.sin(al))
+    v0 = (tip[0] + (FK_RAIL - n_up[1] * (w0[1] - tip[1])) / n_up[0], w0[1])
     f = (n_low[0] * (FK_RAIL - r_eye), n_low[1] * (FK_RAIL - r_eye))
     h = math.sqrt(r_eye ** 2 - (r_eye - FK_RAIL) ** 2)
-    e_low = (f[0] - tl[0] * h, f[1] - tl[1] * h)                           # lower rail meets the eye ring
+    e_low = (f[0] - math.cos(al) * h, f[1] - math.sin(al) * h)             # lower rail meets the eye ring
     # upper rail meets the eye ring
     d_up = FK_RAIL - (n_up[0] * (0 - tip[0]) + n_up[1] * (0 - tip[1]))     # signed offset of the origin from the rail line
     foot = (n_up[0] * d_up, n_up[1] * d_up)
     hu = math.sqrt(r_eye ** 2 - d_up ** 2)
     e_up = (foot[0] - ut[0] * hu, foot[1] - ut[1] * hu)
-    win = Polygon([v0, w0, e_low, (0, 0), e_up]).buffer(0).difference(q(r_eye))   # buffer(0): a small eye makes the outline touch itself
-    win = _round(win, r_out=FK_FILLET)                                     # Fillet1: r0.2 on the window's corners
-    return body.difference(q(r_hole)).difference(q(r_pin, pin)).difference(win if window else Polygon())
+    body = body - b.Circle(r_eye - FK_WEB) - b.Pos(*pin) * b.Circle(r_pin)
+    if window:
+        front = (v0, w0)
+        if w0[0] <= v0[0]:                                                # a small eye: the rails meet before the level run starts
+            v0 = _meet(n_low, FK_RAIL - r_eye, n_up, d_up)
+            front = (v0,)
+        elif e_low[0] - w0[0] < 2 * FK_FILLET:                            # a big eye: the ring leaves the lower rail no length to round, so the level run goes on to it
+            e_low = (-math.sqrt(r_eye ** 2 - w0[1] ** 2), w0[1])
+            front = (v0,)
+        win = _arc_face(*front, ((0, 0), r_eye, deg(e_low) % 360, deg(e_up) % 360))
+        body -= win.fillet_2d(FK_FILLET, _corners(win, v0, e_low, e_up))   # Fillet1: r0.2 on the window's corners (w0 turns only FK_BOT_ANG: no corner to round)
+    return body
+
+
+def _corners(face, *points):
+    """The vertices of a sketch face that stand on `points`."""
+    return [min(face.vertices(), key=lambda v: math.dist((v.X, v.Y), p)) for p in points]
 
 
 def fork_local(window=True):
     """The fork_5 solid in its own frame (sketch plane at w = 0, sheet FK_T towards +w), joint `seat` at the standoff axis."""
-    s = _ext(fork_outline(window), "xy", 0.0, FK_T, arcs=True)
     b = _b()
+    s = _solid(b.extrude(fork_outline(window), FK_T))
     b.RigidJoint("seat", s, b.Location((0, 0, 0)))
     return s
 

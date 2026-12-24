@@ -23,14 +23,17 @@ PCT = 100                                                # percent
 AWG = dict(power=24, rx=26, motor=28, signal=30)
 SLACK = dict(short=6, bench=8, phases=15)                # wire slack allowed, mm
 # (id, from, to, awg, kind, slack, extras)
-LEAD_TAPE_WHY = "INFERRED, not in the STEP (it has no wires): the original has no lead channel, so the 3 phase leads are taped flat along the RV03 lug; the optional lead groove (REVRON_LEAD_GROOVE=on) replaces the tape"
-LEAD_TAPE = dict(exposed_reason=LEAD_TAPE_WHY)
+LEAD_TAPE_WHY = "the original's phase leads run in the open from the wire slot in the RV01 front wall to the GR1507, behind the discs; the STEP has the slot and no cover or channel. Taped flat to the tab wall (inferred); the optional lead groove (REVRON_LEAD_GROOVE=on) replaces the tape"
+LEAD_TAPE = dict(external=True, exposed_reason=LEAD_TAPE_WHY)
+WESC_AT = (8.63, -7.25, 10.6)                            # weapon ESC origin (STEP RV14)
+_WPN_LANE = WESC_AT[0] + hw.size(WESC)[1] / 2 + 0.6      # the signal wire runs back beside the weapon ESC, out of the line through the wire slot
+WPN_VIA = [[round(_WPN_LANE, 3), round(WESC_AT[1] + s * hw.size(WESC)[0] / 2 + d, 3), WESC_AT[2]] for s, d in ((1, 3.5), (-1, -0.8))]
 WIRES = [("w_bat_sw", "battery.jst_rcy", "power_switch.in", AWG["power"], "power", SLACK["bench"], dict(connector="jst_rcy")),
          ("w_sw_wesc", "power_switch.out", "wesc.bat", AWG["power"], "power", SLACK["bench"], {}),
          ("w_sw_rx", "power_switch.out", "rxesc.bat", AWG["rx"], "power", SLACK["bench"], {}),
-         # phases run rearward in the gap behind the drisk (4 mm axial from the stack), over the front lug (its top is the deck) and down into the tub at the deck front
+         # phases: through the wire slot in the front wall, up beside the drisk, over the tab wall into the motor's lead gap
          ("w_wesc_m", "wesc.motor", "weapon_motor_stator.phases", AWG["power"], "motor", SLACK["phases"], dict(connector="bullet2", count=3, via=PHASE_VIA, **({} if LEAD_GROOVE else LEAD_TAPE))),
-         ("w_rx_wesc", "rxesc.wpn", "wesc.rx", AWG["signal"], "signal", SLACK["short"], {}),
+         ("w_rx_wesc", "rxesc.wpn", "wesc.rx", AWG["signal"], "signal", SLACK["short"], dict(via=WPN_VIA)),
          ("w_m_l", "rxesc.m2", "motor_l.terminals", AWG["motor"], "motor", SLACK["short"], {}),
          ("w_m_r", "rxesc.m1", "motor_r.terminals", AWG["motor"], "motor", SLACK["short"], {})]
 
@@ -58,7 +61,7 @@ def _switch_y():
     return min((v for v in [want] + [e for iv in bad for e in iv if abs(e) != math.inf] if free(v)), key=lambda v: abs(v - want), default=want)
 
 
-ELEC = dict(battery=(BAT_X, BAT_Y, BAT_Z), rxesc=RX_C, wesc=(8.63, -7.25, 10.6), switch_yz=(round(_switch_y(), 6), round(SW_SEAT_Z - SW["top"], 6)))   # catalog origins (STEP envelopes); the switch sits on the middle of the column rows (it follows the nose) and under the deck (it follows the rim)
+ELEC = dict(battery=(BAT_X, BAT_Y, BAT_Z), rxesc=RX_C, wesc=WESC_AT, switch_yz=(round(_switch_y(), 6), round(SW_SEAT_Z - SW["top"], 6)))   # catalog origins (STEP envelopes); the switch sits on the middle of the column rows (it follows the nose) and under the deck (it follows the rim)
 BAT_PAD_FRAC = 3                                         # the foam pad is this fraction of the pack footprint each way
 _bx, _by = ELEC["battery"][:2]   # pack centre
 BAT_PAD = dict(x=(_bx - BAT_W / BAT_PAD_FRAC / 2, _bx + BAT_W / BAT_PAD_FRAC / 2), y=(_by - BAT_L / BAT_PAD_FRAC / 2, _by + BAT_L / BAT_PAD_FRAC / 2))   # double-sided foam pad footprint under the pack, centred, base-panel skin top -> pack underside

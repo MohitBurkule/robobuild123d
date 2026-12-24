@@ -55,7 +55,11 @@
     "frame",
     "bar",
     "eye_r",
-    "eye_l"
+    "eye_l",
+    "glint_r",
+    "glint_l",
+    "nostril_r",
+    "nostril_l"
    ],
    "path": [
     [
@@ -270,7 +274,7 @@
    }
   },
   {
-   "id": "lid",
+   "id": "lid_r",
    "kind": "structure",
    "at": [
     0.0,
@@ -287,13 +291,41 @@
    "solid_fraction": 1.0,
    "color": "#26292d",
    "serviceable": true,
-   "label": "lid; its ribs hold motors, servo and battery down",
+   "label": "right lid; its ribs hold motor and battery down",
    "print_orientation": "-z",
    "shape": {
     "type": "model",
     "file": "src/build_alpha.py",
     "params": {
-     "part": "lid"
+     "part": "lid_r"
+    }
+   }
+  },
+  {
+   "id": "lid_l",
+   "kind": "structure",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "abs",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "color": "#26292d",
+   "serviceable": true,
+   "label": "left lid; its ribs hold motor and servo down",
+   "print_orientation": "-z",
+   "shape": {
+    "type": "model",
+    "file": "src/build_alpha.py",
+    "params": {
+     "part": "lid_l"
     }
    }
   },
@@ -334,8 +366,8 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    17.0,
-    -14.8,
+    15.5,
+    -15.0,
     23.5
    ],
    "rot": [
@@ -350,8 +382,8 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -17.0,
-    -14.8,
+    -15.5,
+    -15.0,
     23.5
    ],
    "rot": [
@@ -375,7 +407,7 @@
     0.0
    ],
    "material": "aluminium",
-   "process": "laser",
+   "process": "sheet_bent",
    "color": "#3b3440",
    "rotates_with": "plate",
    "joint": {
@@ -498,12 +530,12 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    32.0,
-    35.2934,
-    28.5484
+    29.8,
+    37.2935,
+    27.1312
    ],
    "rot": [
-    -32.0,
+    -33.7332,
     0.0,
     0.0
    ],
@@ -542,12 +574,12 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -32.0,
-    35.2934,
-    28.5484
+    -29.8,
+    37.2935,
+    27.1312
    ],
    "rot": [
-    -32.0,
+    -33.7332,
     0.0,
     0.0
    ],
@@ -574,7 +606,7 @@
    "color": "#b9d36a",
    "parent": "plate",
    "rotates_with": "plate",
-   "label": "green dragon eye of the vinyl sticker",
+   "label": "green ring of the dragon's eye, vinyl sticker",
    "shape": {
     "type": "model",
     "file": "src/build_alpha.py",
@@ -602,12 +634,124 @@
    "color": "#b9d36a",
    "parent": "plate",
    "rotates_with": "plate",
-   "label": "green dragon eye of the vinyl sticker",
+   "label": "green ring of the dragon's eye, vinyl sticker",
    "shape": {
     "type": "model",
     "file": "src/build_alpha.py",
     "params": {
      "part": "eye_l"
+    }
+   }
+  },
+  {
+   "id": "glint_r",
+   "kind": "other",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "tape",
+   "process": "laser",
+   "retained": "adhesive",
+   "color": "#f2f2f2",
+   "parent": "plate",
+   "rotates_with": "plate",
+   "label": "white glint in the pupil, vinyl sticker",
+   "shape": {
+    "type": "model",
+    "file": "src/build_alpha.py",
+    "params": {
+     "part": "glint_r"
+    }
+   }
+  },
+  {
+   "id": "glint_l",
+   "kind": "other",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "tape",
+   "process": "laser",
+   "retained": "adhesive",
+   "color": "#f2f2f2",
+   "parent": "plate",
+   "rotates_with": "plate",
+   "label": "white glint in the pupil, vinyl sticker",
+   "shape": {
+    "type": "model",
+    "file": "src/build_alpha.py",
+    "params": {
+     "part": "glint_l"
+    }
+   }
+  },
+  {
+   "id": "nostril_r",
+   "kind": "other",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "tape",
+   "process": "laser",
+   "retained": "adhesive",
+   "color": "#4f78c8",
+   "parent": "plate",
+   "rotates_with": "plate",
+   "label": "blue stroke of the nostril, vinyl sticker",
+   "shape": {
+    "type": "model",
+    "file": "src/build_alpha.py",
+    "params": {
+     "part": "nostril_r"
+    }
+   }
+  },
+  {
+   "id": "nostril_l",
+   "kind": "other",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "tape",
+   "process": "laser",
+   "retained": "adhesive",
+   "color": "#4f78c8",
+   "parent": "plate",
+   "rotates_with": "plate",
+   "label": "blue stroke of the nostril, vinyl sticker",
+   "shape": {
+    "type": "model",
+    "file": "src/build_alpha.py",
+    "params": {
+     "part": "nostril_l"
     }
    }
   },
@@ -687,7 +831,9 @@
     -90.0
    ],
    "retained": "clamp",
-   "retained_reason": "both ears stand in printed forks, a rib of the screwed lid keeps the case down"
+   "retained_reason": "both ears stand in printed forks, a rib of the screwed lid keeps the case down",
+   "exposed": true,
+   "exposed_reason": "copy of a real robot: photo aws72 shows the lid's wide slot round the bar open, with leads, plug and electronics in plain view in it"
   },
   {
    "id": "motor_r",
@@ -875,7 +1021,7 @@
    "catalog": "lipo_2s_180",
    "at": [
     13.7,
-    32.5,
+    38.0,
     9.2
    ],
    "rot": [
@@ -904,28 +1050,28 @@
    "retained_reason": "2.3 g board on a foam pad inside printed stops"
   },
   {
-   "id": "switch",
+   "id": "link",
    "kind": "switch",
-   "catalog": "switch_bbb_ant_rvrn2",
+   "catalog": "jst_rcy_pair",
    "at": [
-    13.5,
-    13.5,
-    24.55
+    5.5,
+    7.0,
+    21.0
    ],
    "rot": [
     0.0,
     0.0,
-    0.0
+    90.0
    ],
    "tool_free": true,
    "marked": true,
-   "label": "POWER ON/OFF",
+   "color": "#d8322f",
    "off_dir": [
-    -1,
     0,
+    -1,
     0
    ],
-   "retained": "screws"
+   "label": "POWER: red plug pair in the gap between the lids, plugged = ON, pulled apart = OFF"
   }
  ],
  "fasteners": [
@@ -944,7 +1090,7 @@
     -1.0
    ],
    "through": [
-    "lid"
+    "lid_r"
    ],
    "threads_into": "ins_lid0",
    "tool": "hex1.3",
@@ -983,7 +1129,7 @@
     -1.0
    ],
    "through": [
-    "lid"
+    "lid_l"
    ],
    "threads_into": "ins_lid1",
    "tool": "hex1.3",
@@ -1012,8 +1158,8 @@
    "designation": "M2x5",
    "material": "steel",
    "at": [
-    17.0,
-    -14.8,
+    15.5,
+    -15.0,
     26.3
    ],
    "dir": [
@@ -1022,7 +1168,7 @@
     -1.0
    ],
    "through": [
-    "lid"
+    "lid_r"
    ],
    "threads_into": "ins_lid2",
    "tool": "hex1.3",
@@ -1051,8 +1197,8 @@
    "designation": "M2x5",
    "material": "steel",
    "at": [
-    -17.0,
-    -14.8,
+    -15.5,
+    -15.0,
     26.3
    ],
    "dir": [
@@ -1061,7 +1207,7 @@
     -1.0
    ],
    "through": [
-    "lid"
+    "lid_l"
    ],
    "threads_into": "ins_lid3",
    "tool": "hex1.3",
@@ -1090,14 +1236,14 @@
    "designation": "M2x5",
    "material": "steel",
    "at": [
-    32.0,
-    36.8832,
-    31.0926
+    29.8,
+    38.9595,
+    29.6261
    ],
    "dir": [
     0.0,
-    -0.5299,
-    -0.848
+    -0.5553,
+    -0.8316
    ],
    "through": [
     "plate",
@@ -1125,14 +1271,14 @@
    "designation": "M2x5",
    "material": "steel",
    "at": [
-    -32.0,
-    36.8832,
-    31.0926
+    -29.8,
+    38.9595,
+    29.6261
    ],
    "dir": [
     0.0,
-    -0.5299,
-    -0.848
+    -0.5553,
+    -0.8316
    ],
    "through": [
     "plate",
@@ -1189,114 +1335,68 @@
     "head_k": 1.3,
     "grip": 10.2
    }
-  },
-  {
-   "id": "scr_switch_r",
-   "designation": "M2x6",
-   "material": "steel",
-   "at": [
-    21.0,
-    13.5,
-    26.8
-   ],
-   "dir": [
-    0.0,
-    0.0,
-    -1.0
-   ],
-   "through": [
-    "switch"
-   ],
-   "threads_into": "lid",
-   "tool": "hex1.3",
-   "removable": true,
-   "head": "button",
-   "hole": {
-    "d": 2.0,
-    "clearance_d": 2.4,
-    "into": "tapped",
-    "side": "both",
-    "tap_d": 1.6,
-    "thread_depth": 5.5,
-    "length": 6.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "grip": 0.5
-   },
-   "reason": "the screws pull the switch flange flat on its panel"
-  },
-  {
-   "id": "scr_switch_l",
-   "designation": "M2x6",
-   "material": "steel",
-   "at": [
-    6.0,
-    13.5,
-    26.8
-   ],
-   "dir": [
-    0.0,
-    0.0,
-    -1.0
-   ],
-   "through": [
-    "switch"
-   ],
-   "threads_into": "lid",
-   "tool": "hex1.3",
-   "removable": true,
-   "head": "button",
-   "hole": {
-    "d": 2.0,
-    "clearance_d": 2.4,
-    "into": "tapped",
-    "side": "both",
-    "tap_d": 1.6,
-    "thread_depth": 5.5,
-    "length": 6.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "grip": 0.5
-   },
-   "reason": "the screws pull the switch flange flat on its panel"
   }
  ],
  "wires": [
   {
-   "id": "w_bat_sw",
-   "from": "battery.xt30",
-   "to": "switch.in",
-   "kind": "power",
-   "awg": 22,
-   "slack_mm": 8.0
-  },
-  {
-   "id": "w_sw_esc",
-   "from": "switch.out",
-   "to": "rx_esc.bat",
-   "kind": "power",
-   "awg": 22,
-   "slack_mm": 8.0
-  },
-  {
    "id": "w_m_r",
-   "from": "rx_esc.m1",
+   "from": "rx_esc.m2",
    "to": "motor_r.terminals",
    "kind": "motor",
    "awg": 26,
-   "slack_mm": 8.0
+   "slack_mm": 8.0,
+   "via": [
+    [
+     28.0,
+     17.0,
+     6.0
+    ],
+    [
+     17.0,
+     9.0,
+     6.0
+    ],
+    [
+     11.5,
+     8.0,
+     9.0
+    ]
+   ]
   },
   {
    "id": "w_m_l",
-   "from": "rx_esc.m2",
+   "from": "rx_esc.m1",
    "to": "motor_l.terminals",
    "kind": "motor",
    "awg": 26,
-   "slack_mm": 8.0
+   "slack_mm": 8.0,
+   "via": [
+    [
+     27.0,
+     58.0,
+     6.0
+    ],
+    [
+     0.0,
+     55.0,
+     6.0
+    ],
+    [
+     -28.5,
+     47.0,
+     6.0
+    ],
+    [
+     -29.0,
+     12.0,
+     19.0
+    ],
+    [
+     -13.0,
+     7.5,
+     20.0
+    ]
+   ]
   },
   {
    "id": "w_servo",
@@ -1305,6 +1405,76 @@
    "kind": "signal",
    "awg": 28,
    "slack_mm": 8.0
+  },
+  {
+   "id": "w_bat_link",
+   "from": "battery.xt30",
+   "to": "link.in",
+   "kind": "power",
+   "awg": 22,
+   "slack_mm": 8.0,
+   "via": [
+    [
+     25.5,
+     20.0,
+     10.5
+    ],
+    [
+     12.0,
+     17.5,
+     11.5
+    ],
+    [
+     6.5,
+     16.8,
+     12.5
+    ],
+    [
+     5.5,
+     16.4,
+     15.5
+    ]
+   ]
+  },
+  {
+   "id": "w_link_esc",
+   "from": "link.out",
+   "to": "rx_esc.bat",
+   "kind": "power",
+   "awg": 22,
+   "slack_mm": 8.0,
+   "via": [
+    [
+     8.5,
+     -7.0,
+     23.2
+    ],
+    [
+     11.6,
+     -5.4,
+     22.8
+    ],
+    [
+     14.0,
+     0.0,
+     22.0
+    ],
+    [
+     16.0,
+     7.5,
+     21.0
+    ],
+    [
+     25.0,
+     13.0,
+     20.0
+    ],
+    [
+     32.0,
+     19.0,
+     10.0
+    ]
+   ]
   }
  ],
  "connections": [
@@ -1399,6 +1569,30 @@
    "reason": "self-adhesive vinyl sticker, stuck flat on the plate; decoration, carries no load"
   },
   {
+   "a": "glint_r",
+   "b": "plate",
+   "method": "tape",
+   "reason": "self-adhesive vinyl sticker, stuck flat on the plate; decoration, carries no load"
+  },
+  {
+   "a": "glint_l",
+   "b": "plate",
+   "method": "tape",
+   "reason": "self-adhesive vinyl sticker, stuck flat on the plate; decoration, carries no load"
+  },
+  {
+   "a": "nostril_r",
+   "b": "plate",
+   "method": "tape",
+   "reason": "self-adhesive vinyl sticker, stuck flat on the plate; decoration, carries no load"
+  },
+  {
+   "a": "nostril_l",
+   "b": "plate",
+   "method": "tape",
+   "reason": "self-adhesive vinyl sticker, stuck flat on the plate; decoration, carries no load"
+  },
+  {
    "a": "ins_bolt",
    "b": "frame",
    "method": "press_fit",
@@ -1429,7 +1623,7 @@
   },
   {
    "a": "servo",
-   "b": "lid",
+   "b": "lid_l",
    "method": "interlock",
    "reason": "a rib of the lid stands 0.15 mm above the case",
    "mechanical_key": true
@@ -1450,7 +1644,7 @@
   },
   {
    "a": "motor_r",
-   "b": "lid",
+   "b": "lid_r",
    "method": "interlock",
    "reason": "ribs of the screwed lid stand 0.15 mm above the gearbox",
    "mechanical_key": true
@@ -1480,7 +1674,7 @@
   },
   {
    "a": "motor_l",
-   "b": "lid",
+   "b": "lid_l",
    "method": "interlock",
    "reason": "ribs of the screwed lid stand 0.15 mm above the gearbox",
    "mechanical_key": true
@@ -1510,7 +1704,7 @@
   },
   {
    "a": "battery",
-   "b": "lid",
+   "b": "lid_r",
    "method": "interlock",
    "reason": "a rib of the lid stands 0.15 mm above the pack",
    "mechanical_key": true
@@ -1521,6 +1715,13 @@
    "method": "tape",
    "reason": "foam pad on the floor inside printed stops; the board weighs 2.3 g",
    "mechanical_key": true
+  },
+  {
+   "a": "link",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "plug pair pushed between two printed forks that grip its flat sides; it lifts out by hand",
+   "interference_mm": 0.1
   }
  ],
  "allow_overlap": [

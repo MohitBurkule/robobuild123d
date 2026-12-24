@@ -1,0 +1,9 @@
+{
+ "robot_type": "vertical_spinner",
+ "wheels": 4,
+ "weapon": {"kind": "disc", "axis": "x", "position": "front"},
+ "photos": ["ref2.jpg"],
+ "mask_thr": {"ref2.jpg": 100},
+ "view": {"ref2.jpg": "front_left_iso"},
+ "view_source": {"ref2.jpg": "the designer's own CAD picture, weapon to the lower left, the robot's left side toward the camera"}
+}

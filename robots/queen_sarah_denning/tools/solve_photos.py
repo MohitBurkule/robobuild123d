@@ -1,4 +1,4 @@
-"""Where the master sizes in queen.py come from: one body, three photos, solved together (bundle solve).
+"""Where the master sizes in params.py come from: one body, three photos, solved together (bundle solve).
 
 Hand-picked corner pixels in aws69 / aws70 / aws71 + a pinhole camera per photo -> body sizes in mm. Scale: the rear is
 set to 100 mm across the clear plates (the black M2/M3 screw heads then measure about 5 mm).
