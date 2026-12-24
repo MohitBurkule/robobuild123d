@@ -10,7 +10,7 @@ for _p in (os.path.abspath(os.path.join(HERE, "..", "..")), os.path.join(HERE, "
         sys.path.insert(0, _p)
 
 from unstoppable import params as P, rotor  # noqa: E402
-from unstoppable.screws import SIDES, host, table, tool  # noqa: E402
+from unstoppable.screws import SIDES, host, table  # noqa: E402
 
 BLACK, LID_BLACK, STEEL, ALU, RED, HUB = "#26292c", "#303437", "#a9b0b2", "#b9b9b4", "#c22536", "#1b1c1e"
 EXPIRES = " [expires 2027-12-24]"
@@ -110,13 +110,13 @@ def make(build):
 
     fasteners = []
     for fid, f in table().items():
-        rec = tool(f)[1]
-        fasteners.append(rec.to_spec(fid, through=f["through"], threads_into=f["thread"], tool=f["tool"], removable=True, **f["extra"]))
-        if f["into"] == "insert":
-            d = f["axis"]
-            at = [a + v * (f["grip"] + rec.hole["insert_len"] / 2) for a, v in zip(f["at"], d)]
-            cots(f["thread"], "insert", "heatset_m2", at, (-math.degrees(math.asin(d[1])), math.degrees(math.atan2(d[0], d[2])), 0), retained="press_fit")
-            connect(f["thread"], host(f["thread"]), "press_fit", "brass insert melted into its bore with a soldering iron, knurls bite the plastic", interference_mm=0.1)
+        rec = f.record()
+        fasteners.append(f.to_spec(rec))
+        if f.thread == "insert":
+            d = f.axis
+            at = [a + v * (f.grip + rec.hole["insert_len"] / 2) for a, v in zip(f.at, d)]
+            cots(f.into, "insert", "heatset_m2", at, (-math.degrees(math.asin(d[1])), math.degrees(math.atan2(d[0], d[2])), 0), retained="press_fit")
+            connect(f.into, host(f.into), "press_fit", "brass insert melted into its bore with a soldering iron, knurls bite the plastic", interference_mm=0.1)
 
     x_lead = (P.ARM_X0 + P.LEAD_X) / 2
     phase_ok = "the motor's own leads leave its base beside the bell, as sold, and turn at once into the channel in the arm" + EXPIRES

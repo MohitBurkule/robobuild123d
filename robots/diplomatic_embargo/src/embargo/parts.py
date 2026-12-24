@@ -10,7 +10,7 @@ from .fasteners import screws
 from .screws import cut_holes as _cut
 
 def cut_holes(name, solid):
-    return _cut(P, screws(), name, solid)
+    return _cut(screws(), name, solid)
 
 
 # ---------------------------------------------------------------- tub

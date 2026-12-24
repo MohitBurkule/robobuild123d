@@ -1,473 +1,200 @@
-"""Generate robots/disector/spec.json and provide build(part=...) entry point."""
+"""Part registry and spec.json generator."""
 
 from __future__ import annotations
 
 import json
+from functools import partial
 from pathlib import Path
 
-from . import chassis, fasteners as F, front, params as P, weapon
+from . import arm, body, fasteners, front, params as P
 
-MODEL_FILE = "src/build_disector.py"
+MODEL = "src/build_disector.py"
+SIDE = {"l": -1, "r": 1}
+MIN_LEFT = 0.8          # share of a part that its screw holes leave
+
+BUILDERS = {"tub": body.build_tub, "back": body.build_back, "deck": body.build_deck, "cover": body.build_cover, "strip": body.build_strip,
+            "switch_plate": body.build_switch_plate, "sheet": front.build_sheet, "eyes": front.build_eyes,
+            "iris_r": partial(front.build_iris, 0), "iris_l": partial(front.build_iris, 1),
+            "arm": arm.build_arm, "pivot_pin": arm.build_pin, "saw": arm.build_saw, "clamp": arm.build_clamp, "saw_lock": arm.build_lock}
+for _s, _v in SIDE.items():
+    BUILDERS |= {f"plate_{_s}": partial(body.build_plate, _v), f"guard_{_s}": partial(body.build_guard, _v), f"mount_{_s}": partial(front.build_mount, _v),
+                 f"fork_{_s}": partial(front.build_fork, _v), f"fin_{_s}": partial(front.build_fin, _v)}
 
 
-def build(part: str):
-    builders = {
-        "tub": chassis.build_tub,
-        "panel_top": chassis.build_panel_top,
-        "top_cover": chassis.build_top_cover,
-        "top_spine": chassis.build_top_spine,
-        "wedge_front": front.build_wedge_front,
-        "fork_mount_l": lambda: front.build_fork_mount(-1.0),
-        "fork_mount_r": lambda: front.build_fork_mount(1.0),
-        "fork_l": lambda: front.build_fork(-1.0),
-        "fork_r": lambda: front.build_fork(1.0),
-        "skid_l": lambda: front.build_skid(-1.0),
-        "skid_r": lambda: front.build_skid(1.0),
-        "guard_l": lambda: front.build_guard(-1.0),
-        "guard_r": lambda: front.build_guard(1.0),
-        "eye_l": lambda: front.build_eye(-1.0),
-        "eye_r": lambda: front.build_eye(1.0),
-        "arm": weapon.build_arm,
-        "weapon_shaft": weapon.build_weapon_shaft,
-        "disc": weapon.build_disc,
-        "locking_bar": weapon.build_locking_bar,
+def build(part):
+    raw = BUILDERS[part]()
+    out = fasteners.cut(part, raw)
+    if not MIN_LEFT * raw.volume < out.volume <= raw.volume * 1.001:      # a boolean on rounded faces can eat the part
+        raise ValueError(f"{part}: screw holes changed the volume from {raw.volume:.0f} to {out.volume:.0f}")
+    return out
+
+
+def _made(pid, kind, material, process, color, label, **kw):
+    d = {"id": pid, "kind": kind, "material": material, "process": process, "color": color, "label": label,
+         "shape": {"type": "model", "file": MODEL, "params": {"part": pid}}, "at": [0, 0, 0], "rot": [0, 0, 0]}
+    d.update(kw)
+    return d
+
+
+def _printed(pid, kind, material, color, label, up, **kw):
+    return _made(pid, kind, material, "fdm", color, label, print_orientation=up, **kw)
+
+
+def _bought(pid, kind, catalog, at, rot, **kw):
+    return {"id": pid, "kind": kind, "catalog": catalog, "at": at, "rot": rot, **kw}
+
+
+BARE = {"exposed": True, "exposed_reason": "saw motor sits bare on the arm tip, as on the real robot"}
+
+
+def _body_parts():
+    return [
+        _printed("tub", "structure", "nylon", P.BLUE, "Blue tub: front slope, floor, side walls and inner walls", "+z"),
+        _printed("back", "armor", "nylon", P.BLUE, "Curved back, slides off to the rear", "-y"),
+        _printed("deck", "armor", "nylon", P.GREEN, "Green deck", "-z"),
+        _printed("cover", "armor", "nylon", P.BLUE, "Blue ridged cover over the arm servo", "-z"),
+        _printed("strip", "armor", "nylon", P.BLACK, "Black bat-wing clamping strip", "+z"),
+        _printed("switch_plate", "plate", "nylon", P.BLUE, "Blue switch plate", "+z"),
+        _made("sheet", "armor", "aluminium", "laser", P.SHEET_COLOR, "0.8 mm front sheet with a pearl film"),
+        _printed("eyes", "other", "pla", P.WHITE, "Googly eyes", "+z", cosmetic=True),
+        _printed("iris_l", "other", "pla", P.BLACK, "Left iris", "+z", fused_with="eyes"),
+        _printed("iris_r", "other", "pla", P.BLACK, "Right iris", "+z", fused_with="eyes"),
+    ]
+
+
+def _saw_parts():
+    head = [P.HEAD_Y, P.HEAD_Z]
+    return [
+        _printed("arm", "structure", "nylon", P.BLACK, "Swinging saw arm with tail spikes", "-x", weapon={"kind": "axe", "motor": "servo"},
+                 joint={"kind": "revolute", "axis": [1, 0, 0], "pivot": [0, P.PIVOT_Y, P.PIVOT_Z], "min": -P.SWING, "max": 0, "default": 0}),
+        _made("pivot_pin", "pin", "steel", "cots", "#8c9096", "3 mm silver steel pivot pin", stock="3 mm silver steel rod", parent="arm"),
+        _bought("wm_stator", "weapon_motor", "brotherhobby_tc1404_3800kv__fixed", [P.WM_X, *head], [0, 0, 0], parent="arm", rotates_with="fixed", **BARE),
+        _made("saw", "weapon", "steel", "laser", "#1c2a24", "42.6 mm segmented saw, modelled as a 1 mm steel disc", parent="arm", rotates_with="saw",
+              drive="motor_is_hub", at=[P.DISC_X0, *head],
+              weapon={"kind": "disc", "motor": "wm_stator", "cells": 2, "reduction": 1.0, "spin_axis": [1, 0, 0], "teeth": P.SLOTS, "locking_bar": "saw_lock"},
+              joint={"kind": "revolute", "axis": [1, 0, 0], "pivot": [P.DISC_X0 + P.DISC_T / 2, *head], "min": 0, "max": 360, "default": 0}),
+        _bought("wm_bell", "other", "brotherhobby_tc1404_3800kv__bell", [P.WM_X - P.DISC_X0, 0, 0], [0, 0, 0], role="rotor", parent="saw", rotates_with="saw", **BARE),
+        _printed("clamp", "other", "petg", P.BLACK, "Saw clamp with centring spigot", "+x", parent="saw", rotates_with="saw"),
+        _printed("saw_lock", "locking_bar", "petg", P.LOCK_BLUE, "Blue saw lock, pulled off before a fight", "+x", parent="arm", tethered=True),
+    ]
+
+
+def _electronics():
+    return [
+        _bought("servo", "servo", "servo_cs07_no_ears", P.SERVO_AT, [0, -90, 0], retained="pocket"),
+        _bought("battery", "battery", "lipo_2s_180", P.BATTERY_AT, [90, 0, 0], retained="pocket"),
+        _bought("rx", "esc", "malenki_nano", P.RX_AT, [90, 0, 0], retained="pocket"),
+        _bought("wesc", "esc", "bbb_ant_esc", P.ESC_AT, [0, -90, 90], retained="pocket"),
+        _bought("switch", "switch", "switch_bbb_ant_rvrn2", P.SWITCH_AT, [0, 0, 0], retained="screws", tool_free=True, marked=True, label="POWER ON/OFF",
+                off_dir=[-1, 0, 0], exposed=True, exposed_reason="the lever stands on the deck under the driver's finger, as on the real robot"),
+    ]
+
+
+def _side_parts(s, v):
+    return [
+        _made(f"plate_{s}", "armor", "polycarbonate", "laser", P.CLEAR, "Clear side plate"),
+        _printed(f"guard_{s}", "armor", "nylon", P.ORANGE, "Orange side bumper", "+x" if v > 0 else "-x"),
+        _printed(f"mount_{s}", "armor", "nylon", P.ORANGE, "Orange tine mount with clevis", "+z"),
+        _made(f"fork_{s}", "fork", "titanium", "laser", "#5f7f70", "Hinged ground fork, stands on edge",
+              joint={"kind": "revolute", "axis": [1, 0, 0], "pivot": [v * P.MOUNT_X, P.HINGE_Y, P.HINGE_Z], "min": -P.FORK_DROOP, "max": P.FORK_LIFT, "default": 0}),
+        _printed(f"fin_{s}", "armor", "nylon", P.ORANGE, "Orange flared outer arm", "+z"),
+        _bought(f"motor_{s}", "motor", "n10_2200rpm_6v", [v * P.MOTOR_X, P.AXLE_Y, P.WHEEL_R], [0, 0, 0] if v > 0 else [0, 0, 180], retained="pocket"),
+        _bought(f"wheel_{s}", "wheel", "wheel_20x8", [v * P.WHEEL_X, P.AXLE_Y, P.WHEEL_R], [0, 0, 0] if v > 0 else [0, 0, 180]),
+    ]
+
+
+def _connections():
+    c = [
+        ("back", "tub", "screw", "two top screws go into blocks over the wheels, two low screws pull the back against the pillar between the gearmotors"),
+        ("deck", "tub", "screw", "four strip screws and two switch screws clamp the deck on bosses behind the slope"),
+        ("strip", "tub", "screw", "four M2 screws clamp the strip and the deck on bosses behind the slope"),
+        ("cover", "tub", "screw", "two M2 screws clamp the cover's flange between the deck and a column of the tub"),
+        ("switch_plate", "tub", "screw", "two M2 screws clamp the plate over the switch ears"),
+        ("switch", "tub", "screw", "both switch ears are clamped between the blue plate and the strip"),
+        ("sheet", "tub", "screw", "eight M2 screws hold the sheet flat on the printed slope"),
+        ("eyes", "sheet", "press_fit", "a peg behind each eye is pressed in a hole of the front sheet; decoration, carries no load"),
+        ("arm", "servo", "shaft", "arm hub sits on the servo spline and is held by the servo's own output screw"),
+        ("pivot_pin", "arm", "press_fit", "3 mm steel pin pressed in the outer end of the arm hub"),
+        ("pivot_pin", "tub", "shaft", "outer end of the arm turns in a saddle of the tub, closed by the deck, so the spline sees no bending"),
+        ("servo", "tub", "interlock", "servo stands in a snug box between the inner walls; the cover's rib holds it down"),
+        ("wm_stator", "arm", "screw", "motor base bolted flat to the arm head with its four M2 base screws"),
+        ("wm_bell", "wm_stator", "shaft", "outrunner bell turns on the stator bearings"),
+        ("clamp", "wm_bell", "screw", "two M2 screws pull the clamp to the motor bell with the saw squeezed between them"),
+        ("saw", "wm_bell", "screw", "both clamp screws run through the saw's bore into the bell and squeeze the saw between clamp and bell"),
+        ("saw", "clamp", "interlock", "10 mm bore sits on the clamp's spigot and the flange squeezes the saw against the motor bell"),
+        ("saw_lock", "arm", "press_fit", "tongue in the arm head and fin in one slot of the saw, so the saw cannot turn"),
+        ("battery", "tub", "interlock", "pack stands between the inner walls and a fence; two posts of the deck hold it down"),
+        ("rx", "tub", "interlock", "receiver stands on edge between the servo wall and a fence; a post of the deck holds it down"),
+        ("wesc", "tub", "interlock", "speed controller lies between the side wall and a fence; a post of the deck holds it down"),
+    ]
+    for s in SIDE:
+        c += [(f"plate_{s}", "tub", "screw", "six M2 screws clamp the side plate on bosses of the side wall"),
+              (f"guard_{s}", "tub", "screw", "three M2 screws clamp the bumper and the side plate on bosses of the side wall"),
+              (f"mount_{s}", "tub", "screw", "three M2 screws in a triangle carry the fork loads into bosses behind the slope"),
+              (f"fork_{s}", f"mount_{s}", "shaft", "fork turns freely on the hinge bolt so its tip follows the floor"),
+              (f"fin_{s}", "tub", "screw", "two M2 screws clamp the arm's pad on bosses behind the slope"),
+              (f"fin_{s}", "tub", "interlock", "tongue behind the pad sits 3.4 mm deep in a slot of the tub, so bending bears on the slot"),
+              (f"motor_{s}", "tub", "interlock", "gearmotor slides in from the rear between the seats; ribs of the back lock it there"),
+              (f"wheel_{s}", f"motor_{s}", "press_fit", "D-bore pressed on the 3 mm D-shaft; the flat carries the drive torque")]
+    return [{"a": a, "b": b, "method": m, "reason": why, **({"interference_mm": P.PRESS[m, a[:5]]} if m == "press_fit" else {})} for a, b, m, why in c]
+
+
+AWG = {"power": 22, "motor": 26, "signal": 28}
+SLACK, WEAPON_SLACK = 8, 40        # mm of spare wire; the saw leads need a loop for the swing
+
+
+def _wires():
+    def w(wid, a, b, kind, awg, slack=SLACK, **kw):
+        return {"id": wid, "from": a, "to": b, "kind": kind, "awg": awg, "slack_mm": slack, **kw}
+    return [
+        w("w_bat_sw", "battery.xt30", "switch.in", "power", AWG["power"]),
+        w("w_sw_rx", "switch.out", "rx.bat", "power", AWG["power"]),
+        w("w_sw_wesc", "switch.out", "wesc.bat", "power", AWG["power"]),
+        w("w_ml", "rx.m2", "motor_l.terminals", "motor", AWG["motor"]),
+        w("w_mr", "rx.m1", "motor_r.terminals", "motor", AWG["motor"]),
+        w("w_servo", "rx.wpn", "servo.signal", "signal", AWG["signal"]),
+        w("w_sig_wesc", "rx.wpn", "wesc.rx", "signal", AWG["signal"]),
+        w("w_weapon", "wesc.motor", "wm_stator.phases", "motor", AWG["motor"], WEAPON_SLACK, external=True, via=P.LEAD_VIA,
+          rotor_ok="phase leads are clipped along the arm and swing with it; the loop at the pivot takes up the swing",
+          exposed_reason="phase leads run along the outside of the arm to the bare motor, as on the real robot"),
+    ]
+
+
+PHOTO = "disector"
+SHOWS = {"fin": "orange pad with two screws and an upright strip; layer lines run along the strip, so it is printed",
+         "mount": "orange block with three screws and a clevis for the fork; printed in the same orange plastic"}
+
+
+def make_spec():
+    parts = _body_parts() + _saw_parts() + _electronics()
+    for s, v in SIDE.items():
+        parts += _side_parts(s, v)
+    slope = [0, round(P.SL_Z, 4), round(P.SL_Y, 4)]
+    source = "photo of the real robot (reference/disector.png)"
+    return {
+        "name": "Disector", "profile": "aws2025", "robot_type": "vertical_spinner", "locomotion": "roller", "generator": MODEL,
+        "parts": parts, "fasteners": fasteners.records(), "wires": _wires(), "connections": _connections(),
+        "allow_overlap": [{"a": f"motor_{s}", "b": f"wheel_{s}", "max_depth_mm": P.PRESS["press_fit", "wheel"],
+                           "reason": "catalog wheel hub has a 2.9 mm D-bore pressed on the gearmotor's 3 mm D-shaft"} for s in SIDE],
+        "teardown": [{"parts": ["eyes"], "dir": slope}, {"parts": ["sheet"], "dir": slope}]
+        + [{"parts": [f"fin_{s}"], "dir": slope} for s in SIDE]
+        + [{"parts": ["saw_lock"], "dir": arm.lock_direction()}]
+        + [{"parts": [f"motor_{s}", f"wheel_{s}"], "dir": [0, -1, 0]} for s in SIDE]
+        + [{"parts": ["servo", "arm", "pivot_pin", "wm_stator", "wm_bell", "saw", "clamp"], "dir": [0, 0, 1]}],
+        "electronics": {"failsafe": True, "weapon_remote_disable": True, "radio": "2.4 GHz", "cells": 2},
+        "reference": [{"image": f"reference/{PHOTO}.png", "mask": f"reference/{PHOTO}_mask.png", "view": "iso", "approximate": True}],
+        "reference_copy": {"robot": "Disector", "source": source,
+                           "printed_front": {f"{p}_{s}": {"photo": f"{PHOTO}.png", "shows": why} for p, why in SHOWS.items() for s in SIDE}},
+        "proven_design": {"robot": "Disector", "source": source},
+        "claims": [{"id": "c_mass", "text": "150 g or less", "metric": "mass_total_g", "op": "<=", "value": P.LIMIT},
+                   {"id": "c_size", "text": "Fits a 150 mm square", "metric": "footprint_mm", "op": "<=", "value": P.LIMIT}],
     }
-    if part not in builders:
-        raise ValueError(f"Unknown part: {part}")
-    sol = builders[part]()
-    if part != "disc":
-        sol = F.apply_holes_to_part(part, sol)
-    return sol
 
 
-def _m(part_id: str) -> dict:
-    return {"type": "model", "file": MODEL_FILE, "params": {"part": part_id}}
-
-
-def make_spec() -> dict:
-    parts = [
-        {
-            "id": "tub",
-            "kind": "structure",
-            "material": "nylon",
-            "process": "fdm",
-            "print_orientation": "+z",
-            "solid_fraction": 0.55,
-            "color": P.COL_CHASSIS,
-            "shape": _m("tub"),
-            "at": [0, 0, 0],
-            "rot": [0, 0, 0],
-            "sharp_corners_ok": "Internal electronics bays and wire channels in nylon tub print with 0.4 mm nozzle corner radius; fastener bosses are in compression",
-            "label": "Unibody nylon chassis tub with sloped front, wheel wells, and electronics bays",
-        },
-        {
-            "id": "panel_top",
-            "kind": "plate",
-            "material": "nylon",
-            "process": "fdm",
-            "print_orientation": "+z",
-            "solid_fraction": 0.85,
-            "color": P.COL_TOP_PANEL,
-            "shape": _m("panel_top"),
-            "at": [0, 0, 0],
-            "rot": [0, 0, 0],
-            "sharp_corners_ok": "Rectangular switch and wire pass-through cutouts in 1.2 mm nylon top plate are unloaded",
-            "label": "Top deck cover plate",
-        },
-        {
-            "id": "top_cover",
-            "kind": "structure",
-            "material": "pla",
-            "process": "fdm",
-            "print_orientation": "+z",
-            "solid_fraction": 0.65,
-            "color": P.COL_TOP_COVER,
-            "shape": _m("top_cover"),
-            "at": [0, 0, 0],
-            "rot": [0, 0, 0],
-            "sharp_corners_ok": "Outer flange step between mounting ear and cover wall is in compression under M2x10 screw",
-            "label": "Blue top servo and switch protective housing",
-        },
-        {
-            "id": "top_spine",
-            "kind": "plate",
-            "material": "pla",
-            "process": "fdm",
-            "print_orientation": "+z",
-            "solid_fraction": 0.85,
-            "color": P.COL_TOP_SPINE,
-            "shape": _m("top_spine"),
-            "at": [0, 0, 0],
-            "rot": [0, 0, 0],
-            "label": "Black top front clamping strap",
-        },
-        {
-            "id": "wedge_front",
-            "kind": "wedge",
-            "material": "aluminium",
-            "process": "laser",
-            "color": P.COL_WEDGE,
-            "shape": _m("wedge_front"),
-            "at": [0, 0, 0],
-            "rot": [0, 0, 0],
-            "label": "1.5 mm aluminium sloped front wedge plate",
-        },
-        {
-            "id": "fork_mount_l",
-            "kind": "armor",
-            "material": "pla",
-            "process": "fdm",
-            "print_orientation": "+z",
-            "color": P.COL_ORANGE,
-            "shape": _m("fork_mount_l"),
-            "at": [0, 0, 0],
-            "rot": [0, 0, 0],
-            "sharp_corners_ok": "45-deg counterbored fastener seats and clevis slot are in compression against wedge",
-        },
-        {
-            "id": "fork_mount_r",
-            "kind": "armor",
-            "material": "pla",
-            "process": "fdm",
-            "print_orientation": "+z",
-            "color": P.COL_ORANGE,
-            "shape": _m("fork_mount_r"),
-            "at": [0, 0, 0],
-            "rot": [0, 0, 0],
-            "sharp_corners_ok": "45-deg counterbored fastener seats and clevis slot are in compression against wedge",
-        },
-        {
-            "id": "fork_l",
-            "kind": "fork",
-            "material": "titanium",
-            "process": "laser",
-            "color": P.COL_FORK,
-            "shape": _m("fork_l"),
-            "at": [0, 0, 0],
-            "rot": [0, 0, 0],
-        },
-        {
-            "id": "fork_r",
-            "kind": "fork",
-            "material": "titanium",
-            "process": "laser",
-            "color": P.COL_FORK,
-            "shape": _m("fork_r"),
-            "at": [0, 0, 0],
-            "rot": [0, 0, 0],
-        },
-        {
-            "id": "skid_l",
-            "kind": "wedge",
-            "material": "pla",
-            "process": "fdm",
-            "print_orientation": "+x",
-            "color": P.COL_ORANGE,
-            "shape": _m("skid_l"),
-            "at": [0, 0, 0],
-            "rot": [0, 0, 0],
-            "sharp_corners_ok": "45-deg counterbored fastener seats are in compression against wedge",
-        },
-        {
-            "id": "skid_r",
-            "kind": "wedge",
-            "material": "pla",
-            "process": "fdm",
-            "print_orientation": "+x",
-            "color": P.COL_ORANGE,
-            "shape": _m("skid_r"),
-            "at": [0, 0, 0],
-            "rot": [0, 0, 0],
-            "sharp_corners_ok": "45-deg counterbored fastener seats are in compression against wedge",
-        },
-        {
-            "id": "guard_l",
-            "kind": "armor",
-            "material": "pla",
-            "process": "fdm",
-            "print_orientation": "+x",
-            "color": P.COL_ORANGE,
-            "shape": _m("guard_l"),
-            "at": [0, 0, 0],
-            "rot": [0, 0, 0],
-        },
-        {
-            "id": "guard_r",
-            "kind": "armor",
-            "material": "pla",
-            "process": "fdm",
-            "print_orientation": "+x",
-            "color": P.COL_ORANGE,
-            "shape": _m("guard_r"),
-            "at": [0, 0, 0],
-            "rot": [0, 0, 0],
-        },
-        {
-            "id": "eye_l",
-            "kind": "other",
-            "material": "pla",
-            "process": "fdm",
-            "print_orientation": "+z",
-            "color": P.COL_EYE_WHITE,
-            "shape": _m("eye_l"),
-            "at": [0, 0, 0],
-            "rot": [0, 0, 0],
-            "retained": "press_fit",
-        },
-        {
-            "id": "eye_r",
-            "kind": "other",
-            "material": "pla",
-            "process": "fdm",
-            "print_orientation": "+z",
-            "color": P.COL_EYE_WHITE,
-            "shape": _m("eye_r"),
-            "at": [0, 0, 0],
-            "rot": [0, 0, 0],
-            "retained": "press_fit",
-        },
-        # --- Overhead hammer-saw assembly ---
-        {
-            "id": "arm",
-            "kind": "structure",
-            "material": "nylon",
-            "process": "fdm",
-            "print_orientation": "+x",
-            "color": P.COL_ARM,
-            "shape": _m("arm"),
-            "at": [0, 0, 0],
-            "rot": [0, 0, 0],
-        },
-        {
-            "id": "weapon_motor_stator",
-            "kind": "weapon_motor",
-            "catalog": "gr1507",
-            "parent": "arm",
-            "exposed": True,
-            "exposed_reason": "Overhead hammer-saw motor stator mounted at tip of arm",
-            "at": P.WPN_MOTOR_AT,
-            "rot": P.WPN_MOTOR_ROT,
-        },
-        {
-            "id": "weapon_motor_bell",
-            "kind": "other",
-            "catalog": "gr1507_can",
-            "parent": "arm",
-            "exposed": True,
-            "exposed_reason": "Rotating outrunner bell carrying the saw disc at tip of overhead arm",
-            "rotates_with": "disc",
-            "at": P.WPN_MOTOR_AT,
-            "rot": P.WPN_MOTOR_ROT,
-        },
-        {
-            "id": "weapon_shaft",
-            "kind": "shaft",
-            "material": "steel",
-            "process": "cots",
-            "solid_fraction": 0.01,
-            "shaft_of": "weapon_motor_bell",
-            "rotates_with": "disc",
-            "parent": "disc",
-            "exposed": True,
-            "exposed_reason": "GR1507 5 mm threaded prop shaft protruding from motor bell",
-            "color": "#777777",
-            "shape": _m("weapon_shaft"),
-            # shaft is modelled in the bell frame; expressed here in the disc frame (disc rot [0, 90, 0])
-            "at": [0, 0, -(P.DISC_AT[0] - P.WPN_MOTOR_AT[0])],
-            "rot": [0, -90, 0],
-        },
-        {
-            "id": "disc",
-            "kind": "weapon",
-            "material": "titanium",
-            "process": "laser",
-            "min_web_mm": 0.75,
-            "min_web_reason": "GR1507 9 mm PCD M2 pattern around 5.2 mm centre bore",
-            "color": P.COL_DISC,
-            "parent": "arm",
-            "rotates_with": "disc",
-            "shape": _m("disc"),
-            "at": P.DISC_AT,
-            "rot": P.DISC_ROT,
-            "joint": {
-                "kind": "revolute",
-                "axis": [1, 0, 0],
-                "pivot": [P.DISC_AT[0], P.DISC_AT[1], P.DISC_AT[2]],
-                "min": -180,
-                "max": 180,
-                "default": 0,
-            },
-            "weapon": {
-                "kind": "disc",
-                "motor": "weapon_motor_stator",
-                "cells": 2,
-                "reduction": 1.0,
-                "spin_axis": [0, 0, 1],
-                "locking_bar": "locking_bar",
-            },
-        },
-        {
-            "id": "locking_bar",
-            "kind": "locking_bar",
-            "material": "pla",
-            "process": "fdm",
-            "print_orientation": "+x",
-            "color": P.COL_LOCK,
-            "tethered": True,
-            "parent": "arm",
-            "shape": _m("locking_bar"),
-            
-            "at": [0, 0, 0],
-            "rot": [0, 0, 0],
-        },
-        # --- Drive & Wheels ---
-        {
-            "id": "motor_l",
-            "kind": "motor",
-            "catalog": "n10_2200rpm_6v",
-            "at": [-P.MOTOR_X, P.WHEEL_Y, P.WHEEL_Z],
-            "rot": [0, 0, 180],
-        },
-        {
-            "id": "motor_r",
-            "kind": "motor",
-            "catalog": "n10_2200rpm_6v",
-            "at": [P.MOTOR_X, P.WHEEL_Y, P.WHEEL_Z],
-            "rot": [0, 0, 0],
-        },
-        {
-            "id": "wheel_l",
-            "kind": "wheel",
-            "catalog": "wheel_20x8",
-            "at": [-P.WHEEL_X, P.WHEEL_Y, P.WHEEL_Z],
-            "rot": [0, 0, 180],
-        },
-        {
-            "id": "wheel_r",
-            "kind": "wheel",
-            "catalog": "wheel_20x8",
-            "at": [P.WHEEL_X, P.WHEEL_Y, P.WHEEL_Z],
-            "rot": [0, 0, 0],
-        },
-        # --- Electronics ---
-        {
-            "id": "battery",
-            "kind": "battery",
-            "catalog": "lipo_2s_450",
-            "retained": "pocket",
-            "at": P.BAT_AT,
-            "rot": [0, 0, 0],
-        },
-        {
-            "id": "malenki_rx",
-            "kind": "esc",
-            "catalog": "malenki_nano",
-            "retained": "tape",
-            "at": P.MALENKI_AT,
-            "rot": [0, 0, 0],
-        },
-        {
-            "id": "weapon_esc",
-            "kind": "esc",
-            "catalog": "bbb_ant_esc",
-            "retained": "tape",
-            "at": P.WPN_ESC_AT,
-            "rot": [0, 0, 0],
-        },
-        {
-            "id": "servo",
-            "kind": "servo",
-            "catalog": "servo_cs07",
-            "retained": "press_fit",
-            "at": P.SERVO_AT,
-            "rot": P.SERVO_ROT,
-        },
-        {
-            "id": "switch",
-            "kind": "switch",
-            "catalog": "switch_bbb_ant_rvrn2",
-            "tool_free": True,
-            "marked": True,
-            "label": "Power slide switch ON/OFF",
-            "at": P.SWITCH_AT,
-            "rot": [0, 0, 0],
-        },
-    ]
-
-    connections = [
-        {"a": "panel_top", "b": "tub", "method": "screw", "reason": "Top deck panel closes electronics bays and clamps drive motors"},
-        {"a": "top_cover", "b": "tub", "method": "screw", "reason": "Top cover protects servo and switch housing"},
-        {"a": "top_spine", "b": "tub", "method": "screw", "reason": "Top front strap clamps top panel to chassis front"},
-        {"a": "wedge_front", "b": "tub", "method": "screw", "reason": "Aluminium front wedge absorbs horizontal impacts"},
-        {"a": "fork_mount_l", "b": "wedge_front", "method": "screw", "reason": "Left fork clevis mount carries ground-scraping fork loads"},
-        {"a": "fork_mount_r", "b": "wedge_front", "method": "screw", "reason": "Right fork clevis mount carries ground-scraping fork loads"},
-        {"a": "fork_l", "b": "fork_mount_l", "method": "shaft", "reason": "Left fork pivots freely on M2 clevis pin to follow the floor"},
-        {"a": "fork_r", "b": "fork_mount_r", "method": "shaft", "reason": "Right fork pivots freely on M2 clevis pin to follow the floor"},
-        {"a": "skid_l", "b": "wedge_front", "method": "screw", "reason": "Left outer skid bolts to front wedge corner"},
-        {"a": "skid_r", "b": "wedge_front", "method": "screw", "reason": "Right outer skid bolts to front wedge corner"},
-        {"a": "guard_l", "b": "tub", "method": "screw", "reason": "Left wheel guard bolts to side wall to shield wheel"},
-        {"a": "guard_r", "b": "tub", "method": "screw", "reason": "Right wheel guard bolts to side wall to shield wheel"},
-        {"a": "eye_l", "b": "wedge_front", "method": "snap", "reason": "Decorative googly eye snapped into recessed boss on front wedge"},
-        {"a": "eye_r", "b": "wedge_front", "method": "snap", "reason": "Decorative googly eye snapped into recessed boss on front wedge"},
-        {"a": "arm", "b": "servo", "method": "shaft", "reason": "Overhead hammer-saw arm pivots on servo output spline"},
-        {"a": "weapon_motor_stator", "b": "arm", "method": "screw", "reason": "Brushless motor stator bolted to overhead arm tip"},
-        {"a": "weapon_motor_bell", "b": "weapon_motor_stator", "method": "shaft", "reason": "Motor bell spins on stator shaft bearings"},
-        {"a": "weapon_shaft", "b": "weapon_motor_bell", "method": "press_fit", "interference_mm": 0.05, "mechanical_key": True, "reason": "GR1507 5 mm steel shaft pressed into motor bell"},
-        {"a": "disc", "b": "weapon_motor_bell", "method": "screw", "reason": "Titanium saw disc bolted directly to motor bell"},
-        {"a": "locking_bar", "b": "arm", "method": "pin", "reason": "Removable safety pin locks into arm and blocks saw disc rotation during pit handling"},
-        {"a": "motor_l", "b": "tub", "method": "snap", "reason": "Left N10 gearmotor captured in pocket under top panel"},
-        {"a": "motor_r", "b": "tub", "method": "snap", "reason": "Right N10 gearmotor captured in pocket under top panel"},
-        {"a": "wheel_l", "b": "motor_l", "method": "press_fit", "interference_mm": 0.1, "reason": "Left wheel press-fit onto 3 mm D-shaft"},
-        {"a": "wheel_r", "b": "motor_r", "method": "press_fit", "interference_mm": 0.1, "reason": "Right wheel press-fit onto 3 mm D-shaft"},
-        {"a": "battery", "b": "tub", "method": "snap", "reason": "LiPo battery captured in snug pocket, held down by ribs under the top panel"},
-        {"a": "malenki_rx", "b": "tub", "method": "snap", "reason": "Malenki Nano ESC/Rx captured in snug pocket under top panel"},
-        {"a": "weapon_esc", "b": "tub", "method": "snap", "reason": "Weapon ESC captured in snug pocket under top panel"},
-        {"a": "servo", "b": "tub", "method": "snap", "reason": "Hammer-saw servo captured in tight rear chassis pocket"},
-        {"a": "switch", "b": "tub", "method": "screw", "reason": "Power slide switch bolted to top chassis mounting bosses"},
-    ]
-
-    _rotor_note = "Routed inside enclosed chassis tub; arm is a limited-angle overhead servo (-60..10 deg)"
-    wires = [
-        {"id": "w_bat_sw", "from": "battery.xt30", "to": "switch.in", "via": [[0.0, 8.5, 20.0], [-1.5, -13.0, 20.0]], "awg": 20, "kind": "power", "slack_mm": 8, "rotor_ok": _rotor_note},
-        {"id": "w_sw_mal", "from": "switch.out", "to": "malenki_rx.bat", "via": [[3.0, -17.5, 13.0], [19.5, -16.0, 13.0], [19.1, -4.5, 10.0]], "awg": 20, "kind": "power", "slack_mm": 8, "rotor_ok": _rotor_note},
-        {"id": "w_sw_wesc", "from": "switch.out", "to": "weapon_esc.bat", "via": [[3.0, -17.5, 12.0], [-19.5, -10.5, 10.0], [-44.5, -10.5, 8.0], [-44.5, -4.0, 8.0]], "awg": 20, "kind": "power", "slack_mm": 10, "rotor_ok": _rotor_note},
-        {"id": "w_mal_ml", "from": "malenki_rx.m1", "to": "motor_l.terminals", "via": [[45.0, 3.5, 8.0], [45.0, -11.0, 8.0], [20.0, -16.0, 12.0], [-14.0, -16.0, 12.0], [-14.0, -22.0, 10.0]], "awg": 24, "kind": "motor", "slack_mm": 8, "rotor_ok": _rotor_note},
-        {"id": "w_mal_mr", "from": "malenki_rx.m2", "to": "motor_r.terminals", "via": [[20.0, 3.5, 12.0], [20.0, -12.0, 12.0]], "awg": 24, "kind": "motor", "slack_mm": 8, "rotor_ok": _rotor_note},
-        {"id": "w_mal_servo", "from": "malenki_rx.wpn", "to": "servo.signal", "via": [[45.0, -4.5, 8.0], [45.0, -11.0, 8.0], [20.0, -16.5, 14.0], [11.5, -17.5, 14.0], [11.5, -18.0, 27.0], [11.5, -21.0, 32.0], [11.5, -22.6, 36.2], [4.4, -22.6, 36.2], [2.0, -22.8, 31.3]], "awg": 26, "kind": "signal", "slack_mm": 8, "rotor_ok": _rotor_note, "exposed_reason": "Short servo signal lead inside top_cover housing"},
-        {"id": "w_mal_wesc", "from": "malenki_rx.wpn", "to": "weapon_esc.rx", "via": [[45.0, -4.5, 8.0], [45.0, -11.0, 8.0], [20.0, -15.5, 12.0], [-20.5, -15.5, 12.0], [-20.5, -10.5, 10.0], [-44.5, -10.5, 8.0]], "awg": 26, "kind": "signal", "slack_mm": 8, "rotor_ok": _rotor_note},
-        {"id": "w_wesc_wm", "from": "weapon_esc.motor", "to": "weapon_motor_stator.phases", "via": [[-19.45, -4.0, 8.0], [-19.45, -11.0, 10.0], [-19.45, -16.5, 12.0], [13.8, -16.5, 12.0], [13.8, -18.0, 27.0], [13.8, -21.0, 33.0], [13.5, -24.5, 36.8], [4.6, -24.5, 36.8], [4.6, -28.0, 42.0], [4.6, -32.0, 50.0], [4.4, -18.0, 58.0], [1.8, -16.0, 62.0], [1.8, -16.0, 70.8]], "awg": 22, "kind": "motor", "slack_mm": 15, "external": True, "rotor_ok": "Routed along overhead arm spine with service loop at pivot", "exposed_reason": "Motor phase leads zip-tied along the +X face of the moving overhead hammer-saw arm with a pivot service loop"},
-    ]
-
-    fasteners = F.build_fastener_records()
-
-    spec = {
-        "name": "Disector",
-        "profile": "aws2025",
-        "robot_type": "vertical_spinner",
-        "locomotion": "roller",
-        "generator": "src/disector/make_spec.py",
-        "parts": parts,
-        "fasteners": fasteners,
-        "connections": connections,
-        "wires": wires,
-        "electronics": {
-            "failsafe": True,
-            "weapon_remote_disable": True,
-            "radio": "AFHDS 2A (Malenki-Nano built-in)",
-            "cells": 2,
-        },
-        "claims": [
-            {"id": "c_mass", "text": "150 g or less", "metric": "mass_total_g", "op": "<=", "value": 150.0},
-            {"id": "c_footprint", "text": "Fits 150 mm square", "metric": "footprint_mm", "op": "<=", "value": 150.0},
-        ],
-    }
-    return spec
-
-
-def main() -> None:
-    out_path = Path(__file__).resolve().parents[2] / "spec.json"
-    out_path.write_text(json.dumps(make_spec(), indent=2) + "\n")
-    print(f"wrote {out_path}")
+def main():
+    out = Path(__file__).resolve().parents[2] / "spec.json"
+    out.write_text(json.dumps(make_spec(), indent=1) + "\n")
+    print(f"wrote {out}")
 
 
 if __name__ == "__main__":

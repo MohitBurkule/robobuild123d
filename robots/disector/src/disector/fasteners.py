@@ -1,138 +1,116 @@
-"""Centralized fastener table and CAD hole-cutting for Disector."""
+"""One table for every screw; the same rows cut the holes and write the spec records."""
 
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Sequence
+
+import build123d as bd
+import numpy as np
 
 from robot.cad.holes import hole
+
 from . import params as P
+from .shapes import SIDES, on_slope, ring
+
+HEAD = np.array([P.DISC_X0, P.HEAD_Y, P.HEAD_Z])
+FRAMES = {"clamp": HEAD, "saw": HEAD}
+SIDE_NAME = {-1: "l", 1: "r"}
+DOWN = (0, 0, -1)
+INTO_SLOPE = (0, -P.SL_Z, -P.SL_Y)
 
 
 @dataclass(frozen=True)
-class FastenerSpec:
+class Screw:
     id: str
-    designation: str
-    at: tuple[float, float, float]
-    axis: tuple[float, float, float]
-    through: tuple[str, ...]
-    threads_into: str
-    head: str = "button"
-    tool: str = "hex1.3"
-    grip: float | None = None
-    into: str = "tapped"
-    reason: str | None = None
+    size: str
+    at: tuple          # head bearing face, world
+    axis: tuple
+    through: tuple
+    into: str
+    grip: float
+    thread: str = "tapped"
+    reason: str = ""
+
+    @property
+    def length(self):
+        return float(self.size.split("x")[1])
 
 
-def fastener_specs() -> list[FastenerSpec]:
-    n_front = (0.0, -P.INV_SQRT2, -P.INV_SQRT2)
-    z_top_pt = P.Z_TOP + P.PANEL_TOP_T
-    z_top_sp = z_top_pt + P.TOP_SPINE_T
-    z_top_tc = z_top_pt + 2.0
-
-    # Wedge outer face: Y + Z = 32 + 0.05*2 + WEDGE_T * sqrt(2)
-    wy_mid = P.WEDGE_MID_Y + 0.05 + P.WEDGE_T * P.INV_SQRT2
-    wz_mid = P.WEDGE_MID_Z + 0.05 + P.WEDGE_T * P.INV_SQRT2
-
-    return [
-        # Top panel -> tub (4 corners, >= 1.35 mm inside edges, >= 0.85 mm from ESC bay)
-        FastenerSpec("f_pt_fl", "M2x8", (-45.0, 5.5, z_top_pt), (0, 0, -1), ("panel_top",), "tub", grip=P.PANEL_TOP_T),
-        FastenerSpec("f_pt_fr", "M2x8", (45.0, 5.5, z_top_pt), (0, 0, -1), ("panel_top",), "tub", grip=P.PANEL_TOP_T),
-        FastenerSpec("f_pt_rl", "M2x8", (-45.0, -37.0, z_top_pt), (0, 0, -1), ("panel_top",), "tub", grip=P.PANEL_TOP_T),
-        FastenerSpec("f_pt_rr", "M2x8", (45.0, -37.0, z_top_pt), (0, 0, -1), ("panel_top",), "tub", grip=P.PANEL_TOP_T),
-        # Top spine -> panel_top -> tub (threads into solid tub at X=+/-15, Y=5.2)
-        FastenerSpec("f_sp_l", "M2x8", (-15.0, 5.2, z_top_sp), (0, 0, -1), ("top_spine", "panel_top"), "tub", grip=P.TOP_SPINE_T + P.PANEL_TOP_T),
-        FastenerSpec("f_sp_r", "M2x8", (15.0, 5.2, z_top_sp), (0, 0, -1), ("top_spine", "panel_top"), "tub", grip=P.TOP_SPINE_T + P.PANEL_TOP_T),
-        # Top cover -> panel_top -> tub (on flat ears at X=+/-18.2, Y=-29.8 behind motor pockets)
-        FastenerSpec("f_tc_l", "M2x10", (-18.2, -29.8, z_top_tc), (0, 0, -1), ("top_cover", "panel_top"), "tub", grip=2.0 + P.PANEL_TOP_T),
-        FastenerSpec("f_tc_r", "M2x10", (18.2, -29.8, z_top_tc), (0, 0, -1), ("top_cover", "panel_top"), "tub", grip=2.0 + P.PANEL_TOP_T),
-        # Wedge front -> tub
-        FastenerSpec("f_wf_l", "M2x8", (-32.0, wy_mid, wz_mid), n_front, ("wedge_front",), "tub", head="button", grip=1.0),
-        FastenerSpec("f_wf_r", "M2x8", (32.0, wy_mid, wz_mid), n_front, ("wedge_front",), "tub", head="button", grip=1.0),
-        # Fork mounts -> wedge_front -> tub (outer pad Y+Z=38.04, grip=3.2+1.0=4.2)
-        FastenerSpec("f_fm_l1", "M2x10", (-P.FORK_MOUNT_X - 4.2, 38.04 - 11.5, 11.5), n_front, ("fork_mount_l", "wedge_front"), "tub", head="cap", tool="hex1.5", grip=4.2),
-        FastenerSpec("f_fm_l2", "M2x10", (-P.FORK_MOUNT_X + 4.2, 38.04 - 11.5, 11.5), n_front, ("fork_mount_l", "wedge_front"), "tub", head="cap", tool="hex1.5", grip=4.2),
-        FastenerSpec("f_fm_r1", "M2x10", (P.FORK_MOUNT_X - 4.2, 38.04 - 11.5, 11.5), n_front, ("fork_mount_r", "wedge_front"), "tub", head="cap", tool="hex1.5", grip=4.2),
-        FastenerSpec("f_fm_r2", "M2x10", (P.FORK_MOUNT_X + 4.2, 38.04 - 11.5, 11.5), n_front, ("fork_mount_r", "wedge_front"), "tub", head="cap", tool="hex1.5", grip=4.2),
-        # Skids -> wedge_front -> tub (2 screws along 45-deg pad Y+Z=38.04)
-        FastenerSpec("f_sk_l1", "M2x10", (-P.SKID_X, 38.04 - 19.0, 19.0), n_front, ("skid_l", "wedge_front"), "tub", head="cap", tool="hex1.5", grip=4.2),
-        FastenerSpec("f_sk_l2", "M2x10", (-P.SKID_X, 38.04 - 10.5, 10.5), n_front, ("skid_l", "wedge_front"), "tub", head="cap", tool="hex1.5", grip=4.2),
-        FastenerSpec("f_sk_r1", "M2x10", (P.SKID_X, 38.04 - 19.0, 19.0), n_front, ("skid_r", "wedge_front"), "tub", head="cap", tool="hex1.5", grip=4.2),
-        FastenerSpec("f_sk_r2", "M2x10", (P.SKID_X, 38.04 - 10.5, 10.5), n_front, ("skid_r", "wedge_front"), "tub", head="cap", tool="hex1.5", grip=4.2),
-        # Side wheel guards -> tub
-        FastenerSpec("f_gl_1", "M2x8", (-(P.GUARD_X0 + P.GUARD_T), -36.5, 10.0), (1, 0, 0), ("guard_l",), "tub", grip=P.GUARD_T),
-        FastenerSpec("f_gl_2", "M2x8", (-(P.GUARD_X0 + P.GUARD_T), -6.5, 13.5), (1, 0, 0), ("guard_l",), "tub", grip=P.GUARD_T),
-        FastenerSpec("f_gr_1", "M2x8", (P.GUARD_X0 + P.GUARD_T, -36.5, 10.0), (-1, 0, 0), ("guard_r",), "tub", grip=P.GUARD_T),
-        FastenerSpec("f_gr_2", "M2x8", (P.GUARD_X0 + P.GUARD_T, -6.5, 13.5), (-1, 0, 0), ("guard_r",), "tub", grip=P.GUARD_T),
-        # Switch -> tub ribs (centered at X=15, Y=-17, flange top at Z=24.50)
-        FastenerSpec("f_sw_1", "M2x6", (P.SWITCH_X - 7.5, -17.0, 24.50), (0, 0, -1), ("switch",), "tub", grip=0.5, reason="M2 screw clamps switch mounting ear vertically onto tub rib"),
-        FastenerSpec("f_sw_2", "M2x6", (P.SWITCH_X + 7.5, -17.0, 24.50), (0, 0, -1), ("switch",), "tub", grip=0.5, reason="M2 screw clamps switch mounting ear vertically onto tub rib"),
-        # GR1507 stator -> arm (12 mm PCD -> r=6.0 along +/-Y, base at X=+3.00, arm at X=-3..+3)
-        FastenerSpec("f_wm_1", "M2x8", (-3.0, -16.0 + 6.0, 80.0), (1, 0, 0), ("arm",), "weapon_motor_stator", grip=6.0, into="through"),
-        FastenerSpec("f_wm_2", "M2x8", (-3.0, -16.0 - 6.0, 80.0), (1, 0, 0), ("arm",), "weapon_motor_stator", grip=6.0, into="through"),
-        # Disc -> GR1507 bell (9 mm PCD -> r=4.5 at -54.889 deg & +125.111 deg; disc X=20.10..21.10)
-        FastenerSpec("f_dc_1", "M2x4", (21.10, -16.0 + 2.588, 80.0 - 3.681), (-1, 0, 0), ("disc",), "weapon_motor_bell", grip=1.0, into="through"),
-        FastenerSpec("f_dc_2", "M2x4", (21.10, -16.0 - 2.588, 80.0 + 3.681), (-1, 0, 0), ("disc",), "weapon_motor_bell", grip=1.0, into="through"),
-    ]
+def _top_screws():
+    z = P.Z_TOP + P.STRIP_T
+    for v in SIDES:
+        for i, x in enumerate(P.STRIP_SCREWS, 1):
+            yield Screw(f"f_strip_{SIDE_NAME[v]}{i}", "M2x8", (v * x, P.STRIP_SCREW_Y, z), DOWN, ("strip", "deck"), "tub", P.STRIP_T + P.SKIN)
+        ear = z + P.SWITCH_TOP - P.SWITCH_UNDER + P.SWITCH_PLATE_T
+        yield Screw(f"f_switch_{SIDE_NAME[v]}", "M2x10", (P.SWITCH_X + v * P.SWITCH_EAR, P.SWITCH_Y, ear), DOWN, ("switch_plate", "switch", "strip", "deck"), "tub",
+                    ear - P.Z_DECK, reason="clamps the blue plate, the switch ear, the strip and the deck on one boss")
+    for i, (x, y) in enumerate(P.COVER_SCREWS, 1):
+        yield Screw(f"f_cover_{i}", "M2x8", (x, y, P.Z_TOP), DOWN, ("deck", "cover"), "tub", P.SKIN + P.COVER_FLANGE)
+    for v in SIDES:
+        yield Screw(f"f_back_{SIDE_NAME[v]}", "M2x8", (v * P.BACK_SCREW_X, P.BACK_SCREW_Y, P.BACK_SCREW_Z), (0, 1, 0), ("back",), "tub", P.BACK_BLOCK_Y[0] - P.BACK_SCREW_Y)
+    for i, (x, z) in enumerate(P.BACK_LOW, 1):
+        yield Screw(f"f_backlow_{i}", "M2x10", (x, P.BACK_LOW_Y, z), (0, 1, 0), ("back",), "tub", P.PILLAR_Y[0] - P.BACK_LOW_Y)
 
 
-def apply_holes_to_part(part_id: str, solid):
-    """Cut all fastener clearance/thread holes belonging to `part_id`."""
-    for fs in fastener_specs():
-        if part_id in fs.through:
-            solid, _ = hole(
-                solid,
-                at=fs.at,
-                axis=fs.axis,
-                fastener=fs.designation,
-                head=fs.head,
-                into="through",
-                side="head",
-            )
-        elif part_id == fs.threads_into:
-            # Start thread bore behind grip along fs.axis
-            import numpy as np
-            ax = np.asarray(fs.axis, float)
-            ax = ax / np.linalg.norm(ax)
-            g = fs.grip or 0.0
-            at_thread = tuple(float(c) for c in (np.asarray(fs.at, float) + g * ax))
-            solid, _ = hole(
-                solid,
-                at=at_thread,
-                axis=fs.axis,
-                fastener=fs.designation,
-                head=fs.head,
-                into=fs.into,
-                side="thread",
-                grip=0.0,
-            )
-    return solid
+def _front_screws(v):
+    s = SIDE_NAME[v]
+    for i, (x, d) in enumerate(P.SHEET_SCREWS, 1):
+        yield Screw(f"f_sheet_{s}{i}", "M2x6", on_slope(v * x, d), INTO_SLOPE, ("sheet",), "tub", P.SHEET_T)
+    for i, (x, d) in enumerate(P.MOUNT_SCREWS, 1):
+        yield Screw(f"f_mount_{s}{i}", "M2x10", on_slope(v * (P.MOUNT_X + x), d, P.MOUNT_T), INTO_SLOPE, (f"mount_{s}",), "tub", P.MOUNT_T + P.SHEET_T)
+    for i, (x, d) in enumerate(P.FIN_SCREWS, 1):
+        yield Screw(f"f_fin_{s}{i}", "M2x10", on_slope(v * x, d, P.FIN_PAD_T), INTO_SLOPE, (f"fin_{s}",), "tub", P.FIN_PAD_T + P.SHEET_T)
+    h = P.CLEVIS_HALF
+    yield Screw(f"f_hinge_{s}", "M2x12", (v * (P.MOUNT_X - h), P.HINGE_Y, P.HINGE_Z), (v, 0, 0), (f"mount_{s}",), f"mount_{s}", h + P.FORK_T / 2 + P.FORK_GAP,
+                reason="hinge bolt: the fork turns on it, the outer cheek holds the thread")
 
 
-def build_fastener_records() -> list[dict]:
-    """Return spec-ready fasteners[] list with exact hole records."""
-    import build123d as bd
+def _side_screws(v):
+    s, x = SIDE_NAME[v], P.HALF_W
+    spots = P.PLATE_SCREWS + [P.PLATE_REAR_SCREW]
+    for i, (y, z) in enumerate(spots, 1):
+        yield Screw(f"f_plate_{s}{i}", "M2x6", (v * x, y, z), (-v, 0, 0), (f"plate_{s}",), "tub", P.PLATE_T)
+    for i, (y, z) in enumerate(P.GUARD_SCREWS, 1):
+        yield Screw(f"f_guard_{s}{i}", "M2x8", (v * (x + P.GUARD_T), y, z), (-v, 0, 0), (f"guard_{s}", f"plate_{s}"), "tub", P.PLATE_T + P.GUARD_T)
 
-    dummy = bd.Solid.make_box(1, 1, 1)
+
+def _saw_screws():
+    for i, (a, b) in enumerate(ring(P.STATOR_BC_R, 4, P.STATOR_PHASE), 1):
+        yield Screw(f"f_stator_{i}", "M2x6", (P.ARM_X0, P.HEAD_Y + a, P.HEAD_Z + b), (1, 0, 0), ("arm",), "wm_stator", P.ARM_X1 - P.ARM_X0, "through")
+    face = P.DISC_X1 + P.CLAMP_T
+    for i, (a, b) in enumerate(ring(P.BELL_BC_R, 2, P.BELL_PHASE), 1):      # as in the photo; four M2 heads would overlap on this bell's 5 mm circle
+        yield Screw(f"f_saw_{i}", "M2x6", (face, P.HEAD_Y + a, P.HEAD_Z + b), (-1, 0, 0), ("clamp", "saw"), "wm_bell", face - P.DISC_X0, "through")
+
+
+def table():
+    out = [*_top_screws(), *_saw_screws()]
+    for v in SIDES:
+        out += [*_front_screws(v), *_side_screws(v)]
+    return out
+
+
+def near_screw(part, reach):
+    """Test for edges that run within `reach` of a screw of this part."""
+    lines = [bd.Edge.make_line(f.at, tuple(np.asarray(f.at, float) + f.length * np.asarray(f.axis, float))) for f in table() if part in f.through or part == f.into]
+    return lambda edge: any(edge.distance_to(line) < reach for line in lines)
+
+
+def cut(part, s):
+    off = FRAMES.get(part, np.zeros(3))
+    for f in table():
+        at = np.asarray(f.at, float) - off
+        kw = {"axis": f.axis, "fastener": f.size, "head": "button"}
+        if part in f.through:
+            s, _ = hole(s, at=tuple(at), into="through", side="head", grip=f.grip + (0 if part == f.into else P.OVER), **kw)
+        if part == f.into:
+            s, _ = hole(s, at=tuple(at + f.grip * np.asarray(f.axis, float)), into=f.thread, side="thread", engage=f.length - f.grip, **kw)
+    return s
+
+
+def records():
     out = []
-    for fs in fastener_specs():
-        _, rec = hole(
-            dummy,
-            at=fs.at,
-            axis=fs.axis,
-            fastener=fs.designation,
-            head=fs.head,
-            into=fs.into,
-            grip=fs.grip or 0.0,
-        )
-        d = rec.to_spec(
-            fs.id,
-            through=list(fs.through),
-            threads_into=fs.threads_into,
-            tool=fs.tool,
-            removable=True,
-        )
-        if fs.reason:
-            d["reason"] = fs.reason
-        out.append(d)
+    for f in table():
+        _, rec = hole(bd.Solid.make_box(1, 1, 1), at=f.at, axis=f.axis, fastener=f.size, head="button", into=f.thread, grip=f.grip)
+        why = {"reason": f.reason} if f.reason else {}
+        out.append({**rec.to_spec(f.id, through=list(f.through), threads_into=f.into, tool="hex1.3", removable=True), **why})
     return out

@@ -2,8 +2,9 @@
 
 import build123d as bd
 
+from robot.shapes import box as bx, one as solid, rod_x
+
 from . import params as P
-from .geo import bx, cyl_x, solid
 
 
 def _plane(x, y):
@@ -30,9 +31,9 @@ def build_hub(y):
     h = bd.extrude(_plane(P.WHEEL_IN, y) * rim, P.WHEEL_W)
     h += bd.extrude(_plane(P.WHEEL_OUT - P.EPS - P.SPOKE_T, y) * web, P.SPOKE_T)
     start = P.TRAY_HX + 2 * P.GAP
-    h += cyl_x(P.BOSS_R, start, P.WHEEL_OUT + P.HUB_BOSS, y, P.WHEEL_R)
+    h += rod_x(P.BOSS_R, start, P.WHEEL_OUT + P.HUB_BOSS, y, P.WHEEL_R)
     tip = P.MOT_X + P.MOT_SHAFT + P.GAP
     rb = P.SHAFT_D / 2 + P.BORE_ALLOW
-    bore = cyl_x(rb, start - P.EPS, tip, y, P.WHEEL_R)
+    bore = rod_x(rb, start - P.EPS, tip, y, P.WHEEL_R)
     bore -= bx(start - P.EPS, tip, y - rb, y + rb, P.WHEEL_R + P.SHAFT_FLAT + P.BORE_ALLOW, P.WHEEL_R + 2 * rb)
     return solid(h - bore)

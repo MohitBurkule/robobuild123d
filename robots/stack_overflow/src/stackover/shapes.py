@@ -3,30 +3,13 @@ import math
 
 import build123d as bd
 
+from robot.shapes import both, box as span, mirror_x, one, prism_x as side_profile, rod_x, rod_z  # noqa: F401
+
 from . import params as P
-
-
-def span(x0, x1, y0, y1, z0, z1):
-    """Box from its limits, in any order."""
-    return bd.Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * bd.Box(abs(x1 - x0), abs(y1 - y0), abs(z1 - z0))
-
-
-def rod_x(r, x0, x1, y=0.0, z=0.0):
-    return bd.Pos((x0 + x1) / 2, y, z) * bd.Rot(0, 90, 0) * bd.Cylinder(r, abs(x1 - x0))
-
-
-def rod_z(r, z0, z1, x, y):
-    return bd.Pos(x, y, (z0 + z1) / 2) * bd.Cylinder(r, abs(z1 - z0))
 
 
 def rod_along(r, start, direction, length):
     return bd.extrude(bd.Plane(start, z_dir=direction) * bd.Circle(r), length)
-
-
-def side_profile(points, x0, x1):
-    """Extrude a (y, z) outline along X."""
-    face = bd.make_face(bd.Polyline(*points, close=True)) if isinstance(points, (list, tuple)) else points
-    return bd.Pos(min(x0, x1), 0, 0) * bd.extrude(bd.Plane.YZ * face, abs(x1 - x0), dir=(1, 0, 0))
 
 
 def plan(points, z0, z1, r=0.0):
@@ -38,19 +21,7 @@ def plan(points, z0, z1, r=0.0):
 
 
 def left(part):
-    return lambda: one(bd.mirror(part(), bd.Plane.YZ))
-
-
-def both(part):
-    return part + bd.mirror(part, bd.Plane.YZ)
-
-
-def one(shape):
-    """The single solid of a finished part."""
-    s = shape.solids()
-    if len(s) != 1:
-        raise ValueError(f"part came out as {len(s)} solids: {[(round(k.volume, 2), k.center()) for k in s]}")
-    return s[0]
+    return lambda: one(mirror_x(part()))
 
 
 def pit(x0, x1, y0, y1, z0, z1, r=P.SOFT_R):

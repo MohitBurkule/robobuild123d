@@ -4,9 +4,10 @@ from math import cos, radians, sin
 
 import build123d as bd
 
+from robot.shapes import one as solid, pair as both
+
 from . import fasteners as F
 from . import params as P
-from .geo import both, solid
 
 
 def _rear_curl(r):

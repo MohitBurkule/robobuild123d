@@ -2,9 +2,10 @@
 
 import build123d as bd
 
+from robot.shapes import box as bx, one as solid, pair as both, rod_x, rod_z, yz_face
+
 from . import fasteners as F, params as P
 from .front import key
-from .geo import both, bx, cyl_x, cyl_z, solid, yz_face
 
 
 def _rim(outer, lid_edge, inward):
@@ -22,7 +23,7 @@ def _motor_cuts(y):
     z = P.WHEEL_R
     hy, hz = P.MOT_W / 2 + P.GAP, P.MOT_H / 2 + P.SLIP
     pocket = bx(P.TAIL_X - P.MOT_TERM, P.MOT_X + P.MOT_FACE + P.SLIP, y - hy, y + hy, z - hz, P.TOP + P.EPS)
-    shaft = cyl_x(P.SLOT_HW, P.IN_X, P.BODY_HX + P.EPS, y, z)
+    shaft = rod_x(P.SLOT_HW, P.IN_X, P.BODY_HX + P.EPS, y, z)
     slot = bx(P.IN_X, P.BODY_HX + P.EPS, y - P.SLOT_HW, y + P.SLOT_HW, z, P.TOP + P.EPS)
     return [pocket, shaft, slot]
 
@@ -130,7 +131,7 @@ def build_lid():
     win = bx(*P.WIN_X, *P.WIN_Y, P.FLOOR_Z, P.TOP + P.EPS)
     lid -= bd.fillet(win.edges().filter_by(bd.Axis.Z), P.CORNER_R)
     for sx, sy in P.SPARE_HOLES:
-        lid -= cyl_z(P.SPARE_D / 2, sx, sy, P.SEAT_Z - P.EPS, P.TOP + P.EPS)
+        lid -= rod_z(P.SPARE_D / 2, P.SEAT_Z - P.EPS, P.TOP + P.EPS, sx, sy)
     return solid(F.cut("lid", lid))
 
 

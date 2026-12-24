@@ -4,7 +4,7 @@ import math
 import build123d as bd
 
 from . import params as P
-from .shapes import box, ease, mirror_x, rod_x, rod_z, round_notches, side
+from .shapes import box, ease, mirror_x, prism_x, rod_x, rod_z, round_notches
 
 FAR = 200.0
 
@@ -45,7 +45,7 @@ def shell(d, z0, z1, inset=0.0):
     run = lambda z: d.front_y - inset + (P.TUB_TOP - z) * P.FRONT_LEAN           # noqa: E731
     s = slab(plan(d, d.front_y + P.BAT_H, inset), z0, z1)
     cut = side_cut(d, inset)
-    keep = side([(-FAR, z0), (run(z0), z0), (run(z1), z1), (-FAR, z1)], -FAR, FAR)
+    keep = prism_x([(-FAR, z0), (run(z0), z0), (run(z1), z1), (-FAR, z1)], -FAR, FAR)
     return (s - cut - mirror_x(cut)) & keep
 
 
@@ -107,7 +107,7 @@ def switch_post(d):
 def shaft_slot(d):
     """U slot in the side wall: the gearmotor drops in from above with its shaft on."""
     x0, x1, r = P.HALF_W - 2 * P.WALL, P.HALF_W + P.WALL, P.SHAFT_HOLE_R
-    return rod_x(x0, x1, P.WHEEL_Y, d.axle_z, r) + box(x0, x1, P.WHEEL_Y - r, P.WHEEL_Y + r, d.axle_z, P.PLATE_TOP)
+    return rod_x(r, x0, x1, P.WHEEL_Y, d.axle_z) + box(x0, x1, P.WHEEL_Y - r, P.WHEEL_Y + r, d.axle_z, P.PLATE_TOP)
 
 
 def rounded(room):
@@ -194,12 +194,12 @@ def top_plate(d):
     flat = nose(d)
     p = slab(flat, P.TUB_TOP, P.PLATE_TOP)
     y0 = d.window[0][1]                      # in front of the tub the plate thickens over a short ramp
-    p = p + (slab(flat, P.ARM_Z, P.PLATE_TOP) & side([(y0, P.PLATE_TOP), (y0, P.TUB_TOP), (y0 + ARM_RAMP, P.ARM_Z), (FAR, P.ARM_Z),
+    p = p + (slab(flat, P.ARM_Z, P.PLATE_TOP) & prism_x([(y0, P.PLATE_TOP), (y0, P.TUB_TOP), (y0 + ARM_RAMP, P.ARM_Z), (FAR, P.ARM_Z),
                                                       (FAR, P.PLATE_TOP)], -FAR, FAR))
     frame, slot = switch_mount(d)
     p = ease(p + frame + hold_downs(d), (0.95 * P.BLEND, P.BLEND / 2), pick=lambda e: not (e.position_at(0.5).Z < P.TUB_TOP - P.SNUG or e.position_at(0.5).Y > y0))
     holes = [bd.Pos(*c) * bd.Circle(d.eye_r + INK_W - INK_LAP) for c in d.eyes]
-    return p - slot - slab(bd.Sketch() + holes, P.TUB_TOP, 2 * P.PLATE_TOP) - rod_z(*d.axis, 0, 2 * P.PLATE_TOP, 2 * P.WM_SHAFT_R)
+    return p - slot - slab(bd.Sketch() + holes, P.TUB_TOP, 2 * P.PLATE_TOP) - rod_z(2 * P.WM_SHAFT_R, 0, 2 * P.PLATE_TOP, *d.axis)
 
 
 # ------------------------------------------------------------------------------------------------ blue motor cap (aws72)
@@ -216,4 +216,4 @@ def motor_cap(d):
     top = bd.make_hull(front.edges() + bd.Line((-corner, back), (corner, back)).edges())
     skirt = (front - bd.Pos(*d.axis) * bd.Circle(CAP_IN_R)) & ahead
     c = slab(top, P.PLATE_TOP, z1) + slab(skirt, P.BELL_Z + P.RUN + P.SNUG, z1)
-    return c - rod_z(*d.axis, 0, 2 * P.PLATE_TOP, 2 * P.WM_SHAFT_R)
+    return c - rod_z(2 * P.WM_SHAFT_R, 0, 2 * P.PLATE_TOP, *d.axis)

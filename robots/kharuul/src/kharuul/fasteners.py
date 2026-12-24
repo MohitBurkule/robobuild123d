@@ -1,38 +1,18 @@
 """One table of screws; every part cuts its own side of each hole from it."""
 
-from dataclasses import dataclass
+from functools import partial
 
 import build123d as bd
-from robot.cad.holes import hole_tool
+
+from robot.cad import fastener_catalog as fc
 
 from . import params as P
+
+Screw = partial(fc.ScrewRow, thread="insert")
 
 WHY_TOP = (
     "clamps the flat deck square onto its two posts; the sloped front face has its own two plate screws normal to it"
 )
-
-
-@dataclass(frozen=True)
-class Screw:
-    id: str
-    size: str
-    at: tuple  # outer surface where the head sits
-    axis: tuple
-    through: tuple
-    host: str
-    grip: float  # surface -> joint face of the threaded part
-    head: str = "button"
-    into: str = "insert"
-    tool: str = "hex1.3"
-    reason: str = ""
-
-    def tool_and_record(self, lap=0.0):
-        """Cutter and record; `lap` ends the clearance hole just short of the joint so no sliver step is left."""
-        return hole_tool(self.at, self.axis, self.size, head=self.head, into=self.into, grip=self.grip - lap)
-
-    def insert_centre(self):
-        d = self.grip + P.INSERT_L / 2
-        return [a + d * v for a, v in zip(self.at, self.axis)]
 
 
 def insert_bore(s):
@@ -43,8 +23,7 @@ def insert_bore(s):
     arc = bd.ThreePointArc((r, P.BORE_L), (r * k, P.BORE_L + r * k), (flat, end))
     line = bd.Polyline((flat, end), (0, end), (0, -P.LAP), (r, -P.LAP), (r, P.BORE_L))
     bore = bd.revolve(bd.Plane.XZ * bd.make_face([arc, *line.edges()]), bd.Axis.Z)
-    joint = [a + s.grip * v for a, v in zip(s.at, s.axis)]
-    return bd.Plane(origin=joint, z_dir=s.axis).location * bore
+    return bd.Plane(origin=s.point(s.grip), z_dir=s.axis).location * bore
 
 
 def screws():
@@ -74,7 +53,7 @@ def screws():
             ("switch",),
             "tray",
             P.SW_FLANGE_T,
-            into="tapped",
+            thread="tapped",
             reason="self-taps across the layers into the rear wall boss; the switch stays in for the robot's life",
         )
         for i, s in enumerate((-1, 1))
@@ -82,10 +61,13 @@ def screws():
     return out
 
 
+def _cutter(s):
+    return s.cutter(lap=P.LAP if s.thread == "tapped" else 0.0)
+
+
+def _host(s):
+    return insert_bore(s) if s.thread == "insert" else _cutter(s)
+
+
 def cut(part_id, shape):
-    for s in screws():
-        if part_id == s.host and s.into == "insert":
-            shape = shape - insert_bore(s)
-        elif part_id == s.host or part_id in s.through:
-            shape = shape - s.tool_and_record(lap=P.LAP if s.into == "tapped" else 0.0)[0]
-    return shape
+    return fc.drill(shape, part_id, screws(), passing=_cutter, threaded=_host)

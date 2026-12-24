@@ -2,8 +2,9 @@
 
 import build123d as bd
 
+from robot.shapes import one as solid, rod_x
+
 from . import params as P
-from .geo import cyl_x, solid
 
 
 def build_fork():
@@ -33,4 +34,4 @@ def yz_face_from(sk):
 
 
 def build_pin():
-    return solid(cyl_x(P.ROD_D / 2, -P.ROD_HX + P.SLIP / 2, P.ROD_HX - P.SLIP / 2, P.ROD_Y, P.ROD_Z))
+    return solid(rod_x(P.ROD_D / 2, -P.ROD_HX + P.SLIP / 2, P.ROD_HX - P.SLIP / 2, P.ROD_Y, P.ROD_Z))

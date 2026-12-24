@@ -4,7 +4,7 @@ import math
 import build123d as bd
 
 from . import params as P
-from .shapes import box, cyl_x, mirrored, soften
+from .shapes import box, mirrored, rod_x, soften
 
 
 def eccentric(i, side):
@@ -13,8 +13,8 @@ def eccentric(i, side):
     x0 = P.CAM_X0 + i * P.FOOT_PITCH
     x1 = x0 + P.FOOT_PITCH
     r = P.SHAFT_D_R
-    disc = cyl_x(P.CAM_R, P.CAM_Y + dy, P.CAM_Z + dz, x0, x1)
-    d_bore = cyl_x(r, P.CAM_Y, P.CAM_Z, x0, x1)
+    disc = rod_x(P.CAM_R, x0, x1, P.CAM_Y + dy, P.CAM_Z + dz)
+    d_bore = rod_x(r, x0, x1, P.CAM_Y, P.CAM_Z)
     d_bore &= box(x0, x1, P.CAM_Y - r, P.CAM_Y + r, P.CAM_Z - r, P.CAM_Z + P.SHAFT_FLAT)
     disc -= d_bore
     return disc if side > 0 else mirrored(disc)

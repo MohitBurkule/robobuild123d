@@ -2,7 +2,6 @@
 import json
 import math
 from functools import partial
-from functools import partial
 from pathlib import Path
 
 import build123d as bd

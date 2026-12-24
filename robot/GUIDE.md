@@ -162,6 +162,11 @@ robot's own motion or when inverted.
   stub (so the wheel's width and the footprint stay the same), with shallow lug pockets. It is part of the hub print,
   so mass and BOM stay true. It refuses when the ring would touch the tyre or anything else. Outboard wheel brackets
   change how the axle is carried: design those by hand.
+- `robot hollow spec.json [--part chassis] [--wall 2]` turns a solid printed block (kit chassis, wheels) into a shell:
+  each core prism/box is shrunk by the wall, minus a wall-thick keep box round every part and screw inside it, so
+  pockets keep their walls and the outside (likeness) is unchanged. Use it when `mass.over` lists the chassis as
+  "solid block?"; it typically removes 70-75 % of a kit chassis. Panels fused to the chassis (`fused_with`, one print)
+  need no cover screws.
 - Both change the outline on purpose: keep a change only if the likeness IoU does not drop, and re-run verify.
 
 ## Tips
@@ -614,6 +619,15 @@ the part hammers). Joints and tensioned belts are left to `kinematics.*`/`tensio
 <= 0.2 mm (lid, rib, clip) or adding a real hold to the chassis.
 
 ## CAD authoring tools (`robot/cad`): remove recurring modelling mistakes
+
+**One table of screws** (`robot.cad.fastener_catalog.ScrewRow`). WHY: every robot had its own screw class, drill loop and
+record writer. Write only the rows; `drill(solid, part, rows)` cuts each part's side of every hole and
+`spec_records(rows)` writes the spec's `fasteners`. A robot whose holes differ passes `drill` its own `passing=`,
+`threaded=` or `hosting=` cutter, or subclasses `ScrewRow`. The hex key follows from size and head. `bolt_circle` gives
+the centres of a ring of screws; `robot.shapes` has the boxes, rods, prisms and mirror helpers the model files draw with.
+
+**Refactoring robots**: `python3 tools/robot_regress.py record NAME...` before, `compare NAME...` after. It checks the
+regenerated specs and every part's volume, area, bounding box and topology, without a verify.
 
 **Holes from the fastener catalog** (`robot.cad.holes.hole`). WHY: holes sized by eye gave countersinks too small
 (head proud or clashing), counterbores the wrong depth, tap holes at clearance size and nut pockets that fall out.

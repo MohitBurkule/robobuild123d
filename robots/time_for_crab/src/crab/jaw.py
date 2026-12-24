@@ -46,12 +46,12 @@ def claw_right():
     slot = slot.fillet(P.TUBE_R, slot.edges().filter_by(bd.Axis.X))
     slot = slot.fillet(P.BLEND, slot.edges().group_by(bd.Axis.X)[-1])
     body = ease(body, (1.0, 0.6))
-    return body - slot - rod_z(*P.CLAMP, P.TUBE_Z, P.ARM_TOP, P.CLAMP_HOLE_R) - rod_z(*P.PIVOT, 0, BIG, P.POST_R + P.SHAFT_FIT)
+    return body - slot - rod_z(P.CLAMP_HOLE_R, P.TUBE_Z, P.ARM_TOP, *P.CLAMP) - rod_z(P.POST_R + P.SHAFT_FIT, 0, BIG, *P.PIVOT)
 
 
 def tube_right(inner=P.TUBE_IN_R):
-    t = rod_x(inner, P.TUBE_OUT, P.TUBE_Y, P.TUBE_Z, P.TUBE_R)
-    return t - rod_x(inner - 1, P.TUBE_BORE_END, P.TUBE_Y, P.TUBE_Z, P.SCREW_R)
+    t = rod_x(P.TUBE_R, inner, P.TUBE_OUT, P.TUBE_Y, P.TUBE_Z)
+    return t - rod_x(P.SCREW_R, inner - 1, P.TUBE_BORE_END, P.TUBE_Y, P.TUBE_Z)
 
 
 def tube_left():
@@ -59,7 +59,7 @@ def tube_left():
 
 
 def leadscrew():
-    rod = rod_x(-P.SCREW_HALF, P.SCREW_HALF, P.TUBE_Y, P.TUBE_Z, P.SCREW_R)
+    rod = rod_x(P.SCREW_R, -P.SCREW_HALF, P.SCREW_HALF, P.TUBE_Y, P.TUBE_Z)
     flat = box(P.GEAR_X0, P.GEAR_X1, P.TUBE_Y + 2.0, P.TUBE_Y + 5, P.TUBE_Z - 5, P.TUBE_Z + 5)
     return rod - flat
 

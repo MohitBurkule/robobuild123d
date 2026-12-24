@@ -1,39 +1,14 @@
 """One table of screws; every part cuts its own side of each hole from it."""
 
-from dataclasses import dataclass
+from functools import partial
 
 import build123d as bd
 
-from robot.cad.holes import hole_tool
+from robot.cad import fastener_catalog as fc
 
 from . import params as P
 
-
-@dataclass(frozen=True)
-class Screw:
-    id: str
-    size: str
-    at: tuple  # outer surface where the head sits (or where the counterbore starts)
-    axis: tuple
-    through: tuple
-    host: str
-    grip: float  # surface -> joint face of the threaded part
-    head: str = "button"
-    cbore: float = 0.0
-    into: str = "insert"
-    tool: str = "hex1.3"
-    reason: str = ""
-
-    def tool_and_record(self, lap=0.0):
-        """Cutter and record; `lap` ends the clearance hole just short of the joint so no sliver step is left."""
-        kw = dict(head=self.head, into=self.into, grip=self.grip - lap)
-        if self.cbore:
-            kw["cbore"] = self.cbore
-        return hole_tool(self.at, self.axis, self.size, **kw)
-
-    def insert_centre(self):
-        d = self.grip + P.INSERT_L / 2
-        return [a + d * v for a, v in zip(self.at, self.axis)]
+Screw = partial(fc.ScrewRow, thread="insert")
 
 
 def face_y(z):
@@ -59,7 +34,7 @@ def screws():
             ("switch", "switch_pad"),
             "lid",
             ear_top - P.LID_TOP,
-            into="tapped",
+            thread="tapped",
             reason="clamps the switch ears flat on the pad; the window only clears the switch body",
         )
         for i, s in enumerate((-1, 1))
@@ -76,8 +51,7 @@ def screws():
                 "tub",
                 depth,
                 head="cap",
-                cbore=depth - P.PL_SCREW_GRIP,
-                tool="hex1.5",
+                opts={"cbore": depth - P.PL_SCREW_GRIP},
             )
         )
     out += [
@@ -89,7 +63,7 @@ def screws():
             ("tub",),
             "plough",
             P.TONGUE_T,
-            cbore=P.TONGUE_CBORE,
+            opts={"cbore": P.TONGUE_CBORE},
             reason="comes up from below: the photos show no other screw in the "
             "face, and at 90 deg to the face screws it stops the plough peeling off",
         )
@@ -98,8 +72,9 @@ def screws():
     return out
 
 
+def _cutter(s):
+    return s.cutter(lap=P.LAP if s.thread == "tapped" else 0.0)
+
+
 def cut(part_id, shape):
-    for s in screws():
-        if part_id == s.host or part_id in s.through:
-            shape = shape - s.tool_and_record(lap=P.LAP if s.into == "tapped" else 0.0)[0]
-    return shape
+    return fc.drill(shape, part_id, screws(), passing=_cutter, threaded=_cutter)

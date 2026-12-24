@@ -9,7 +9,7 @@ for _p in (os.path.abspath(os.path.join(HERE, "..", "..")), os.path.join(HERE, "
         sys.path.insert(0, _p)
 
 from valkyrie import params as P  # noqa: E402
-from valkyrie.screws import table, tool  # noqa: E402
+from valkyrie.screws import table  # noqa: E402
 
 GREEN, ALU, CLEAR, BLACK, WHITE, BLUE = "#2fa77a", "#b9bdc2", "#d6e4e0", "#1c1d20", "#f2f2ee", "#2146c7"
 EXPIRES = " [expires 2027-12-23]"
@@ -107,17 +107,16 @@ cots("switch", "switch", "switch_bbb_ant_rvrn2", (*P.SWITCH_AT, P.SWITCH_SEAT_Z 
 inserts = {}
 fasteners = []
 for fid, f in table().items():
-    rec = tool(f)[1]
-    kw = {"removable": True, **f["extra"]}
-    fasteners.append(rec.to_spec(fid, through=f["through"], threads_into=f["thread"], tool=f["tool"], **kw))
-    if str(f["thread"]).startswith("ins_"):
+    rec = f.record()
+    fasteners.append(f.to_spec(rec))
+    if str(f.into).startswith("ins_"):
         L = rec.hole["insert_len"]
-        d = f["axis"]
-        at = [a + v * (f["grip"] + L / 2) for a, v in zip(f["at"], d)]
+        d = f.axis
+        at = [a + v * (f.grip + L / 2) for a, v in zip(f.at, d)]
         import math
         ry = math.degrees(math.atan2(d[0], d[2])) if abs(d[1]) < 1e-9 else 90.0
         rz = 0.0 if abs(d[1]) < 1e-9 else math.degrees(math.atan2(d[1], d[0]))
-        cots(f["thread"], "insert", "heatset_m2", at, (0, ry, rz), retained="press_fit")
+        cots(f.into, "insert", "heatset_m2", at, (0, ry, rz), retained="press_fit")
 
 
 

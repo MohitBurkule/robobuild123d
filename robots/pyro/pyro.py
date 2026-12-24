@@ -317,10 +317,10 @@ def tub():
     for f in (FOOT_R, FOOT_L):
         s -= foot_box(f, SNUG, FAR)
         for x, y in f["screws"]:
-            s -= cz(M2_CLR, x, y, -1, SEAT + 1) + cz(HEAD_BORE, x, y, -1, BELLY + HEAD_K)
+            s -= cz(M2_CLR, -1, SEAT + 1, x, y) + cz(HEAD_BORE, -1, BELLY + HEAD_K, x, y)
     s -= both(fork_slot())
     for y in FORK_SCREWS:
-        s -= both(cz(M2_CLR, FORK_X, y, -1, FORK_SEAT + .5) + cz(HEAD_BORE, FORK_X, y, -1, BELLY + HEAD_K))
+        s -= both(cz(M2_CLR, -1, FORK_SEAT + .5, FORK_X, y) + cz(HEAD_BORE, -1, BELLY + HEAD_K, FORK_X, y))
     s -= both(shelf(RAIL_SCREW[1], LUG_W, LUG_Z) + shelf(SIDE_SCREWS[1][0], *TABS[1][1:]))
     s += both(tab(POD_X, LUG_X, RAIL_SCREW[1] - LUG_W, RAIL_SCREW[1] + LUG_W, LUG_Z) & lug_edge())
     for (y, _), (wall, w, top) in zip(SIDE_SCREWS, TABS):
@@ -330,7 +330,7 @@ def tub():
         s -= both(lid_bore(M2_TAP, i, -SCREW_L["lid"] - SNUG, 2))
     for y, z in SIDE_SCREWS:
         s -= both(cx(M2_TAP, panel_x(y) - SCREW_L["side"] - 1, panel_x(y), y, z))
-    s -= both(cz(INSERT_R, *RAIL_SCREW, -1, FAR))
+    s -= both(cz(INSERT_R, -1, FAR, *RAIL_SCREW))
     w = AXLE_R + 1
     slot = bx(0, 2 * WALL, WHEEL_Y - w, WHEEL_Y + w, WHEEL_R, FAR) + cx(w, 0, 2 * WALL, WHEEL_Y, WHEEL_R)
     s -= both(Pos(TAIL_X - WALL - ROOT, 0, 0) * slot)       # drive shafts drop into open slots
@@ -340,7 +340,7 @@ def tub():
 def lid_bore(r, i, z0, z1):
     """Bore of lid screw i along its axis, z from the seat."""
     x, y = LID_SCREWS[i]
-    return Pos(x, y, top_at(y)) * Rot(-LID_LEAN[i], 0, 0) * cz(r, 0, 0, z0, z1)
+    return Pos(x, y, top_at(y)) * Rot(-LID_LEAN[i], 0, 0) * cz(r, z0, z1, 0, 0)
 
 
 def top_at(y):
@@ -395,9 +395,9 @@ def lid():
     for i in range(len(LID_SCREWS)):
         s -= both(lid_bore(M2_CLR, i, -SCREW_L["lid"], 2))
     for a in (x - p, x + p):
-        s -= cz(M2_TAP, a, y, 0, FAR)
+        s -= cz(M2_TAP, 0, FAR, a, y)
     for a, b in BLOCK_PEGS:
-        s -= cz(PEG_R + GAP, a, b, 0, FAR)
+        s -= cz(PEG_R + GAP, 0, FAR, a, b)
     return one(s)
 
 
@@ -417,7 +417,7 @@ def bolt_circle():
 
 def insert_bore(x, y, z):
     """Bore for a heat-set insert pushed in from below at z, with a domed end."""
-    s = cz(INSERT_R, x, y, z - 2, z + INSERT_L + INSERT_DOME)
+    s = cz(INSERT_R, z - 2, z + INSERT_L + INSERT_DOME, x, y)
     return fillet(s.edges().group_by(Axis.Z)[-1], INSERT_DOME)
 
 
@@ -561,7 +561,7 @@ def guard():
     s -= notch(ly, LUG_W + NOTCH, LUG_Z + TOUCH, LUG_X + GAP)
     s -= notch(yf, w + NOTCH, top + ROOT)
     s = one(s)
-    s -= cz(M2_CLR, lx, ly, 0, FAR)
+    s -= cz(M2_CLR, 0, FAR, lx, ly)
     for y, z in SIDE_SCREWS:
         s -= cx(M2_CLR, 0, FAR, y, z)
     return one(s)
@@ -582,7 +582,7 @@ def block():
     """Blue name block on the deck, beside the disc, with two pegs that go through the lid."""
     s = pyz(BLOCK, *BLOCK_X)
     for x, y in BLOCK_PEGS:
-        s += cz(PEG_R, x, y, DECK_Z - LID_T, DECK_Z + 1)
+        s += cz(PEG_R, DECK_Z - LID_T, DECK_Z + 1, x, y)
     return one(s)
 
 
