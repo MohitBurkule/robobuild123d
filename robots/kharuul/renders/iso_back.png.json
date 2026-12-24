@@ -1,0 +1,123 @@
+{
+ "spec": "/home/user/robobuild123d/robots/kharuul/spec.json",
+ "rendered_at": 1798068777.83606,
+ "bodies": [
+  "tray",
+  "lid",
+  "shell",
+  "plate",
+  "lip",
+  "sticker_blue",
+  "sticker_gear",
+  "sticker_dot",
+  "sticker_red",
+  "sticker_green",
+  "hub_rr",
+  "wheel_rr",
+  "motor_rr",
+  "hub_rl",
+  "wheel_rl",
+  "motor_rl",
+  "hub_fr",
+  "wheel_fr",
+  "motor_fr",
+  "hub_fl",
+  "wheel_fl",
+  "motor_fl",
+  "battery",
+  "esc",
+  "switch",
+  "ins_lid_0",
+  "ins_lid_1",
+  "ins_lid_2",
+  "ins_lid_3",
+  "ins_top_0",
+  "ins_top_1",
+  "ins_plate_0",
+  "ins_plate_1",
+  "f_lid_0",
+  "f_lid_1",
+  "f_lid_2",
+  "f_lid_3",
+  "f_top_0",
+  "f_top_1",
+  "f_plate_0",
+  "f_plate_1",
+  "f_switch_0",
+  "f_switch_1"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    0.0,
+    0.0,
+    10.35
+   ],
+   "to": [
+    -3.0,
+    -33.6,
+    13.0
+   ]
+  },
+  "w_sw_esc": {
+   "from": [
+    0.0,
+    -33.6,
+    13.0
+   ],
+   "to": [
+    -16.0,
+    3.0999999999999996,
+    6.6
+   ]
+  },
+  "w_rl": {
+   "from": [
+    16.0,
+    15.1,
+    6.6
+   ],
+   "to": [
+    -10.5,
+    -35.8,
+    16.0
+   ]
+  },
+  "w_fl": {
+   "from": [
+    16.0,
+    15.1,
+    6.6
+   ],
+   "to": [
+    -10.5,
+    29.799999999999997,
+    16.0
+   ]
+  },
+  "w_rr": {
+   "from": [
+    -16.0,
+    15.1,
+    6.6
+   ],
+   "to": [
+    10.5,
+    -29.799999999999997,
+    16.0
+   ]
+  },
+  "w_fr": {
+   "from": [
+    -16.0,
+    15.1,
+    6.6
+   ],
+   "to": [
+    10.5,
+    35.8,
+    16.0
+   ]
+  }
+ }
+}

@@ -88,6 +88,9 @@ wide, 3+ mm tall) between pockets.
 Every part must be attached to the chassis. Screws, a shared print (`fused_with`), a pocket that captures it on all sides, a joint or
 a `connections` entry `{a, b, method, reason}` counts. Methods: screw, shaft, pin, press_fit (add `interference_mm` 0.05 to 0.4),
 glue, tape, snap, interlock, velcro, none (loose on purpose). The reason must be real engineering (30+ characters, say what load it carries).
+A thin, low front lip (up to 5 mm thick, front edge under 8 mm tall and within 3 mm of the floor) must take 300 N at its tip without
+yielding, whatever the part is called (`arch.blade_root_stress`). A narrow ground fork (up to 10 mm wide, 3 times as long) that yields is
+a warning on a `reference_copy` with a `source`, else a blocker. Shorten the overhang, support it nearer the tip or use thicker, harder metal.
 Glue and tape are rejected on wedges, weapons, armour, forks and on HDPE, PP, nylon (unless `mechanical_key`). Bolt impact parts.
 
 ### claims[]
@@ -184,6 +187,7 @@ Every non-catalog part declares `process`; the `process` group checks the exact 
   `secondary_ops: ["pocket"|"chamfer"|"countersink"]`. Spinner teeth are part of the outline, never a block on top.
 - `sheet_bent`: planar + cylindrical faces only, bends as cylindrical folds with inside radius >= k t (k = 1, spring
   steel 2, Ti 2.5, Hardox 3), flange >= 3 t + r, holes >= 2 t from a bend. Sharp folds fail.
+  An inside radius >= 10 t counts as rolled: straight ends >= 3 t or none at all, and holes may sit in the arc.
 - `turned` / `lathe`: surfaces of revolution about one axis; flats, keyways, cross holes and off-axis drillings need
   `secondary_ops: ["flat"|"keyway"|"cross_hole"|"drilled"]`.
 - `milled` / `cnc`: internal corner radius >= 1 mm, no sharp internal corner a tool cannot reach along a face normal,
@@ -220,7 +224,7 @@ read: leave that photo out of `photos`.
 PHOTO OF ANOTHER BUILD (other nose or weapon fitted, arm swung, guard torn off): never bend one model to fit both. Write a
 sibling spec for it and name it in REFERENCE.json: `"build": {file: {"spec": "spec_wedges.json", "why": "wedge nose"}}`.
 Another weapon goes in the same entry, `"weapon": {kind, axis, ...}`. Photos not named show `spec.json`. The photo is scored on that build at the same 0.87; the builds must share 60 % of their
-parts in the same place and 70 % of the main body, and each spec needs one photo of its own (`likeness.build`).
+parts in the same place and 70 % of the main body (shared volume over joint volume), and each spec needs one photo of its own (`likeness.build`).
 GENERATOR INTENT KEEPS YOUR ADDITIONS: put `reference`, `robot_type`, and hand-made `extra_parts` / `extra_fasteners` /
 `extra_connections` (e.g. idler wheels) in intent.json; every `robot gen build --intent` re-adds them, so no patch scripts.
 LOOKS FIRST: `robot kit kit.json spec.json` builds a shape draft from named numbers (body box / twin pods with a centre
@@ -482,7 +486,7 @@ python3 -m robot gen layouts hspin_bar -k 3           # or the layout problem of
 - **Modules unplug** (`disasm.wire_cut`): a wire that crosses a `modules` boundary needs `connector` (bullets on the
   weapon phases), or removing the module means desoldering.
 - **Switch OFF direction** (`electrical.switch_direction`): declare `off_dir` on every switch (missing = warning, wrong = blocker); OFF must be the outward
-  (pulled) direction through the face it sits in.
+  (pulled) direction through the face it sits in. A catalogue slide switch (named so, or with a `lever_travel_mm`) lying flat in a face may declare its sideways throw instead.
 - **Reference notes stay current** (`reference.doc_consistency`): `reference_doc: {path, must_mention, must_not_mention}`
   names the parts the write-up must describe and the retired ones it must no longer claim.
 

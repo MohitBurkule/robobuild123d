@@ -1,5 +1,7 @@
 """Reference BOM, weapon-lock part, stock O-ring, module wire cut, switch OFF direction, reference write-up."""
 
+import pytest
+
 from robot import spec
 from robot.checks import Options, verify
 
@@ -90,6 +92,19 @@ def test_switch_direction():
     d["parts"][-1]["off_dir"] = [0, -1, 0]
     f = run(d).get("electrical.switch_direction")
     assert f and f.passed
+
+
+@pytest.mark.parametrize("entry", ["switch_slide_12x4", "switch_bbb_ant_rvrn2"])   # the second has a lever travel
+def test_slide_switch_flat_in_a_wall_may_throw_sideways(entry):
+    d = base()
+    d["parts"].append({"id": "sw", "kind": "switch", "catalog": entry, "at": [0, -18, 6], "off_dir": [-1, 0, 0]})
+    f = run(d).get("electrical.switch_direction")
+    assert f and f.passed and "-y" in f.message
+    d["parts"][-1]["off_dir"] = [0, 1, 0]                      # pushed into the robot
+    assert run(d).failed("electrical.switch_direction")
+    other = {k: v for k, v in d["parts"][-1].items() if k != "catalog"}   # not known to be a slide switch
+    d["parts"][-1] = {**other, "off_dir": [-1, 0, 0], "shape": {"type": "box", "size": [12, 4, 4]}}
+    assert run(d).failed("electrical.switch_direction")
 
 
 def test_switch_direction_deck_mount():

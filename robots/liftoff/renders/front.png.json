@@ -1,0 +1,112 @@
+{
+ "spec": "/home/user/robobuild123d/robots/liftoff/spec.json",
+ "rendered_at": 1798071365.684875,
+ "bodies": [
+  "tub",
+  "cover",
+  "lid_r",
+  "wedge_r",
+  "lid_l",
+  "wedge_l",
+  "lifter",
+  "hinge_pin",
+  "motor_r",
+  "wheel_r",
+  "motor_l",
+  "wheel_l",
+  "servo",
+  "battery",
+  "esc",
+  "switch",
+  "insert_wedge_r0",
+  "insert_wedge_r1",
+  "insert_wedge_r2",
+  "insert_lid_r0",
+  "insert_lid_r1",
+  "insert_wedge_l0",
+  "insert_wedge_l1",
+  "insert_wedge_l2",
+  "insert_lid_l0",
+  "insert_lid_l1",
+  "insert_cover0",
+  "insert_cover1",
+  "insert_skirt0",
+  "insert_skirt1",
+  "bolt_wedge_r0",
+  "bolt_wedge_r1",
+  "bolt_wedge_r2",
+  "bolt_lid_r0",
+  "bolt_lid_r1",
+  "bolt_wedge_l0",
+  "bolt_wedge_l1",
+  "bolt_wedge_l2",
+  "bolt_lid_l0",
+  "bolt_lid_l1",
+  "bolt_cover0",
+  "bolt_cover1",
+  "bolt_skirt0",
+  "bolt_skirt1"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    -1.3471114790620886e-15,
+    -58.3,
+    8.0
+   ],
+   "to": [
+    -4.0,
+    -60.2,
+    8.3
+   ]
+  },
+  "w_sw_esc": {
+   "from": [
+    4.0,
+    -60.2,
+    8.3
+   ],
+   "to": [
+    29.950000000000003,
+    -7.199999999999999,
+    4.25
+   ]
+  },
+  "w_esc_mr": {
+   "from": [
+    41.95,
+    -7.199999999999999,
+    4.25
+   ],
+   "to": [
+    22.85,
+    -51.2,
+    11.7
+   ]
+  },
+  "w_esc_ml": {
+   "from": [
+    41.95,
+    -39.2,
+    4.25
+   ],
+   "to": [
+    -22.85,
+    -57.2,
+    11.7
+   ]
+  },
+  "w_esc_servo": {
+   "from": [
+    29.950000000000003,
+    -39.2,
+    4.25
+   ],
+   "to": [
+    -32.8,
+    -7.5,
+    10.15
+   ]
+  }
+ }
+}

@@ -1,0 +1,105 @@
+{
+ "spec": "/home/user/robobuild123d/robots/ripper_remix/spec.json",
+ "rendered_at": 1798070204.6528928,
+ "bodies": [
+  "floor",
+  "shell",
+  "scoop",
+  "flipper",
+  "hinge_pin",
+  "lug_pin",
+  "horn",
+  "crank_pin",
+  "link",
+  "motor_r",
+  "wheel_r",
+  "motor_l",
+  "wheel_l",
+  "servo",
+  "battery",
+  "esc",
+  "switch",
+  "insert_shell0",
+  "insert_shell1",
+  "insert_shell2",
+  "insert_shell3",
+  "insert_shell4",
+  "insert_shell5",
+  "insert_scoop0",
+  "insert_scoop1",
+  "insert_scoop2",
+  "bolt_shell0",
+  "bolt_shell1",
+  "bolt_shell2",
+  "bolt_shell3",
+  "bolt_shell4",
+  "bolt_shell5",
+  "bolt_scoop0",
+  "bolt_scoop1",
+  "bolt_scoop2",
+  "bolt_servo0",
+  "bolt_servo1"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    -1.3471114790620886e-15,
+    -58.82,
+    8.4
+   ],
+   "to": [
+    27.5,
+    -59.5,
+    8.3
+   ]
+  },
+  "w_sw_esc": {
+   "from": [
+    35.5,
+    -59.5,
+    8.3
+   ],
+   "to": [
+    -16.0,
+    -74.02,
+    4.65
+   ]
+  },
+  "w_esc_mr": {
+   "from": [
+    16.0,
+    -62.019999999999996,
+    4.65
+   ],
+   "to": [
+    11.193999999999999,
+    -85.344,
+    11.5
+   ]
+  },
+  "w_esc_ml": {
+   "from": [
+    -16.0,
+    -62.019999999999996,
+    4.65
+   ],
+   "to": [
+    -11.193999999999999,
+    -91.344,
+    11.5
+   ]
+  },
+  "w_esc_servo": {
+   "from": [
+    16.0,
+    -74.02,
+    4.65
+   ],
+   "to": [
+    -7.500000000000001,
+    -103.356,
+    9.3
+   ]
+  }
+ }
+}

@@ -1,0 +1,43 @@
+{
+ "robot_type": "lifter",
+ "wheels": 2,
+ "weapon": {
+  "kind": "lifter",
+  "axis": "x",
+  "position": "middle",
+  "width_frac": 0.92
+ },
+ "photos": [
+  "wendsleydale.aws65.webp",
+  "wendsleydale.aws68.webp"
+ ],
+ "mask_mode": {
+  "wendsleydale.aws65.webp": "cut",
+  "wendsleydale.aws68.webp": "cut"
+ },
+ "view": {
+  "wendsleydale.aws63.webp": "front_left_iso",
+  "wendsleydale.aws65.webp": "rear_right_iso",
+  "wendsleydale.aws68.webp": "front"
+ },
+ "elevation": {
+  "wendsleydale.aws63.webp": 25
+ },
+ "view_source": {
+  "wendsleydale.aws65.webp": "user camera pick (azimuth 300, elevation 35); replaces the automatic label",
+  "wendsleydale.aws68.webp": "read from the photo: the flipper's front plate, its two lips and the orange front pads are nearest the camera; rear housing and wheel fenders are farthest. The automatic label `rear` was backwards"
+ },
+ "rear_ok": [
+  "wendsleydale.aws65.webp"
+ ],
+ "crop": {
+  "wendsleydale.aws65.webp": [
+   0,
+   0,
+   0.97,
+   0.91
+  ]
+ },
+ "weapon_source": "aws63 (arm raised) and aws68: arm and front plate are one print and the plate spans 825 of 880 px between the side plates; 0.3 was the arm alone",
+ "mask_source": "crop on aws65 only trims table reflection below the wheels; both masks checked against an outline traced by hand on the photo (IoU 0.95 / 0.94)"
+}

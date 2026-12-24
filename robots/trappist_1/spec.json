@@ -1,0 +1,2023 @@
+{
+ "name": "Trappist 1",
+ "profile": "aws2025",
+ "robot_type": "lifter",
+ "locomotion": "roller",
+ "generator": "make_spec.py",
+ "reference_copy": {
+  "robot": "Trappist 1",
+  "source": "AWS fan wiki photo aws63"
+ },
+ "electronics": {
+  "failsafe": true,
+  "weapon_remote_disable": true,
+  "radio": "2.4 GHz",
+  "cells": 2
+ },
+ "weapon_lock": {
+  "type": "external_pin",
+  "note": "servo arm: stores no energy, the switch isolates the servo"
+ },
+ "can_run_inverted": false,
+ "reference": [
+  {
+   "image": "reference/trappist_1.aws63.webp",
+   "mask": "reference/trappist_1.aws63_mask.png",
+   "view": "rear",
+   "approximate": true
+  }
+ ],
+ "claims": [
+  {
+   "id": "c_mass",
+   "text": "150 g or less",
+   "metric": "mass_total_g",
+   "op": "<=",
+   "value": 150.0
+  },
+  {
+   "id": "c_fit",
+   "text": "fits the 150 mm square",
+   "metric": "footprint_mm",
+   "op": "<=",
+   "value": 150.0
+  }
+ ],
+ "parts": [
+  {
+   "id": "tub",
+   "kind": "structure",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "abs",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "+z",
+   "color": "#d8201c",
+   "label": "red tub with the wheel guards, one print",
+   "shape": {
+    "type": "model",
+    "file": "src/build_trappist_1.py",
+    "params": {
+     "part": "tub"
+    }
+   }
+  },
+  {
+   "id": "top_plate",
+   "kind": "structure",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "cf_plate",
+   "process": "waterjet",
+   "color": "#26282b",
+   "serviceable": true,
+   "label": "1.5 mm carbon top plate, 6 x M3 button screws",
+   "shape": {
+    "type": "model",
+    "file": "src/build_trappist_1.py",
+    "params": {
+     "part": "top_plate"
+    }
+   }
+  },
+  {
+   "id": "deck",
+   "kind": "structure",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "abs",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "+z",
+   "color": "#141416",
+   "label": "black front bar, infill round the servo and strap over it",
+   "shape": {
+    "type": "model",
+    "file": "src/build_trappist_1.py",
+    "params": {
+     "part": "deck"
+    }
+   }
+  },
+  {
+   "id": "rear_panel",
+   "kind": "armor",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "cf_plate",
+   "process": "waterjet",
+   "color": "#26282b",
+   "secondary_ops": [
+    "countersink"
+   ],
+   "label": "2 mm carbon rear panel, 2 x M3 countersunk",
+   "shape": {
+    "type": "model",
+    "file": "src/build_trappist_1.py",
+    "params": {
+     "part": "rear_panel"
+    }
+   }
+  },
+  {
+   "id": "corner_pad",
+   "kind": "other",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "tpu",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "+x",
+   "color": "#141416",
+   "serviceable": true,
+   "label": "soft pad over the battery's front corner",
+   "shape": {
+    "type": "model",
+    "file": "src/build_trappist_1.py",
+    "params": {
+     "part": "corner_pad"
+    }
+   }
+  },
+  {
+   "id": "wedge",
+   "kind": "wedge",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "steel",
+   "process": "sheet_bent",
+   "color": "#b9b7ae",
+   "label": "0.8 mm stainless wedge with folded corners",
+   "shape": {
+    "type": "model",
+    "file": "src/build_trappist_1.py",
+    "params": {
+     "part": "wedge"
+    }
+   }
+  },
+  {
+   "id": "arm_l",
+   "kind": "weapon",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "aluminium",
+   "process": "waterjet",
+   "color": "#232326",
+   "secondary_ops": [
+    "countersink"
+   ],
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     -1.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     0.0,
+     7.2,
+     10.0
+    ],
+    "min": -70.0,
+    "max": 43.0,
+    "default": 0.0
+   },
+   "rotates_with": "arm_l",
+   "weapon": {
+    "kind": "lifter",
+    "motor": "servo"
+   },
+   "actuated_by": "servo",
+   "label": "left black strip, on the servo horn",
+   "shape": {
+    "type": "model",
+    "file": "src/build_trappist_1.py",
+    "params": {
+     "part": "arm_l"
+    }
+   }
+  },
+  {
+   "id": "arm_r",
+   "kind": "other",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "aluminium",
+   "process": "waterjet",
+   "color": "#232326",
+   "parent": "arm_l",
+   "rotates_with": "arm_l",
+   "label": "right black strip, turns on the idler pin",
+   "shape": {
+    "type": "model",
+    "file": "src/build_trappist_1.py",
+    "params": {
+     "part": "arm_r"
+    }
+   }
+  },
+  {
+   "id": "horn",
+   "kind": "other",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "nylon",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "-x",
+   "color": "#e8e8e8",
+   "parent": "arm_l",
+   "rotates_with": "arm_l",
+   "label": "white servo horn",
+   "shape": {
+    "type": "model",
+    "file": "src/build_trappist_1.py",
+    "params": {
+     "part": "horn"
+    }
+   }
+  },
+  {
+   "id": "cross_bar",
+   "kind": "other",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "aluminium",
+   "process": "sheet_bent",
+   "color": "#55524e",
+   "parent": "arm_l",
+   "rotates_with": "arm_l",
+   "label": "1 mm bent cross-bar",
+   "shape": {
+    "type": "model",
+    "file": "src/build_trappist_1.py",
+    "params": {
+     "part": "cross_bar"
+    }
+   }
+  },
+  {
+   "id": "idler_pin",
+   "kind": "pin",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "steel",
+   "process": "cots",
+   "stock": "3 mm steel rod",
+   "color": "#b9b7ae",
+   "label": "idler pin, coaxial with the servo",
+   "shape": {
+    "type": "model",
+    "file": "src/build_trappist_1.py",
+    "params": {
+     "part": "idler_pin"
+    }
+   }
+  },
+  {
+   "id": "hub_rf",
+   "kind": "pulley",
+   "at": [
+    42.6,
+    25.6,
+    7.7
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "abs",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "+x",
+   "color": "#141416",
+   "rotates_with": "hub_rf",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     42.6,
+     25.6,
+     7.7
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   },
+   "label": "printed hub, D bore",
+   "shape": {
+    "type": "model",
+    "file": "src/build_trappist_1.py",
+    "params": {
+     "part": "hub_r"
+    }
+   }
+  },
+  {
+   "id": "wheel_rf",
+   "kind": "wheel",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "silicone",
+   "process": "molded",
+   "color": "#1b1c1e",
+   "tyre_of": "hub_rf",
+   "parent": "hub_rf",
+   "rotates_with": "hub_rf",
+   "label": "black rubber sleeve",
+   "shape": {
+    "type": "model",
+    "file": "src/build_trappist_1.py",
+    "params": {
+     "part": "tyre"
+    }
+   }
+  },
+  {
+   "id": "motor_rf",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    21.69,
+    25.6,
+    7.7
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "clamp",
+   "retained_reason": "lies in a printed pocket; the screwed carbon plate closes it from above",
+   "rotates_with": "fixed"
+  },
+  {
+   "id": "hub_rb",
+   "kind": "pulley",
+   "at": [
+    42.6,
+    -25.6,
+    7.7
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "abs",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "+x",
+   "color": "#141416",
+   "rotates_with": "hub_rb",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     42.6,
+     -25.6,
+     7.7
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   },
+   "label": "printed hub, D bore",
+   "shape": {
+    "type": "model",
+    "file": "src/build_trappist_1.py",
+    "params": {
+     "part": "hub_r"
+    }
+   }
+  },
+  {
+   "id": "wheel_rb",
+   "kind": "wheel",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "silicone",
+   "process": "molded",
+   "color": "#1b1c1e",
+   "tyre_of": "hub_rb",
+   "parent": "hub_rb",
+   "rotates_with": "hub_rb",
+   "label": "black rubber sleeve",
+   "shape": {
+    "type": "model",
+    "file": "src/build_trappist_1.py",
+    "params": {
+     "part": "tyre"
+    }
+   }
+  },
+  {
+   "id": "motor_rb",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    21.69,
+    -25.6,
+    7.7
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "clamp",
+   "retained_reason": "lies in a printed pocket; the screwed carbon plate closes it from above",
+   "rotates_with": "fixed"
+  },
+  {
+   "id": "hub_lf",
+   "kind": "pulley",
+   "at": [
+    -42.6,
+    25.6,
+    7.7
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "abs",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "+x",
+   "color": "#141416",
+   "rotates_with": "hub_lf",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     -42.6,
+     25.6,
+     7.7
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   },
+   "label": "printed hub, D bore",
+   "shape": {
+    "type": "model",
+    "file": "src/build_trappist_1.py",
+    "params": {
+     "part": "hub_l"
+    }
+   }
+  },
+  {
+   "id": "wheel_lf",
+   "kind": "wheel",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "silicone",
+   "process": "molded",
+   "color": "#1b1c1e",
+   "tyre_of": "hub_lf",
+   "parent": "hub_lf",
+   "rotates_with": "hub_lf",
+   "label": "black rubber sleeve",
+   "shape": {
+    "type": "model",
+    "file": "src/build_trappist_1.py",
+    "params": {
+     "part": "tyre"
+    }
+   }
+  },
+  {
+   "id": "motor_lf",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    -21.69,
+    25.6,
+    7.7
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    180.0
+   ],
+   "retained": "clamp",
+   "retained_reason": "lies in a printed pocket; the screwed carbon plate closes it from above",
+   "rotates_with": "fixed"
+  },
+  {
+   "id": "hub_lb",
+   "kind": "pulley",
+   "at": [
+    -42.6,
+    -25.6,
+    7.7
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "abs",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "+x",
+   "color": "#141416",
+   "rotates_with": "hub_lb",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     -42.6,
+     -25.6,
+     7.7
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   },
+   "label": "printed hub, D bore",
+   "shape": {
+    "type": "model",
+    "file": "src/build_trappist_1.py",
+    "params": {
+     "part": "hub_l"
+    }
+   }
+  },
+  {
+   "id": "wheel_lb",
+   "kind": "wheel",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "silicone",
+   "process": "molded",
+   "color": "#1b1c1e",
+   "tyre_of": "hub_lb",
+   "parent": "hub_lb",
+   "rotates_with": "hub_lb",
+   "label": "black rubber sleeve",
+   "shape": {
+    "type": "model",
+    "file": "src/build_trappist_1.py",
+    "params": {
+     "part": "tyre"
+    }
+   }
+  },
+  {
+   "id": "motor_lb",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    -21.69,
+    -25.6,
+    7.7
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    180.0
+   ],
+   "retained": "clamp",
+   "retained_reason": "lies in a printed pocket; the screwed carbon plate closes it from above",
+   "rotates_with": "fixed"
+  },
+  {
+   "id": "servo",
+   "kind": "servo",
+   "catalog": "servo_cs07",
+   "at": [
+    0.6,
+    1.7,
+    10.0
+   ],
+   "rot": [
+    -90.0,
+    0.0,
+    90.0
+   ],
+   "retained": "clamp",
+   "retained_reason": "ears sit in slotted posts, the strap of the black deck holds the case down",
+   "exposed": true,
+   "exposed_reason": "copy of a real robot: photo aws63 shows the front half of the servo open to the top"
+  },
+  {
+   "id": "battery",
+   "kind": "battery",
+   "catalog": "lipo_2s_180",
+   "at": [
+    -30.2,
+    -1.95,
+    7.7
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    -90.0
+   ],
+   "retained": "pocket",
+   "retained_reason": "ribs on four sides, the carbon plate closes the bay"
+  },
+  {
+   "id": "rx_esc",
+   "kind": "esc",
+   "catalog": "malenki_nano",
+   "at": [
+    31.2,
+    -2.35,
+    5.2
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    90.0
+   ],
+   "retained": "tape",
+   "retained_reason": "foam tape under the board, ribs on four sides"
+  },
+  {
+   "id": "switch",
+   "kind": "switch",
+   "catalog": "switch_slide_12x4",
+   "at": [
+    0.0,
+    25.6,
+    4.7
+   ],
+   "rot": [
+    180.0,
+    0.0,
+    0.0
+   ],
+   "tool_free": true,
+   "marked": true,
+   "label": "POWER ON/OFF",
+   "off_dir": [
+    1,
+    0,
+    0
+   ],
+   "retained": "adhesive"
+  },
+  {
+   "id": "tip_l",
+   "kind": "other",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "silicone",
+   "process": "molded",
+   "color": "#e9e2d8",
+   "parent": "arm_l",
+   "rotates_with": "arm_l",
+   "label": "clear grip blob on the strip's end",
+   "shape": {
+    "type": "model",
+    "file": "src/build_trappist_1.py",
+    "params": {
+     "part": "tip_l"
+    }
+   }
+  },
+  {
+   "id": "tip_r",
+   "kind": "other",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "silicone",
+   "process": "molded",
+   "color": "#e9e2d8",
+   "parent": "arm_l",
+   "rotates_with": "arm_l",
+   "label": "clear grip blob on the strip's end",
+   "shape": {
+    "type": "model",
+    "file": "src/build_trappist_1.py",
+    "params": {
+     "part": "tip_r"
+    }
+   }
+  },
+  {
+   "id": "nut_bar_l",
+   "kind": "nut",
+   "catalog": "nut_m3_alu",
+   "at": [
+    -18.65,
+    18.0704,
+    50.5689
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ],
+   "parent": "arm_l",
+   "rotates_with": "arm_l",
+   "color": "#141416"
+  },
+  {
+   "id": "nut_bar_r",
+   "kind": "nut",
+   "catalog": "nut_m3_alu",
+   "at": [
+    16.45,
+    18.0704,
+    50.5689
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ],
+   "parent": "arm_l",
+   "rotates_with": "arm_l",
+   "color": "#141416"
+  },
+  {
+   "id": "nut_horn_0",
+   "kind": "nut",
+   "catalog": "nut_m2",
+   "at": [
+    -12.95,
+    9.0117,
+    16.7615
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ],
+   "parent": "arm_l",
+   "rotates_with": "arm_l"
+  },
+  {
+   "id": "nut_horn_1",
+   "kind": "nut",
+   "catalog": "nut_m2",
+   "at": [
+    -12.95,
+    11.3411,
+    25.4548
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ],
+   "parent": "arm_l",
+   "rotates_with": "arm_l"
+  }
+ ],
+ "fasteners": [
+  {
+   "id": "scr_plate_r_in",
+   "designation": "M3x10",
+   "material": "steel",
+   "at": [
+    30.8,
+    15.4,
+    14.38
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "top_plate"
+   ],
+   "threads_into": "tub",
+   "tool": "hex2",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 3.0,
+    "clearance_d": 3.4,
+    "into": "through",
+    "side": "head",
+    "length": 10.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 5.7,
+    "head_k": 1.65,
+    "grip": 1.5,
+    "pilot_d": 2.5
+   },
+   "reason": "thread-forming screw into the print, as on the real robot; engagement is over 2 diameters"
+  },
+  {
+   "id": "scr_plate_r_f",
+   "designation": "M3x10",
+   "material": "steel",
+   "at": [
+    44.2,
+    4.3,
+    14.38
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "top_plate"
+   ],
+   "threads_into": "tub",
+   "tool": "hex2",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 3.0,
+    "clearance_d": 3.4,
+    "into": "through",
+    "side": "head",
+    "length": 10.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 5.7,
+    "head_k": 1.65,
+    "grip": 1.5,
+    "pilot_d": 2.5
+   },
+   "reason": "thread-forming screw into the print, as on the real robot; engagement is over 2 diameters"
+  },
+  {
+   "id": "scr_plate_r_b",
+   "designation": "M3x10",
+   "material": "steel",
+   "at": [
+    44.2,
+    -12.9,
+    14.38
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "top_plate"
+   ],
+   "threads_into": "tub",
+   "tool": "hex2",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 3.0,
+    "clearance_d": 3.4,
+    "into": "through",
+    "side": "head",
+    "length": 10.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 5.7,
+    "head_k": 1.65,
+    "grip": 1.5,
+    "pilot_d": 2.5
+   },
+   "reason": "thread-forming screw into the print, as on the real robot; engagement is over 2 diameters"
+  },
+  {
+   "id": "scr_panel_r",
+   "designation": "M3x10",
+   "material": "steel",
+   "at": [
+    4.6,
+    -35.26,
+    7.0
+   ],
+   "dir": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "through": [
+    "rear_panel"
+   ],
+   "threads_into": "tub",
+   "tool": "hex2",
+   "removable": true,
+   "head": "countersunk",
+   "hole": {
+    "d": 3.0,
+    "clearance_d": 3.4,
+    "into": "through",
+    "side": "head",
+    "length": 10.0,
+    "head": "csk",
+    "head_std": "ISO 10642",
+    "head_dk": 6.0,
+    "head_k": 1.7,
+    "grip": 2.0,
+    "pilot_d": 2.5
+   },
+   "reason": "thread-forming screw into the print, as on the real robot; engagement is over 2 diameters"
+  },
+  {
+   "id": "scr_floor_r",
+   "designation": "M2.5x8",
+   "material": "steel",
+   "at": [
+    21.5,
+    37.4,
+    2.65
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "tub"
+   ],
+   "threads_into": "deck",
+   "tool": "hex1.5",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.5,
+    "clearance_d": 2.9,
+    "into": "through",
+    "side": "head",
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 4.7,
+    "head_k": 1.5,
+    "grip": 1.45,
+    "pilot_d": 2.1
+   },
+   "reason": "thread-forming screw into the print, as on the real robot; engagement is over 2 diameters"
+  },
+  {
+   "id": "scr_plate_l_in",
+   "designation": "M3x10",
+   "material": "steel",
+   "at": [
+    -30.8,
+    15.4,
+    14.38
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "top_plate"
+   ],
+   "threads_into": "tub",
+   "tool": "hex2",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 3.0,
+    "clearance_d": 3.4,
+    "into": "through",
+    "side": "head",
+    "length": 10.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 5.7,
+    "head_k": 1.65,
+    "grip": 1.5,
+    "pilot_d": 2.5
+   },
+   "reason": "thread-forming screw into the print, as on the real robot; engagement is over 2 diameters"
+  },
+  {
+   "id": "scr_plate_l_f",
+   "designation": "M3x10",
+   "material": "steel",
+   "at": [
+    -44.2,
+    4.3,
+    14.38
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "top_plate"
+   ],
+   "threads_into": "tub",
+   "tool": "hex2",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 3.0,
+    "clearance_d": 3.4,
+    "into": "through",
+    "side": "head",
+    "length": 10.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 5.7,
+    "head_k": 1.65,
+    "grip": 1.5,
+    "pilot_d": 2.5
+   },
+   "reason": "thread-forming screw into the print, as on the real robot; engagement is over 2 diameters"
+  },
+  {
+   "id": "scr_plate_l_b",
+   "designation": "M3x10",
+   "material": "steel",
+   "at": [
+    -44.2,
+    -12.9,
+    14.38
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "through": [
+    "top_plate"
+   ],
+   "threads_into": "tub",
+   "tool": "hex2",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 3.0,
+    "clearance_d": 3.4,
+    "into": "through",
+    "side": "head",
+    "length": 10.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 5.7,
+    "head_k": 1.65,
+    "grip": 1.5,
+    "pilot_d": 2.5
+   },
+   "reason": "thread-forming screw into the print, as on the real robot; engagement is over 2 diameters"
+  },
+  {
+   "id": "scr_panel_l",
+   "designation": "M3x10",
+   "material": "steel",
+   "at": [
+    -4.6,
+    -35.26,
+    7.0
+   ],
+   "dir": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "through": [
+    "rear_panel"
+   ],
+   "threads_into": "tub",
+   "tool": "hex2",
+   "removable": true,
+   "head": "countersunk",
+   "hole": {
+    "d": 3.0,
+    "clearance_d": 3.4,
+    "into": "through",
+    "side": "head",
+    "length": 10.0,
+    "head": "csk",
+    "head_std": "ISO 10642",
+    "head_dk": 6.0,
+    "head_k": 1.7,
+    "grip": 2.0,
+    "pilot_d": 2.5
+   },
+   "reason": "thread-forming screw into the print, as on the real robot; engagement is over 2 diameters"
+  },
+  {
+   "id": "scr_floor_l",
+   "designation": "M2.5x8",
+   "material": "steel",
+   "at": [
+    -21.5,
+    37.4,
+    2.65
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "tub"
+   ],
+   "threads_into": "deck",
+   "tool": "hex1.5",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.5,
+    "clearance_d": 2.9,
+    "into": "through",
+    "side": "head",
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 4.7,
+    "head_k": 1.5,
+    "grip": 1.45,
+    "pilot_d": 2.1
+   },
+   "reason": "thread-forming screw into the print, as on the real robot; engagement is over 2 diameters"
+  },
+  {
+   "id": "scr_wedge_0",
+   "designation": "M3x10",
+   "material": "steel",
+   "at": [
+    -29.1,
+    42.0493,
+    11.5723
+   ],
+   "dir": [
+    0.0,
+    -0.6561,
+    -0.7547
+   ],
+   "through": [
+    "wedge"
+   ],
+   "threads_into": "deck",
+   "tool": "hex2",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 3.0,
+    "clearance_d": 3.4,
+    "into": "through",
+    "side": "head",
+    "length": 10.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 5.7,
+    "head_k": 1.65,
+    "grip": 0.8,
+    "pilot_d": 2.5
+   },
+   "reason": "thread-forming screw into the print, as on the real robot; engagement is over 2 diameters"
+  },
+  {
+   "id": "scr_wedge_1",
+   "designation": "M3x10",
+   "material": "steel",
+   "at": [
+    0.0,
+    42.0493,
+    11.5723
+   ],
+   "dir": [
+    0.0,
+    -0.6561,
+    -0.7547
+   ],
+   "through": [
+    "wedge"
+   ],
+   "threads_into": "deck",
+   "tool": "hex2",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 3.0,
+    "clearance_d": 3.4,
+    "into": "through",
+    "side": "head",
+    "length": 10.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 5.7,
+    "head_k": 1.65,
+    "grip": 0.8,
+    "pilot_d": 2.5
+   },
+   "reason": "thread-forming screw into the print, as on the real robot; engagement is over 2 diameters"
+  },
+  {
+   "id": "scr_wedge_2",
+   "designation": "M3x10",
+   "material": "steel",
+   "at": [
+    29.1,
+    42.0493,
+    11.5723
+   ],
+   "dir": [
+    0.0,
+    -0.6561,
+    -0.7547
+   ],
+   "through": [
+    "wedge"
+   ],
+   "threads_into": "deck",
+   "tool": "hex2",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 3.0,
+    "clearance_d": 3.4,
+    "into": "through",
+    "side": "head",
+    "length": 10.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 5.7,
+    "head_k": 1.65,
+    "grip": 0.8,
+    "pilot_d": 2.5
+   },
+   "reason": "thread-forming screw into the print, as on the real robot; engagement is over 2 diameters"
+  },
+  {
+   "id": "scr_bar_l",
+   "designation": "M3x6",
+   "material": "nylon",
+   "at": [
+    -14.95,
+    18.0704,
+    50.5689
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "cross_bar",
+    "arm_l"
+   ],
+   "threads_into": "nut_bar_l",
+   "tool": "hex2",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 3.0,
+    "clearance_d": 3.4,
+    "into": "through",
+    "side": "head",
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 5.7,
+    "head_k": 1.65,
+    "grip": 2.5,
+    "nut_fit": "surface"
+   },
+   "rotates_with": "arm_l",
+   "parent": "arm_l"
+  },
+  {
+   "id": "scr_bar_r",
+   "designation": "M3x6",
+   "material": "nylon",
+   "at": [
+    12.75,
+    18.0704,
+    50.5689
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "cross_bar",
+    "arm_r"
+   ],
+   "threads_into": "nut_bar_r",
+   "tool": "hex2",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 3.0,
+    "clearance_d": 3.4,
+    "into": "through",
+    "side": "head",
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 5.7,
+    "head_k": 1.65,
+    "grip": 2.5,
+    "nut_fit": "surface"
+   },
+   "rotates_with": "arm_l",
+   "parent": "arm_l"
+  },
+  {
+   "id": "scr_horn_0",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    -17.45,
+    9.0117,
+    16.7615
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "arm_l",
+    "horn"
+   ],
+   "threads_into": "nut_horn_0",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 6.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 4.0,
+    "head_k": 1.2,
+    "grip": 3.7,
+    "nut_fit": "surface"
+   },
+   "rotates_with": "arm_l",
+   "parent": "arm_l"
+  },
+  {
+   "id": "scr_horn_1",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    -17.45,
+    11.3411,
+    25.4548
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "arm_l",
+    "horn"
+   ],
+   "threads_into": "nut_horn_1",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "countersunk",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 6.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 4.0,
+    "head_k": 1.2,
+    "grip": 3.7,
+    "nut_fit": "surface"
+   },
+   "rotates_with": "arm_l",
+   "parent": "arm_l"
+  }
+ ],
+ "wires": [
+  {
+   "id": "w_bat_sw",
+   "from": "battery.xt30",
+   "to": "switch.in",
+   "kind": "power",
+   "awg": 22,
+   "slack_mm": 8.0,
+   "external": true,
+   "exposed_reason": "aws63 shows the leads and their white JST plug lying open in the deck's window ahead of the servo; this lead crosses that window",
+   "via": [
+    [
+     -18.1,
+     3.0,
+     3.6
+    ],
+    [
+     -18.1,
+     12.0,
+     3.6
+    ]
+   ]
+  },
+  {
+   "id": "w_sw_esc",
+   "from": "switch.out",
+   "to": "rx_esc.bat",
+   "kind": "power",
+   "awg": 22,
+   "slack_mm": 8.0,
+   "external": true,
+   "exposed_reason": "aws63 shows the leads and their white JST plug lying open in the deck's window ahead of the servo; this lead crosses that window",
+   "via": [
+    [
+     13.0,
+     17.4,
+     6.0
+    ],
+    [
+     21.0,
+     14.5,
+     8.8
+    ],
+    [
+     28.0,
+     9.0,
+     10.4
+    ],
+    [
+     31.0,
+     -9.0,
+     10.4
+    ]
+   ]
+  },
+  {
+   "id": "w_m_lf",
+   "from": "rx_esc.m1",
+   "to": "motor_lf.terminals",
+   "kind": "motor",
+   "awg": 26,
+   "slack_mm": 8.0,
+   "external": true,
+   "exposed_reason": "aws63 shows the leads and their white JST plug lying open in the deck's window ahead of the servo; this lead crosses that window"
+  },
+  {
+   "id": "w_m_lb",
+   "from": "rx_esc.m1",
+   "to": "motor_lb.terminals",
+   "kind": "motor",
+   "awg": 26,
+   "slack_mm": 8.0,
+   "via": [
+    [
+     20.0,
+     -13.0,
+     8.3
+    ],
+    [
+     10.0,
+     -18.3,
+     8.3
+    ]
+   ]
+  },
+  {
+   "id": "w_m_rf",
+   "from": "rx_esc.m2",
+   "to": "motor_rf.terminals",
+   "kind": "motor",
+   "awg": 26,
+   "slack_mm": 8.0,
+   "external": true,
+   "exposed_reason": "aws63 shows the leads and their white JST plug lying open in the deck's window ahead of the servo; this lead crosses that window",
+   "via": [
+    [
+     24.5,
+     -8.0,
+     10.2
+    ],
+    [
+     23.0,
+     12.0,
+     10.2
+    ],
+    [
+     18.5,
+     16.8,
+     9.0
+    ],
+    [
+     13.0,
+     18.4,
+     7.0
+    ]
+   ]
+  },
+  {
+   "id": "w_m_rb",
+   "from": "rx_esc.m2",
+   "to": "motor_rb.terminals",
+   "kind": "motor",
+   "awg": 26,
+   "slack_mm": 8.0
+  },
+  {
+   "id": "w_servo",
+   "from": "rx_esc.wpn",
+   "to": "servo.signal",
+   "kind": "signal",
+   "awg": 26,
+   "slack_mm": 8.0,
+   "external": true,
+   "exposed_reason": "aws63 shows the leads and their white JST plug lying open in the deck's window ahead of the servo; this lead crosses that window"
+  }
+ ],
+ "connections": [
+  {
+   "a": "motor_rf",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "gearbox sits between rib, bulkhead and end wall of its pocket, so the tub takes the drive torque",
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_rf",
+   "b": "top_plate",
+   "method": "interlock",
+   "reason": "the carbon plate sits 0.15 mm above the gearbox and is held by six M3 screws, so the motor cannot lift out",
+   "mechanical_key": true
+  },
+  {
+   "a": "hub_rf",
+   "b": "motor_rf",
+   "method": "press_fit",
+   "reason": "hub's D bore pressed on the 3 mm D shaft; the flat carries the drive torque",
+   "interference_mm": 0.1,
+   "mechanical_key": true
+  },
+  {
+   "a": "wheel_rf",
+   "b": "hub_rf",
+   "method": "press_fit",
+   "reason": "rubber sleeve stretched over the hub and glued, as on the real wheels",
+   "interference_mm": 0.2,
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_rb",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "gearbox sits between rib, bulkhead and end wall of its pocket, so the tub takes the drive torque",
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_rb",
+   "b": "top_plate",
+   "method": "interlock",
+   "reason": "the carbon plate sits 0.15 mm above the gearbox and is held by six M3 screws, so the motor cannot lift out",
+   "mechanical_key": true
+  },
+  {
+   "a": "hub_rb",
+   "b": "motor_rb",
+   "method": "press_fit",
+   "reason": "hub's D bore pressed on the 3 mm D shaft; the flat carries the drive torque",
+   "interference_mm": 0.1,
+   "mechanical_key": true
+  },
+  {
+   "a": "wheel_rb",
+   "b": "hub_rb",
+   "method": "press_fit",
+   "reason": "rubber sleeve stretched over the hub and glued, as on the real wheels",
+   "interference_mm": 0.2,
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_lf",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "gearbox sits between rib, bulkhead and end wall of its pocket, so the tub takes the drive torque",
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_lf",
+   "b": "top_plate",
+   "method": "interlock",
+   "reason": "the carbon plate sits 0.15 mm above the gearbox and is held by six M3 screws, so the motor cannot lift out",
+   "mechanical_key": true
+  },
+  {
+   "a": "hub_lf",
+   "b": "motor_lf",
+   "method": "press_fit",
+   "reason": "hub's D bore pressed on the 3 mm D shaft; the flat carries the drive torque",
+   "interference_mm": 0.1,
+   "mechanical_key": true
+  },
+  {
+   "a": "wheel_lf",
+   "b": "hub_lf",
+   "method": "press_fit",
+   "reason": "rubber sleeve stretched over the hub and glued, as on the real wheels",
+   "interference_mm": 0.2,
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_lb",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "gearbox sits between rib, bulkhead and end wall of its pocket, so the tub takes the drive torque",
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_lb",
+   "b": "top_plate",
+   "method": "interlock",
+   "reason": "the carbon plate sits 0.15 mm above the gearbox and is held by six M3 screws, so the motor cannot lift out",
+   "mechanical_key": true
+  },
+  {
+   "a": "hub_lb",
+   "b": "motor_lb",
+   "method": "press_fit",
+   "reason": "hub's D bore pressed on the 3 mm D shaft; the flat carries the drive torque",
+   "interference_mm": 0.1,
+   "mechanical_key": true
+  },
+  {
+   "a": "wheel_lb",
+   "b": "hub_lb",
+   "method": "press_fit",
+   "reason": "rubber sleeve stretched over the hub and glued, as on the real wheels",
+   "interference_mm": 0.2,
+   "mechanical_key": true
+  },
+  {
+   "a": "tip_l",
+   "b": "arm_l",
+   "method": "press_fit",
+   "reason": "blob cast right round the strip's end and through its key hole, so it cannot slide off",
+   "interference_mm": 0.1,
+   "mechanical_key": true
+  },
+  {
+   "a": "tip_r",
+   "b": "arm_r",
+   "method": "press_fit",
+   "reason": "blob cast right round the strip's end and through its key hole, so it cannot slide off",
+   "interference_mm": 0.1,
+   "mechanical_key": true
+  },
+  {
+   "a": "servo",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "both servo ears drop into slotted posts that take the push along X and Y",
+   "mechanical_key": true
+  },
+  {
+   "a": "servo",
+   "b": "deck",
+   "method": "interlock",
+   "reason": "the strap of the screwed deck sits 0.15 mm over the servo case and stops it lifting",
+   "mechanical_key": true
+  },
+  {
+   "a": "horn",
+   "b": "servo",
+   "method": "shaft",
+   "reason": "horn hub on the servo's splined output with its centre screw; the spline carries the torque",
+   "mechanical_key": true
+  },
+  {
+   "a": "idler_pin",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "3 mm pin pressed into the printed post beside the right strip",
+   "interference_mm": 0.05,
+   "mechanical_key": true
+  },
+  {
+   "a": "arm_r",
+   "b": "idler_pin",
+   "method": "shaft",
+   "reason": "right strip turns on the idler pin, which is coaxial with the servo output"
+  },
+  {
+   "a": "deck",
+   "b": "top_plate",
+   "method": "interlock",
+   "reason": "the deck's tongue sits under the screwed carbon plate, so its rear end cannot lift",
+   "mechanical_key": true
+  },
+  {
+   "a": "rear_panel",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "panel lies flat on the full width of the tub's rear wall, under the overhang of the carbon top plate",
+   "mechanical_key": true
+  },
+  {
+   "a": "battery",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "ribs on all four sides, 0.35 mm clearance"
+  },
+  {
+   "a": "battery",
+   "b": "top_plate",
+   "method": "interlock",
+   "reason": "the screwed carbon plate sits just above the pack"
+  },
+  {
+   "a": "corner_pad",
+   "b": "battery",
+   "method": "tape",
+   "reason": "double sided tape: the soft pad caps the pack's corner beside the wheel and lifts off with it"
+  },
+  {
+   "a": "rx_esc",
+   "b": "tub",
+   "method": "tape",
+   "reason": "double sided foam tape on the pad under the board, ribs locate it on all four sides"
+  },
+  {
+   "a": "switch",
+   "b": "tub",
+   "method": "glue",
+   "reason": "switch glued into a ribbed cradle on the floor; the ribs take the push of the finger",
+   "mechanical_key": true
+  },
+  {
+   "a": "nut_bar_l",
+   "b": "arm_l",
+   "method": "pin",
+   "reason": "nut run up on the cross-bar bolt against the outside of the strip"
+  },
+  {
+   "a": "nut_bar_r",
+   "b": "arm_r",
+   "method": "pin",
+   "reason": "nut run up on the cross-bar bolt against the outside of the strip"
+  },
+  {
+   "a": "nut_horn_0",
+   "b": "horn",
+   "method": "pin",
+   "reason": "nut run up on the horn screw against the inside of the horn"
+  },
+  {
+   "a": "nut_horn_1",
+   "b": "horn",
+   "method": "pin",
+   "reason": "nut run up on the horn screw against the inside of the horn"
+  }
+ ],
+ "allow_overlap": [
+  {
+   "a": "hub_rf",
+   "b": "motor_rf",
+   "max_depth_mm": 2.0,
+   "reason": "D bore pressed on the D shaft: the turning hub's flat passes the round side of the shaft in the sweep"
+  },
+  {
+   "a": "hub_rb",
+   "b": "motor_rb",
+   "max_depth_mm": 2.0,
+   "reason": "D bore pressed on the D shaft: the turning hub's flat passes the round side of the shaft in the sweep"
+  },
+  {
+   "a": "hub_lf",
+   "b": "motor_lf",
+   "max_depth_mm": 2.0,
+   "reason": "D bore pressed on the D shaft: the turning hub's flat passes the round side of the shaft in the sweep"
+  },
+  {
+   "a": "hub_lb",
+   "b": "motor_lb",
+   "max_depth_mm": 2.0,
+   "reason": "D bore pressed on the D shaft: the turning hub's flat passes the round side of the shaft in the sweep"
+  }
+ ],
+ "teardown": [
+  {
+   "parts": [
+    "motor_rf",
+    "hub_rf"
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ],
+   "reason": "wheel pressed on the shaft on the bench, then the pair drops into the open slot"
+  },
+  {
+   "parts": [
+    "motor_rb",
+    "hub_rb"
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ],
+   "reason": "wheel pressed on the shaft on the bench, then the pair drops into the open slot"
+  },
+  {
+   "parts": [
+    "motor_lf",
+    "hub_lf"
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ],
+   "reason": "wheel pressed on the shaft on the bench, then the pair drops into the open slot"
+  },
+  {
+   "parts": [
+    "motor_lb",
+    "hub_lb"
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ],
+   "reason": "wheel pressed on the shaft on the bench, then the pair drops into the open slot"
+  },
+  {
+   "parts": [
+    "idler_pin"
+   ],
+   "path": [
+    [
+     9.200000000000001,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     1
+    ]
+   ],
+   "reason": "the pin is pushed outboard through its post"
+  }
+ ]
+}

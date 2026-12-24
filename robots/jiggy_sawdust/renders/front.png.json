@@ -1,0 +1,129 @@
+{
+ "spec": "/home/user/robobuild123d/robots/jiggy_sawdust/spec.json",
+ "rendered_at": 1798066834.9883368,
+ "bodies": [
+  "tub",
+  "lid",
+  "hatch",
+  "skid",
+  "yoke",
+  "nose",
+  "plate_alu",
+  "plate_clear",
+  "ins_nose_r0",
+  "ins_nose_r1",
+  "ins_nose_l0",
+  "ins_nose_l1",
+  "hub_r",
+  "wheel_r",
+  "motor_r",
+  "blade_r",
+  "pin_r",
+  "nut_blade_r0",
+  "nut_blade_r1",
+  "hub_l",
+  "wheel_l",
+  "motor_l",
+  "blade_l",
+  "pin_l",
+  "nut_blade_l0",
+  "nut_blade_l1",
+  "servo",
+  "battery",
+  "rx_esc",
+  "switch",
+  "nut_switch_0",
+  "nut_switch_1",
+  "scr_alu_0",
+  "scr_alu_1",
+  "scr_clear_0",
+  "scr_clear_1",
+  "scr_nose_r0",
+  "scr_nose_r1",
+  "scr_nose_l0",
+  "scr_nose_l1",
+  "scr_hatch_0",
+  "scr_hatch_1",
+  "scr_hatch_2",
+  "scr_hatch_3",
+  "scr_skid_0",
+  "scr_skid_1",
+  "scr_skid_2",
+  "scr_lid_r0",
+  "scr_lid_r1",
+  "scr_motor_r0",
+  "scr_motor_r1",
+  "scr_blade_r0",
+  "scr_blade_r1",
+  "scr_lid_l0",
+  "scr_lid_l1",
+  "scr_motor_l0",
+  "scr_motor_l1",
+  "scr_blade_l0",
+  "scr_blade_l1",
+  "scr_switch_0",
+  "scr_switch_1"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    -7.5,
+    8.3,
+    39.7
+   ],
+   "to": [
+    21.0,
+    -2.0,
+    50.25
+   ]
+  },
+  "w_sw_esc": {
+   "from": [
+    24.0,
+    -2.0,
+    50.25
+   ],
+   "to": [
+    8.5,
+    11.3,
+    27.0
+   ]
+  },
+  "w_m_r": {
+   "from": [
+    31.5,
+    11.3,
+    35.0
+   ],
+   "to": [
+    15.2,
+    20.5,
+    15.0
+   ]
+  },
+  "w_m_l": {
+   "from": [
+    8.5,
+    11.3,
+    35.0
+   ],
+   "to": [
+    -15.2,
+    14.499999999999998,
+    15.0
+   ]
+  },
+  "w_servo": {
+   "from": [
+    31.5,
+    11.3,
+    27.0
+   ],
+   "to": [
+    9.35,
+    5.0,
+    52.0
+   ]
+  }
+ }
+}
