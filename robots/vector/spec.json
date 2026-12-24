@@ -10,7 +10,17 @@
  },
  "reference_copy": {
   "robot": "Vector",
-  "source": "AWS 71 event photo in reference/"
+  "source": "AWS 71 event photo in reference/",
+  "printed_front": {
+   "skin_r": {
+    "photo": "vector.aws71.webp",
+    "shows": "the right fork is one solid piece with the amber skin, print texture on its sloped top and outer side"
+   },
+   "skin_l": {
+    "photo": "vector.aws71.webp",
+    "shows": "the left fork is the same amber print, texture on its sloped top and inner side"
+   }
+  }
  },
  "parts": [
   {
