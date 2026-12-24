@@ -180,8 +180,8 @@ def _plate(side):
     prof = mount_profile(side)
     slab = _prism(prof, 0.0, MNT_SLAB_T)
     bprof = mount_profile(side, pad=False) if NOSE_PAD_R else prof   # the nose pad walls the CSK cone, which lies in the slab: the boss keeps the plain nose
-    boss = _prism(bprof & _boss_zone(bprof), MNT_SLAB_T, MNT_T + BOSS_OVER).split(_batter(m), keep=bd.Keep.BOTTOM)
-    return _U(slab, boss)
+    boss = _prism(bprof & _boss_zone(bprof), 0.0, MNT_T + BOSS_OVER).split(_batter(m), keep=bd.Keep.BOTTOM)
+    return _U(boss, slab)                                # the boss runs through the slab, so their shared rim is one cylinder with no seam at the slab face
 
 
 def _bore(r, x0, x1):
@@ -297,7 +297,6 @@ def _mount_profile(side, tol=0.005):
     return Polygon(ring(f.outer_wire()), [ring(w) for w in f.inner_wires()]).buffer(0)
 
 
-def _mount_clip():
-    """The boss zone as a shapely half-plane (above the notch-top-to-nose line, run on to Y = BIG) for the wedgelet."""
-    from shapely.geometry import Polygon
-    return Polygon([(TAB["y0"], MNT_TOP_Z), (BIG, boss_line_z(BIG)), (BIG, BIG), (0, BIG), (0, MNT_TOP_Z)])
+def _boss_clip():
+    """The boss zone run on to Y = BIG (above the notch-top-to-nose line) as a sketch, for the wedgelet's nose tab."""
+    return bd.Polygon((TAB["y0"], MNT_TOP_Z), (BIG, boss_line_z(BIG)), (BIG, BIG), (0, BIG), (0, MNT_TOP_Z), align=None)

@@ -583,6 +583,166 @@
    ],
    "r_mm": 2.5,
    "reason": "M2 thread-forming pilot d1.6 (catalog tap drill, bolt_t*) in the 5 mm web under the rim: a bore of r 0.8, no corner to round; the RV01 column has a plain d3 bore here and no top screw"
+  },
+  {
+   "part": "mount_r",
+   "near": [
+    17.4,
+    14.0,
+    19.5
+   ],
+   "r_mm": 2.0,
+   "reason": "[boss foot behind the notch] matches original: RV03_XALT__HD_Right_hand_weapon_mount_1.stl measures r 0.0 here; the boss stands square on the 4 mm slab along this line, and an R1 fillet would stand 0.41 mm off it, past the 0.1 mm local tolerance; the notch top's 45 deg rear edge it runs into is r 0.0 there too"
+  },
+  {
+   "part": "mount_r",
+   "near": [
+    17.4,
+    30.5,
+    12.546
+   ],
+   "r_mm": 2.0,
+   "reason": "[boss foot over the axle standoff screw] matches original: RV03_XALT__HD_Right_hand_weapon_mount_1.stl measures r 0.0 here; the boss stands square on the 4 mm slab along this line, and an R1 fillet would stand 0.41 mm off it, past the 0.1 mm local tolerance"
+  },
+  {
+   "part": "mount_r",
+   "near": [
+    17.4,
+    40.5,
+    8.06
+   ],
+   "r_mm": 2.0,
+   "reason": "[boss foot over the nose standoff screw] matches original: RV03_XALT__HD_Right_hand_weapon_mount_1.stl measures r 0.0 here; the boss stands square on the 4 mm slab along this line, and an R1 fillet would stand 0.41 mm off it, past the 0.1 mm local tolerance"
+  },
+  {
+   "part": "mount_r",
+   "near": [
+    15.4,
+    15.0,
+    4.5
+   ],
+   "r_mm": 2.0,
+   "reason": "[heel lip under the tab] matches original: RV03_XALT__HD_Right_hand_weapon_mount_1.stl measures r 0.0 here; the lip is only 0.85 mm below the tab floor, so an R1 relief does not fit, and the lip bears flat on the tub"
+  },
+  {
+   "part": "mount_r",
+   "near": [
+    15.4,
+    25.6,
+    5.35
+   ],
+   "r_mm": 1.0,
+   "reason": "[notch front chamfer] matches original: RV03_XALT__HD_Right_hand_weapon_mount_1.stl measures r 1.0 on this 1 mm x 45 deg chamfer, and so does ours: it stands on the 1 mm limit and rounding decides which side it reads"
+  },
+  {
+   "part": "mount_l",
+   "near": [
+    -17.4,
+    14.0,
+    19.5
+   ],
+   "r_mm": 2.0,
+   "reason": "[boss foot behind the notch] matches original: RV02_XALT_HD_left_hand_weapon_mount_1.stl measures r 0.0 here; the boss stands square on the 4 mm slab along this line, and an R1 fillet would stand 0.41 mm off it, past the 0.1 mm local tolerance; the notch top's 45 deg rear edge it runs into is r 0.0 there too"
+  },
+  {
+   "part": "mount_l",
+   "near": [
+    -17.4,
+    30.5,
+    12.546
+   ],
+   "r_mm": 2.0,
+   "reason": "[boss foot over the axle standoff screw] matches original: RV02_XALT_HD_left_hand_weapon_mount_1.stl measures r 0.0 here; the boss stands square on the 4 mm slab along this line, and an R1 fillet would stand 0.41 mm off it, past the 0.1 mm local tolerance"
+  },
+  {
+   "part": "mount_l",
+   "near": [
+    -17.4,
+    40.5,
+    8.06
+   ],
+   "r_mm": 2.0,
+   "reason": "[boss foot over the nose standoff screw] matches original: RV02_XALT_HD_left_hand_weapon_mount_1.stl measures r 0.0 here; the boss stands square on the 4 mm slab along this line, and an R1 fillet would stand 0.41 mm off it, past the 0.1 mm local tolerance"
+  },
+  {
+   "part": "mount_l",
+   "near": [
+    -15.4,
+    15.0,
+    4.5
+   ],
+   "r_mm": 2.0,
+   "reason": "[heel lip under the tab] matches original: RV02_XALT_HD_left_hand_weapon_mount_1.stl measures r 0.0 here; the lip is only 0.85 mm below the tab floor, so an R1 relief does not fit, and the lip bears flat on the tub"
+  },
+  {
+   "part": "mount_l",
+   "near": [
+    -15.4,
+    25.6,
+    5.35
+   ],
+   "r_mm": 1.0,
+   "reason": "[notch front chamfer] matches original: RV02_XALT_HD_left_hand_weapon_mount_1.stl measures r 1.0 on this 1 mm x 45 deg chamfer, and so does ours: it stands on the 1 mm limit and rounding decides which side it reads"
+  },
+  {
+   "part": "mount_r",
+   "near": [
+    16.7,
+    44.5,
+    23.5
+   ],
+   "r_mm": 2.55,
+   "reason": "[stator counterbore 0] matches original: RV03_XALT__HD_Right_hand_weapon_mount_1.stl measures r 0.0 at this d4.5 counterbore's floor; the button head seats flat on it and leaves 0.50 mm round it, no room for R1"
+  },
+  {
+   "part": "mount_r",
+   "near": [
+    16.7,
+    38.5,
+    29.5
+   ],
+   "r_mm": 2.55,
+   "reason": "[stator counterbore 1] matches original: RV03_XALT__HD_Right_hand_weapon_mount_1.stl measures r 0.0 at this d4.5 counterbore's floor; the button head seats flat on it and leaves 0.50 mm round it, no room for R1"
+  },
+  {
+   "part": "mount_r",
+   "near": [
+    16.7,
+    32.5,
+    23.5
+   ],
+   "r_mm": 2.55,
+   "reason": "[stator counterbore 2] matches original: RV03_XALT__HD_Right_hand_weapon_mount_1.stl measures r 0.0 at this d4.5 counterbore's floor; the button head seats flat on it and leaves 0.50 mm round it, no room for R1"
+  },
+  {
+   "part": "mount_r",
+   "near": [
+    16.7,
+    38.5,
+    17.5
+   ],
+   "r_mm": 2.55,
+   "reason": "[stator counterbore 3] matches original: RV03_XALT__HD_Right_hand_weapon_mount_1.stl measures r 0.0 at this d4.5 counterbore's floor; the button head seats flat on it and leaves 0.50 mm round it, no room for R1"
+  },
+  {
+   "part": "whub_fl",
+   "near": [
+    -38.5,
+    30.5,
+    5.5
+   ],
+   "r_mm": 4.2,
+   "reason": "matches original: RV19_Hub_Micro_1.stl measures r 0.0 where the 0.4 mm x 45 deg Chamfer1 gusset meets the seat's end wall; the wall is 0.8 mm high, so an R1 fillet does not fit and would lift the tyre off its seat"
+  },
+  {
+   "part": "whub_fr",
+   "near": [
+    38.5,
+    30.5,
+    5.5
+   ],
+   "r_mm": 4.2,
+   "reason": "matches original: RV19_Hub_Micro_2.stl measures r 0.0 where the 0.4 mm x 45 deg Chamfer1 gusset meets the seat's end wall; the wall is 0.8 mm high, so an R1 fillet does not fit and would lift the tyre off its seat"
   }
  ],
  "teardown": [
@@ -995,20 +1155,20 @@
      },
      {
       "near": [
-       20.08,
+       20.0,
        -22.9,
        7.0
       ],
-      "r": 3.0,
+      "r": 2.5,
       "reason": "RV01 dump Fillet14 R5 (parents Cut-Extrude8 / Boss-Extrude7) lists a cylinder face in this box, but RV01_Chassis_1.stl has no R5 round here: sections at z 7 and y -23 overlay the STEP outline (straight walls, no arc), so the face was consumed by a later feature and there is nothing to match"
      },
      {
       "near": [
-       -20.08,
+       -20.0,
        -22.9,
        7.0
       ],
-      "r": 3.0,
+      "r": 2.5,
       "reason": "RV01 dump Fillet14 R5 (parents Cut-Extrude8 / Boss-Extrude7) lists a cylinder face in this box, but RV01_Chassis_1.stl has no R5 round here: sections at z 7 and y -23 overlay the STEP outline (straight walls, no arc), so the face was consumed by a later feature and there is nothing to match"
      }
     ]
@@ -1095,42 +1255,6 @@
       "r": 3.0,
       "max_mm3": 20.0,
       "reason": "reference RVRN Top_Panel_1.stl: 'RVRN' lettering engraved 0.1 mm deep into the underside (x -17.75..18.81, y -8.68..-2.53), a laser-etch cosmetic logo that is not modelled (design intent: one sheet thickness, no font dependency); one capsule per glyph (R, V, R, N), each capped on the volume it may excuse"
-     },
-     {
-      "near": [
-       25.0,
-       10.4,
-       19.95
-      ],
-      "r": 3.5,
-      "reason": "reference Top_Panel_1.stl: R10 side arc tangent into the R2.5 ear (dump Fillet1 R10); the check's section estimate at the junction mixes both arcs and reads r 2.42 on the STEP exactly as on ours (2.4213 vs 2.4211 mm at 4 mm window) but then substitutes the dumped R10"
-     },
-     {
-      "near": [
-       -25.0,
-       10.4,
-       19.95
-      ],
-      "r": 3.5,
-      "reason": "reference Top_Panel_1.stl: R10 side arc tangent into the R2.5 ear (dump Fillet1 R10); the check's section estimate at the junction mixes both arcs and reads r 2.42 on the STEP exactly as on ours (2.4213 vs 2.4211 mm at 4 mm window) but then substitutes the dumped R10"
-     },
-     {
-      "near": [
-       25.0,
-       -21.6,
-       19.95
-      ],
-      "r": 3.5,
-      "reason": "reference Top_Panel_1.stl: R10 side arc tangent into the R2.5 ear (dump Fillet1 R10); the check's section estimate at the junction mixes both arcs and reads r 2.42 on the STEP exactly as on ours (2.4213 vs 2.4211 mm at 4 mm window) but then substitutes the dumped R10"
-     },
-     {
-      "near": [
-       -25.0,
-       -21.6,
-       19.95
-      ],
-      "r": 3.5,
-      "reason": "reference Top_Panel_1.stl: R10 side arc tangent into the R2.5 ear (dump Fillet1 R10); the check's section estimate at the junction mixes both arcs and reads r 2.42 on the STEP exactly as on ours (2.4213 vs 2.4211 mm at 4 mm window) but then substitutes the dumped R10"
      },
      {
       "near": [
@@ -1677,6 +1801,14 @@
    }
   ]
  },
+ "reference": [
+  {
+   "image": "reference/ref2.jpg",
+   "mask": "reference/ref2_mask.png",
+   "view": "iso",
+   "approximate": true
+  }
+ ],
  "start_pose": {
   "whub_rl": 2.45,
   "whub_rr": 2.45
@@ -2317,7 +2449,7 @@
    "print_orientation": "-z",
    "parent": "so_al",
    "rotates_with": "fixed",
-   "color": "#3c4048",
+   "color": "#a01c20",
    "shape": {
     "type": "model",
     "file": "../../robots/revron/src/build_revron.py",
@@ -2339,7 +2471,7 @@
    "print_orientation": "+z",
    "parent": "so_al",
    "rotates_with": "fixed",
-   "color": "#3c4048",
+   "color": "#a01c20",
    "shape": {
     "type": "model",
     "file": "../../robots/revron/src/build_revron.py",
@@ -2731,7 +2863,7 @@
    "print_orientation": "-z",
    "parent": "so_ar",
    "rotates_with": "fixed",
-   "color": "#3c4048",
+   "color": "#a01c20",
    "shape": {
     "type": "model",
     "file": "../../robots/revron/src/build_revron.py",
@@ -2753,7 +2885,7 @@
    "print_orientation": "+z",
    "parent": "so_ar",
    "rotates_with": "fixed",
-   "color": "#3c4048",
+   "color": "#a01c20",
    "shape": {
     "type": "model",
     "file": "../../robots/revron/src/build_revron.py",
@@ -5149,27 +5281,28 @@
    "count": 3,
    "via": [
     [
-     11.8,
-     14.5,
-     16.0
+     8.9,
+     12.0,
+     9.0
     ],
     [
-     11.8,
-     15.5,
-     18.2
+     9.2,
+     17.0,
+     9.5
     ],
     [
-     11.8,
-     27.0,
-     18.2
+     9.6,
+     20.0,
+     15.5
     ],
     [
-     11.8,
-     30.0,
-     14.5
+     11.3,
+     23.5,
+     18.5
     ]
    ],
-   "exposed_reason": "INFERRED, not in the STEP (it has no wires): the original has no lead channel, so the 3 phase leads are taped flat along the RV03 lug; the optional lead groove (REVRON_LEAD_GROOVE=on) replaces the tape"
+   "external": true,
+   "exposed_reason": "the original's phase leads run in the open from the wire slot in the RV01 front wall to the GR1507, behind the discs; the STEP has the slot and no cover or channel. Taped flat to the tab wall (inferred); the optional lead groove (REVRON_LEAD_GROOVE=on) replaces the tape"
   },
   {
    "id": "w_rx_wesc",
@@ -5177,7 +5310,19 @@
    "to": "wesc.rx",
    "awg": 30,
    "kind": "signal",
-   "slack_mm": 6
+   "slack_mm": 6,
+   "via": [
+    [
+     15.23,
+     8.0,
+     10.6
+    ],
+    [
+     15.23,
+     -19.8,
+     10.6
+    ]
+   ]
   },
   {
    "id": "w_m_l",
@@ -5728,24 +5873,24 @@
    "via": {
     "w_wesc_m": [
      [
-      11.8,
-      14.5,
-      16.0
+      8.9,
+      12.0,
+      9.0
      ],
      [
-      11.8,
-      15.5,
-      18.2
+      9.2,
+      17.0,
+      9.5
      ],
      [
-      11.8,
-      27.0,
-      18.2
+      9.6,
+      20.0,
+      15.5
      ],
      [
-      11.8,
-      30.0,
-      14.5
+      11.3,
+      23.5,
+      18.5
      ]
     ]
    }

@@ -141,3 +141,45 @@ def test_screw_lock_on_rotor():
 def test_no_crash():
     rep = run([tub(), esc(), bat()], [W])
     assert not [f for f in rep.findings if f.id == "realworld.crashed"]
+
+
+def _amps(wires, battery="lipo_2s_180_turnabot", peak=21.2):
+    """The two current checks on a small robot: switch-less pack, Malenki with two N10, 12 A weapon ESC with a GR1507."""
+    from robot import world
+    from robot.checks import Ctx, realworld
+
+    cat = lambda id, kind, c, at: {"id": id, "kind": kind, "catalog": c, "at": at}
+    d = {"name": "r", "wires": wires, "parts": [
+        cat("bat", "battery", battery, [0, 0, 0]), cat("rxesc", "esc", "malenki_nano_rvrn2", [0, 0, 20]), cat("wesc", "esc", "bbb_ant_esc_rvrn2", [0, 0, 40]),
+        cat("ml", "motor", "n10_2200rpm_spicy", [40, 0, 0]), cat("mr", "motor", "n10_2200rpm_spicy", [-40, 0, 0]),
+        cat("wm", "weapon_motor", "gr1507", [0, 40, 0])]}
+    r = world.resolve(spec.Spec(d), fast=True)
+    ctx = Ctx(r, world.World.start(r), Options(fast=True))
+    ctx.metrics["peak_current_a"] = peak
+    return {(f.id, p): f.severity for fn in (realworld.gauge_current, realworld.connector_rating_check) for f in fn(ctx) if not f.passed for p in f.parts}
+
+
+def _wire(id, a, b, kind, awg, **kw):
+    return {"id": id, "from": a, "to": b, "kind": kind, "awg": awg, **kw}
+
+
+DRIVE = [_wire("ml", "rxesc.m1", "ml.terminals", "motor", 28), _wire("mr", "rxesc.m2", "mr.terminals", "motor", 28)]
+
+
+def test_wire_to_the_drive_esc_carries_the_drive_motors_only():
+    assert ("wire.gauge_current", "w_rx") not in _amps([_wire("w_rx", "bat.jst_rcy", "rxesc.bat", "power", 26), *DRIVE])
+    assert _amps([_wire("w_rx", "bat.jst_rcy", "rxesc.bat", "power", 32), *DRIVE])[("wire.gauge_current", "w_rx")]
+
+
+def test_wire_that_feeds_more_or_a_weapon_still_counts_all():
+    on = _wire("w_on", "rxesc.bat", "wesc.bat", "power", 24)
+    assert _amps([_wire("w_rx", "bat.jst_rcy", "rxesc.bat", "power", 26), on, *DRIVE])[("wire.gauge_current", "w_rx")] == "blocker"
+    weapon = [_wire("w_w", "bat.jst_rcy", "wesc.bat", "power", 28), _wire("wm", "wesc.motor", "wm.phases", "motor", 24)]
+    assert _amps(weapon)[("wire.gauge_current", "w_w")] == "blocker"
+
+
+def test_plug_sold_with_the_pack_has_the_makers_rating():
+    w = [_wire("w_b", "bat.jst_rcy", "wesc.bat", "power", 20, connector="jst_rcy")]
+    assert _amps(w)[("connector.rating", "w_b")] == "warning"
+    assert _amps(w, peak=30.0)[("connector.rating", "w_b")] == "blocker"
+    assert _amps([dict(w[0], **{"from": "bat.xt30"})], battery="lipo_2s_180")[("connector.rating", "w_b")] == "blocker"

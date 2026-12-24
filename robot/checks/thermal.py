@@ -17,6 +17,7 @@ G = "thermal"
 # was 3.3 V/cell for every pack, 6.6 V on 2S, which no regulator or receiver notices; it blocked Revron, a proven robot.)
 CELL_MIN_V, CELL_MIN_1S_V = 2.75, 3.3
 CELL_SAG_WARN_V = 3.5
+SUPPLY_MARGIN_V = 0.5   # lost in wires, plug and switch between the pack and a receiver with a documented lowest supply (`min_supply_v`)
 CELL_NOMINAL_V = 3.7
 
 
@@ -43,6 +44,17 @@ def peak_current(ctx, r):
     return (total, "sum of motor max currents (lower bound)") if known else (None, "")
 
 
+def reset_volts(r, cells):
+    """(pack voltage under which the robot resets, why). The maker's own lowest supply when every receiver has one, else a floor per cell."""
+    rx = [rp for rp in r.parts if rp.part.kind == "receiver" or rp.cat is not None and rp.cat.props.get("min_supply_v")]
+    lows = [rp.cat.props.get("min_supply_v") if rp.cat is not None else None for rp in rx]
+    if lows and all(lows):
+        v = max(float(x) for x in lows) + SUPPLY_MARGIN_V
+        return v, f"the {v:.1f} V its receiver needs"
+    cell = CELL_MIN_V if cells > 1 else CELL_MIN_1S_V
+    return cell * cells, f"{cell:.2f} V/cell"
+
+
 def run(ctx):
     r = ctx.r
     out = []
@@ -59,16 +71,16 @@ def run(ctx):
         ctx.not_checked.append(f"Thermal/brownout: battery props missing {', '.join(missing)}")
         return out
     v_nom = float(props.get("nominal_v") or CELL_NOMINAL_V * cells)   # 3.8 V/cell on an HV pack
-    v_min = CELL_MIN_V if cells > 1 else CELL_MIN_1S_V
+    v_reset, why = reset_volts(r, cells)
     r_ohm = ir_mohm / 1000.0
     v_loaded = v_nom - i_peak * r_ohm
     v_cell = v_loaded / cells
     ctx.metrics["pack_v_loaded"] = round(v_loaded, 2)
     ctx.metrics["pack_sag_v"] = round(v_nom - v_loaded, 2)
-    if v_cell < v_min:
+    if v_loaded < v_reset:
         out.append(fail("thermal.brownout", G, BLOCKER, "Pack browns out at peak current",
                         f"{v_nom:.1f} V pack sags to {v_loaded:.1f} V at {i_peak:.1f} A "
-                        f"({r_ohm * 1000:.0f} mOhm), below {v_min:.2f} V/cell - the receiver resets mid-fight.")
+                        f"({r_ohm * 1000:.0f} mOhm), below {why} - the receiver resets mid-fight.")
                    .on(cat.id).fix("Use a pack with more capacity / higher C rating (lower internal resistance), "
                                    "or cut the peak current (smaller weapon motor, softer gearing)."))
     elif v_cell < CELL_SAG_WARN_V:

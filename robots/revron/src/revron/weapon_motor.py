@@ -22,6 +22,10 @@ import math
 from robot import catalog as C
 
 
+POS_DIGITS = 9    # decimals kept of a computed hole position (mm): float noise off, geometry untouched
+SORT_DIGITS = 6   # decimals that decide whether two holes share a pitch circle (mm) or an angle (deg)
+
+
 class WeaponMotorError(ValueError):
     """The selected weapon motor cannot be fitted: a clear reason, raised at spec generation."""
     declared_unfit = True   # a declared, reasoned refusal (the hypothesis does not fit), not a crash
@@ -74,11 +78,11 @@ def world_holes(holes):
     """[(dY, dZ, d)] of catalog-frame holes about the weapon axis in the chassis side view: the motor sits in the
     weapon frame turned half a turn about Z (MOTOR_FLIP), so local (y, z) -> (-y, z). Sorted by pattern circle, then
     by angle from 0 deg, so a pattern reads the same whichever way the catalog clocks it."""
+    exact = lambda v: round(v, POS_DIGITS) + 0.0   # noqa: E731 - drops the sin / cos noise; + 0.0 turns -0.0 into 0.0
     out = []
     for r, a, d in holes:
-        dy, dz = -r * math.cos(math.radians(a)), r * math.sin(math.radians(a))
-        dy, dz = (0.0 if abs(dy) < 1e-9 else round(dy, 9)), (0.0 if abs(dz) < 1e-9 else round(dz, 9))
-        out.append((round(r, 6), round(math.degrees(math.atan2(dz, dy)) % 360.0, 6) % 360.0, dy, dz, d))
+        dy, dz = exact(-r * math.cos(math.radians(a))), exact(r * math.sin(math.radians(a)))
+        out.append((round(r, SORT_DIGITS), round(math.degrees(math.atan2(dz, dy)) % 360.0, SORT_DIGITS) % 360.0, dy, dz, d))
     return [(dy, dz, d) for _, _, dy, dz, d in sorted(out)]
 
 
