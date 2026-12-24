@@ -14,7 +14,7 @@ GM_Y, GM_Z = 12.0, 10.0                 # gearmotor section
 
 # --- printing: 3 perimeters (1.2 mm) and 20 % infill; share of each part's volume that is plastic, measured on a 0.3 mm
 # voxel model (everything deeper than 1.2 mm under a face is infill) ------------------------------------------------
-SOLID_TUB, SOLID_DECK, SOLID_HEAD = 0.77, 0.90, 0.77
+SOLID_TUB, SOLID_DECK, SOLID_HEAD = 0.79, 0.89, 0.77
 
 # --- tub ----------------------------------------------------------------------------------------------------------
 WALL, FLOOR, DECK = 1.4, 1.0, 1.4
@@ -45,25 +45,27 @@ MOTOR_X = X_WELL - WALL - GM_FACE - 0.1
 BOSS_R = 10.6
 BOSS_Z = Z_BOT + BOSS_R
 BOSS_Y = 22.5                           # clamp bolt of the forks
-BOSS_W = 11.5
+BOSS_W = 10.5
 NUT_T = 1.6
 BOSS_ROOT_Y = Y_FRONT - 4.0             # rear end centre of a boss, buried in the front wall
 RIM_STEP = 2.4                          # the rim runs this far past the deck before a boss may rise
 CAP_EDGE_R = 1.2                        # outer edge of the end caps
-SLOT_BACK = 0.4                         # fork slot ends this far ahead of the front wall
+SLOT_BACK = 0.4                         # idler boss ends this far before the arm plate
 CAP_Y0 = -31.5
 FORK_X = (X_CAP - BOSS_W / 2, 18.5)  # outer, inner fork plane
 
 # --- forks --------------------------------------------------------------------------------------------------------
-FORK_T = 1.5
+FORK_T = 2.0                            # AWS 72: top face is 0.67 of the shank height
 FORK_TIP_Y, FORK_BARB_Y = 73.5, 58.3
-FORK_SHANK, FORK_BARB = 3.2, 6.0
-FORK_SLOT_ROOF = BOSS_Z + 4.0
+FORK_SHANK, FORK_BARB = 3.1, 6.0
+FORK_SLOT_ROOF = BOSS_Z + 3.4
+FORK_SLOT_Y = Y_FRONT + 1.5               # flat sides of the slot end here, its round back goes on
+FORK_HOLE = (2.8, 7.8)                  # lightening hole inside the boss: radius, height
 FORK_SIDE = 0.1
 FORK_GROUND, FORK_RISE = 0.2, 3.2       # tip clearance, how much the shank climbs to the boss
 FORK_TIP = (0.3, 0.8)                   # chisel: length, height
 BARB_BACK = (1.6, 0.8)
-FORK_TAB = (4.2, 2.5, 1.5, 4.0, 5.5)    # tab: front ahead of the bolt, shoulder height, corner, top back, rear back
+FORK_TAB = (3.3, 2.0, 1.5, 3.3, 5.0)    # tab: front ahead of the bolt, shoulder height, corner, top back, rear back
 FORK_NECK_L = 3.0
 FORK_HEEL = (7.5, 7.0)                  # heel heights
 FORK_CORNER_R = 0.4

@@ -10,6 +10,15 @@ IN = P.X_WELL - P.WALL                  # inner half width of the electronics ba
 WELL_Y0 = P.AXLE_Y - P.WHEEL_R - P.TREAD_GAP
 WELL_Y1 = P.AXLE_Y + P.WHEEL_R + P.TREAD_GAP
 SLOT = P.FORK_T / 2 + P.FORK_SIDE       # half width of a fork slot
+
+
+def _fork_slot(x):
+    """Slot of one fork with a round roof and a round back, so it has no sharp inside corner."""
+    back, roof = P.FORK_SLOT_Y, P.FORK_SLOT_ROOF
+    return [box(*span(x, 2 * SLOT), back, P.FAR, 0, roof), cyl(SLOT, P.FAR, (x, back, roof), (0, 1, 0)),
+            cyl(SLOT, roof, (x, back, 0), (0, 0, 1)), bd.Solid.make_sphere(SLOT, bd.Plane((x, back, roof)), -90, 90)]
+
+
 CAN_END = P.MOTOR_X + P.GM_BACK
 SADDLES = (CAN_END + P.SADDLE_BACK, IN - P.SADDLE_FRONT)
 HOLDS = (SADDLES[0], SADDLES[1] - P.HOLD_BACK)
@@ -41,7 +50,7 @@ def _side_cuts(sx):
            cyl_x(P.SHAFT_SLOT_R, sx * (IN - 1), sx * (P.X_WELL + 1), P.AXLE_Y, P.AXLE_Z),
            box(sx * (IN - 1), sx * (P.X_WELL + 1), *span(P.AXLE_Y, 2 * P.SHAFT_SLOT_R), P.AXLE_Z, P.FAR)]
     for x in P.FORK_X:
-        out.append(box(*span(sx * x, 2 * SLOT), P.Y_FRONT + P.SLOT_BACK, P.FAR, 0, P.FORK_SLOT_ROOF))
+        out += _fork_slot(sx * x)
     return out
 
 

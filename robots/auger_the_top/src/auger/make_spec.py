@@ -28,7 +28,7 @@ def _bought_shapes():
                             ((P.SERVO_X, P.SERVO_Y, P.PIVOT_Z), (P.SERVO_H, P.SERVO_L, P.SERVO_W)),
                             ((P.EAR_X, P.SERVO_Y, P.PIVOT_Z), (P.EAR_T, P.EAR_L, P.SERVO_W)))]
     for sx, _ in SIDES:
-        out += [box(*span(sx * x, P.FORK_T), P.Y_FRONT + P.SLOT_BACK, P.FAR, 0, P.FORK_SLOT_ROOF - P.TOUCH) for x in P.FORK_X]
+        out += [box(*span(sx * x, P.FORK_T), P.FORK_SLOT_Y, P.FAR, 0, P.FORK_SLOT_ROOF - P.TOUCH) for x in P.FORK_X]
         out.append(box(sx * (P.MOTOR_X + P.GM_BACK), sx * (P.MOTOR_X + P.GM_FACE), *span(P.AXLE_Y, P.GM_Y), *span(P.AXLE_Z, P.GM_Z)))
         out.append(cyl_x(P.WHEEL_R, *span(sx * P.X_WHEEL, P.WHEEL_W), P.AXLE_Y, P.AXLE_Z))
     return out
@@ -148,6 +148,7 @@ def make_spec():
         "name": "Auger The Top", "profile": "aws2025", "robot_type": "other", "locomotion": "roller",
         "generator": "src/auger/make_spec.py",
         "proven_design": {"robot": "Auger The Top", "source": "https://aws.fandom.com/wiki/Auger_The_Top"},
+        "reference_copy": {"robot": "Auger The Top", "source": "AWS wiki photos aws69 and aws72: four slim steel forks, one bolt each"},
         "parts": parts(), "fasteners": fasteners.records(), "connections": connections(), "wires": wires(),
         "teardown": [{"parts": [f"gearmotor_{s}", f"wheel_{s}"], "dir": [0, 0, 1],
                       "reason": "Wheel pressed on its motor: the pair lifts out through the open-top shaft slot"} for _, s in SIDES],
