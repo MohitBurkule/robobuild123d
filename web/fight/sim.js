@@ -384,7 +384,7 @@ export class Sim {
   yaw(i) { const [w, x, y, z] = this.quat(i); return Math.atan2(2 * (w * z + x * y), 1 - 2 * (y * y + z * z)) + this.R[i].hd; }
   upZ(i) { const [, x, y] = this.quat(i); return 1 - 2 * (x * x + y * y); }
   vel(i) { const a = this.dof(['a_', 'b_'][i] + 'free'); return [this.data.qvel[a], this.data.qvel[a + 1]]; }
-  yawRate(i) { const a = this.dof(['a_', 'b_'][i] + 'free'); return this.data.qvel[a + 5]; }
+  yawRate(i) { const a = this.dof(['a_', 'b_'][i] + 'free'); return this.data.qvel[a + 5] * (this.upZ(i) < 0 ? -1 : 1); }  // world sense: the free joint's spin is in the body frame, so it flips with the robot
   local(i, p) {  // world point -> robot frame
     const b = this.chId[i], xm = this.data.xmat, o = [this.data.xpos[b * 3], this.data.xpos[b * 3 + 1], this.data.xpos[b * 3 + 2]], dd = p.map((v, k) => v - o[k]);
     return [0, 1, 2].map(c => xm[b * 9 + c] * dd[0] + xm[b * 9 + 3 + c] * dd[1] + xm[b * 9 + 6 + c] * dd[2]);
@@ -457,6 +457,7 @@ class Brain {
     mh += sim.yawRate(this.me) * T; const v = sim.vel(this.me); mp = [mp[0] + v[0] * T, mp[1] + v[1] * T];
     const [op] = this.frame(sim, this.opp);
     if (Math.abs(tgt[0] - op[0]) < 1e-9 && Math.abs(tgt[1] - op[1]) < 1e-9) { const ov = sim.vel(this.opp); tgt = [tgt[0] + ov[0] * T, tgt[1] + ov[1] * T]; }
+    tgt = this.detour(sim, mp, tgt);
     let err = wrap(Math.atan2(tgt[1] - mp[1], tgt[0] - mp[0]) - mh);
     if (reverseOk && Math.abs(err) > 2.2) { err = wrap(err + Math.PI); speed = -speed; }
     // Turn gain sized against the delay: a rate-like plant (spin rate ~ K x command) behind T seconds of delay is stable only for
@@ -464,6 +465,21 @@ class Brain {
     this.kHat = Math.min(25, Math.max(6, this.kHat * 0.9995 || 10, Math.abs(sim.yawRate(this.me)))); const kp = Math.max(0.15, Math.min(1.5, 0.8 / (this.kHat * (T + 0.08))));
     const turn = Math.max(-1, Math.min(1, kp * err)), fwd = speed * Math.max(0, Math.cos(err)) ** 2;
     return [fwd - turn, fwd + turn];
+  }
+  detour(sim, a, b) {  // the straight line to the target crosses an open pit: head for the pit corner that gives the shortest way round
+    const [lo, hi] = sim.docs[this.me].bounds, k = 0.5 * Math.max(hi[0] - lo[0], hi[1] - lo[1]) + 0.05, L = sim.A.half - k + 0.02;
+    for (const [cx, cy, px, py, ot] of sim.A.pits) {
+      if (sim.t < ot) continue;
+      const cross = (p, q) => { let t0 = 0, t1 = 1; for (const [o, d, h] of [[p[0] - cx, q[0] - p[0], px + k - 0.01], [p[1] - cy, q[1] - p[1], py + k - 0.01]]) {
+        if (Math.abs(d) < 1e-9) { if (Math.abs(o) > h) return false; continue; } const u = (-h - o) / d, w = (h - o) / d; t0 = Math.max(t0, Math.min(u, w)); t1 = Math.min(t1, Math.max(u, w)); } return t0 < t1; };
+      if (!cross(a, b) || (Math.abs(b[0] - cx) < px + k && Math.abs(b[1] - cy) < py + k && Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.2)) continue;
+      let best = null, c = 1e9; for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
+        const w = [cx + sx * (px + k), cy + sy * (py + k)], d1 = Math.hypot(w[0] - a[0], w[1] - a[1]), d = d1 + Math.hypot(b[0] - w[0], b[1] - w[1]) + (cross(a, w) ? 1 : 0);
+        if (Math.abs(w[0]) < L && Math.abs(w[1]) < L && d1 > 0.05 && d < c) { c = d; best = w; }
+      }
+      if (best) return best;
+    }
+    return b;
   }
   orbitPoint(sim, b, dist, safe) {
     const [op, oh] = this.frame(sim, this.opp), dz = sim.docs[this.opp].danger || [];
@@ -482,12 +498,28 @@ class Brain {
     return false;
   }
   // Speed governor at a drop. The robot keeps accelerating during the 150 ms command delay (7+ m/s^2 on the fast ones) and brakes at only
-  // ~5 m/s^2 (tyre limited), so it must not be going faster than it can still stop from, counting both.
+  // ~5 m/s^2 (tyre limited), so it must not be going faster than it can still stop from, counting both. The command lands only after that
+  // delay, and a robot spinning at 10-20 rad/s has turned 1.5-3 rad by then: which way to brake follows the heading predicted for the landing.
   edgeGuard(sim, t, [l, r]) {
-    const [mp, mh] = this.frame(sim, this.me), [lo, hi] = sim.docs[this.me].bounds, half = 0.5 * Math.max(hi[0] - lo[0], hi[1] - lo[1]);
-    const v = sim.vel(this.me), sp = Math.hypot(v[0], v[1]), T = (sim.docs[this.me].hazards?.reaction_s ?? 0.15) + 0.05, AB = 5, AA = 7;
-    const hd = [Math.cos(mh), Math.sin(mh)], cmdDir = l + r >= 0 ? 1 : -1;
-    const dirs = sp > 0.15 ? [[v[0] / sp, v[1] / sp]] : []; dirs.push([cmdDir * hd[0], cmdDir * hd[1]]);
+    const me = this.me, [mp, mh] = this.frame(sim, me), [lo, hi] = sim.docs[me].bounds, half = 0.5 * Math.max(hi[0] - lo[0], hi[1] - lo[1]);
+    const o = this.chOff(sim), W = sim.yawRate(me), v0 = sim.vel(me), v = [v0[0] - W * o[1], v0[1] + W * o[0]], sp = Math.hypot(v[0], v[1]), T = (sim.docs[me].hazards?.reaction_s ?? 0.15) + 0.05, AB = 5, AA = 7;
+    const s0 = [mp[0], mp[1], v[0], v[1], mh, W];
+    const walk = sim.isWalker(me), vm = walk ? 0.35 : sim.R[me].vmax || 3, hw = walk ? 0.09 : vm / (sim.R[me].turnK || 60), H = 0.012;
+    // one step of a two-sided skid-steer model: each side's tyres push toward their commanded speed, friction is shared with sideways slip.
+    // (Measured on the real sim: reversing brakes at ~7 m/s^2, zero throttle ~5.5, but a pivot only 2-3: the two sides cancel.)
+    const go = (s, l, r) => {
+      const C = Math.cos(s[4]), S = Math.sin(s[4]), vf = s[2] * C + s[3] * S, vs = s[3] * C - s[2] * S; let f = 0, q = 0, tw = 0;
+      for (const [c, sg] of [[l, -1], [r, 1]]) {
+        const u = Math.max(-1, Math.min(1, c)) * vm - vf - sg * s[5] * hw, n = Math.max(1, Math.hypot(u, vs) * 15 / (c ? 7 : 5)) / 15;
+        f += u / n / 2; q -= vs / n / 2; tw += sg * u / n / 2;
+      }
+      const vx = s[2] + (f * C - q * S) * H, vy = s[3] + (f * S + q * C) * H, w = s[5] + 15 * tw * H;
+      return [s[0] + vx * H, s[1] + vy * H, vx, vy, s[4] + w * H, w];
+    };
+    let land = s0; const now = sim.rob[me].aiCmd || { l: 0, r: 0 };
+    for (let k = -9; k < sim.rob[me].queue.length; k += 3) { const q = k < 0 ? now : sim.rob[me].queue[k][1]; land = go(land, q.l, q.r); }  // the motors answer ~40 ms late, so the present command runs on
+    const hd = [Math.cos(land[4]), Math.sin(land[4])], cmdDir = l + r >= 0 ? 1 : -1, ls = Math.hypot(land[2], land[3]);
+    const dirs = sp > 0.15 ? [[v[0] / sp, v[1] / sp]] : []; if (ls > 0.3) dirs.push([land[2] / ls, land[3] / ls]); dirs.push([cmdDir * hd[0], cmdDir * hd[1]]);
     let D = 1.5, dir = dirs[0];
     for (const [dx, dy] of dirs) for (let d = 0.02; d < D; d += 0.02) {
       let hit = false;
@@ -496,19 +528,27 @@ class Brain {
     }
     if (D >= 1.5) return [l, r];
     const room = D - half - 0.02, vOk = Math.max(0, AB * (-T + Math.sqrt(T * T + 2 * Math.max(0, room) / AB))) - AA * T * 0.5;
-    const toward = dir[0] * hd[0] + dir[1] * hd[1] >= 0 ? 1 : -1;
-    if (sp > vOk + 0.15) return [-toward, -toward];            // too fast to stop: brake against the motion
+    const al = dir[0] * hd[0] + dir[1] * hd[1], toward = al >= 0 ? 1 : -1;
+    if (sp > vOk + 0.15) {  // too fast to stop: brake against the motion (side-on, only the tyres can). Not moving at the drop any more: just creep
+      // away (a full-power "brake" from rest would launch it at the next drop), or pull hard when it hangs on the lip and does not move
+      const b = land[2] * dir[0] + land[3] * dir[1] > 0.2 || (sp < 0.08 && sim.upZ(me) < 0.9) ? 1 : 0.3;
+      return Math.abs(al) < 0.3 ? [0, 0] : [-toward * b, -toward * b];
+    }
     if (sp + AA * T > vOk) return [0, 0];                     // would pick up too much speed during the delay: coast
     return [l, r];
   }
+  chOff(sim) { const b = sim.chId[this.me] * 3, d = sim.data; return [d.xipos[b] - d.xpos[b], d.xipos[b + 1] - d.xpos[b + 1]]; }  // chassis mass centre from the body origin (which vel() reads)
   base(sim, t) {
     const [b, dist] = this.bearingInOpp(sim), safe = this.safeBearing(sim), [op] = this.frame(sim, this.opp), off = Math.abs(wrap(b - safe));
     if (this.state === 'approach') { this.tSafe += CONTROL_DT; if (off < 0.6 || this.tSafe > this.patience || (!this.danger(sim, b, dist) && dist < 0.12)) this.state = 'attack'; }
     else if (dist > 0.3 && !sim.touching()) { this.state = 'approach'; this.tSafe = 0; }
     const lr = this.state === 'approach' && dist < 0.5 ? this.steer(sim, this.orbitPoint(sim, b, dist, safe)) : this.steer(sim, op);
-    return this.edgeGuard(sim, t, lr);
+    return lr;
   }
-  act(sim, me, t) {
+  act(sim, me, t) {  // the governor has the last word on every drive command
+    const c = this.decide(sim, me, t); [c.l, c.r] = this.edgeGuard(sim, t, [c.l, c.r]); return c;
+  }
+  decide(sim, me, t) {
     const doc = sim.docs[me];
     if (this.kind === 'pusher') return this.pusher(sim, t);
     let [l, r] = this.base(sim, t), w = 0;
@@ -545,6 +585,6 @@ class Brain {
       if (this.danger(sim, b, dist) && dist < 0.2) back = [mp[0] + 0.1 * (mp[0] - op[0]) / (dist || 1) + 0.1 * side[0], mp[1] + 0.1 * (mp[1] - op[1]) / (dist || 1) + 0.1 * side[1]];
       lr = this.steer(sim, back, 1, true);
     }
-    const [l, r] = this.edgeGuard(sim, t, lr); return { l, r, w: 0 };
+    return { l: lr[0], r: lr[1], w: 0 };
   }
 }
