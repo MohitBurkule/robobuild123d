@@ -13,9 +13,15 @@ joined to the bell of a catalogue weapon motor.
 
 Tilted weapon (TILT_MAX_DEG): some real robots lean their rotor (RBMK's bars, 14 deg). A sourced copy may lean it that far
 from the axis its type implies, as a warning; every clearance and load check already uses the real axis.
+
+Printed nose (`printed_front`): some real robots run a printed nose that yields under our tip load. A sourced copy may keep one,
+as a warning with the stress in it, for each part it names with the photo that shows it: `"printed_front": {"nose":
+{"photo": "ref.png", "shows": "<what in the photo tells that this part is printed, in this shape>"}}` in `reference_copy`.
 """
 
 from __future__ import annotations
+
+from pathlib import Path
 
 from ..finding import BLOCKER, WARNING
 
@@ -26,6 +32,8 @@ COMBAT_GROUPS = ("combat", "coverage")
 BELL_IDS = ("spinner.bearing", "kin.bearing_count", "arch.weapon_supports",
             "archetype.disc_supported")
 TILT_MAX_DEG = 20.0
+SHOWS_MIN = 30  # characters: a sentence on what the photo shows, not a tick
+PHOTO_EXT = (".png", ".jpg", ".jpeg", ".webp", ".avif", ".gif")
 NEVER = {"assembly", "interference", "reference_cad"}
 
 
@@ -38,6 +46,19 @@ def declared(spec) -> dict | None:
 
 def sourced(spec) -> bool:
     return bool(str((declared(spec) or {}).get("source") or "").strip())
+
+
+def printed_front(spec, pid) -> str | None:
+    """The photo that shows part `pid` as a printed nose on the real robot, or None when that is not documented."""
+    d = (declared(spec) or {}).get("printed_front")
+    e = d.get(pid) if isinstance(d, dict) else None
+    if not sourced(spec) or not isinstance(e, dict) or len(str(e.get("shows") or "").strip()) < SHOWS_MIN:
+        return None
+    name = str(e.get("photo") or "")
+    base = Path(getattr(spec, "base_dir", None) or ".")
+    if Path(name).name != name or Path(name).suffix.lower() not in PHOTO_EXT:
+        return None
+    return name if any((d_ / name).is_file() for d_ in (base / "reference", base)) else None
 
 
 def tilt_severity(spec, tilt_deg):
