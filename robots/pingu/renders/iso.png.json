@@ -1,13 +1,9 @@
 {
- "spec": "/tmp/work10_pingu/robots/pingu/spec.json",
- "rendered_at": 1795080632.6757026,
+ "spec": "/home/user/robobuild123d/robots/pingu/spec.json",
+ "rendered_at": 1798101615.46266,
  "bodies": [
-  "chassis",
-  "wheel_l0",
-  "wheel_r0",
-  "wheel_l1",
-  "wheel_r1",
-  "body_shell",
+  "tub",
+  "lid",
   "hinge_pin",
   "fork_0",
   "fork_1",
@@ -17,69 +13,96 @@
   "fork_5",
   "fork_6",
   "fork_7",
-  "lid",
-  "dt_hub_wheel_l0",
-  "dt_axle_wheel_l0",
-  "dt_hub_wheel_r0",
-  "dt_axle_wheel_r0",
-  "dt_hub_wheel_l1",
-  "dt_hub_wheel_r1",
-  "dm_wheel_l1",
-  "dm_wheel_r1",
-  "el_battery",
-  "el_esc",
-  "el_switch",
-  "fs_look_lid_0",
-  "fs_look_lid_1",
-  "fs_look_lid_2",
-  "fs_look_lid_3"
+  "ins_lid0",
+  "ins_lid1",
+  "ins_lid2",
+  "ins_lid3",
+  "motor_fr",
+  "wheel_fr",
+  "motor_fl",
+  "wheel_fl",
+  "motor_rr",
+  "wheel_rr",
+  "motor_rl",
+  "wheel_rl",
+  "battery",
+  "esc",
+  "switch",
+  "s_lid0",
+  "s_lid1",
+  "s_lid2",
+  "s_lid3"
  ],
  "wires": {
   "w_bat_sw": {
    "from": [
-    -0.5,
-    10.5,
-    -2.5
+    0.0,
+    -4.6,
+    -7.2
    ],
    "to": [
-    -3.5,
-    -13.5,
-    -3.0
+    20.0,
+    -15.4,
+    4.9
    ]
   },
   "w_sw_esc": {
    "from": [
-    4.5,
-    -13.5,
-    -3.0
+    20.0,
+    -7.4,
+    4.9
    ],
    "to": [
-    -15.5,
-    -5.5,
-    6.5
+    -11.5,
+    14.5,
+    -8.2
    ]
   },
-  "w_m1": {
+  "w_m_fr": {
    "from": [
-    16.5,
-    6.5,
-    6.5
+    11.5,
+    14.5,
+    -0.20000000000000018
    ],
    "to": [
-    14.5,
-    20.0,
+    2.0999999999999996,
+    5.4,
     0.0
    ]
   },
-  "w_m2": {
+  "w_m_fl": {
    "from": [
-    -15.5,
-    6.5,
-    6.5
+    -11.5,
+    14.5,
+    -0.20000000000000018
    ],
    "to": [
-    -14.5,
-    20.0,
+    -2.0999999999999996,
+    -0.6000000000000019,
+    0.0
+   ]
+  },
+  "w_m_rr": {
+   "from": [
+    11.5,
+    14.5,
+    -0.20000000000000018
+   ],
+   "to": [
+    2.0999999999999996,
+    -30.6,
+    0.0
+   ]
+  },
+  "w_m_rl": {
+   "from": [
+    -11.5,
+    14.5,
+    -0.20000000000000018
+   ],
+   "to": [
+    -2.0999999999999996,
+    -36.6,
     0.0
    ]
   }
