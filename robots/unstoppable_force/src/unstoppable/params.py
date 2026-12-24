@@ -129,7 +129,7 @@ BUILDS = {
     # taped drum with two tails, its motor (red windings) in the near = left arm, so the axle nut is on the far side; narrow deep pocket,
     # screws along the bulkheads, arm screws side by side, rounded rear corners, narrow black tyres with a round tread
     "aws69": {"ROTOR": "drum", "DEEP": (20.5, 11.5), "WINDOW": None, "SWITCH_AT": (-1.0, 3.8),
-              "LID_SCREWS": ((25.4, 22.3, "body"), (29.0, -9.2, "body")), "PARK": 25.0, "TYRE": "#26272a", "ROTOR_COLOR": "#b3a681",
+              "LID_SCREWS": ((25.4, 22.3, "body"), (29.0, -9.2, "body")), "PARK": 0.0, "DRUM_TURN": 25.0, "TYRE": "#26272a", "ROTOR_COLOR": "#b3a681",
               "MOTOR_SIDE": -1, "ARM_SCREWS": ((40.9, 16.6), (35.3, 16.6)), "TONGUE_L": 16.0, "REAR_ROUND": 8.0, "WHEEL_X1": 41.2, "TYRE_ROUND": 2.4},
 }
 

@@ -68,7 +68,7 @@ def drum():
     r, a = P.DRUM_R, P.rad(P.TAIL_ROOT)
     reach = math.sqrt(P.TIP_R ** 2 - r ** 2)
     tail = polygon((0, 0), (0, r), (-reach, r), (-r * math.sin(a), r * math.cos(a)))
-    f = closed(bd.Circle(r) + tail + bd.Rot(0, 0, 180) * tail, P.CORNER_R)
+    f = bd.Rot(0, 0, P.DRUM_TURN) * closed(bd.Circle(r) + tail + bd.Rot(0, 0, 180) * tail, P.CORNER_R)
     d = side_plate(f, P.ROTOR_X0, P.ROTOR_X1) - cyl_x(r - P.DRUM_T, bell_out, P.FAR) - cyl_x(r - P.DRUM_T, P.ROTOR_X0 - 1, bell_in)
     n, bc, hr = P.DRUM_WEB_HOLES
     for k in range(n):
