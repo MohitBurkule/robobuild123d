@@ -10,6 +10,7 @@ EPS = 0.02          # probe distance beside an edge
 MESH_TOL = 0.05
 UPRIGHT = 0.99
 UPRIGHT_R = 1.25    # upright corners rounder than the feet: equal radii meet in a degenerate patch
+RETRY = (1.0, 1.35, 0.95)   # radii tried again for corners that failed, last one first
 MIN_SINE = 0.3      # faces flatter than this to each other are not a corner
 
 
@@ -42,6 +43,8 @@ def _closed(solid):
     count = Counter()
     for f in faces:
         a, b, c = (ids[i] for i in f)
+        if len({a, b, c}) < 3:       # collapsed to a line at the pole of a patch
+            continue
         count.update(tuple(sorted(e)) for e in ((a, b), (b, c), (c, a)))
     return all(n == 2 for n in count.values())
 
@@ -73,7 +76,10 @@ def soften(part, r, wanted=lambda p: True):
     # upright corners first, then the edges that run round their feet
     feet = [c for c in corners if all(c is not u for u in upright)]
     queue = [(mids, r) for mids in _chains(feet)] + [(mids, r * UPRIGHT_R) for mids in _chains(upright)]
-    while queue:
+    failed, second = [], False
+    while queue or (failed and not second):
+        if not queue:       # corners that did not fit at first may do so beside the finished ones
+            queue, failed, second = [(m, q * f) for m, q in failed for f in RETRY], [], True
         mids, radius = queue.pop()
         edges = [e for e, p in concave_edges(solid) if any((p - q).length < EPS for q in mids)]
         out = _fillet(solid, edges, radius) if edges else None
@@ -82,6 +88,8 @@ def soften(part, r, wanted=lambda p: True):
         elif len(mids) > 1 and edges:
             half = len(mids) // 2
             queue += [(mids[:half], radius), (mids[half:], radius)]
-        elif edges and DEBUG:
-            print("sharp", [tuple(round(v, 1) for v in q) for q in mids])
+        elif edges:
+            failed.append((mids, radius))
+            if DEBUG and second:
+                print("sharp", radius, [tuple(round(v, 1) for v in q) for q in mids])
     return bd.Part([solid])

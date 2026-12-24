@@ -118,9 +118,8 @@ bought("switch", "switch", P.SWITCH_ID, [P.SW_X, P.SW_Y, P.FLOOR_Z + P.SW_LIFT +
 # ------------------------------------------------------------------------------------------ screws and inserts
 front = ["plate"] if BARB else ["plate", "comb"]
 for i, (x, yz) in enumerate(G.plate_screws()):
-    lower = i % 2
-    screw(f"bolt_plate{i}", (x, *yz), P.PLATE_IN, front if lower else ["plate"], f"insert_plate{i}", 8 if lower else 6, G.seat_depth(i))
-    insert(f"insert_plate{i}", (x, *P.plate(yz[1], G.seat_depth(i))), P.PLATE_IN, "tub", [SLOPE_DEG - 90, 0, 0])
+    screw(f"bolt_plate{i}", (x, *yz), P.PLATE_IN, front, f"insert_plate{i}", 8, P.STACK)
+    insert(f"insert_plate{i}", (x, *P.plate(yz[1], P.STACK)), P.PLATE_IN, "tub", [SLOPE_DEG - 90, 0, 0])
 for i, (x, y, z) in enumerate(G.lid_screws()):
     grip = z - P.TUB_TOP
     screw(f"bolt_lid{i}", (x, y, z), DOWN, ["lid"], f"insert_lid{i}", 8 if z == P.PAD_TOP else 5, grip)
@@ -137,7 +136,7 @@ for i, yz in enumerate((P.MID, P.REAR)):
     screw(f"bolt_blade{i}", (P.ARM_MID_X + P.ARM_X, *yz), (-1.0, 0.0, 0.0), ["arm", "blade"], f"insert_blade{i}", 16, 2 * P.ARM_X - P.INSERT_L, parent="arm", lock="threadlock")
     insert(f"insert_blade{i}", (P.ARM_MID_X - P.ARM_X + P.INSERT_L, *yz), (-1.0, 0.0, 0.0), "arm", X_AXIS, parent="arm")
 for i, yz in enumerate(G.servo_screws()):
-    screw(f"bolt_servo{i}", (P.SERVO_X + P.EAR_X0, *yz), (1.0, 0.0, 0.0), ["servo"], "tub", 8, P.EAR_X1 - P.EAR_X0,
+    screw(f"bolt_servo{i}", (P.SERVO_X + P.EAR_X0, *yz), (1.0, 0.0, 0.0), ["servo"], "tub", 6, P.EAR_X1 - P.EAR_X0,
           reason="servo ear screw: self-tapped along the layers into a 5.6 mm deep post, only undone to change the servo")
 screw("bolt_gear", (P.SECTOR_X[1] - P.HEAD_SINK, P.AXIS_Y, P.AXIS_Z), (-1.0, 0.0, 0.0), ["servo_gear"], "servo", 8, P.SECTOR_X[1] - P.HEAD_SINK - P.SERVO_TOP_X,
       rotates_with="servo_gear", access_before=["battery"], reason="driven through the hole in the arm post; the servo's own centre screw holds the sector on the spline")

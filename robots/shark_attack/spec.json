@@ -537,8 +537,8 @@
    "kind": "esc",
    "catalog": "bbb_malenki_nano",
    "at": [
-    -22.4,
-    9.0,
+    -23.1,
+    8.6,
     21.8503
    ],
    "rot": [
@@ -555,7 +555,7 @@
    "catalog": "switch_slide_12x4",
    "at": [
     9.8,
-    38.6,
+    36.5,
     6.6
    ],
    "rot": [
@@ -584,8 +584,8 @@
    "catalog": "heatset_m2",
    "at": [
     20.7,
-    37.6126,
-    15.2999
+    36.5059,
+    14.2874
    ],
    "rot": [
     -42.4552,
@@ -618,8 +618,8 @@
    "catalog": "heatset_m2",
    "at": [
     -20.7,
-    37.6126,
-    15.2999
+    36.5059,
+    14.2874
    ],
    "rot": [
     -42.4552,
@@ -685,7 +685,7 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    24.6,
+    23.2,
     -13.2,
     23.0
    ],
@@ -702,7 +702,7 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -24.6,
+    -23.2,
     -13.2,
     23.0
    ],
@@ -719,7 +719,7 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    0.0,
+    12.4,
     -11.3,
     14.9003
    ],
@@ -737,7 +737,7 @@
    "catalog": "heatset_m2",
    "at": [
     -35.0,
-    21.0,
+    14.6,
     14.9003
    ],
    "rot": [
@@ -754,7 +754,7 @@
    "catalog": "heatset_m2",
    "at": [
     32.6,
-    21.0,
+    14.6,
     14.9003
    ],
    "rot": [
@@ -873,7 +873,7 @@
  "fasteners": [
   {
    "id": "bolt_plate0",
-   "designation": "M2x6",
+   "designation": "M2x8",
    "material": "steel",
    "at": [
     20.7,
@@ -886,7 +886,8 @@
     -0.675
    ],
    "through": [
-    "plate"
+    "plate",
+    "comb"
    ],
    "threads_into": "insert_plate0",
    "tool": "hex1.3",
@@ -897,12 +898,12 @@
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 6,
+    "length": 8,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
-    "grip": 2.5
+    "grip": 4.0
    }
   },
   {
@@ -942,7 +943,7 @@
   },
   {
    "id": "bolt_plate2",
-   "designation": "M2x6",
+   "designation": "M2x8",
    "material": "steel",
    "at": [
     -20.7,
@@ -955,7 +956,8 @@
     -0.675
    ],
    "through": [
-    "plate"
+    "plate",
+    "comb"
    ],
    "threads_into": "insert_plate2",
    "tool": "hex1.3",
@@ -966,12 +968,12 @@
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 6,
+    "length": 8,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
-    "grip": 2.5
+    "grip": 4.0
    }
   },
   {
@@ -1082,7 +1084,7 @@
    "designation": "M2x5",
    "material": "steel",
    "at": [
-    24.6,
+    23.2,
     -13.2,
     26.1
    ],
@@ -1116,7 +1118,7 @@
    "designation": "M2x5",
    "material": "steel",
    "at": [
-    -24.6,
+    -23.2,
     -13.2,
     26.1
    ],
@@ -1150,7 +1152,7 @@
    "designation": "M2x5",
    "material": "steel",
    "at": [
-    0.0,
+    12.4,
     -11.3,
     17.9003
    ],
@@ -1188,7 +1190,7 @@
    "material": "steel",
    "at": [
     -35.0,
-    21.0,
+    14.6,
     17.9003
    ],
    "dir": [
@@ -1225,7 +1227,7 @@
    "material": "steel",
    "at": [
     32.6,
-    21.0,
+    14.6,
     17.9003
    ],
    "dir": [
@@ -1468,7 +1470,7 @@
   },
   {
    "id": "bolt_servo0",
-   "designation": "M2x8",
+   "designation": "M2x6",
    "material": "steel",
    "at": [
     -12.65,
@@ -1492,7 +1494,7 @@
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 8,
+    "length": 6,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1503,7 +1505,7 @@
   },
   {
    "id": "bolt_servo1",
-   "designation": "M2x8",
+   "designation": "M2x6",
    "material": "steel",
    "at": [
     -12.65,
@@ -1527,7 +1529,7 @@
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 8,
+    "length": 6,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
@@ -1595,7 +1597,7 @@
    "via": [
     [
      11.0,
-     34.0,
+     31.0,
      15.05
     ],
     [
@@ -1669,14 +1671,14 @@
    "slack_mm": 6.0,
    "via": [
     [
-     -25.0,
-     -9.0,
+     -26.2,
+     -8.6,
      19.0
     ],
     [
-     -17.0,
-     -9.5,
-     13.0
+     -24.0,
+     -8.6,
+     13.5
     ],
     [
      -8.0,

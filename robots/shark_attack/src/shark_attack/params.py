@@ -17,7 +17,7 @@ PLATE_T = 2.5                       # PHOTO: seen on the plate's end
 NOTCH = (11.2, 10.5, 19.8)          # PHOTO: half width at the top, half width at the bottom, floor height
 PLATE_SCREWS = ((20.7, 18.0), (20.7, 13.9))     # PHOTO: |x|, z on the plate face
 HUMP_X = (10.5, 33.5, 37.0)         # PHOTO: inner face, outer top edge, outer foot
-HUMP_Y = (-11.2, -9.4, 32.2, 33.1)  # PHOTO: rear foot, rear top, front top, front foot
+HUMP_Y = (-11.2, -9.4, 32.2, 33.4)  # PHOTO: rear foot, rear top, front top, front foot
 HUMP_Z = 33.0                       # PHOTO: hump roof
 LID_SCREW = (38.6, 29.7)            # PHOTO: front lid screws
 PAD_TOP = 27.6                      # PHOTO: seat of the front lid screws
@@ -130,33 +130,35 @@ SECTOR_X = (ARM_MID_X - ARM_X + 0.2, ARM_MID_X - POST_W / 2 - 0.5)
 BAT_X, BAT_Y = 16.7, WHEEL_Y + MOTOR_W / 2 + 0.9 + BAT_L / 2
 DECK_Z = max(AXLE_Z + MOTOR_H / 2, AXIS_Z + SERVO_W / 2) + 0.6        # inner deck clears motors and servo
 DECK_T = 1.5
-ESC_X, ESC_Y = -22.4, 9.0                                  # under the left hump, long side along Y
+ESC_X, ESC_Y = -23.1, 8.6                                  # under the left hump, long side along Y
 ESC_FOOT = 2.6                                              # rails under the ESC: above the wheel, leads pass between them
 ESC_Z = DECK_Z + DECK_T + ESC_FOOT + 0.1 + ESC_H / 2
-SW_X, SW_Y = 9.8, 38.6
+SW_X, SW_Y = 9.8, 36.5
 LEAD_Z = FLOOR_Z + BAT_H + 1.25                             # leads run over the battery, under the deck
 UNDER_ESC = DECK_Z + DECK_T + 1.3                           # ... and between the ESC's rails
 LEADS = {                                                   # way points; all go down through the gap behind the deck
-    "w_sw_esc": ((11.0, 34.0, LEAD_Z), (11.0, 6.5, LEAD_Z), (1.5, 0.0, LEAD_Z), (0.0, -6.0, LEAD_Z), (-8.0, -10.5, LEAD_Z), (-15.0, -10.5, 16.5)),
+    "w_sw_esc": ((11.0, 31.0, LEAD_Z), (11.0, 6.5, LEAD_Z), (1.5, 0.0, LEAD_Z), (0.0, -6.0, LEAD_Z), (-8.0, -10.5, LEAD_Z), (-15.0, -10.5, 16.5)),
     "w_esc_mr": ((-23.0, 22.0, UNDER_ESC), (-23.0, -7.0, UNDER_ESC), (-19.0, -10.0, 15.0), (-8.0, -11.0, 11.5), (-1.0, -6.5, 11.5)),
-    "w_esc_ml": ((-25.0, -9.0, 19.0), (-17.0, -9.5, 13.0), (-8.0, -10.5, 9.0)),
+    "w_esc_ml": ((-26.2, -8.6, 19.0), (-24.0, -8.6, 13.5), (-8.0, -10.5, 9.0)),
     "w_esc_servo": ((-21.0, 22.0, UNDER_ESC), (-21.0, -7.0, UNDER_ESC), (-17.0, -11.0, 13.5), (-8.0, -10.0, 13.5), (-1.5, -5.5, 13.5),
                     (-1.5, 6.5, 14.2), (-8.0, 7.0, 14.6), (-16.0, 7.0, 14.6)),
 }
-DECK_SCREWS = ((0.0, -11.3), (-35.0, 21.0), (32.6, 21.0))
+DECK_SCREWS = ((12.4, -11.3), (-35.0, PANEL_SCREWS[0][0]), (32.6, PANEL_SCREWS[0][0]))
 
 # --- lid
-LID_REAR = (24.6, -13.2)                                    # rear lid screws
-LID_FRONT_Y = 34.4
+LID_REAR = (23.2, -13.2)                                    # rear lid screws
+LID_FRONT_Y = HUMP_Y[3]
 CHANNEL_X = HUMP_X[0]                                       # gap between the humps
 BRIDGE = (HUMP_Y[0] + HUMP_T, 20.0, 21.8)                          # strip under the arm that joins the lid's halves: front y, z, z
 
 # --- front plate, comb, barbs
 STACK = PLATE_T + COMB_T                                    # tub nose sits this deep behind the plate face
-NOSE_T = 1.6
-NOSE_FOOT_Z = 8.0                                           # nose wall stands upright inside up to here
-WINDOW_Z = (14.8, 21.5)                                     # opening for the servo's front ear, heights on the plate face
-COMB_TOP_Z = 15.6                                           # comb tabs end between the two screw rows
+NOSE_T = INSERT_L + 0.3                                     # takes the plate screws' inserts
+POST_FRONT = 0.5                                            # front face of the arm post ahead of the pivot
+NOSE_R = 2.5
+NOSE_FOOT_Z = 6.2                                           # nose wall stands upright inside up to here
+WINDOW_Z = (12.5, 21.5)                                     # opening for the servo's front ear, heights on the plate face
+COMB_TOP_Z = 21.0                                           # comb tabs reach over both screw rows
 COMB_TAB_W = 12.0
 COMB_BAND = 7.5                                             # band along the slope
 TINE_A = math.radians(12.0)                                 # tines slope down to the floor
@@ -165,9 +167,9 @@ TINE_SLOT_Z = 9.0                   # PHOTO: slots in the plate's lower edge (da
 BEND_R = 1.6
 BAND_BACK = 0.8
 COMB_FIL = 1.2
-UPPER_PAD_R = 2.7
-TANG_D = 4.0                        # tang depth behind the plate
-TANG_Z = (4.0, 16.5)                # heights where it meets the plate's back
+BACK_X = 32.0            # the barbed build's plate is thicker by the missing comb sheet up to here
+TANG_D = 1.0                        # tang depth behind the plate
+TANG_Z = (5.6, 16.5)                # heights where it meets the plate's back
 BARB_FOOT_Z = 2.0
 BARB_FIL = 0.8
 
@@ -180,7 +182,6 @@ SNUG = 0.1
 PRESS = 0.05
 SHAFT_FIT, SHAFT_FLAT = 0.05, 0.5
 PIN_PLAY = 0.12
-BOSS_END = 0.4          # nose bosses beyond the insert; the bore's tip is open to the inside
 TIP_WALL = 1.4
 FOOT_X, FOOT_Z = 6.3, 15.0      # PHOTO: the post has a wider foot on its right
 EAR_POST, EAR_POST_L = 5.6, 4.6         # ear posts stand between the ears and the gear sector
@@ -195,10 +196,12 @@ SW_SLOT = (8.0, 2.8)    # slider travel
 SW_END = (2.2, 4.4)     # wider ends of the slot, to push the glued switch out again
 WELL = 9.6              # half length of the wheel slots in the floor
 CURTAIN_X, CURTAIN_T, CURTAIN_Z = 11.0, 1.2, 30.6           # wall of the inner deck between the arm and the electronics
+TIP_X = 34.0            # half width of the blunted nose wall top, between the front lid posts
 BLUNT = 1.0             # flat on edges that would end in a knife
-RAIL_IN = 4.0            # ESC rails in from its long edges
+RAIL_IN = 6.0            # ESC rails in from its long edges
 IDLE_TEETH = (6, 9)     # arm gear teeth that bound its solid rear
-DECK_RIGHT_X, DECK_RIGHT_Y = 5.8, 31.8
+DECK_RIGHT_X, DECK_RIGHT_Y = 5.8, 29.0
+APRON_X = 12.8           # the leads to the switch pass left of the apron
 REST_W = 4.0
 WEB = 2.0
 BACKLASH = 0.2
