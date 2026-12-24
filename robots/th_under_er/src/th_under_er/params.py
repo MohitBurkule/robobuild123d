@@ -4,6 +4,19 @@ Both photos were solved together as pinhole cameras (left/right symmetry + a sha
 the scale comes from the weapon motor's 16 x 12 mm M2 bolt cross. Frame: x right, z up, wheel centres at z = 0, the
 weapon axis at x = y = 0. +y is the pointed end with the stud; the blade side is -y (the project's camera picks).
 """
+from robot.cad.chassis import Gearmotor, MotorSeat, Pack
+
+# --- bought parts by catalogue id: swap one here and the tub, the deck and the spec follow (robot/cad/chassis)
+MOTOR = "bbb_n10_1000rpm"
+WEAPON_MOTOR = "bbb_be1806_2300kv"
+BATTERY = "c_typical_2s_300mah_lipo_lihv_betafpv_tbs_"
+RECEIVER = "malenki_nano"
+WEAPON_ESC = "bbb_ant_esc"
+SWITCH = "switch_slide_12x4"
+MOT = Gearmotor.of(MOTOR)
+BATTERY_PACK, RECEIVER_PACK = Pack.of(BATTERY, 180), Pack.of(RECEIVER)
+WESC_PACK, SWITCH_PACK = Pack.of(WEAPON_ESC, 180), Pack.of(SWITCH, 90)
+
 # --- wheels and floor
 WHEEL_R = 17.6
 TYRE_W = 7.0
@@ -17,7 +30,7 @@ HUB_R = 3.6
 HUB_IN = 46.7                   # hub boss starts just outside the tub wall
 SPOKES, SPOKE_HOLE_R, SPOKE_PCD_R = 5, 3.3, 8.2
 RIBS, RIB_R = 26, 0.8
-SHAFT_R, SHAFT_FLAT = 1.5, 1.0  # 3 mm D shaft: flat 1.0 mm from the axis
+SHAFT_R, SHAFT_FLAT = MOT.shaft_r, MOT.flat
 BORE_FIT = 0.03
 FLOOR_Z = -WHEEL_R
 
@@ -60,15 +73,14 @@ LUG_PCR, LUG_R = 15.1, 3.4
 LUG_ANGLES = (90.0, 201.0, 339.0)
 STATOR_X, STATOR_Y = 8.0, 6.0   # BE1806 base cross: M2 on 16 and 12 mm
 
-# --- drive motors (BBB N10)
-GM_FACE = 11.25                 # gearbox face from the motor origin
-GM_BACK = 11.25                 # can back from the origin
-GM_HALF_W, GM_HALF_H = 6.0, 5.0
+# --- drive motors
 GM_GAP, GM_FLOOR_GAP = 0.47, 0.4 # with corners rounded to GM_POCKET_R the square gearbox just clears
 GM_POCKET_R = 1.05
 GM_END_WALL = 1.2
-GM_X = END_X - GM_END_WALL - GM_FACE - GM_GAP
-GM_BOSS_R = 2.3
+GM_X = MotorSeat.x_at_wall(MOT, END_X, GM_END_WALL, GM_GAP)
+GM_TAB_GAP = 0.2                # beside the solder tabs
+GM_SLOT_GAP = 0.3               # round the shaft's collar
+GM_STOP = GM_X + MOT.tail - GM_GAP      # the can's back rests here
 GM_STOP_T, GM_SLOT_W, GM_SLOT_Z = 1.6, 8.4, -1.0   # stop wall behind the can; the slot in it clears the solder tabs
 
 # --- screws
@@ -84,12 +96,11 @@ TAB_T, KEY_HALF_W, KEY_Y, KEY_TAPER = 2.0, 3.0, (55.2, 59.0), 50.0   # tab with 
 FOOT_R = 4.6                    # rear skid foot (hidden under the tail in every photo, so its shape is our choice)
 
 # --- electronics bays: centre x, y and size x, y
-BAT_AT, BAT_SIZE, BAT_H = (0.0, 34.2), (52.0, 12.0), 12.0
-BAT_FLOOR = CAV_TOP - BAT_H - 0.15     # the pack is taller than the cavity: a shallow belly pocket takes the rest
-MAL_AT, MAL_SIZE = (0.0, 50.6), (23.0, 16.0)
-WESC_AT, WESC_SIZE = (17.6, 20.9), (22.0, 11.0)
-SWITCH_AT, SWITCH_SIZE = (-32.9, 14.8 + 0.6), (3.8, 11.8)
-BAY_GAP, RIB_T, RIB_H = 0.2, 1.2, 3.0
+BAT_AT, BAT_SIZE = (0.0, 34.2), BATTERY_PACK.size
+BAT_LIFT, BAT_ROOM = 0.05, 0.15              # tape under the pack; its height is this much less than the pocket's
+BAT_FLOOR = CAV_TOP - BAT_SIZE[2] - BAT_ROOM     # the pack is taller than the cavity: a shallow belly pocket takes the rest
+MAL_AT, WESC_AT, SWITCH_AT = (0.0, 50.6), (17.6, 20.9), (-32.9, 15.4)
+BAY_GAP, RIB_T, RIB_H, RIB_LAP = 0.2, 1.2, 3.0, 4.0      # low ribs round the weapon ESC's corners; open sides for the glue pad
 SWITCH_FIT, SWITCH_SINK = 0.2, 0.4            # the switch body fills its deck slot, lever just below the deck face
 VENT_ANGLE = 48.0
 VENT_L, VENT_W, VENT_PCR, VENT_DEPTH = 6.0, 3.0, 16.2, 0.5   # blind recess beside the cap: the phase leads under it stay covered
@@ -138,3 +149,9 @@ SIDE = ((POD_FRONT, POD_BOT), (POD_FRONT, POD_TOP), (6.0, POD_TOP), (POD_REAR, 5
 POD_SCREW_X, POD_SCREW_Z = 44.0, 3.0
 ARM_SCREW_Z = -3.4              # passes under the deck screw
 ARM_Z = (-6.4, 5.6)
+
+# --- where the bought parts lie, for the tub and the spec
+BATTERY_BOX = BATTERY_PACK.at(*BAT_AT, BAT_FLOOR + BAT_LIFT)
+RECEIVER_BOX = RECEIVER_PACK.at(*MAL_AT, CAV_BOT)
+WESC_BOX = WESC_PACK.at(*WESC_AT, CAV_BOT)
+SWITCH_BOX = SWITCH_PACK.at(*SWITCH_AT, DECK_TOP - SWITCH_SINK - SWITCH_PACK.size[2])
