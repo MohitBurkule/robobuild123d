@@ -5,7 +5,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE / "src"), str(HERE.parents[1])]
-from robot.specgen import DOWN, buyer, connector, inserter, maker, overlapper, revolute, wirer, write_spec  # noqa: E402
+from robot.specgen import DOWN, buyer, connector, inserter, maker, overlapper, revolute, rounded, wirer, write_spec  # noqa: E402
 from trapdoor import params as P  # noqa: E402
 
 parts, connections, wires, overlaps, fasteners = [], [], [], [], []
@@ -53,7 +53,7 @@ for s, sx in SIDES:
 OUT = [P.HORN_X0, P.SERVO_OUT_Y, P.SERVO_Z]
 made("horn", "other", material="aluminium", process="cnc", color=P.STEEL, rotates_with="horn", joint=revolute(OUT, high=round(P.HORN_TRAVEL, 2)), actuated_by="servo",
      label="aluminium horn with its drive pin, milled in one piece, on the servo's splined hub")
-cots("servo", "servo", P.SERVO_ID, [P.SERVO_X, P.SERVO_Y, P.SERVO_Z], [90, 0, 90], retained="clamp",
+cots("servo", "servo", P.SERVO_ID, [P.SERVO_X, P.SERVO_Y, P.SERVO_Z], list(P.SERVO_ROT), retained="clamp",
      retained_reason="front ear in a closed socket, rear end under and in front of the lid's finger")
 join("block", "plate", "screw", "four M2 screws through the plate into inserts set from below, so the screws pull them up against the plate")
 join("block", "hinge_pin", "shaft", "26 mm long barrel turns on the pin with 0.12 mm clearance", clearance_mm=0.12)
@@ -70,7 +70,7 @@ allow("horn", "block", 14.0, CAM)
 for s, sx in SIDES:
     m, h, w = f"motor_{s}", f"hub_{s}", f"wheel_{s}"
     at = [sx * P.WHEEL_X, 0, P.AXLE_Z]
-    cots(m, "motor", P.MOTOR_ID, [sx * P.MOTOR_X, 0, P.AXLE_Z], [0, 0, 0 if sx > 0 else 180], retained="clamp", rotates_with="fixed",
+    cots(m, "motor", P.MOTOR_ID, [sx * P.MOTOR_X, 0, P.AXLE_Z], list(P.MOT.spec_rot(sx)), retained="clamp", rotates_with="fixed",
          retained_reason="lies in two notched stands against the wheel wall, the screwed lid closes it from above")
     made(h, "pulley", at=at, **PRINT, orient="-x" if sx < 0 else "+x", color=P.BODY, rotates_with=h, joint=revolute(at), label="wheel hub with a D bore")
     made(w, "wheel", part="tyre", material="rubber", process="molded", color=P.TYRE, tyre_of=h, parent=h, rotates_with=h, label="ribbed soft tyre")
@@ -81,8 +81,8 @@ for s, sx in SIDES:
     allow(h, m, 2.0, "D bore on the D shaft: the turning flat passes the round side of the shaft in the sweep")
 
 # ------------------------------------------------------------------------------------------------ electronics
-cots("battery", "battery", P.BATTERY_ID, [P.BAT_X, P.BAT_Y, P.BAT_Z], retained="pocket", retained_reason="printed stops on four sides, two ribs of the screwed lid above")
-cots("rx_esc", "esc", P.ESC_ID, [P.ESC_X, P.ESC_Y, P.ESC_Z], retained="adhesive", retained_reason="2.3 g board on a foam pad inside printed stops")
+cots("battery", "battery", P.BATTERY_ID, rounded(P.BAT_BOX.center), retained="pocket", retained_reason="printed stops on four sides, two ribs of the screwed lid above")
+cots("rx_esc", "esc", P.ESC_ID, rounded(P.ESC_BOX.center), retained="adhesive", retained_reason="2.3 g board on a foam pad inside printed stops")
 cots("switch", "switch", P.SWITCH_ID, [P.SWITCH_X, P.SWITCH_Y, P.SWITCH_Z], tool_free=True, marked=True, label="POWER ON/OFF", off_dir=[-1, 0, 0], retained="screws")
 for s, sx in SIDES:
     x = P.SWITCH_X + sx * P.SW_HOLE
@@ -92,13 +92,13 @@ join("battery", "tub", "interlock", "pack lies between printed stops on all four
 join("battery", "lid", "interlock", "two ribs of the lid stand 0.2 mm above the pack", **KEYED)
 join("rx_esc", "tub", "tape", "foam pad on the floor inside printed stops; the board weighs 2.3 g", **KEYED)
 
-wire("w_bat_sw", "battery.xt30", "switch.in", "power", 22)
+wire("w_bat_sw", f"battery.{P.PACK.port}", "switch.in", "power", 22)
 wire("w_sw_esc", "switch.out", "rx_esc.bat", "power", 22)
-wire("w_m_r", "rx_esc.m1", "motor_r.terminals", "motor", 26)
+wire("w_m_r", "rx_esc.m1", "motor_r.terminals", "motor", 26, via=[rounded(P.LEAD_VIA)])                # behind the servo, out of the lifter's way
 wire("w_m_l", "rx_esc.m2", "motor_l.terminals", "motor", 26)
 wire("w_servo", "rx_esc.wpn", "servo.signal", "signal", 28)
 
-write_spec(HERE, {
+SPEC = {
     "name": "Trapdoor", "profile": "aws2025", "robot_type": "lifter", "locomotion": "roller", "generator": "make_spec.py", "can_run_inverted": True,
     "electronics": {"failsafe": True, "weapon_remote_disable": True, "radio": "2.4 GHz", "cells": 2},
     "teardown": [
@@ -113,4 +113,12 @@ write_spec(HERE, {
     "weapon_lock": {"type": "external_pin", "note": "the plate rests down under its own weight and stores no energy; the switch isolates the servo"},
     "claims": [{"id": "c_mass", "text": "150 g or less", "metric": "mass_total_g", "op": "<=", "value": 150.0},
                {"id": "c_fit", "text": "fits the 150 mm square", "metric": "footprint_mm", "op": "<=", "value": 150.0}],
-    "parts": parts, "fasteners": fasteners, "wires": wires, "connections": connections, "allow_overlap": overlaps}, end="\n")
+    "parts": parts, "fasteners": fasteners, "wires": wires, "connections": connections, "allow_overlap": overlaps}
+
+
+def spec():
+    return SPEC
+
+
+if __name__ == "__main__":
+    write_spec(HERE, SPEC, end="\n")

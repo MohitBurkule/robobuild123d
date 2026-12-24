@@ -705,7 +705,7 @@
    "kind": "esc",
    "catalog": "bbb_malenki_nano",
    "at": [
-    -28.5,
+    -27.0,
     -28.65,
     5.45
    ],
@@ -1117,7 +1117,14 @@
    "to": "motor_r.terminals",
    "kind": "motor",
    "awg": 26,
-   "slack_mm": 8.0
+   "slack_mm": 8.0,
+   "via": [
+    [
+     14.2,
+     -21.3,
+     16.7
+    ]
+   ]
   },
   {
    "id": "w_m_l",

@@ -6,8 +6,8 @@ A new 150 g design, not a copy of a robot. Never built: masses, forces and clear
 
 | | |
 |---|---|
-| Verifier (aws2025, full tier) | 0 blockers, 143 warnings |
-| Mass | 145.1 g computed; the verifier's range is 129 to 162 g, so weigh the prints |
+| Verifier (aws2025, full tier) | 0 blockers, 147 warnings |
+| Mass | 145.3 g computed; the verifier's range is 129 to 162 g, so weigh the prints |
 | Floor plan | 111 x 95 mm |
 | Drive | 2 x N10 1000 rpm on 32 mm wheels, about 1.3 m/s |
 | Lifter | CS07 servo, 40 degrees; about 0.48 kgf at the lip at full stall |
@@ -45,11 +45,12 @@ the vendor publishes none.
 - The lid is 1.3 mm nylon: an axe goes through it.
 - The sides are straight walls, good bite for an undercutter.
 - Upside down the plate no longer reaches the floor, so it can drive but not wedge.
-- 1.3 m/s is slow. A faster gearmotor of the same size is a change of `MOTOR_ID`, plus a new verify.
+- 1.3 m/s is slow. A faster gearmotor of the same size is a change of `MOTOR_ID` (the shorter `n10_2200rpm_6v` also needs `CHAMFER_X=8.0`), plus a new verify.
 
 ## Change it
 
-Masters are the first block of `src/trapdoor/params.py`; everything else follows. Then:
+Masters are the first block of `src/trapdoor/params.py`, one per line; tub, lid and pockets follow (`robot.cad.chassis`), and parts that do not fit are
+reported in mm. `python3 -m robot.cad.chassis.variant robots/trapdoor WHEEL_W=10.0` tries a change without editing. Then:
 
 ```
 python3 robots/trapdoor/make_spec.py
