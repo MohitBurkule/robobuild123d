@@ -38,7 +38,7 @@ def make(front="wedgelets", spec_name="Pantherk II"):
     v = "" if prongs else "_white"                      # part variants of the AWS 66 build
     parts = [
         made("tub", "structure", "petg", "+z", blue, "blue PETG tub: motor cradles, side pods, screw bosses, switch tray" if prongs else
-             "white PETG tub: motor cradles, side pods, screw bosses, switch tray, floor tongue under the name plate", part=f"tub{v}"),
+             "white PETG tub: motor cradles, side pods, screw bosses, switch tray, front screws into the name plate", part=f"tub{v}"),
         made("lid", "armor", "petg", "-z", BLACK if prongs else WHITE, "black lid: motor / battery / ESC hold-down pads, switch slot, two front tabs"
              if prongs else "white lid: motor / battery / ESC hold-down pads, switch slot, open slot ahead of the picture", part=f"lid{v}"),
         made("picture", "other", "petg", "-z", "#7d5650" if prongs else "#80694f", "panther-man picture panel, colour change in the lid print",
@@ -68,19 +68,13 @@ def make(front="wedgelets", spec_name="Pantherk II"):
     for i, (x, y) in enumerate(P.LID_SCREWS):
         insert(f"ins_lid{i}", (x, y, P.LID_Z0 - P.INSERT_L / 2), ORIGIN, "lid screw")
         fasteners.append(screw(f"s_lid{i}", (x, y, P.TUB_Z1), [0, 0, -1], "lid", f"ins_lid{i}", 5, P.LID_T))
-    for i, x in enumerate(P.FRONT_SCREW_X):
+    for i, x in enumerate(P.FRONT_SCREW_X if prongs else P.W_FRONT_SCREW_X):
         if prongs:
             insert(f"ins_front{i}", (x, P.FRONT_Y0 - P.INSERT_L / 2, P.FRONT_SCREW_Z), [90, 0, 0], "front wall")
             fasteners.append(screw(f"s_front{i}", (x, P.FRONT_Y0 + P.BLOCK_T, P.FRONT_SCREW_Z), [0, -1, 0], front, f"ins_front{i}", 8, P.BLOCK_T))
             continue
-        insert(f"ins_front{i}", (x, P.LEDGE_SCREW_Y, P.LEDGE_Z1 + P.INSERT_L / 2), [180, 0, 0], "name plate", front)
-        up = screw(f"s_front{i}", (x, P.LEDGE_SCREW_Y, P.TUB_Z0), [0, 0, 1], "tub", f"ins_front{i}", 5, P.LEDGE_T)
-        up["head"] = "countersunk"
-        up["reason"] = ("the photo shows no screws on the name plate, so a tongue of the tub floor holds it from below; a hit from the front presses "
-                        "the plate on the whole front wall, the screws only keep it from sliding off")
-        up["hole"] |= {"head": "csk", "head_std": "ISO 14581", "head_dk": 2 * P.CSK_R, "head_k": P.CSK_H, "csk_angle": 90.0,
-                       "csk_d": 2 * P.CSK_SEAT_R, "csk_depth": P.CSK_H, "sink": 0.0}
-        fasteners.append(up)
+        insert(f"ins_front{i}", (x, P.FRONT_Y0 + P.INSERT_L / 2, P.FRONT_SCREW_Z), [-90, 0, 0], "name plate", front)
+        fasteners.append(screw(f"s_front{i}", (x, P.IN_Y, P.FRONT_SCREW_Z), [0, 1, 0], "tub", f"ins_front{i}", 5, P.WALL))   # PHOTO: heads show in the lid slot
     for tag, s, guard in guards:
         for i, (y, z) in enumerate(P.GUARD_SCREWS):
             host, where = (front, "front block lug") if y else ("tub", "side pod")
