@@ -44,7 +44,7 @@ def bolt_circle(local, roll):
     return [((turn * b.Pos(0, y, z)).position.Y, (turn * b.Pos(0, y, z)).position.Z) for y, z in ring(r, n, phase)]
 
 
-WM_ROLL = 45.0
+WM_ROLL = -45.0
 
 
 def wm_rot(roll=WM_ROLL):
@@ -83,9 +83,9 @@ HEAD_SUNK, NUT_SUNK = 1.4, 1.7
 def _weapon():
     x, wy, wz = P.WPN
     face = P.GAP_X + P.UP_T
-    out = [Screw(f"s_stator{k}", "M2x5", (face, wy + y, wz + z), (-1, 0, 0), ("pod_r",), "wm_stator", P.UP_T, "GR1507 base cross to the right upright", "through")
+    out = [Screw(f"s_stator{k}", "M2x5", (face, wy + y, wz + z), (-1, 0, 0), ("pod_r",), "weapon_motor_stator", P.UP_T, "GR1507 base cross to the right upright", "through")
            for k, (y, z) in enumerate(bolt_circle((P.BASE_PCR, 4, 0.0), WM_ROLL))]
-    out += [Screw(f"s_cup{k}", "M2x5", (P.CUP_X0, wy + y, wz + z), (1, 0, 0), ("cup",), "wm_bell", P.CUP_CAP, "cup cap to the bell's own four taps",
+    out += [Screw(f"s_cup{k}", "M2x5", (P.CUP_X0, wy + y, wz + z), (1, 0, 0), ("cup",), "weapon_motor_can", P.CUP_CAP, "cup cap to the bell's own four taps",
                   "through", extra=(("grade", "12.9"), ("access_before", ["pod_l", "bearing"])))
             for k, (y, z) in enumerate(bolt_circle((P.CAP_PCR, 4, P.CAP_PHASE), WM_ROLL))]
     out += [Screw(f"s_disc{k}", "M2x8", (P.DISC_X0 - P.CUP_FLANGE, wy + y, wz + z), (1, 0, 0), ("cup", "disc", "ring"), f"nut_disc{k}",

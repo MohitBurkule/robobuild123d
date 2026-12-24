@@ -55,7 +55,7 @@ def body_parts():
         made("floor", "plate", "cf_plate", "cnc", CARBON, "Carbon floor plate, 1 mm"),
         made("deck", "plate", "cf_plate", "cnc", CARBON, "Carbon deck plate, 1 mm"),
         printed("frame", "structure", "+z", BLACK, "Printed frame between both plates, seats for motors, pack and boards"),
-        bought("battery", "battery", "lipo_2s_350", P.BATT_AT, retained="pocket"),
+        bought("battery", "battery", "lipo_2s_350", P.BATT_AT, (0, 0, 180), retained="pocket"),
         bought("rxesc", "esc", "malenki_nano", P.RX_AT, retained="tape"),
         bought("wesc", "esc", "bbb_ant_esc", P.ESC_AT, (0, 0, 90), retained="tape"),
         bought("switch", "switch", "switch_slide_12x4", P.SWITCH_AT, retained="pocket", tool_free=True, marked=True, label="ON/OFF slide switch under the deck slot",
@@ -97,18 +97,18 @@ def weapon_parts():
     nut = P.NUT_M2_T / 2
     turning = dict(parent="cup", rotates_with="disc", exposed=True, exposed_reason=OPEN_ROTOR)
     return [
-        bought("wm_stator", "weapon_motor", "gr1507", (P.WM_X, *P.WPN[1:]), S.wm_rot(), exposed=True, exposed_reason=OPEN_ROTOR),
+        bought("weapon_motor_stator", "weapon_motor", "gr1507", (P.WM_X, *P.WPN[1:]), S.wm_rot(), exposed=True, exposed_reason=OPEN_ROTOR),
         printed("cup", "hub", "+x", STEEL, "Cup over the motor bell; its three ears carry the disc", material="nylon", at=r4(P.WPN), joint=spin(P.WPN), rotates_with="disc",
                 exposed=True, exposed_reason=OPEN_ROTOR),
         made("disc", "weapon", "steel", "waterjet", BRONZE, "One-tooth claw disc, bored to sit over the bell", secondary_ops=["drilled"],
-             weapon={"kind": "disc", "motor": "wm_stator", "cells": 2, "reduction": 1.0, "spin_axis": [1, 0, 0], "teeth": 1}, **turning),
+             weapon={"kind": "disc", "motor": "weapon_motor_stator", "cells": 2, "reduction": 1.0, "spin_axis": [1, 0, 0], "teeth": 1}, **turning),
         made("ring", "other", "pc", "laser", CLEAR, "Clear eared ring under the disc screws", **turning),
-        bought("wm_bell", "other", "gr1507_can", (P.WM_X, 0, 0), S.wm_rot(), role="rotor", **turning),
+        bought("weapon_motor_can", "other", "gr1507_can", (P.WM_X, 0, 0), S.wm_rot(), role="rotor", **turning),
         made("shaft", "shaft", "steel", "cots", STEEL, "GR1507's own 5 mm shaft (its mass is in the motor)", stock="GR1507 5 mm shaft, part of the motor", solid_fraction=0.05,
-             shaft_of="wm_bell", **turning),
+             shaft_of="weapon_motor_can", **turning),
         made("bearing", "bearing", "steel", "cots", STEEL, "MF85ZZ flanged bearing in the left upright", designation="MF85ZZ", stock="MF85ZZ 5 x 8 x 2.5, 9.2 flange",
              at=r4(P.WPN), rotates_with="fixed"),
-        made("rod", "structure", "aluminium", "turned", STEEL, "Spacer tube over the tie screw on top of the uprights"),
+        made("rod", "other", "aluminium", "turned", STEEL, "Spacer tube over the tie screw on top of the uprights"),
         bought("nut_rod", "nut", "nut_m2", (-(P.GAP_X + P.UP_T + nut), *P.KNOB), (0, 90, 0)),
         *[bought(f"nut_disc{k}", "nut", "nut_m2", (P.DISC_X0 + P.DISC_T + P.RING_T + nut, *q), (0, 90, 0), parent="cup", rotates_with="disc")
           for k, q in enumerate(S.ear_spots())],
@@ -125,11 +125,11 @@ def connections():
         c("rxesc", "floor", "tape", "Foam tape on the floor plate, boxed in by the frame ribs"),
         c("wesc", "deck", "tape", "Foam tape under the deck plate beside the hole for the phase leads"),
         c("switch", "frame", "interlock", "Lies in a printed trough; the bolted deck covers both its ends and leaves the lever open"),
-        c("wm_stator", "pod_r", "screw", "Four M2 screws through the right upright into the motor's base cross"),
-        c("cup", "wm_bell", "screw", "Four M2 screws into the bell cap drive the cup, which is centred on the bell"),
+        c("weapon_motor_stator", "pod_r", "screw", "Four M2 screws through the right upright into the motor's base cross"),
+        c("cup", "weapon_motor_can", "screw", "Four M2 screws into the bell cap drive the cup, which is centred on the bell"),
         c("disc", "cup", "screw", "Three M2 bolts with nuts clamp the disc between ring and cup ears"),
         c("ring", "disc", "screw", "Sits under the nuts of the same three bolts and spreads their clamp load"),
-        c("shaft", "wm_bell", "press_fit", "The motor's own shaft, fixed in the bell at the factory", interference_mm=PRESS, mechanical_key=True),
+        c("shaft", "weapon_motor_can", "press_fit", "The motor's own shaft, fixed in the bell at the factory", interference_mm=PRESS, mechanical_key=True),
         c("shaft", "bearing", "shaft", "Shaft end runs in the MF85ZZ: second support of the weapon"),
         c("bearing", "pod_l", "press_fit", "Pressed into the left upright from inside, the flange seats in its recess", interference_mm=PRESS, mechanical_key=True),
         c("rod", "pod_r", "screw", "Spacer tube clamped between both uprights by the tie screw"),
@@ -154,25 +154,30 @@ POWER, MOTOR, PHASE, SIGNAL, SLACK = 20, 26, 20, 28, 8
 
 
 def wires():
-    def w(i, a, c, awg, kind, **kw):
-        return {"id": i, "from": a, "to": c, "awg": awg, "kind": kind, "slack_mm": SLACK, **kw}
+    """Routes as (x, y, z) points. Leads run through the channel behind the pack, below the cross beam, and over the receiver."""
+    (bx, by, _), (rx, ry, rz), (ex, ey, _), (sx, sy, _) = P.BATT_AT, P.RX_AT, P.ESC_AT, P.SWITCH_AT
+    lane, low, over = by - P.BATT_W / 2 - 2.0, P.FRAME_Z0 + 3.0, rz + P.RX_H / 2 + 1.5      # y of the channel, height near the floor, height over the receiver
+    pin, tail, rx_l, rx_r = 4.0, P.REAR_Y + P.TAG_Y, rx - P.RX_L / 2, rx + P.RX_L / 2 + 1.3
     hx, hy = P.LEAD_HOLE_AT
-    lead = [(hx, hy, P.FRAME_Z1 - 2), (hx, hy, P.DECK_Z + 2), (P.GAP_X - 1.4, P.UPRIGHT[1][0] - 1.0, P.WPN[2] - 9)]
+
+    def w(i, a, c, awg, kind, *via, **kw):
+        return {"id": i, "from": a, "to": c, "awg": awg, "kind": kind, "slack_mm": SLACK, "via": [r4(v) for v in via], **kw}
     return [
-        w("w_bat_sw", "battery.xt30", "switch.in", POWER, "power"),
-        w("w_sw_rx", "switch.out", "rxesc.bat", POWER, "power"),
-        w("w_sw_wesc", "switch.out", "wesc.bat", POWER, "power"),
-        w("w_rx_mr", "rxesc.m1", "motor_r.terminals", MOTOR, "motor"),
-        w("w_rx_ml", "rxesc.m2", "motor_l.terminals", MOTOR, "motor"),
-        w("w_rx_wesc", "rxesc.wpn", "wesc.rx", SIGNAL, "signal"),
-        w("w_wesc_wm", "wesc.motor", "wm_stator.phases", PHASE, "motor", external=True, via=[r4(v) for v in lead],
+        w("w_bat_sw", "battery.xt30", "switch.in", POWER, "power", (bx, lane, low + 2), (sx - 2 * pin, lane - 1, low + 1), (sx - pin, sy, low + 1)),
+        w("w_sw_rx", "switch.out", "rxesc.bat", POWER, "power", (sx + pin, sy, low), (rx_l - 1.5, lane, low), (rx_l - 2, ry - pin, low)),
+        w("w_sw_wesc", "switch.out", "wesc.bat", POWER, "power", (sx + pin + 1, tail, low + 1), (rx_l, lane, over), (ex, lane, over), (ex + 3, lane, over + 1)),
+        w("w_rx_mr", "rxesc.m1", "motor_r.terminals", MOTOR, "motor", (rx_r, ry, over), (rx, ry - pin, over), (rx_l, lane, over), (sx + pin + 2, tail, over)),
+        w("w_rx_ml", "rxesc.m2", "motor_l.terminals", MOTOR, "motor", (rx_l - 2, ry, over), (rx_l - 2, lane, over - 1), (sx, tail, over - 1), (sx - pin - 2, P.REAR_Y - 2, over)),
+        w("w_rx_wesc", "rxesc.wpn", "wesc.rx", SIGNAL, "signal", (rx_r, ry - 2 * pin, over), (ex - 3, lane, over)),
+        w("w_wesc_wm", "wesc.motor", "weapon_motor_stator.phases", PHASE, "motor", (ex - 1, hy, over + 1), (hx, hy, over + 1), (hx, hy, P.DECK_Z + 3),
+          (P.GAP_X + 1.5, hy + 2.5, P.WPN[2] - 9), (P.GAP_X - 1.5, hy + 5, P.WPN[2] - 7), external=True,
           exposed_reason="Phase leads come up through the deck behind the right upright, as in the photos",
           rotor_ok="Tied to the upright behind the motor's base cross, outboard of the bell's open end"),
     ]
 
 
 ALLOW = [
-    {"a": f"s_cup{k}", "b": "wm_stator", "max_depth_mm": 0.5,
+    {"a": f"s_cup{k}", "b": "weapon_motor_stator", "max_depth_mm": 0.5,
      "reason": "The screw ends flush with the inner face of the bell cap (3 mm tapped depth, M2x5 through a 2 mm cup cap); the motor's own running gap is behind it"}
     for k in range(4)
 ]

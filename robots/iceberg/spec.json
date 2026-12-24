@@ -99,14 +99,14 @@
    "kind": "battery",
    "catalog": "lipo_2s_350",
    "at": [
-    -11.85,
-    -11.9,
-    8.1
+    -14.65,
+    -10.1,
+    8.75
    ],
    "rot": [
     0,
     0,
-    0
+    180
    ],
    "retained": "pocket"
   },
@@ -115,9 +115,9 @@
    "kind": "esc",
    "catalog": "malenki_nano",
    "at": [
-    19.75,
-    -10.35,
-    5.1
+    18.9,
+    -9.6,
+    5.75
    ],
    "rot": [
     0,
@@ -132,8 +132,8 @@
    "catalog": "bbb_ant_esc",
    "at": [
     25.5,
-    -6.0,
-    13.1
+    -7.7,
+    13.3
    ],
    "rot": [
     0,
@@ -149,7 +149,7 @@
    "at": [
     0.0,
     -28.0,
-    13.1
+    13.3
    ],
    "rot": [
     0,
@@ -474,7 +474,7 @@
    "catalog": "nut_m2",
    "at": [
     26.7,
-    39.6,
+    38.2,
     10.2
    ],
    "rot": [
@@ -792,7 +792,7 @@
    "catalog": "nut_m2",
    "at": [
     -26.7,
-    39.6,
+    38.2,
     10.2
    ],
    "rot": [
@@ -803,7 +803,7 @@
    "parent": "clip_l"
   },
   {
-   "id": "wm_stator",
+   "id": "weapon_motor_stator",
    "kind": "weapon_motor",
    "catalog": "gr1507",
    "at": [
@@ -812,7 +812,7 @@
     29.3
    ],
    "rot": [
-    45.0,
+    -45.0,
     0,
     180
    ],
@@ -879,7 +879,7 @@
    ],
    "weapon": {
     "kind": "disc",
-    "motor": "wm_stator",
+    "motor": "weapon_motor_stator",
     "cells": 2,
     "reduction": 1.0,
     "spin_axis": [
@@ -914,7 +914,7 @@
    "exposed_reason": "Open vertical spinner between two uprights, as on the real robot"
   },
   {
-   "id": "wm_bell",
+   "id": "weapon_motor_can",
    "kind": "other",
    "catalog": "gr1507_can",
    "at": [
@@ -923,7 +923,7 @@
     0.0
    ],
    "rot": [
-    45.0,
+    -45.0,
     0,
     180
    ],
@@ -949,7 +949,7 @@
    },
    "stock": "GR1507 5 mm shaft, part of the motor",
    "solid_fraction": 0.05,
-   "shaft_of": "wm_bell",
+   "shaft_of": "weapon_motor_can",
    "parent": "cup",
    "rotates_with": "disc",
    "exposed": true,
@@ -980,7 +980,7 @@
   },
   {
    "id": "rod",
-   "kind": "structure",
+   "kind": "other",
    "material": "aluminium",
    "process": "turned",
    "color": "#a9adb2",
@@ -1067,7 +1067,7 @@
    "at": [
     0.0,
     -32.6,
-    16.2
+    16.4
    ],
    "dir": [
     0.0,
@@ -1105,7 +1105,7 @@
    "at": [
     0.0,
     -32.6,
-    1.5
+    2.15
    ],
    "dir": [
     0.0,
@@ -1142,8 +1142,8 @@
    "designation": "M2x6",
    "at": [
     32.0,
-    -20.35,
-    16.2
+    -20.45,
+    16.4
    ],
    "dir": [
     0.0,
@@ -1180,8 +1180,8 @@
    "designation": "M2x6",
    "at": [
     32.0,
-    -20.35,
-    1.5
+    -20.45,
+    2.15
    ],
    "dir": [
     0.0,
@@ -1218,8 +1218,8 @@
    "designation": "M2x6",
    "at": [
     -32.0,
-    -20.35,
-    16.2
+    -20.45,
+    16.4
    ],
    "dir": [
     0.0,
@@ -1256,8 +1256,8 @@
    "designation": "M2x6",
    "at": [
     -32.0,
-    -20.35,
-    1.5
+    -20.45,
+    2.15
    ],
    "dir": [
     0.0,
@@ -1295,7 +1295,7 @@
    "at": [
     44.2,
     -13.4,
-    16.2
+    16.4
    ],
    "dir": [
     0.0,
@@ -1333,7 +1333,7 @@
    "at": [
     44.2,
     -13.4,
-    1.5
+    2.15
    ],
    "dir": [
     0.0,
@@ -1371,7 +1371,7 @@
    "at": [
     44.2,
     5.4,
-    16.2
+    16.4
    ],
    "dir": [
     0.0,
@@ -1409,7 +1409,7 @@
    "at": [
     44.2,
     5.4,
-    1.5
+    2.15
    ],
    "dir": [
     0.0,
@@ -1447,7 +1447,7 @@
    "at": [
     -44.2,
     -13.4,
-    16.2
+    16.4
    ],
    "dir": [
     0.0,
@@ -1485,7 +1485,7 @@
    "at": [
     -44.2,
     -13.4,
-    1.5
+    2.15
    ],
    "dir": [
     0.0,
@@ -1523,7 +1523,7 @@
    "at": [
     -44.2,
     5.4,
-    16.2
+    16.4
    ],
    "dir": [
     0.0,
@@ -1561,7 +1561,7 @@
    "at": [
     -44.2,
     5.4,
-    1.5
+    2.15
    ],
    "dir": [
     0.0,
@@ -1599,7 +1599,7 @@
    "at": [
     17.6,
     9.3,
-    16.2
+    16.4
    ],
    "dir": [
     0.0,
@@ -1637,7 +1637,7 @@
    "at": [
     17.6,
     9.3,
-    1.5
+    2.15
    ],
    "dir": [
     0.0,
@@ -1675,7 +1675,7 @@
    "at": [
     23.2,
     9.3,
-    16.2
+    16.4
    ],
    "dir": [
     0.0,
@@ -1713,7 +1713,7 @@
    "at": [
     23.2,
     9.3,
-    1.5
+    2.15
    ],
    "dir": [
     0.0,
@@ -1751,7 +1751,7 @@
    "at": [
     -17.6,
     9.3,
-    16.2
+    16.4
    ],
    "dir": [
     0.0,
@@ -1789,7 +1789,7 @@
    "at": [
     -17.6,
     9.3,
-    1.5
+    2.15
    ],
    "dir": [
     0.0,
@@ -1827,7 +1827,7 @@
    "at": [
     -23.2,
     9.3,
-    16.2
+    16.4
    ],
    "dir": [
     0.0,
@@ -1865,7 +1865,7 @@
    "at": [
     -23.2,
     9.3,
-    1.5
+    2.15
    ],
    "dir": [
     0.0,
@@ -1927,9 +1927,9 @@
     "side": "both",
     "cbore_d": 6.1,
     "cbore_depth": 1.8,
-    "grip": 8.0,
+    "grip": 7.75,
     "tap_d": 2.5,
-    "thread_depth": 10.3
+    "thread_depth": 10.55
    },
    "tool": "hex2",
    "removable": true,
@@ -1981,7 +1981,7 @@
    "designation": "M2x6",
    "at": [
     31.6,
-    39.6,
+    38.2,
     10.2
    ],
    "dir": [
@@ -2043,9 +2043,9 @@
     "side": "both",
     "cbore_d": 6.1,
     "cbore_depth": 1.8,
-    "grip": 8.0,
+    "grip": 7.75,
     "tap_d": 2.5,
-    "thread_depth": 10.3
+    "thread_depth": 10.55
    },
    "tool": "hex2",
    "removable": true,
@@ -2097,7 +2097,7 @@
    "designation": "M2x6",
    "at": [
     -31.6,
-    39.6,
+    38.2,
     10.2
    ],
    "dir": [
@@ -2135,7 +2135,7 @@
    "at": [
     13.7,
     20.2574,
-    25.0574
+    33.5426
    ],
    "dir": [
     -1.0,
@@ -2145,7 +2145,7 @@
    "through": [
     "pod_r"
    ],
-   "threads_into": "wm_stator",
+   "threads_into": "weapon_motor_stator",
    "head": "button",
    "hole": {
     "d": 2.0,
@@ -2170,7 +2170,7 @@
    "designation": "M2x5",
    "at": [
     13.7,
-    20.2574,
+    28.7426,
     33.5426
    ],
    "dir": [
@@ -2181,7 +2181,7 @@
    "through": [
     "pod_r"
    ],
-   "threads_into": "wm_stator",
+   "threads_into": "weapon_motor_stator",
    "head": "button",
    "hole": {
     "d": 2.0,
@@ -2207,7 +2207,7 @@
    "at": [
     13.7,
     28.7426,
-    33.5426
+    25.0574
    ],
    "dir": [
     -1.0,
@@ -2217,7 +2217,7 @@
    "through": [
     "pod_r"
    ],
-   "threads_into": "wm_stator",
+   "threads_into": "weapon_motor_stator",
    "head": "button",
    "hole": {
     "d": 2.0,
@@ -2242,7 +2242,7 @@
    "designation": "M2x5",
    "at": [
     13.7,
-    28.7426,
+    20.2574,
     25.0574
    ],
    "dir": [
@@ -2253,7 +2253,7 @@
    "through": [
     "pod_r"
    ],
-   "threads_into": "wm_stator",
+   "threads_into": "weapon_motor_stator",
    "head": "button",
    "hole": {
     "d": 2.0,
@@ -2278,8 +2278,8 @@
    "designation": "M2x5",
    "at": [
     -8.6,
-    25.2728,
-    24.8669
+    20.0669,
+    28.5272
    ],
    "dir": [
     1.0,
@@ -2289,7 +2289,7 @@
    "through": [
     "cup"
    ],
-   "threads_into": "wm_bell",
+   "threads_into": "weapon_motor_can",
    "head": "button",
    "hole": {
     "d": 2.0,
@@ -2319,8 +2319,8 @@
    "designation": "M2x5",
    "at": [
     -8.6,
-    20.0669,
-    28.5272
+    23.7272,
+    33.7331
    ],
    "dir": [
     1.0,
@@ -2330,7 +2330,7 @@
    "through": [
     "cup"
    ],
-   "threads_into": "wm_bell",
+   "threads_into": "weapon_motor_can",
    "head": "button",
    "hole": {
     "d": 2.0,
@@ -2360,8 +2360,8 @@
    "designation": "M2x5",
    "at": [
     -8.6,
-    23.7272,
-    33.7331
+    28.9331,
+    30.0728
    ],
    "dir": [
     1.0,
@@ -2371,7 +2371,7 @@
    "through": [
     "cup"
    ],
-   "threads_into": "wm_bell",
+   "threads_into": "weapon_motor_can",
    "head": "button",
    "hole": {
     "d": 2.0,
@@ -2401,8 +2401,8 @@
    "designation": "M2x5",
    "at": [
     -8.6,
-    28.9331,
-    30.0728
+    25.2728,
+    24.8669
    ],
    "dir": [
     1.0,
@@ -2412,7 +2412,7 @@
    "through": [
     "cup"
    ],
-   "threads_into": "wm_bell",
+   "threads_into": "weapon_motor_can",
    "head": "button",
    "hole": {
     "d": 2.0,
@@ -2640,14 +2640,14 @@
    "reason": "Lies in a printed trough; the bolted deck covers both its ends and leaves the lever open"
   },
   {
-   "a": "wm_stator",
+   "a": "weapon_motor_stator",
    "b": "pod_r",
    "method": "screw",
    "reason": "Four M2 screws through the right upright into the motor's base cross"
   },
   {
    "a": "cup",
-   "b": "wm_bell",
+   "b": "weapon_motor_can",
    "method": "screw",
    "reason": "Four M2 screws into the bell cap drive the cup, which is centred on the bell"
   },
@@ -2665,7 +2665,7 @@
   },
   {
    "a": "shaft",
-   "b": "wm_bell",
+   "b": "weapon_motor_can",
    "method": "press_fit",
    "reason": "The motor's own shaft, fixed in the bell at the factory",
    "interference_mm": 0.05,
@@ -2875,7 +2875,24 @@
    "to": "switch.in",
    "awg": 20,
    "kind": "power",
-   "slack_mm": 8
+   "slack_mm": 8,
+   "via": [
+    [
+     -14.65,
+     -20.6,
+     8.15
+    ],
+    [
+     -8.0,
+     -21.6,
+     7.15
+    ],
+    [
+     -4.0,
+     -28.0,
+     7.15
+    ]
+   ]
   },
   {
    "id": "w_sw_rx",
@@ -2883,7 +2900,24 @@
    "to": "rxesc.bat",
    "awg": 20,
    "kind": "power",
-   "slack_mm": 8
+   "slack_mm": 8,
+   "via": [
+    [
+     4.0,
+     -28.0,
+     6.15
+    ],
+    [
+     5.9,
+     -20.6,
+     6.15
+    ],
+    [
+     5.4,
+     -13.6,
+     6.15
+    ]
+   ]
   },
   {
    "id": "w_sw_wesc",
@@ -2891,7 +2925,29 @@
    "to": "wesc.bat",
    "awg": 20,
    "kind": "power",
-   "slack_mm": 8
+   "slack_mm": 8,
+   "via": [
+    [
+     5.0,
+     -24.3,
+     7.15
+    ],
+    [
+     7.4,
+     -20.6,
+     9.75
+    ],
+    [
+     25.5,
+     -20.6,
+     9.75
+    ],
+    [
+     28.5,
+     -20.6,
+     10.75
+    ]
+   ]
   },
   {
    "id": "w_rx_mr",
@@ -2899,7 +2955,29 @@
    "to": "motor_r.terminals",
    "awg": 26,
    "kind": "motor",
-   "slack_mm": 8
+   "slack_mm": 8,
+   "via": [
+    [
+     31.7,
+     -9.6,
+     9.75
+    ],
+    [
+     18.9,
+     -13.6,
+     9.75
+    ],
+    [
+     7.4,
+     -20.6,
+     9.75
+    ],
+    [
+     6.0,
+     -24.3,
+     9.75
+    ]
+   ]
   },
   {
    "id": "w_rx_ml",
@@ -2907,7 +2985,29 @@
    "to": "motor_l.terminals",
    "awg": 26,
    "kind": "motor",
-   "slack_mm": 8
+   "slack_mm": 8,
+   "via": [
+    [
+     5.4,
+     -9.6,
+     9.75
+    ],
+    [
+     5.4,
+     -20.6,
+     8.75
+    ],
+    [
+     0.0,
+     -24.3,
+     8.75
+    ],
+    [
+     -6.0,
+     -30.5,
+     9.75
+    ]
+   ]
   },
   {
    "id": "w_rx_wesc",
@@ -2915,33 +3015,55 @@
    "to": "wesc.rx",
    "awg": 28,
    "kind": "signal",
-   "slack_mm": 8
+   "slack_mm": 8,
+   "via": [
+    [
+     31.7,
+     -17.6,
+     9.75
+    ],
+    [
+     22.5,
+     -20.6,
+     9.75
+    ]
+   ]
   },
   {
    "id": "w_wesc_wm",
    "from": "wesc.motor",
-   "to": "wm_stator.phases",
+   "to": "weapon_motor_stator.phases",
    "awg": 20,
    "kind": "motor",
    "slack_mm": 8,
-   "external": true,
    "via": [
     [
-     17.0,
+     24.5,
      3.6,
-     13.2
+     10.75
     ],
     [
      17.0,
      3.6,
-     18.2
+     10.75
     ],
     [
-     9.1,
+     17.0,
+     3.6,
+     19.4
+    ],
+    [
+     12.0,
      6.1,
      20.3
+    ],
+    [
+     9.0,
+     8.6,
+     22.3
     ]
    ],
+   "external": true,
    "exposed_reason": "Phase leads come up through the deck behind the right upright, as in the photos",
    "rotor_ok": "Tied to the upright behind the motor's base cross, outboard of the bell's open end"
   }
@@ -2949,25 +3071,25 @@
  "allow_overlap": [
   {
    "a": "s_cup0",
-   "b": "wm_stator",
+   "b": "weapon_motor_stator",
    "max_depth_mm": 0.5,
    "reason": "The screw ends flush with the inner face of the bell cap (3 mm tapped depth, M2x5 through a 2 mm cup cap); the motor's own running gap is behind it"
   },
   {
    "a": "s_cup1",
-   "b": "wm_stator",
+   "b": "weapon_motor_stator",
    "max_depth_mm": 0.5,
    "reason": "The screw ends flush with the inner face of the bell cap (3 mm tapped depth, M2x5 through a 2 mm cup cap); the motor's own running gap is behind it"
   },
   {
    "a": "s_cup2",
-   "b": "wm_stator",
+   "b": "weapon_motor_stator",
    "max_depth_mm": 0.5,
    "reason": "The screw ends flush with the inner face of the bell cap (3 mm tapped depth, M2x5 through a 2 mm cup cap); the motor's own running gap is behind it"
   },
   {
    "a": "s_cup3",
-   "b": "wm_stator",
+   "b": "weapon_motor_stator",
    "max_depth_mm": 0.5,
    "reason": "The screw ends flush with the inner face of the bell cap (3 mm tapped depth, M2x5 through a 2 mm cup cap); the motor's own running gap is behind it"
   }
