@@ -1727,10 +1727,10 @@
     "min_mm": 0.6,
     "at": [
      -10.3,
-     26.5,
-     13.35
+     24.703156739166182,
+     15.146843260833819
     ],
-    "reason": "matches original RVRN 2.0: the STEP spider_1 sweeps 0.600 mm from the RV01_Chassis_1 tab wall bevel on its inner face (swept distance, STEP meshes: the same 0.600 mm over a flat 1.7 mm2 patch, ours 1.7 mm2; the point is that patch's front corner)"
+    "reason": "matches original RVRN 2.0: the STEP spider_1 sweeps 0.600 mm from the RV01_Chassis_1 tab wall bevel on its inner face (swept distance, STEP meshes: the same 0.600 mm over a flat 1.7 mm2 patch, ours 1.7 mm2; the point is that patch's rear corner)"
    }
   },
   {

@@ -105,8 +105,12 @@ def rabbet():
 
 
 def rub_point():
-    """Where the spider's flat outer face runs closest to the -X tab wall: the wall's inner face is parallel to it, so every point the spider's rim
-    covers has the same gap (1.7 mm2, 3.5 mm long, in the STEP too). This is the corner of that patch where the front edge meets the bevel. None without a tab."""
+    """Where the spider sweeps closest to the -X tab wall: its inner face (x = -WALL_X[0]) at the point the 45 deg bevel leaves the top line. The face
+    is parallel to the spider's, so the gap is the same over the whole 3.5 mm long patch the spider's rim covers (as in the STEP), and which point of
+    it a scan names first depends on the mesh. None without a tab."""
     if not HAS_TAB:
         return None
-    return (-WALL_X[0], TAB_FRONT, BEVEL_Z - BEVEL_DELTA['-x'][0])
+    s = top_line_slope()
+    zf = BEVEL_Z - BEVEL_DELTA['-x'][0]
+    y = (zf + TAB_FRONT - CH_Z1 + s * CH_Y1) / (1 + s)
+    return (-WALL_X[0], y, CH_Z1 + s * (y - CH_Y1))
