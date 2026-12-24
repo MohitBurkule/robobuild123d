@@ -96,9 +96,9 @@ function robotXml(P, doc, accent, place, yaw, info) {
   const ctr = [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2];
   const t = [place[0] - (c * ctr[0] - s * ctr[1]), place[1] - (s * ctr[0] + c * ctr[1]), 0.0015 - lo[2]];
   const euler = `0 0 ${(ang * 180 / Math.PI).toFixed(5)}`;
-  const tc = Math.max(CONTACT_TC, 2.5 * DT), lift = doc.lifter && doc.lifter.group;
+  const fv1 = x => (+x).toPrecision(4), tc = Math.max(CONTACT_TC, 2.5 * DT), lift = doc.lifter && doc.lifter.group, isLift = n => !!doc.lifter && (n === lift || (doc.lifter.others || []).includes(n));
   let assets = '', n = 0, acts = '', loose = '', eqs = '';
-  const out = { extraW: [], wheels: [], weaponAct: null, weaponJoint: null, liftAct: null, hd, loose: [], groups: {} };
+  const out = { liftActs: [], extraW: [], wheels: [], weaponAct: null, weaponJoint: null, liftAct: null, hd, loose: [], groups: {} };
   const geomsOf = (g, gi, tag = '') => {
     let x = '';
     for (const p of g.parts) {
@@ -129,7 +129,7 @@ function robotXml(P, doc, accent, place, yaw, info) {
       return;
     }
     const jn = `${P}${g.name}_j`;
-    if (g.kind === 'weapon' && g.name !== lift) {  // wobble.py carrier: radial + tilt springs, real imbalance
+    if (g.kind === 'weapon' && !isLift(g.name)) {  // wobble.py carrier: radial + tilt springs, real imbalance
       const [a, u, v] = basis(g.axis), wp = doc.wobble || {};
       const com = g.com.map((x, i) => x + u[i] * (wp.imbalance_mm ?? 0.05) * 1e-3);
       kids += `<body name="${P}${g.name}_car" pos="${fv(g.pivot)}"><inertial pos="0 0 0" mass="0.0001" diaginertia="1e-10 1e-10 1e-10"/>
@@ -145,9 +145,9 @@ function robotXml(P, doc, accent, place, yaw, info) {
       else { out.weaponAct = `${P}${g.name}_a`; out.weaponJoint = jn; out.weaponGroup = g.name; out.weaponI = wI; }
       return;
     }
-    const lim = g.name === lift ? ` limited="true" range="${Math.min(doc.lifter.down_rad, doc.lifter.up_rad) - 0.05} ${Math.max(doc.lifter.down_rad, doc.lifter.up_rad) + 0.05}"` : '';
+    const lim = isLift(g.name) ? ` limited="true" range="${Math.min(doc.lifter.down_rad, doc.lifter.up_rad) - 0.05} ${Math.max(doc.lifter.down_rad, doc.lifter.up_rad) + 0.05}"` : '';
     kids += `<body name="${P}${g.name}">${inert(g)}<joint name="${jn}" type="hinge" pos="${fv(g.pivot)}" axis="${fv(g.axis)}" damping="1e-5" armature="${ARMATURE}"${lim}/>${geomsOf(g, gi)}</body>`;
-    if (g.name === lift) { acts += `<position name="${P}${g.name}_a" joint="${jn}" kp="2" kv="0.02" forcelimited="true" forcerange="-${doc.lifter.torque_Nm} ${doc.lifter.torque_Nm}"/>`; out.liftAct = `${P}${g.name}_a`; out.liftJoint = jn; }
+    if (isLift(g.name)) { acts += `<position name="${P}${g.name}_a" joint="${jn}" kp="${fv1(doc.lifter.torque_Nm / 0.1)}" kv="${fv1(doc.lifter.torque_Nm / (doc.lifter.speed_rad_s || 10))}" forcelimited="true" forcerange="-${doc.lifter.torque_Nm} ${doc.lifter.torque_Nm}"/>`; out.liftAct = out.liftAct || `${P}${g.name}_a`; out.liftJoint = out.liftJoint || jn; out.liftActs.push(`${P}${g.name}_a`); }
     else if (g.kind === 'wheel') {
       acts += `<motor name="${P}${g.name}_a" joint="${jn}" gear="1" forcelimited="true" forcerange="-10 10"/>`;
       const left = [-doc.forward[1], doc.forward[0], 0], rel = [g.com[0] - ctr[0], g.com[1] - ctr[1], 0];  // COM, not pivot: several exports put both axle pivots at x=0
@@ -219,7 +219,7 @@ export class Sim {
       if (rb.dead) { for (const k in rb.duty) rb.duty[k] = 0; continue; }
       for (const w of r.wheels) rb.duty[w.name] = Math.max(-1, Math.min(1, w.roll * (w.side > 0 ? c.l : c.r)));
       if (r.weaponJoint && doc.weapon) { const mo = rb.motors[r.weaponGroup]; rb.duty[r.weaponGroup] = Math.max(-1, Math.min(1, Math.max(0, Math.min(1, +c.w || 0)) * doc.weapon.omega * mo.ke / rb.bat.ocv())); for (const x of r.extraW) rb.duty[x.group] = rb.duty[r.weaponGroup]; }  // throttle 0..1 of the declared rpm
-      if (r.liftAct && rb.lifter) this.data.ctrl[this.act[r.liftAct]] = c.w ? doc.lifter.up_rad : doc.lifter.down_rad;
+      if (r.liftAct && rb.lifter) for (const la of r.liftActs) this.data.ctrl[this.act[la]] = c.w ? doc.lifter.up_rad : doc.lifter.down_rad;
     }
   }
   _plant(dt) {  // physics.py step_plant: torque from throttle, battery voltage and speed; battery sag + heat
