@@ -1,97 +1,126 @@
 {
- "spec": "/tmp/work10_infernal/robots/infernal/spec.json",
- "rendered_at": 1795078064.4431155,
+ "spec": "/home/user/robobuild123d/robots/infernal/spec.json",
+ "rendered_at": 1798076675.6971362,
  "bodies": [
-  "chassis",
-  "wheel_l0",
-  "wheel_r0",
+  "tub",
+  "deck",
   "front_plate",
-  "top_plate",
-  "horn_l",
-  "horn_r",
-  "dt_hub_wheel_l0",
-  "dt_hub_wheel_r0",
-  "dm_wheel_l0",
-  "dm_wheel_r0",
-  "el_battery",
-  "el_rx_esc",
-  "el_servo_horn_l",
-  "el_servo_horn_r",
-  "el_switch",
-  "fs_look_top_plate_0",
-  "fs_look_top_plate_1"
+  "guard_r",
+  "guard_l",
+  "fin_r",
+  "fin_l",
+  "beam",
+  "horn",
+  "idler",
+  "pad",
+  "motor_r",
+  "motor_cap_r",
+  "wheel_r",
+  "motor_l",
+  "motor_cap_l",
+  "wheel_l",
+  "servo",
+  "battery",
+  "esc",
+  "switch",
+  "washer_front_r",
+  "insert_front_r",
+  "washer_deck_r",
+  "insert_deck_r",
+  "insert_guard_r",
+  "washer_front_l",
+  "insert_front_l",
+  "washer_deck_l",
+  "insert_deck_l",
+  "insert_guard_l",
+  "insert_switch_rear",
+  "insert_switch_front",
+  "insert_idler_0",
+  "insert_idler_1",
+  "insert_pivot",
+  "insert_beam_r",
+  "insert_beam_l",
+  "nut_horn_0",
+  "nut_horn_1",
+  "bolt_front_r",
+  "bolt_deck_r",
+  "bolt_guard_r0",
+  "bolt_guard_r1",
+  "bolt_front_l",
+  "bolt_deck_l",
+  "bolt_guard_l0",
+  "bolt_guard_l1",
+  "bolt_servo_rear",
+  "bolt_switch_rear",
+  "bolt_servo_front",
+  "bolt_switch_front",
+  "bolt_idler_0",
+  "bolt_idler_1",
+  "bolt_pivot",
+  "bolt_beam_r",
+  "bolt_beam_l",
+  "bolt_horn_0",
+  "bolt_horn_1"
  ],
  "wires": {
   "w_bat_sw": {
    "from": [
-    -10.987,
-    4.017000000000001,
-    -3.989
+    -23.6,
+    -45.8,
+    7.7
    ],
    "to": [
-    -4.0,
-    -35.653,
-    -5.0
+    34.0,
+    -37.2,
+    12.85
    ]
   },
   "w_sw_esc": {
    "from": [
-    4.0,
-    -35.653,
-    -5.0
+    34.0,
+    -34.2,
+    12.85
    ],
    "to": [
-    -37.986999999999995,
-    16.017,
-    -6.489
+    -6.5,
+    -40.6,
+    3.95
    ]
   },
-  "w_m1": {
+  "w_esc_mr": {
    "from": [
-    -14.986999999999998,
-    24.017,
-    -6.489
+    -6.5,
+    -28.6,
+    3.95
    ],
    "to": [
-    6.600000000000001,
-    -22.0,
-    0.0
+    13.0,
+    -62.8,
+    8.7
    ]
   },
-  "w_m2": {
+  "w_esc_ml": {
    "from": [
-    -37.986999999999995,
-    24.017,
-    -6.489
+    25.5,
+    -28.6,
+    3.95
    ],
    "to": [
-    -6.600000000000001,
-    -22.0,
-    0.0
+    -13.0,
+    -68.8,
+    8.7
    ]
   },
-  "w_sig_horn_l": {
+  "w_esc_servo": {
    "from": [
-    -14.986999999999998,
-    16.017,
-    -6.489
+    25.5,
+    -40.6,
+    3.95
    ],
    "to": [
-    -11.487,
-    -25.483,
-    13.011
-   ]
-  },
-  "w_sig_horn_r": {
-   "from": [
-    -14.986999999999998,
-    16.017,
-    -6.489
-   ],
-   "to": [
-    -11.487,
-    -0.483,
-    9.011
+    11.0,
+    -50.05,
+    18.5
    ]
   }
  }
