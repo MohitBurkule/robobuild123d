@@ -14,5 +14,8 @@
  },
  "view_source": {
   "pyro.aws71.webp": "user camera pick (azimuth 60, elevation 35); replaces the automatic label"
- }
+ },
+ "clear": [
+  "arm"
+ ]
 }
