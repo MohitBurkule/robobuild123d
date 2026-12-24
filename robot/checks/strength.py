@@ -10,7 +10,7 @@ from functools import reduce
 
 import numpy as np
 import trimesh
-from shapely.geometry import LineString, box
+from shapely.geometry import LineString, Polygon, box
 from shapely.geometry.polygon import orient
 from shapely.ops import polygonize, unary_union
 
@@ -130,7 +130,7 @@ def _section(mesh, z):
     polys = list(polygonize(unary_union(lines)))
     if not polys:
         return None
-    return reduce(lambda a, b: a.symmetric_difference(b), polys)
+    return reduce(lambda a, b: a.symmetric_difference(b), [Polygon(g.exterior) for g in polys])  # a hole stays a hole
 
 
 def _ring_moment(coords, vc):

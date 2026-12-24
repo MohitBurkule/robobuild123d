@@ -310,6 +310,9 @@ def _group_key(name, r, opts, base_key):
     if name == "photopose":  # reads <robot>/pose/*.json
         from . import photopose
         return cache.h("group", name, base_key, photopose.folder_key(r.spec))
+    if name == "architecture":  # looks for the photos that `reference_copy.printed_front` names
+        from .copymode import printed_front
+        return cache.h("group", name, base_key, [printed_front(r.spec, p.id) for p in r.spec.parts])
     return cache.h("group", name, base_key, "")
 
 

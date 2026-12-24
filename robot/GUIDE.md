@@ -90,7 +90,7 @@ a `connections` entry `{a, b, method, reason}` counts. Methods: screw, shaft, pi
 glue, tape, snap, interlock, velcro, none (loose on purpose). The reason must be real engineering (30+ characters, say what load it carries).
 A low front part (front edge under 8 mm tall and within 3 mm of the floor: blade, fork, nose block) must take 300 N at its tip without
 yielding, whatever it is called and however thick it is (`arch.blade_root_stress`). Printed ABS noses usually fail; use aluminium. A narrow ground fork (up to 10 mm wide, 3 times as long) that yields is
-a warning on a `reference_copy` with a `source`, else a blocker; TPU parts, folded sheet wedges and parts held without bolts get a warning. Shorten the overhang, support it nearer the tip or use thicker, harder metal.
+a warning on a `reference_copy` with a `source`, else a blocker; TPU parts, folded sheet wedges, printed noses the photo shows (`printed_front`, see `reference_copy`) and parts held without bolts get a warning. Shorten the overhang, support it nearer the tip or use thicker, harder metal.
 Glue and tape are rejected on wedges, weapons, armour, forks and on HDPE, PP, nylon (unless `mechanical_key`). Bolt impact parts.
 
 ### claims[]
@@ -915,6 +915,10 @@ floor, weapon must lead), `spinner.mass_share`, `shape.weapon_leads`, `archetype
 (interference, assembly, mass, fit, fasteners, wiring) is never relaxed. Our own robots (no `reference_copy`) keep every rule.
 With a `source`, a weapon axis leaning up to 20 deg from the one its robot type implies (`kin.weapon_axis_orientation`) is a
 warning too: model the real lean, never straighten it.
+A printed nose over 5 mm thick that yields under the 300 N tip load is a warning when a photo of the real robot shows that part
+printed in that shape. Name the photo (a file in `reference/`) and what it shows, per part, in `reference_copy`:
+`"printed_front": {"nose": {"photo": "ref.png", "shows": "layer lines run across the whole orange nose"}}`. Never claim it without
+seeing it; a part you cannot see, or added yourself, must be strong enough.
 Code: `robot/checks/copymode.py`.
 
 ## Photo pose (`robot pose-photo SPEC`)
