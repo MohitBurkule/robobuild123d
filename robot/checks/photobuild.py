@@ -77,12 +77,19 @@ def _load(spec, file):
 
 def world_of(spec, world, rj, name):
     """The world the photo shows: its build (this one when it is the photo's own), its joints posed."""
+    return shown(spec, world, rj, name)[0]
+
+
+def shown(spec, world, rj, name):
+    """(world, spec file or None for this one, problem or None) of what the photo shows; with a problem the joints are unposed."""
     from .. import world as world_mod
     own, turned = is_own(spec, rj, name), bool((rj.get("pose") or {}).get(name))
     if own and not turned:
-        return world
-    r, w = (world_mod.resolve(spec, fast=True), world) if own else _load(spec, declared(rj, name)[0])
-    return posed(r, w, rj, name)[0]
+        return world, None, None
+    file = None if own else declared(rj, name)[0]
+    r, w = (world_mod.resolve(spec, fast=True), world) if own else _load(spec, file)
+    w, _, problem = posed(r, w, rj, name)
+    return w, file, problem
 
 
 def posed(r, world, rj, name):

@@ -40,7 +40,8 @@ def run(spec_path, segdir, pose_json=None, log=print):
     K = cam["intrinsics_px"]
     W0, H0 = K["width"], K["height"]
     depth = np.asarray(Image.open(pj.with_name(f"{stem}.depth.png")), np.float32) / 65535
-    T, _ = pp.model_triangles(spec_path)
+    # the model the camera was solved on; a pose.json without `model` is older and used the spec as it stands
+    T, _ = pp.model_triangles(spec_path, photo=photo if "model" in pose else None)
     p, s = _canvas_params(cam, W0, H0)
     cw, ch = int(round(W0 * s)), int(round(H0 * s))
     m, inv = pp.render(T, p, (ch, cw))
