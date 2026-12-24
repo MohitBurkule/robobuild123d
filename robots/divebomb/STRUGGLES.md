@@ -16,6 +16,11 @@ camera solve of the one photo (`pose/divebomb.aws67.camera.json`).
   arm labelled `weapon` the space round it did not exist. The arm is now `structure` (it is the load-bearing beam, as on
   Disector) and still carries its joint and weapon block, so its full 112 degree sweep still blocks wires. The leads run
   behind the arm, outside that sweep, as in the photo.
+- **Centre fork and arm height are right as they are.** The photo is a close-up, so what is nearer looks bigger. Put back on
+  the floor through the solved camera, the strip tips lie at y = 77 (outer two) and 66.5 (centre), so the centre fork really is
+  shorter; the arm outline lands on the photo's arm at its present height. An ordinary iso render makes the arm look short.
+- **Motor leads at the head.** They stay in the arm's plane up to the motor base, 10 mm from the blade. The catalog lead port
+  itself sits beside the bell, so the last few mm cannot be far from it.
 - **Blade.** Build it in its own frame with the origin on the spin axis; in world coordinates sweep, balance and tip
   speed all came out wrong.
 - **Guesses (hidden in the photo):** right side, rear, belly, internals, and the two blade corners behind the motor
