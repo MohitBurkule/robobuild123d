@@ -499,7 +499,7 @@ def material_palette(world, spec):
     return w
 
 
-_CLEAR_WORD = re.compile(r"(?<!\bthe )(?<!\band )\b(clear|transparent|translucent|see-through)\b", re.I)  # "under the clear lid" is not clear itself
+_CLEAR_WORD = re.compile(r"(?<!\bthe )(?<!\band )\b(clear|transparent|translucent|frosted|see-through)\b", re.I)  # "under the clear lid" is not clear itself
 
 
 def _reference(spec_path) -> dict:
@@ -514,7 +514,7 @@ def _reference(spec_path) -> dict:
 
 
 def clear_ids(spec, ref=None) -> set:
-    """Ids of the parts drawn see-through: a part whose `label` or `material` says clear/transparent/translucent,
+    """Ids of the parts drawn see-through: a part whose `label` or `material` says clear/transparent/translucent/frosted,
     a part with `"clear": true`, and what REFERENCE.json lists under `clear` or `see_through`."""
     raw = spec.raw if hasattr(spec, "raw") else spec
     ref = ref or {}
