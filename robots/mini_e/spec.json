@@ -130,6 +130,34 @@
    "label": "bent and painted aluminium bumper and skirt"
   },
   {
+   "id": "name",
+   "kind": "other",
+   "material": "tape",
+   "process": "laser",
+   "shape": {
+    "type": "model",
+    "file": "src/build.py",
+    "params": {
+     "part": "name"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#1a1a1a",
+   "label": "the name MINI E in black film",
+   "retained": "adhesive",
+   "solids": 5,
+   "solids_reason": "separate cut letters of one sticker"
+  },
+  {
    "id": "ins_lid0",
    "kind": "insert",
    "catalog": "heatset_m2",
@@ -168,8 +196,8 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    28.9,
-    -26.0,
+    28.4,
+    -27.4,
     6.0
    ],
    "rot": [
@@ -185,46 +213,12 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -28.9,
-    -26.0,
+    -28.4,
+    -27.4,
     6.0
    ],
    "rot": [
     0.0,
-    0.0,
-    0.0
-   ],
-   "retained": "press_fit",
-   "label": "M2 heat-set in `tub`"
-  },
-  {
-   "id": "ins_front0",
-   "kind": "insert",
-   "catalog": "heatset_m2",
-   "at": [
-    -24.2,
-    32.4,
-    5.1
-   ],
-   "rot": [
-    90.0,
-    0.0,
-    0.0
-   ],
-   "retained": "press_fit",
-   "label": "M2 heat-set in `tub`"
-  },
-  {
-   "id": "ins_front1",
-   "kind": "insert",
-   "catalog": "heatset_m2",
-   "at": [
-    24.2,
-    32.4,
-    5.1
-   ],
-   "rot": [
-    90.0,
     0.0,
     0.0
    ],
@@ -323,7 +317,7 @@
    "catalog": "lipo_2s_180",
    "at": [
     -13.0,
-    14.6,
+    14.2,
     -4.4
    ],
    "rot": [
@@ -340,7 +334,7 @@
    "catalog": "malenki_nano",
    "at": [
     16.4,
-    14.6,
+    14.2,
     -6.9
    ],
    "rot": [
@@ -455,8 +449,8 @@
    "designation": "M2x5",
    "material": "steel",
    "at": [
-    28.9,
-    -26.0,
+    28.4,
+    -27.4,
     9.5
    ],
    "dir": [
@@ -491,8 +485,8 @@
    "designation": "M2x5",
    "material": "steel",
    "at": [
-    -28.9,
-    -26.0,
+    -28.4,
+    -27.4,
     9.5
    ],
    "dir": [
@@ -524,12 +518,12 @@
   },
   {
    "id": "s_front0",
-   "designation": "M2x5",
+   "designation": "M3x10",
    "material": "steel",
    "at": [
     -24.2,
     35.4,
-    5.1
+    5.5
    ],
    "dir": [
     0.0,
@@ -539,33 +533,33 @@
    "through": [
     "front_plate"
    ],
-   "threads_into": "ins_front0",
-   "tool": "hex1.3",
+   "threads_into": "tub",
+   "tool": "slotted",
    "removable": true,
-   "head": "button",
+   "head": "cheese",
    "hole": {
-    "d": 2.0,
-    "clearance_d": 2.4,
-    "into": "insert",
+    "d": 3.0,
+    "clearance_d": 3.4,
+    "into": "tapped",
     "side": "head",
-    "length": 5.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
+    "length": 10.0,
+    "head": "cheese",
+    "head_std": "ISO 1207",
+    "head_dk": 5.5,
+    "head_k": 2.0,
     "grip": 1.5,
-    "insert_d": 3.0,
-    "insert_len": 3.0
+    "tap_d": 2.5,
+    "thread_depth": 9.200000000000001
    }
   },
   {
    "id": "s_front1",
-   "designation": "M2x5",
+   "designation": "M3x10",
    "material": "steel",
    "at": [
     24.2,
     35.4,
-    5.1
+    5.5
    ],
    "dir": [
     0.0,
@@ -575,23 +569,23 @@
    "through": [
     "front_plate"
    ],
-   "threads_into": "ins_front1",
-   "tool": "hex1.3",
+   "threads_into": "tub",
+   "tool": "slotted",
    "removable": true,
-   "head": "button",
+   "head": "cheese",
    "hole": {
-    "d": 2.0,
-    "clearance_d": 2.4,
-    "into": "insert",
+    "d": 3.0,
+    "clearance_d": 3.4,
+    "into": "tapped",
     "side": "head",
-    "length": 5.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
+    "length": 10.0,
+    "head": "cheese",
+    "head_std": "ISO 1207",
+    "head_dk": 5.5,
+    "head_k": 2.0,
     "grip": 1.5,
-    "insert_d": 3.0,
-    "insert_len": 3.0
+    "tap_d": 2.5,
+    "thread_depth": 9.200000000000001
    }
   }
  ],
@@ -619,20 +613,6 @@
   },
   {
    "a": "ins_lid3",
-   "b": "tub",
-   "method": "press_fit",
-   "interference_mm": 0.1,
-   "reason": "brass heat-set melted into its undersize printed bore; the knurls key it against pull-out and spin"
-  },
-  {
-   "a": "ins_front0",
-   "b": "tub",
-   "method": "press_fit",
-   "interference_mm": 0.1,
-   "reason": "brass heat-set melted into its undersize printed bore; the knurls key it against pull-out and spin"
-  },
-  {
-   "a": "ins_front1",
    "b": "tub",
    "method": "press_fit",
    "interference_mm": 0.1,
@@ -688,6 +668,12 @@
    "method": "press_fit",
    "interference_mm": 0.05,
    "reason": "both ends of the switch are pushed into snug printed posts and shut in by the screwed lid"
+  },
+  {
+   "a": "name",
+   "b": "front_plate",
+   "method": "tape",
+   "reason": "letters of self-adhesive film where the real robot has its painted name; decoration, carries no load"
   }
  ],
  "allow_overlap": [
@@ -711,18 +697,6 @@
   },
   {
    "a": "ins_lid3",
-   "b": "tub",
-   "max_depth_mm": 0.2,
-   "reason": "knurls of the insert sink into its undersize bore"
-  },
-  {
-   "a": "ins_front0",
-   "b": "tub",
-   "max_depth_mm": 0.2,
-   "reason": "knurls of the insert sink into its undersize bore"
-  },
-  {
-   "a": "ins_front1",
    "b": "tub",
    "max_depth_mm": 0.2,
    "reason": "knurls of the insert sink into its undersize bore"
