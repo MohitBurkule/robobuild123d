@@ -115,7 +115,7 @@ N10_BOSS_R, N10_SHAFT_R, N10_FLAT = 2.0, 1.5, 1.0
 DRIVE_GAP = 0.35                 # clears the rounded corners of the tub
 DRIVE_X = W_IN - DRIVE_GAP - N10_FACE
 PEDESTALS, STOP_DROP = (7.5, 15.0), 4.0          # along the gearmotor from its inner end; end stop below the shaft
-CRADLE_T, CRADLE_Y0 = 1.4, 0.8   # ribs round the gearmotor; the end stop starts clear of the switch
+CRADLE_T, CRADLE_Y0 = 1.4, 1.2   # ribs round the gearmotor; the end stop starts clear of the switch
 WHEEL_X, WHEEL_W = 36.0, 6.8
 RIM_R, RIM_IN, BAR_W, BOSS_R = 12.4, 10.9, 5.4, 3.4
 BAR_IN, PEG_IN = 2.4, 0.3        # bar set back from the inner face, pegs from the rim's edge
@@ -260,13 +260,19 @@ def cavities():
 
 
 def cradle():
-    """Pedestals, front rib and end stop of the right gearmotor; the lid ribs close the top."""
+    """Pedestals and front rib of the right gearmotor; the lid ribs close the top."""
     x0, x1 = DRIVE_X + N10_FACE - N10_L, W_IN + EAT
     zb, half, y0 = WHEEL_R - N10_H / 2 - SNUG / 2, N10_W / 2 + SNUG, Y_REAR + WALL - EAT
     s = bx(x0 + PEDESTALS[0], x1, half, half + CRADLE_T, ZF - EAT, WHEEL_R + 2)
     for x in (x0 + PEDESTALS[0], x0 + PEDESTALS[1]):
         s += bx(x, x + CRADLE_T, y0, half + EAT, ZF - EAT, zb)
-    return s + bx(x0 - SNUG - CRADLE_T, x0 - SNUG, CRADLE_Y0, half + EAT, ZF - EAT, WHEEL_R - STOP_DROP)
+    return s
+
+
+def end_stop():
+    """Rib behind the right gearmotor's inner end."""
+    x1 = DRIVE_X + N10_FACE - N10_L - SNUG
+    return bx(x1 - CRADLE_T, x1, CRADLE_Y0, N10_W / 2 + SNUG + EAT, ZF - EAT, WHEEL_R - STOP_DROP)
 
 
 def pack_stops():
@@ -354,7 +360,7 @@ def tub():
     blocks, pilots = plate_blocks()
     posts, pts, pilot = lid_posts()
     bosses, switch_pilots = switch_bosses()
-    s = outer - closed - bay + both(blocks) + posts + both(skin_boss()) + bosses
+    s = outer - closed - bay + both(blocks) + posts + both(skin_boss() + end_stop()) + bosses
     s = corners.soften(one(s), ROUND)
     low = [e for e in s.edges() if abs(e.center().Z - ZB) < SNUG and abs(abs(e.center().X) - W_OUT) < SNUG]
     s = fillet(low, ROUND)                                                                      # room for the rounded seam of the skins
