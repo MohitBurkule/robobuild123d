@@ -256,19 +256,19 @@ def lid():
 
 
 # ------------------------------------------------------------------------------------------------ marker pattern
-def saw_edge(v0, v1, teeth):
+def saw_edge(v0, v1, teeth, flat):
     """Saw-tooth edge of the black field: (x, v) corners from v0 to v1, x counted for a black end on the robot's left."""
     step = (v1 - v0) / teeth
     pts = []
     for k in range(teeth):
         root, tip = v0 + k * step, v0 + (k + 1) * step
-        pts += [(-P.INK_ROOT, root), (-P.INK_TIP, tip - P.INK_FLAT), (-P.INK_TIP, tip)]
+        pts += [(-P.INK_ROOT, root), (-P.INK_TIP, tip - flat), (-P.INK_TIP, tip)]
     return pts
 
 
-def ink_shape(v0, v1, teeth, end):
+def ink_shape(v0, v1, teeth, end, flat):
     """Outline of a black field from the saw-tooth edge to `end`, on the side and with the lean of this robot."""
-    pts = [(-end, v0), *saw_edge(v0, v1, teeth), (-end, v1)]
+    pts = [(-end, v0), *saw_edge(v0, v1, teeth, flat), (-end, v1)]
     if P.INK_FLIP:
         pts = [(x, v0 + v1 - v) for x, v in pts]
     return bd.make_face(bd.Polyline(*[(-P.INK_SIDE * x, v) for x, v in pts], close=True))
@@ -299,7 +299,7 @@ def ink_corner_points():
 def ink_field(key=P.INK_KEY):
     """Black end of the lid with its saw-tooth edge."""
     y0, y1 = P.STEP_Y + P.NOTCH_R + P.INK_EDGE, P.FRONT_Y - P.INK_EDGE
-    field = ink_shape(y0, y1, P.INK_TEETH, P.HALF_W - P.INK_EDGE)
+    field = ink_shape(y0, y1, P.INK_TEETH, P.HALF_W - P.INK_EDGE, P.INK_FLAT)
     clear = P.CSK_DK / 2 + P.INK_EDGE
     for x, y in screw_spots():       # white corner round each screw
         if x * P.INK_SIDE > 0:
@@ -313,22 +313,30 @@ def ink_back(name, key=P.BACK_KEY):
     _, a0, a1, teeth = P.INK_BACK[name]
     mid, half = (a0 + a1) / 2, math.radians(a1 - a0) / 2
     reach = P.BARREL_R * math.sin(half)
-    skin = rod_x(P.BARREL_R, -P.HALF_W, P.HALF_W) - rod_x(P.BARREL_R - P.BACK_T - key, -P.HALF_W - 1, P.HALF_W + 1)
     # drawn flat with +v towards the lid, then stood up to face along `mid`
     plane = bd.Plane(origin=(0, 0, 0), x_dir=(1, 0, 0), z_dir=(0, math.cos(math.radians(mid)), math.sin(math.radians(mid))))
     lean = 1 if plane.y_dir.dot(bd.Vector(0, 0, 1)) > 0 else -1
-    shape = bd.Rot(0 if lean > 0 else 180, 0, 0) * ink_shape(-reach, reach, teeth, P.HALF_W - P.INK_EDGE)
+    shape = bd.Rot(0 if lean > 0 else 180, 0, 0) * ink_shape(-reach, reach, teeth, P.HALF_W - P.INK_EDGE, P.BACK_FLAT)
     prism = bd.extrude(shape, 2 * P.BARREL_R, dir=(0, 0, 1))
-    prism = prism.fillet(P.TOOTH_R, prism.edges().filter_by(bd.Axis.Z))
-    return one(skin & (plane * prism))
+    prism = plane * prism.fillet(P.BACK_R, prism.edges().filter_by(bd.Axis.Z))
+    # the pocket's floor runs into its sides in a round corner, so the wall under it has no notch
+    floor_r = P.BARREL_R - P.BACK_T - key
+    block = one(prism - rod_x(floor_r, -P.HALF_W, P.HALF_W))
+    floor = [f for f in block.faces().filter_by(bd.GeomType.CYLINDER) if abs(f.radius - floor_r) < P.EPS]
+    block = block.fillet(P.NOTCH_R, [e for f in floor for e in f.edges()])
+    return one(block & rod_x(P.BARREL_R, -P.HALF_W, P.HALF_W))
 
 
 def ink_end(key=P.BACK_KEY):
     """Black end wall of the tub."""
     y0, y1, z0, z1 = P.INK_END
     out, deep = P.INK_SIDE * P.HALF_W, P.INK_SIDE * (P.HALF_W - P.BACK_T - key)
-    panel = span(*sorted((out, deep)), y0, y1, z0, z1)
-    return panel.fillet(P.PEN_R, panel.edges().filter_by(bd.Axis.X))
+    beyond = out + P.INK_SIDE * 2 * P.NOTCH_R
+    panel = span(*sorted((beyond, deep)), y0, y1, z0, z1)
+    panel = panel.fillet(P.NOTCH_R + P.EPS, panel.edges().filter_by(bd.Axis.X))
+    floor = min(panel.faces().filter_by(bd.Axis.X), key=lambda f: abs(f.center().X))
+    panel = panel.fillet(P.NOTCH_R, floor.edges())     # round pocket floor, as on the back
+    return one(panel & span(*sorted((out, deep)), y0, y1, z0, z1))
 
 
 def ink_on(host):

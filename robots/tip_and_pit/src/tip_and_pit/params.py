@@ -140,6 +140,8 @@ INK_FLAT = 1.6             # width of the blunt tooth ends
 TOOTH_R = 0.4
 BACK_T = 0.6               # the pattern runs on over the round back: depth of that pocket
 BACK_KEY = 0.35
+BACK_FLAT = 2.6            # its blunt tooth ends
+BACK_R = 1.5               # and its corners, wide enough for the round floor of the pocket
 # part: (host, first and last angle on the barrel from +Y, teeth). AWS63 shows Pit's back black down to 38 degrees under the axle.
 INK_BACK = {"ink_back": ("lid", 107.0, 173.0, 2), "ink_low": ("tub", 186.0, 218.0, 1)}
 INK_END = None             # (y0, y1, z0, z1) of a black end wall
@@ -152,6 +154,17 @@ LETTER_AT = {"p": ((12.4, 5.2), 177.0), "i": ((24.7, 13.4), 155.0), "t": ((12.8,
 # strokes in letter units from the centre (1 = half a letter), corner to corner: x0, y0, x1, y1. The P is drawn open, like a "?"
 LETTER_PEN = {"p": ((-1, 1, 1, 1), (1, 0, 1, 1), (-1, 0, 1, 0), (-1, -1, -1, 0)), "i": ((-0.15, -0.7, 0.15, 0.7),),
               "t": ((-1.2, 1, 1.2, 1), (0, -0.7, 0, 1))}
+
+# ---- facts of the spec record
+PAIR = 2                   # robots in the cluster
+MASS_MAX, SQUARE_MAX = 150.0, 150.0      # AWS limits: grams for the whole cluster, mm for the footprint
+CELLS = 2
+AWG_POWER, AWG_MOTOR = 24, 26
+PRINT_FILL = 1.0           # thin walls, printed solid
+TYRE_FILL = 0.9
+M2 = 2.0
+PIN_PRESS, SHAFT_PRESS = 0.05, 0.08      # interference of the hinge pin and of the hub on its D shaft
+INSERT_PRESS, INSERT_BITE = 0.15, 0.2    # insert knurl in its bore, and the overlap that leaves in the model
 
 NOTCH_R = 1.05             # inside corners of the prints
 NOTCH_STEP = 0.2           # and this much more on each further try

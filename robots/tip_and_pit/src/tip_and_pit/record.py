@@ -4,7 +4,7 @@ from robot.specgen import buyer, connector, maker, revolute, rounded, wirer
 
 def record(P, Q, robot):
     """`robot`: name, model file and reference photos."""
-    PRINT = {"material": "petg", "process": "fdm", "solid_fraction": 1.0}   # thin walls, printed solid
+    PRINT = {"material": "petg", "process": "fdm", "solid_fraction": P.PRINT_FILL}   # thin walls, printed solid
 
     made = maker(robot["model"])
     cots = buyer("at", "rot")
@@ -32,8 +32,8 @@ def record(P, Q, robot):
         parts.append(made(pid, "other", **PRINT, print_orientation="-y" if host == "lid" else "+z", color=P.INK, fused_with=host,
                           label=f"black marker pattern, second colour of the {host} print"))
     join("hinge_pin", "tub", "press_fit", "1.5 mm steel pin pressed through the three printed lugs; the wheels stop it walking out",
-         interference_mm=0.05, mechanical_key=True)
-    join("flap", "hinge_pin", "shaft", "the flap's rolled eyes turn freely on the pin between the lugs", clearance_mm=0.15)
+         interference_mm=P.PIN_PRESS, mechanical_key=True)
+    join("flap", "hinge_pin", "shaft", "the flap's rolled eyes turn freely on the pin between the lugs", clearance_mm=round(P.EYE_RI - P.PIN_R, 2))
 
     for s, sx in (("r", 1), ("l", -1)):
         for e, y in (("f", P.SCREW_YF), ("b", P.SCREW_YR)):
@@ -41,12 +41,12 @@ def record(P, Q, robot):
             parts.append(cots(iid, "insert", "heatset_m2", [sx * P.SCREW_X, y, P.INSERT_Z], retained="press_fit"))
             join("lid", iid, "screw", "M2 countersunk screw through the lid into the insert clamps the lid on the tub walls")
             join(iid, "tub", "press_fit", "M2 brass heat-set insert melted into its bore; the knurl holds it against pull-out",
-                 interference_mm=0.15)
-            overlaps.append({"a": iid, "b": "tub", "max_depth_mm": 0.2, "reason": "3.2 mm insert melted into its 2.9 mm bore"})
+                 interference_mm=P.INSERT_PRESS)
+            overlaps.append({"a": iid, "b": "tub", "max_depth_mm": P.INSERT_BITE, "reason": "3.2 mm insert melted into its 2.9 mm bore"})
             fasteners.append({"id": f"scr_{s}{e}", "designation": f"M2x{P.M2_LEN:g}", "material": "steel",
                               "at": rounded([sx * P.SCREW_X, y, P.HALF_H]), "dir": [0.0, 0.0, -1.0], "through": ["lid"],
                               "threads_into": iid, "tool": "hex1.3", "removable": True, "head": "countersunk",
-                              "hole": {"d": 2.0, "clearance_d": P.M2_CLEAR, "into": "through", "side": "head", "length": P.M2_LEN,
+                              "hole": {"d": P.M2, "clearance_d": P.M2_CLEAR, "into": "through", "side": "head", "length": P.M2_LEN,
                                        "head": "csk", "head_std": "ISO 10642", "head_dk": P.CSK_DK, "head_k": P.CSK_K, "grip": P.LID_T}})
 
     # ------------------------------------------------------------------------------------------------ drive
@@ -61,11 +61,11 @@ def record(P, Q, robot):
         for ink, what in ((f"ring_{s}", "thin dark ring"), (f"mark_{s}", "dark three-armed mark")):
             parts.append(made(ink, "other", **PRINT, print_orientation=up, color=P.INK, fused_with=h,
                               label=f"{what} on the wheel face, second colour of the hub print"))
-        parts.append(made(w, "wheel", material="tpu", process="fdm", solid_fraction=0.9, print_orientation="+x", color=P.WHEEL_WHITE,
+        parts.append(made(w, "wheel", material="tpu", process="fdm", solid_fraction=P.TYRE_FILL, print_orientation="+x", color=P.WHEEL_WHITE,
                           tyre_of=h, label="white 29 mm drum tyre"))
         join(m, "tub", "interlock", "gearbox bears on the end plate and sits between ribs, so the tub takes the drive torque", mechanical_key=True)
         join(m, "lid", "interlock", "two lid ribs sit 0.15 mm above the gearbox, so the motor cannot lift out", mechanical_key=True)
-        join(h, m, "press_fit", "D bore pressed on the 3 mm D shaft; the flat carries the drive torque", interference_mm=0.08, mechanical_key=True)
+        join(h, m, "press_fit", "D bore pressed on the 3 mm D shaft; the flat carries the drive torque", interference_mm=P.SHAFT_PRESS, mechanical_key=True)
         join(w, h, "press_fit", "TPU tyre stretched over the hub rim and glued", interference_mm=P.TYRE_FIT, mechanical_key=True)
 
     # ------------------------------------------------------------------------------------------------ electronics
@@ -85,10 +85,10 @@ def record(P, Q, robot):
 
     wire = wirer(into=wires, via=None)
 
-    wire("w_bat_sw", "battery.xt30", "switch.in", "power", 24)
-    wire("w_sw_esc", "switch.out", "rx_esc.bat", "power", 24)
-    wire("w_m_r", "rx_esc.m1", "motor_r.terminals", "motor", 26)
-    wire("w_m_l", "rx_esc.m2", "motor_l.terminals", "motor", 26)
+    wire("w_bat_sw", "battery.xt30", "switch.in", "power", P.AWG_POWER)
+    wire("w_sw_esc", "switch.out", "rx_esc.bat", "power", P.AWG_POWER)
+    wire("w_m_r", "rx_esc.m1", "motor_r.terminals", "motor", P.AWG_MOTOR)
+    wire("w_m_l", "rx_esc.m2", "motor_l.terminals", "motor", P.AWG_MOTOR)
 
     # A motor slides towards the middle until its shaft is clear of the lid-screw column, then lifts out.
     teardown = [{"parts": [f"motor_{s}"], "path": [[-sx * (P.MOTOR_GAP - P.FIT), 0, 0], [0, 0, 1]]} for s, sx in (("r", 1), ("l", -1))]
@@ -99,14 +99,14 @@ def record(P, Q, robot):
                 for k, p in enumerate(Q.ink_corner_points())]
 
     return {
-        "name": robot["name"], "profile": "aws2025", "robot_type": "wedge", "locomotion": "roller", "cluster": 2,
+        "name": robot["name"], "profile": "aws2025", "robot_type": "wedge", "locomotion": "roller", "cluster": P.PAIR,
         "generator": "make_spec.py",
         "reference_copy": {"robot": "Tip and Pit", "source": "AWS fan wiki photos aws62, aws63"},
         "proven_design": {"robot": "Tip and Pit", "source": "AWS 62 to AWS 64, https://aws.fandom.com/wiki/Tip_and_Pit"},
-        "electronics": {"failsafe": True, "radio": "2.4 GHz", "cells": 2},
+        "electronics": {"failsafe": True, "radio": "2.4 GHz", "cells": P.CELLS},
         "can_run_inverted": True,
         "reference": robot["reference"],
-        "claims": [{"id": "c_mass", "text": "75 g or less: half of the 150 g cluster", "metric": "mass_total_g", "op": "<=", "value": 75.0},
-                   {"id": "c_fit", "text": "fits the 150 mm square", "metric": "footprint_mm", "op": "<=", "value": 150.0}],
+        "claims": [{"id": "c_mass", "text": "75 g or less: half of the 150 g cluster", "metric": "mass_total_g", "op": "<=", "value": P.MASS_MAX / P.PAIR},
+                   {"id": "c_fit", "text": "fits the 150 mm square", "metric": "footprint_mm", "op": "<=", "value": P.SQUARE_MAX}],
         "parts": parts, "fasteners": fasteners, "wires": wires, "connections": connections, "allow_overlap": overlaps, "teardown": teardown, "sharp_ok": sharp_ok,
     }
