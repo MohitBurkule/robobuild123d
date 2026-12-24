@@ -1,0 +1,113 @@
+{
+ "spec": "/home/user/robobuild123d/robots/time_for_crab/spec.json",
+ "rendered_at": 1798067154.5235174,
+ "bodies": [
+  "tub",
+  "lid",
+  "hatch",
+  "claw_r",
+  "tube_r",
+  "eye_clip_r",
+  "eye_r",
+  "claw_l",
+  "tube_l",
+  "eye_clip_l",
+  "eye_l",
+  "gearbox_body",
+  "gearbox_cover",
+  "claw_motor",
+  "pinion",
+  "leadscrew",
+  "leadscrew_gear",
+  "drive_r",
+  "hub_r",
+  "wheel_r",
+  "nut_pivot_r",
+  "nut_switch_r",
+  "drive_l",
+  "hub_l",
+  "wheel_l",
+  "nut_pivot_l",
+  "nut_switch_l",
+  "battery",
+  "rx_esc",
+  "foam_block",
+  "switch",
+  "f_pivot_r",
+  "f_rear_r",
+  "f_clamp_r",
+  "f_switch_r",
+  "f_pivot_l",
+  "f_rear_l",
+  "f_clamp_l",
+  "f_switch_l",
+  "f_hatch",
+  "f_box_0",
+  "f_box_1",
+  "f_box_2",
+  "f_motor_0",
+  "f_motor_1"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    -1.3471114790620886e-15,
+    -17.0,
+    16.3
+   ],
+   "to": [
+    -3.0,
+    -17.35,
+    14.0
+   ]
+  },
+  "w_sw_rx": {
+   "from": [
+    0.0,
+    -17.35,
+    14.0
+   ],
+   "to": [
+    5.999999999999999,
+    -22.4,
+    9.05
+   ]
+  },
+  "w_drive_l": {
+   "from": [
+    -6.000000000000001,
+    -22.4,
+    9.05
+   ],
+   "to": [
+    -15.5,
+    -21.9,
+    16.0
+   ]
+  },
+  "w_drive_r": {
+   "from": [
+    -5.999999999999999,
+    9.6,
+    9.05
+   ],
+   "to": [
+    15.5,
+    -15.899999999999999,
+    16.0
+   ]
+  },
+  "w_claw": {
+   "from": [
+    6.000000000000001,
+    9.6,
+    9.05
+   ],
+   "to": [
+    27.2,
+    21.925,
+    19.5
+   ]
+  }
+ }
+}

@@ -1,0 +1,105 @@
+{
+ "spec": "/home/user/robobuild123d/robots/my_first_bot/spec_blade.json",
+ "rendered_at": 1798067243.9403398,
+ "bodies": [
+  "tub",
+  "lid",
+  "wedge",
+  "eye_r",
+  "pupil_r",
+  "eye_l",
+  "pupil_l",
+  "arm",
+  "prop",
+  "blade",
+  "plate",
+  "motor_r",
+  "wheel_r",
+  "motor_l",
+  "wheel_l",
+  "servo",
+  "battery",
+  "esc",
+  "switch",
+  "insert_nose0",
+  "insert_nose1",
+  "insert_nose2",
+  "insert_nose3",
+  "insert_plate0",
+  "insert_plate1",
+  "insert_plate2",
+  "bolt_lid0",
+  "bolt_lid1",
+  "bolt_lid2",
+  "bolt_lid3",
+  "bolt_nose0",
+  "bolt_nose1",
+  "bolt_nose2",
+  "bolt_nose3",
+  "bolt_plate0",
+  "bolt_plate1",
+  "bolt_plate2"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    -21.8,
+    -26.3,
+    7.5
+   ],
+   "to": [
+    12.0,
+    7.2,
+    7.8
+   ]
+  },
+  "w_sw_esc": {
+   "from": [
+    20.0,
+    7.2,
+    7.8
+   ],
+   "to": [
+    -38.95,
+    -1.2000000000000002,
+    4.75
+   ]
+  },
+  "w_esc_mr": {
+   "from": [
+    -6.949999999999999,
+    10.8,
+    4.75
+   ],
+   "to": [
+    12.5,
+    -29.799999999999997,
+    10.5
+   ]
+  },
+  "w_esc_ml": {
+   "from": [
+    -38.95,
+    10.8,
+    4.75
+   ],
+   "to": [
+    -12.5,
+    -35.8,
+    10.5
+   ]
+  },
+  "w_esc_servo": {
+   "from": [
+    -6.949999999999999,
+    -1.2000000000000002,
+    4.75
+   ],
+   "to": [
+    13.95,
+    -23.41149267961889,
+    15.423553743630112
+   ]
+  }
+ }
+}

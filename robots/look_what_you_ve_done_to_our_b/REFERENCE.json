@@ -1,0 +1,20 @@
+{
+ "robot_type": "wedge",
+ "wheels": 4,
+ "weapon": {
+  "kind": "wedge"
+ },
+ "photos": [
+  "look_what_you_ve_done_to_our_breakfast.aws71.webp",
+  "look_what_you_ve_done_to_our_breakfast.aws74.webp"
+ ],
+ "view": {
+  "look_what_you_ve_done_to_our_breakfast.aws68.webp": "front",
+  "look_what_you_ve_done_to_our_breakfast.aws71.webp": "front_right_iso",
+  "look_what_you_ve_done_to_our_breakfast.aws74.webp": "front_left_iso"
+ },
+ "view_source": {
+  "look_what_you_ve_done_to_our_breakfast.aws71.webp": "user camera pick (azimuth 60, elevation 35); replaces the automatic label",
+  "look_what_you_ve_done_to_our_breakfast.aws74.webp": "front_left_iso (wedge lower left, left-side wheels near). Pinhole camera solved from marked points (pose/aws74_landmarks.json, 3 px rms): azimuth 139, elevation 27. The earlier 45 and 35 were eyeballed and are both wrong; no elevation is declared, the check fits it."
+ }
+}
