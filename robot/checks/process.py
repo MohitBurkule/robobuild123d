@@ -518,13 +518,23 @@ def analyse_milled(solid, mesh, secondary):
 
 
 # ---------------------------------------------------------------- cots stock
+def _bearing_sizes():
+    """Every designation with its size, longest first (F683 before the 683 inside it); a flanged one has the ring of its plain sister."""
+    sizes = dict(catalog.BEARINGS)
+    for des in catalog.BEARING_FLANGE_OD:
+        plain = "mr" + des[2:] if des.startswith("mf") else des[1:]
+        if des not in sizes and plain in sizes:
+            sizes[des] = sizes[plain]
+    return sorted(sizes.items(), key=lambda e: -len(e[0]))
+
+
 def check_cots(p, g):
     """(ok, text) for a bought part with free geometry."""
     lo, hi = g.bounds
     s = sorted(float(x) for x in hi - lo)
     if p.kind == "bearing":
         txt = f"{p.label or ''} {p._extra.get('stock') or ''}".lower()
-        for des, (bore, od, w) in catalog.BEARINGS.items():
+        for des, (bore, od, w) in _bearing_sizes():
             if des in txt.replace("zz", " ").replace("2rs", " ").split() or f"{des}zz" in txt or f"{des} " in txt + " ":
                 fl = catalog.BEARING_FLANGE_OD.get(des) if hasattr(catalog, "BEARING_FLANGE_OD") else None
                 if abs(s[1] - od) < 0.1 and abs(s[2] - od) < 0.1 and abs(s[0] - w) < 0.1:
