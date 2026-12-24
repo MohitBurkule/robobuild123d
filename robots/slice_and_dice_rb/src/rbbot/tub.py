@@ -1,8 +1,10 @@
 """The printed box with its open slot, and the lid sunk into its rim."""
+import math
+
 import build123d as bd
 
 from . import params as P
-from .shapes import FAR, area, box, ease, mirror_x, prism_x, prism_y, rod_x, round_notches, slab
+from .shapes import FAR, area, box, ease, in_yz, mirror_x, rod_x, rod_z, round_notches, slab, softened
 
 Z0 = P.FLOOR_TOP - P.SNUG            # ribs start inside the floor, so they fuse with it
 
@@ -18,54 +20,50 @@ def slot_walls():
     return area(P.SLOT_R, P.SLOT_R + P.WALL, y0, P.HALF_D) + area(P.SLOT_L, P.SLOT_R + P.WALL, y0, P.SLOT_REAR)
 
 
-def rounded(cutter):
-    """Every edge of the hollow rounded except round the open top."""
-    low = [e for e in cutter.edges() if e.position_at(0.5).Z < P.TOP - P.SNUG]
-    for r in (P.BLEND, 0.95, 0.88, 0.8):
-        try:
-            return cutter.fillet(r, low)
-        except Exception:  # noqa: BLE001 - OCC refuses some radii where three blends meet
-            continue
-    return ease(cutter, (P.BLEND,))
-
-
-def bosses():
-    """Plan of the four lid bosses, joined to the walls beside them."""
-    s = bd.Sketch()
-    for k in (1, -1):
-        for x, y in P.LID_SCREWS:
-            s = s + bd.Pos(k * x, y) * bd.Circle(P.BOSS_R) + area(k * x, k * P.HALF_W, y - P.BOSS_R, y + P.BOSS_R)
-        x, y = P.LID_SCREWS[0]
-        s = s + area(k * x - P.BOSS_R, k * x + P.BOSS_R, y, P.HALF_D)
-    return s
-
-
-def under_bosses():
-    """Air under the hanging bosses; the left front one starts right above the switch."""
-    z, low = P.BOSS_FOOT_Z, P.FLOOR_TOP
-    air = prism_y([(P.IN_X, low), (P.IN_X, z), (0, z + P.IN_X), (0, low)], -P.IN_Y, P.IN_Y)
-    return air + mirror_x(air) + box(-P.IN_X, 0, 0, P.IN_Y, low, P.SW_Z + P.SW_W / 2 + P.SNUG / 2)
-
-
 def hollow():
-    room = slab(outline(P.WALL), P.FLOOR_TOP, 2 * P.TOP)
-    room = room - slab(slot_walls(), 0, 3 * P.TOP) - (slab(bosses(), 0, 3 * P.TOP) - under_bosses())
-    room = max(room.solids(), key=lambda s: s.volume)
-    return rounded(room)
+    """The air inside the walls, its upright and floor corners rounded."""
+    plan = bd.Sketch() + outline(P.WALL) - slot_walls()
+    plan = bd.Sketch() + max(plan.faces(), key=lambda f: f.area)
+    room = slab(round_notches(round_notches(plan, P.BLEND, notch=False), P.BLEND), P.FLOOR_TOP, 2 * P.TOP)
+    return room.fillet(P.BLEND, room.edges().group_by(bd.Axis.Z)[0])
+
+
+def lid_posts():
+    """Three of the four posts that take the lid screws stand on the floor."""
+    (x, y), (u, v) = P.LID_SCREWS
+    return [rod_z(P.BOSS_R, Z0, P.LID_Z, *at) for at in ((x, y), (u, v), (-u, v))]
+
+
+def switch_roof():
+    """The fourth lid post stands on a block over the switch, joined to both walls of that corner."""
+    x, y = P.LID_SCREWS[0]
+    z0 = P.SW_Z + P.SW_W / 2 + P.SNUG / 2
+    z1 = z0 + ROOF_T
+    corner = area(-P.HALF_W, -x + 3 * P.BOSS_R, y - 3 * P.BOSS_R, P.HALF_D)
+    walls = (bd.Sketch() + outline() - outline(P.WALL)) & corner
+    e = P.BOSS_R + P.BLEND
+    block = area(-P.HALF_W + P.WALL / 2, -x + e, y - e, P.HALF_D - P.WALL / 2)
+    roof = slab(round_notches(walls + block, P.BLEND), z0, z1) + slab(walls, z0, z1 + P.POST) + rod_z(P.BOSS_R, z0, P.LID_Z, -x, y)
+    return softened(roof, pick=lambda e: abs(e.position_at(0.5).Z - z1) < P.SNUG)
+
+
+ROOF_T = 2.5
 
 
 def slot():
     """The air of the slot in front of the wall behind the bar, open through the front wall."""
-    a = area(P.SLOT_L, P.SLOT_R, P.SLOT_REAR, 2 * P.HALF_D)
+    a = area(P.SLOT_L, P.SLOT_R, P.IN_Y - P.BLEND, 2 * P.HALF_D)
     under = bd.fillet(area(P.SLOT_L, P.SLOT_R, P.FLOOR_CUT_Y, 4 * P.HALF_D).vertices().group_by(bd.Axis.Y)[0], 3 * P.BLEND)
     return slab(a, P.FLOOR_TOP, 2 * P.TOP) + slab(under, 0, 2 * P.TOP)
 
 
 def rim():
     """The thicker rim round the lid; its underside slopes so that it prints without support."""
-    ring = slab(outline() - outline(P.LIP_W), P.TOP - P.LIP_H - (P.LIP_W - P.WALL), P.TOP)
-    core = bd.extrude(bd.Pos(0, 0, P.TOP - P.LIP_H) * outline(P.LIP_W), P.LIP_H - P.LIP_W - P.TOP, taper=-45)
-    way_in = box(P.MOTOR_X - P.MOTOR_FACE_X, P.IN_X, -P.IN_Y, P.MOTOR_FRONT_Y, 0, 2 * P.TOP)      # the gearmotors drop in past it
+    drop = (P.LIP_W - P.WALL) / math.tan(math.radians(P.LIP_LEAN))
+    ring = slab(outline() - outline(P.LIP_W), P.TOP - P.LIP_H - drop, P.TOP)
+    core = bd.extrude(bd.Pos(0, 0, P.TOP - P.LIP_H) * outline(P.LIP_W), -P.TOP, taper=-P.LIP_LEAN)
+    way_in = area(P.MOTOR_X - P.MOTOR_FACE_X - P.BLEND, P.IN_X, -P.IN_Y, P.MOTOR_FRONT_Y + P.BLEND)       # the gearmotors drop in past it
+    way_in = slab(bd.fillet(way_in.vertices(), P.BLEND), 0, 2 * P.TOP)
     return ring - core - way_in - mirror_x(way_in)
 
 
@@ -75,8 +73,8 @@ def motor_seat():
     y0, y1 = P.WHEEL_Y - P.MOTOR_W / 2, P.MOTOR_FRONT_Y
     bed, q = P.WHEEL_R - P.MOTOR_H / 2, P.MOTOR_FACE_X / 2
     out = [box(x, x + P.RIB, -P.IN_Y - P.WALL / 2, y1 + P.RIB, Z0, bed) for x in (P.MOTOR_X - q, P.MOTOR_X + q)]
-    out += [box(P.MOTOR_X - q, P.MOTOR_X + q + P.RIB, y1, y1 + P.RIB, Z0, P.WHEEL_R)]
-    out += [box(x_in - P.RIB, x_in, y0 + P.POST, y1 + P.RIB, Z0, P.WHEEL_R)]
+    out += [box(P.MOTOR_X - q, P.MOTOR_X + q + P.RIB, y1, y1 + P.RIB, Z0, P.WHEEL_R - P.POST)]
+    out += [box(x_in - P.RIB, x_in, y0 + P.POST, y1 + P.RIB, Z0, P.WHEEL_R - P.POST)]
     return out
 
 
@@ -92,10 +90,11 @@ def bays():
     y0, y1, mid = P.BAT_Y - by, P.BAT_Y + by, P.BAT_Z + P.BAT_H / 2
     x0, x1 = P.BAT_X - bx, P.BAT_X + bx
     ex = P.ESC_X + P.ESC_L / 2 + P.SNUG
-    out = [box(x0 - P.RIB, x0, y0 - P.RIB, y0 + 2 * P.POST, Z0, mid), box(x1, x1 + P.RIB, y0 - P.RIB, y0 + 2 * P.POST, Z0, mid),
+    gap, em = 1.5 * P.BLEND, (P.MOTOR_FRONT_Y + P.RIB + y0 - P.RIB) / 2        # stops stand clear of the ribs, so no rounded corner touches a part
+    out = [box(x0 - P.RIB, x0, y0 + gap, y0 + gap + 2 * P.POST, Z0, mid), box(x1, x1 + P.RIB, y0 + gap, y0 + gap + 2 * P.POST, Z0, mid),
            box(x0 - P.RIB, x1 + P.RIB, y0 - P.RIB, y0, Z0, mid),
-           box(x0 - P.RIB, x0 + 2 * P.POST, y1, y1 + P.RIB, Z0, mid), box(x1 - 2 * P.POST, x1 + P.RIB, y1, y1 + P.RIB, Z0, mid),
-           box(ex, ex + P.RIB, P.MOTOR_FRONT_Y, y0, Z0, mid)]
+           box(x0, x0 + 2 * P.POST, y1, y1 + P.RIB, Z0, mid), box(x1 - 2 * P.POST, x1, y1, y1 + P.RIB, Z0, mid),
+           box(ex, ex + 2 * P.RIB, em - P.RIB, em + P.RIB, Z0, mid)]
     out += [box(P.BAT_X + s * P.BAT_L / 4, P.BAT_X + s * P.BAT_L / 4 + P.RIB, P.MOTOR_FRONT_Y + P.RIB, y1 + P.RIB, Z0, P.BAT_Z) for s in (1, -1)]
     out += [box(P.SLOT_R + P.WALL / 2, P.MOTOR_X - P.MOTOR_FACE_X, P.MOTOR_FRONT_Y, P.MOTOR_FRONT_Y + P.RIB, Z0, P.WHEEL_R)]
     return out
@@ -110,24 +109,25 @@ def switch_frame():
 
 
 def switch_window():
-    return box(-P.HALF_W - P.WALL, -P.IN_X + P.SNUG, P.SW_Y - P.SW_TAB_L / 2, P.SW_Y + P.SW_TAB_L / 2, P.SW_Z - P.SW_TAB_W / 2, P.SW_Z + P.SW_TAB_W / 2)
+    """Opening over the whole face of the switch, less a tab at each end that stops the body."""
+    w, h = P.SW_L / 2 + P.SNUG, P.SW_W / 2 + P.SNUG
+    s = area(-w, w, -h, h) - area(-w, P.SW_TAB_L - w, -P.SW_TAB_W / 2, P.SW_TAB_W / 2) - area(w - P.SW_TAB_L, w, -P.SW_TAB_W / 2, P.SW_TAB_W / 2)
+    return bd.Pos(0, P.SW_Y, P.SW_Z) * in_yz(s, -P.HALF_W - P.WALL, -P.IN_X + P.SNUG / 2)
 
 
 def foot_posts():
-    """Two posts that carry the motor mount's foot, and the groove that its plate stands in."""
-    r, y0, y1 = P.BOSS_R, P.AXIS_Y - P.MOUNT_R + P.POST, P.FOOT_Y1
-    groove = [box(x, x + P.RIB, y0, y1, Z0, P.FOOT_Z - P.POST) for x in (P.MOUNT_X - P.SNUG / 2 - P.RIB, P.BASE_X + P.SNUG / 2)]
-    return groove + [box(x - r, x + r, y - r, y + r, Z0, P.FOOT_Z) for x, y in P.FOOT_SCREWS]
+    """Two posts that carry the motor mount's foot."""
+    return [rod_z(P.BOSS_R, Z0, P.FOOT_Z, *at) for at in P.FOOT_SCREWS]
 
 
-def fork_bosses():
-    """Thick spots behind the front wall for the fork screws."""
-    out = []
-    for side, s in (("r", -1), ("l", 1)):
-        x, r = P.FORK_X[side] + s * P.FORK_SCREW_U, P.BOSS_R
-        y0 = P.IN_Y - 2.2 * P.POST
-        out.append(prism_x([(P.HALF_D - P.WALL / 2, Z0), (y0, Z0), (y0, P.FORK_SCREW_Z + r), (P.HALF_D - P.WALL / 2, P.FORK_SCREW_Z + r)], x - r, x + r))
-    return out
+def fork_boss(side):
+    """Thick spot behind the front wall for a fork screw, rounded into the wall and the floor."""
+    x, r = P.FORK_X[side] + (P.FORK_SCREW_U if side == "l" else -P.FORK_SCREW_U), P.BOSS_R
+    top, y0 = P.FORK_SCREW_Z + r, P.IN_Y - 2.2 * P.POST
+    wall = area(x - 2 * r, x + 2 * r, P.IN_Y, P.HALF_D - P.WALL / 2)
+    boss = slab(round_notches(wall + area(x - r, x + r, y0, P.HALF_D - P.WALL / 2), P.BLEND), P.CLEAR, top)
+    floor = box(x - 2 * r, x + 2 * r, y0 - r, P.IN_Y, P.CLEAR, P.FLOOR_TOP)
+    return softened(boss + slab(wall, P.CLEAR, top + P.POST) + floor, pick=lambda e: min(abs(e.position_at(0.5).Z - z) for z in (P.FLOOR_TOP, top)) < P.SNUG)
 
 
 def footed(ribs):
@@ -136,21 +136,26 @@ def footed(ribs):
     return ease(floor + ribs, (0.95 * P.BLEND, P.BLEND / 2), pick=lambda e: not (e.position_at(0.5).Z > P.FLOOR_TOP + P.SNUG))
 
 
+def lid_room():
+    """Plan of the seat that the lid sinks into: inside the rim, less the walls of the slot, which rise as high as the rim."""
+    s = bd.Sketch() + outline(P.LIP_W) - slot_walls()
+    s = bd.Sketch() + max(s.faces(), key=lambda f: f.area)
+    return round_notches(round_notches(s, P.BLEND, notch=False), P.BLEND)
+
+
 def tub():
-    body = slab(outline(), P.CLEAR, P.TOP) - hollow() + rim() - slot()
-    body = body + slab(slot_walls() & outline(P.WALL / 2), Z0, P.LID_Z)
-    lid_room = slab(outline(P.LIP_W), P.LID_Z, 2 * P.TOP)
-    body = body - lid_room
+    body = slab(outline(), P.CLEAR, P.TOP) - hollow() + switch_roof() + rim() - slot()
+    body = body - slab(lid_room(), P.LID_Z, 2 * P.TOP)
     seat = footed(motor_seat())
-    body = body + seat + mirror_x(seat) + footed(bays()) + footed(switch_frame() + foot_posts() + fork_bosses())
+    body = body + seat + mirror_x(seat) + footed(bays()) + footed(switch_frame() + foot_posts()) + fork_boss("r") + fork_boss("l") + footed(lid_posts())
     cut = shaft_slot()
     return body - cut - mirror_x(cut) - switch_window() - slab(area(-FAR, FAR, -FAR, FAR), -FAR, P.CLEAR)
 
 
 # ------------------------------------------------------------------------------------------------ lid
 def lid_plan():
-    s = outline(P.LIP_W + P.SNUG)
-    s = s - area(P.LID_EDGE_L, P.SLOT_L, P.LID_STEP_Y, P.HALF_D) - area(P.SLOT_L, P.SLOT_R, P.SLOT_REAR, P.HALF_D)
+    s = bd.offset(lid_room(), -P.SNUG, kind=bd.Kind.INTERSECTION)
+    s = s - area(P.LID_EDGE_L, P.SLOT_L, P.LID_STEP_Y, P.HALF_D) - area(P.SLOT_L - P.POST, P.SLOT_R, P.SLOT_REAR - P.WALL - P.SNUG, P.HALF_D)
     return round_notches(s, P.BLEND)
 
 
@@ -173,10 +178,10 @@ def posts():
     top, r = P.LID_Z + P.LID_T / 2, P.RIB
     motor_z = P.WHEEL_R + P.MOTOR_H / 2 + P.SNUG / 2
     out = [box(s * P.MOTOR_X - r, s * P.MOTOR_X + r, P.WHEEL_Y - P.POST, P.WHEEL_Y + P.POST, motor_z, top) for s in (1, -1)]
-    esc_x = P.ESC_X + P.ESC_L / 2 - 1.5 * P.POST            # beside the eye
+    esc_x = P.ESC_X + P.ESC_L / 2 - P.POST                  # beside the eye
     esc_z = P.FLOOR_TOP + P.BLEND + P.SNUG + P.ESC_W + P.SNUG / 2
-    out += [box(esc_x - P.POST, esc_x + P.POST, P.ESC_Y - r, P.ESC_Y + r, esc_z, top)]
-    x, y1 = -P.IN_X + P.SW_H + P.SNUG / 2, P.LID_SCREWS[0][1] - P.BOSS_R - P.SNUG
+    out += [box(esc_x - r, esc_x + P.POST, P.ESC_Y - r, P.ESC_Y + r, esc_z, top)]
+    x, y1 = -P.IN_X + P.SW_H + P.SNUG / 2, P.LID_SCREWS[0][1] - P.BOSS_R - P.POST
     out += [box(x, x + 2 * r, y1 - 2 * P.POST, y1, P.SW_Z, top)]
     return out
 

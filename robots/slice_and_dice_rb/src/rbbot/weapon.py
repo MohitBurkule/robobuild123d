@@ -23,7 +23,8 @@ def mount():
     gusset = [prism_y([(P.MOUNT_X + P.WALL, z - P.WALL), (P.MOUNT_X - run, z - P.WALL), (P.MOUNT_X, top), (P.MOUNT_X + P.WALL, top)], y, y + P.GUSSET_T)
               for y in (lo, (P.FOOT_SCREWS[0][1] + P.FOOT_SCREWS[1][1] - P.GUSSET_T) / 2)]
     m = ease(plate + foot + gusset, (P.BLEND, P.BLEND / 2))
-    return m - rod_x(2 * P.WM_SHAFT_R + P.SNUG, P.MOUNT_X - 1, P.BASE_X + 1, P.AXIS_Y, P.AXIS_Z)
+    spare = [rod_x(P.SPARE_HOLE_R, P.MOUNT_X - 1, P.BASE_X + 1, y, z) for y, z in P.ring(P.WM_PCD, 2, P.MOUNT_DEG + 90)]       # the motor's other two holes
+    return m - rod_x(2 * P.WM_SHAFT_R + P.SNUG, P.MOUNT_X - 1, P.BASE_X + 1, P.AXIS_Y, P.AXIS_Z) - spare
 
 
 def pilot(clear=0.0):

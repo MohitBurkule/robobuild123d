@@ -14,8 +14,8 @@ def screws():
     for name, (x, y) in zip(("front", "mid"), P.LID_SCREWS):
         for s, tag in ((1, "r"), (-1, "l")):
             out.append(ScrewRow(f"f_lid_{name}_{tag}", "M2x6", (s * x, y, P.TOP), DOWN, ["lid"], "tub", P.LID_T))
-    for i, (y, z) in enumerate(P.ring(P.WM_PCD, 4, P.MOUNT_DEG)):
-        out.append(ScrewRow(f"f_motor_{i}", "M2x6", (P.MOUNT_X, y, z), RIGHT, ["motor_mount"], "weapon_motor_stator", P.MOUNT_T,
+    for i, (y, z) in enumerate(P.ring(P.WM_PCD, P.WM_BOLTS, P.MOUNT_DEG)):
+        out.append(ScrewRow(f"f_motor_{i}", "M2x5", (P.MOUNT_X, y, z), RIGHT, ["motor_mount"], "weapon_motor_stator", P.MOUNT_T,
                             head="cap", opts=ON_TOP, before=("tub",), extra=METAL))
     for i, (y, z) in enumerate(P.ring(P.BELL_PCD, 2, P.BAR_DEG)):
         out.append(ScrewRow(f"f_bar_{i}", "M2x6", (P.HUB_X, y, z), LEFT, ["bar_hub", "weapon"], "weapon_motor_can", P.HUB_T + P.BAR_T,

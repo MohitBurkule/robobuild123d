@@ -30,4 +30,4 @@ def in_yz(sketch, x0, x1):
 
 
 def softened(solid, pick=None):
-    return ease(solid, (P.BLEND, P.BLEND / 2), pick=pick)
+    return ease(solid, (0.95 * P.BLEND, P.BLEND / 2), pick=pick)          # a little under BLEND, so no face coincides with a rounded wall

@@ -20,9 +20,10 @@ BLEND = 1.1           # inside corner radius
 # --- the box (photo)
 HALF_W, HALF_D = 46.2, 22.5
 CLEAR, TOP = 1.8, 21.1           # underside and rim above the floor
-CORNER_R = 2.5
+CORNER_R = 2.9
+LIP_LEAN = 35.0                  # the rim's underside, off the vertical
 LIP_W, LIP_H = 1.7, 1.6          # the rim is thicker than the wall and stands round the sunk lid
-LID_T = 1.0
+LID_T = 0.9
 FLOOR_TOP = CLEAR + FLOOR_T
 LID_Z = TOP - LID_T
 IN_X, IN_Y = HALF_W - WALL, HALF_D - WALL
@@ -33,8 +34,7 @@ SLOT_REAR = -12.5
 FLOOR_CUT_Y = 1.2                # the floor is open from here to the front, under the bar
 LID_EDGE_L, LID_STEP_Y = -23.5, -1.9      # the left half's lid stops short of the motor mount
 LID_SCREWS = ((42.0, 18.2), (42.0, -5.8))          # mirrored
-BOSS_R = 2.3
-BOSS_FOOT_Z = 10.7                # the bosses hang on the walls; their underside rises at 45 deg from here
+BOSS_R = 2.3                     # free posts: they clear the rim, so the lid has a flat seat
 
 # --- drive: N10 gearmotors on edge, shafts out through the end walls
 MOTOR = "n10_2200rpm_6v"
@@ -63,7 +63,7 @@ FOAM_L, FOAM_W = 10.0, 8.0
 # --- slide switch behind the slot in the left end wall (photo)
 SW_L, SW_W, SW_H = 11.8, 3.8, 4.0
 SW_Y, SW_Z = 14.6, 9.6
-SW_TAB_L, SW_TAB_W = 7.0, 2.4                                  # opening for the slider
+SW_TAB_L, SW_TAB_W = 1.2, 2.0                                  # tab at each end of the opening that stops the body
 
 # --- weapon: outrunner on an upright plate, bar on its bell (photo: axis, bar radius, bell, hole circle)
 WM_ID = "dys_be1104_4000kv"
@@ -81,28 +81,31 @@ BAR_DEG = 135.8                                # angle of the bar in the photo
 BAR_BOSS_R = 7.5
 BAR_HOLES = ((14.8, 1.65), (9.2, 1.5))          # (distance from the axis, radius) of the two holes in each arm
 PILOT_R, PILOT_FLAT, PILOT_SHY = 4.5, 3.8, 0.1
-HUB_R, HUB_T = 5.6, 1.1
+HUB_R, HUB_T = 5.2, 1.0
 HUB_X = HUB_T
-MOUNT_T, MOUNT_R = 3.0, 9.4
+MOUNT_T, MOUNT_R = 2.5, 9.4
 MOUNT_X = BASE_X - MOUNT_T
-MOUNT_DEG = 60.0                               # photo: the bolt circle is turned
+WM_BOLTS = 2                                   # photo: two washered screws, the other two holes are empty
+SPARE_HOLE_R = 1.2
+MOUNT_DEG = 120.0                              # photo: the bolt circle is turned
 MOUNT_FRONT_Y = HALF_D - LIP_W - SNUG             # goes in past the rim
-FOOT_L, FOOT_T = 9.0, 2.2
+FOOT_L, FOOT_T = 8.0, 2.0
 FOOT_Z, FOOT_Y0 = 7.8, -2.4
-FOOT_Y1 = 16.2                                 # ends before the fork's screw boss
-FOOT_SCREWS = ((MOUNT_X - 5.2, 0.2), (MOUNT_X - 5.2, 13.4))
-GUSSET_T = 1.6
+FOOT_Y1 = 15.2                                 # ends before the fork's screw boss
+FOOT_SCREWS = ((MOUNT_X - 5.2, 0.2), (MOUNT_X - 5.2, 12.4))
+GUSSET_T = 1.2
 
 # --- the two forks and their steel tips (photo)
 FORK_X = {"r": 26.75, "l": -31.85}
 FORK_W, FORK_TOP, FORK_BOT = 10.5, 13.6, 1.1
 FORK_TIP_Y, FORK_TIP_TOP, FORK_TIP_BOT = 45.0, 3.9, 2.5
-FLANGE_W, FLANGE_T, FLANGE_Z = 10.6, 2.6, (FORK_BOT, 13.0)
+FLANGE_W, FLANGE_T, FLANGE_Z = 10.6, 2.2, (FORK_BOT, 13.0)
 FORK_SCREW_U, FORK_SCREW_Z = 8.4, 7.2           # towards the middle of the robot from the fork's centre
 TINE_T, TINE_U = 3.0, -1.85
 TINE_SLOT_Y = 35.0                             # from here the slot is open on top
-TINE = ((26.6, 0.6), (26.6, 7.6), (33.4, 7.6), (36.5, 4.2), (47.3, 2.6), (52.2, 1.0), (54.6, 0.7), (54.6, 0.3), (43.0, 0.3), (41.0, 0.6))
-TINE_PIN = (30.0, 4.1)
+TINE = ((27.2, 0.6), (27.2, 7.0), (33.6, 7.0), (36.5, 4.2), (47.3, 2.6), (52.2, 1.0), (54.6, 0.7), (54.6, 0.3), (43.0, 0.3), (41.0, 0.6))
+TINE_POCKET_TOP = 7.7
+TINE_PIN = (30.4, 3.8)
 
 # --- eyes in the lid (photo): centre, white radius, pupil centre and radius
 EYE_R, PUPIL_R = 6.1, 3.9

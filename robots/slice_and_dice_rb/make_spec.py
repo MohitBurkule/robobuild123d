@@ -15,7 +15,7 @@ SOURCE = "src/build_rb.py"
 PHOTO = "slice_and_dice.aws72"
 WM_FIXED_MM3 = 700                     # base, stator and leads without the bell
 WHITE, INK = "#f4f4f2", "#101112"
-TPU_FILL = 0.5                         # soft wheel printed with two walls and open infill
+TPU_FILL, FORK_FILL = 0.45, 0.7         # soft wheel with two walls and open infill; thick forks with three walls and 40 % infill
 
 
 def made(pid, kind, material, process, color, label, **extra):
@@ -23,6 +23,9 @@ def made(pid, kind, material, process, color, label, **extra):
     return {"id": pid, "kind": kind, "material": material, "process": process, "color": color, "label": label,
             "shape": {"type": "model", "file": SOURCE, "params": {"part": pid}},
             "volume_mm3": round(build_rb.build(pid).volume, 1), **{**ORIGIN, **extra}}
+
+
+BOX = "asa"                            # box and lid; nylon where the hits land
 
 
 def printed(pid, kind, color, up, label, material="nylon", **extra):
@@ -35,13 +38,13 @@ def bought(pid, kind, catalog, at, rot=(0, 0, 0), **extra):
 
 def body():
     c = P.COL
-    out = [printed("tub", "structure", c["body"], "+z", "tub: box with the open weapon slot, one print"),
-           printed("lid", "structure", c["lid"], "-z", "lid sunk into the rim of the box"),
+    out = [printed("tub", "structure", c["body"], "+z", "tub: box with the open weapon slot, one print", material=BOX),
+           printed("lid", "structure", c["lid"], "-z", "lid sunk into the rim of the box", material=BOX),
            printed("motor_mount", "structure", c["body"], "-x", "upright plate that carries the weapon motor")]
     for side, name in (("r", "right"), ("l", "left")):
-        out += [printed(f"ink_{side}", "other", INK, "-z", f"{name} eye ring and pupil, printed into the lid", fused_with="lid"),
-                printed(f"eye_{side}", "other", WHITE, "-z", f"{name} eye white, printed into the lid", fused_with=f"ink_{side}"),
-                printed(f"fork_{side}", "fork", c["body"], "+z", f"{name} fork"),
+        out += [printed(f"ink_{side}", "other", INK, "-z", f"{name} eye ring and pupil, printed into the lid", fused_with="lid", material=BOX),
+                printed(f"eye_{side}", "other", WHITE, "-z", f"{name} eye white, printed into the lid", fused_with=f"ink_{side}", material=BOX),
+                printed(f"fork_{side}", "fork", c["body"], "+z", f"{name} fork", solid_fraction=FORK_FILL),
                 made(f"tine_{side}", "fork", "titanium", "waterjet", c["tine"], f"{name} ground tine in the fork's slot",
                      secondary_ops=["drilled"])]
     return out
@@ -100,10 +103,15 @@ def wires():
         return {"id": wid, "from": a, "to": b, "kind": kind, "awg": awg, "slack_mm": 10,
                 **({"via": [[round(c, 2) for c in p] for p in via]} if via else {}), **extra}
 
+    def behind(lift):
+        """Round the back of the slot, under the lid, clear of the bar."""
+        y, z = (P.SLOT_REAR - P.WALL - P.IN_Y) / 2, P.FLOOR_TOP + P.POST + lift
+        return [(-33, -5, z), (P.SLOT_L - P.POST, P.SLOT_REAR + P.POST, z), (P.SLOT_L + P.POST, y, z), (P.SLOT_R + P.POST, y, z)]
+
     return [
-        w("w_bat_sw", "battery.xt30", "switch.in", "power", 22),
-        w("w_sw_rx", "switch.out", "rx_esc.bat", "power", 26),
-        w("w_sw_wesc", "switch.out", "weapon_esc.bat", "power", 22),
+        w("w_bat_sw", "battery.xt30", "switch.in", "power", 24, *reversed(behind(0))),
+        w("w_sw_rx", "switch.out", "rx_esc.bat", "power", 26, *behind(3)),
+        w("w_sw_wesc", "switch.out", "weapon_esc.bat", "power", 24, *behind(6)),
         w("w_drive_l", "rx_esc.m1", "drive_l.terminals", "motor", 28),
         w("w_drive_r", "rx_esc.m2", "drive_r.terminals", "motor", 28),
         w("w_signal", "rx_esc.wpn", "weapon_esc.rx", "signal", 28),
@@ -117,8 +125,8 @@ def connections():
 
     out = [
         c("lid", "tub", "screw", "lid held by four M2 screws into bosses on the box walls; the rim round it takes side loads"),
-        c("motor_mount", "tub", "screw", "foot of the mount on two posts with two M2 screws; its plate stands in a groove of the floor", mechanical_key=True),
-        c("weapon_motor_stator", "motor_mount", "screw", "motor on the upright plate with four M2 screws on its 9 mm circle, as in the photo"),
+        c("motor_mount", "tub", "screw", "foot of the mount on two posts with two M2 screws 13 mm apart; the wide foot takes the pull of the bar"),
+        c("weapon_motor_stator", "motor_mount", "screw", "motor on the upright plate with two M2 screws across its 9 mm circle, as in the photo"),
         c("weapon_motor_stator", "weapon_motor_can", "shaft", "the outrunner's own bearings carry its bell on the 1.5 mm shaft"),
         c("bar_hub", "weapon_motor_can", "screw", "two M2 screws pull the hub and the bar against the bell face"),
         c("weapon", "bar_hub", "interlock", "two flats on the hub's pilot drive the bar, the flange clamps it against the bell"),
@@ -132,7 +140,7 @@ def connections():
     for s in "rl":
         out += [
             c(f"fork_{s}", "tub", "screw", "flange on the front wall with one M2 screw as in the photo; two pegs in the wall stop it turning", mechanical_key=True),
-            c(f"tine_{s}", f"fork_{s}", "interlock", "root in a closed slot that takes the ground load; one M2 cross screw keeps it from sliding out"),
+            c(f"tine_{s}", f"fork_{s}", "interlock", "root in a slot whose roof takes the ground load, together with one M2 cross screw that also stops it sliding out"),
             c(f"drive_{s}", "tub", "interlock", "gearbox boxed in by the end wall, ribs, floor pads and a post of the lid"),
             c(f"hub_{s}", f"drive_{s}", "press_fit", "D bore pressed on the 3 mm D shaft; the flat carries the torque", interference_mm=0.1),
             c(f"wheel_{s}", f"hub_{s}", "press_fit", "soft wheel stretched over the six arms of the hub, which carry the torque", interference_mm=0.1),

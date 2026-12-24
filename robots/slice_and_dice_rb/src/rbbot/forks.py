@@ -32,7 +32,9 @@ def fork(side):
     t = P.TINE_T / 2 + FIT
     x0, x1 = P.TINE_U - t, P.TINE_U + t
     back = P.TINE[0][0] - P.BLEND - FIT                                 # room for the round corners behind the tine
-    pocket = [slab(slot_end(x0, x1, back), -1, P.TINE[1][1] + FIT), slab(slot_end(x0, x1, P.TINE_SLOT_Y), -1, FAR)]
+    pocket = slab(slot_end(x0, x1, back), -1, P.TINE_POCKET_TOP)
+    pocket = pocket.fillet(P.BLEND, pocket.edges().group_by(bd.Axis.Z)[-1].filter_by(lambda e: e.bounding_box().min.Y < FAR / 2))
+    pocket = [pocket, slab(slot_end(x0, x1, P.TINE_SLOT_Y), -1, FAR)]
     return f - pocket                                                   # open below: the tine goes in from there
 
 
