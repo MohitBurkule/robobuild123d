@@ -7,7 +7,7 @@ import math
 import build123d as bd
 
 from . import params as P
-from .shapes import blend, hull, round_inside_corners, rod_x, rod_z, rounded, slab_x, solid, span
+from .shapes import blend, convex, round_inside_corners, rod_x, rod_z, rounded, slab_x, solid, span
 
 SIDES = (-1, 1)
 
@@ -190,7 +190,7 @@ def build_tub():
     tub = tub - span((P.SERVO_BACK_X, P.RX_POST_X), [P.RX_AT[1] + s * (P.RX_HALF[1] + P.FIT) for s in SIDES], (P.RX_KEEL_Z + P.FLOOR, P.Z_DECK))
     tub = tub + _servo_cradle() + _rx_slot() + _battery_rails()
 
-    side = fork(_sx(-1, *P.SIDE_FORK_X), P.SIDE_TIP_Y, P.SIDE_K, P.SIDE_TOE_Y) + hull(cheek_points(-1))
+    side = fork(_sx(-1, *P.SIDE_FORK_X), P.SIDE_TIP_Y, P.SIDE_K, P.SIDE_TOE_Y) + convex(cheek_points(-1))
     side = blend(side, P.ROOT_R, _at_cheek)
     tub = tub + side + side.mirror(bd.Plane.YZ)
     tub = blend(tub + _switch_posts(), P.ROOT_R, _at_root)
@@ -198,7 +198,7 @@ def build_tub():
         x = _sx(s, *P.SIDE_FORK_X)
         for ys in P.SIDE_POCKETS:
             tub = tub - fork_pocket(x, P.SIDE_TIP_Y, P.SIDE_K, *ys)
-        tub = tub - rounded(hull(cheek_points(s), wall=P.WALL, open_down=P.CHEEK_OPEN), P.ROOT_R)
+        tub = tub - rounded(convex(cheek_points(s), wall=P.WALL, bottom=-P.CHEEK_OPEN), P.ROOT_R)
     tub = tub + fork(P.MID_FORK_X, P.MID_TIP_Y, P.MID_K, P.MID_TOE_Y)
 
     # pivot blocks in front of the front wall; the right one is hollowed from the front as in the photo

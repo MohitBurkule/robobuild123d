@@ -31,7 +31,7 @@ def _plate(x0, x1):
 def _well(x0, x1):
     """Room for both gears."""
     c = P.GEAR_CLEAR
-    return rod_x(x0, x1, *T, P.GEAR_R + c) + rod_x(x0, x1, *M, P.PINION_R + c)
+    return rod_x(P.GEAR_R + c, x0, x1, *T) + rod_x(P.PINION_R + c, x0, x1, *M)
 
 
 def body():
@@ -40,16 +40,16 @@ def body():
     b = _plate(P.SPLIT_X, P.BOX_X1) + box(P.SPLIT_X, P.MOTOR_BLOCK_X1, P.BOX_Y0, M[0] + dy + P.BOX_SKIN, P.BOX_Z0, P.BOX_Z1)
     b = ease(b, EASE) - box(P.MOTOR_FACE_X, P.MOTOR_BLOCK_X1 + 1, M[0] - dy, M[0] + dy, M[1] - dz, M[1] + dz)
     for y, z in P.BOX_SCREWS:      # posts across the split
-        b = b + rod_x(P.COVER_X1, P.SPLIT_X, y, z, P.BOX_SCREW_R)
+        b = b + rod_x(P.BOX_SCREW_R, P.COVER_X1, P.SPLIT_X, y, z)
     b = b - _well(P.COVER_X1 - 1, P.GEAR_X1 + P.SNUG)
-    b = b - rod_x(-BIG, BIG, *T, P.SCREW_R + P.SHAFT_FIT)
-    return b - rod_x(0, P.MOTOR_FACE_X + 1, *M, P.BUSH_R + P.SNUG)
+    b = b - rod_x(P.SCREW_R + P.SHAFT_FIT, -BIG, BIG, *T)
+    return b - rod_x(P.BUSH_R + P.SNUG, 0, P.MOTOR_FACE_X + 1, *M)
 
 
 def cover():
     c = _plate(P.COVER_X0, P.COVER_X1) - _well(P.GEAR_X0 - P.SNUG, P.COVER_X1 + 1)
-    c = c - rod_x(-BIG, BIG, *T, P.SCREW_R + P.SHAFT_FIT)
-    return c - rod_x(-BIG, BIG, *M, P.SHAFT_R + P.SHAFT_FIT)
+    c = c - rod_x(P.SCREW_R + P.SHAFT_FIT, -BIG, BIG, *T)
+    return c - rod_x(P.SHAFT_R + P.SHAFT_FIT, -BIG, BIG, *M)
 
 
 BIG = 60.0
@@ -64,13 +64,13 @@ def _stub(teeth, tip_r, x0, gap):
 def gear():
     ang = math.degrees(math.atan2(M[1] - T[1], M[0] - T[0]))
     return _facing(_stub(P.TEETH_GEAR, P.GEAR_R, P.GEAR_X0, True), P.GEAR_X0, T, ang) - (
-        rod_x(-BIG, BIG, *T, P.SCREW_R) - box(-BIG, BIG, T[0] + 2.0, T[0] + 5, T[1] - 5, T[1] + 5))
+        rod_x(P.SCREW_R, -BIG, BIG, *T) - box(-BIG, BIG, T[0] + 2.0, T[0] + 5, T[1] - 5, T[1] + 5))
 
 
 def pinion():
     ang = math.degrees(math.atan2(T[1] - M[1], T[0] - M[0]))
     return _facing(_stub(P.TEETH_PINION, P.PINION_R, P.PINION_X0, False), P.PINION_X0, M, ang) - (
-        rod_x(-BIG, BIG, *M, P.SHAFT_R) - box(-BIG, BIG, M[0] + P.SHAFT_FLAT, M[0] + 5, M[1] - 5, M[1] + 5))
+        rod_x(P.SHAFT_R, -BIG, BIG, *M) - box(-BIG, BIG, M[0] + P.SHAFT_FLAT, M[0] + 5, M[1] - 5, M[1] + 5))
 
 
 def _facing(g, x0, at, ang):

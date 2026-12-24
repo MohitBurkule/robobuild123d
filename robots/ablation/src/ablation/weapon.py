@@ -41,21 +41,21 @@ def arm(wrap=0.0):
     """Printed hammer arm; `wrap` adds the tape over the lead bundle that the later build has on its beam."""
     h, x0, x1 = P.ARM_H / 2, P.ARM_X0, P.ARM_X1
     end = -(P.ARM_L - P.HEAD_REACH)
-    beam = box(x0, x1, end, -P.BEAR_R - P.RIB / 2, -h, h)
+    beam = box((x0, x1), (end, -P.BEAR_R - P.RIB / 2), (-h, h))
     beam = beam.chamfer(P.ARM_EDGE, None, beam.edges().filter_by(b.Axis.Y))
     w, hub = P.BEAR_X0 - P.RIB / 2, P.BEAR_X0 - P.ARM_GAP
     tip, gw = P.GEAR_M * (P.GEAR_N / 2 + 1) + P.SEAM, P.GEAR_W / 2
-    neck = box(-w, w, -tip - P.RIB, 0, -h, h)
+    neck = box((-w, w), (-tip - P.RIB, 0), (-h, h))
     half = P.TONGUE_H / 2 + P.FIT / 2
-    pocket = box(P.HEAD_X0, x1 + 1, end - 1, end + P.TONGUE_L + P.SEAM, -half, half)
+    pocket = box((P.HEAD_X0, x1 + 1), (end - 1, end + P.TONGUE_L + P.SEAM), (-half, half))
     parts = [cut(beam, pocket), neck]
     if wrap:
-        parts.append(box(x0 + P.ARM_EDGE, P.HEAD_X0, end, -tip - P.RIB + P.FUSE, h - P.FUSE, h + wrap))
+        parts.append(box((x0 + P.ARM_EDGE, P.HEAD_X0), (end, -tip - P.RIB + P.FUSE), (h - P.FUSE, h + wrap)))
     s = _tilt(fuse(*parts))
     s = fuse(s, rod(P.GEAR_ROOT, (-hub, P.ARM_Y, P.ARM_Z), (1, 0, 0), 2 * hub))
     # room for the tooth ring, which prints with the arm but is its own part (arm_gear)
     core = rod(P.GEAR_BORE_R + P.FUSE, (-gw, P.ARM_Y, P.ARM_Z), (1, 0, 0), P.GEAR_W)
-    s = cut(s, cut(_tilt(box(-gw, gw, -tip, tip, -tip, tip)), core))
+    s = cut(s, cut(_tilt(box((-gw, gw), (-tip, tip), (-tip, tip))), core))
     return cut(s, rod(P.PIVOT_BORE_R, (-FAR, P.ARM_Y, P.ARM_Z), (1, 0, 0), 2 * FAR))
 
 
@@ -69,7 +69,7 @@ def head_plate(foot=0.0):
     """Round carbon motor plate; its tongue lies in the notch of the arm and carries the safety-pin hole.
     `foot` adds the later rest foot: a shank that far below the rim with a toe to the rear."""
     x0, t = P.HEAD_X0, P.HEAD_T
-    tongue = box(x0, x0 + t, -P.ARM_L, -(P.ARM_L - P.HEAD_REACH) + P.TONGUE_L, -P.TONGUE_H / 2, P.TONGUE_H / 2)
+    tongue = box((x0, x0 + t), (-P.ARM_L, -(P.ARM_L - P.HEAD_REACH) + P.TONGUE_L), (-P.TONGUE_H / 2, P.TONGUE_H / 2))
     s = fuse(rod(P.HEAD_R, (x0, -P.ARM_L, 0), (1, 0, 0), t), tongue)
     corners = [e for e in s.edges().filter_by(b.Axis.X) if abs(e.center().Z) < P.TONGUE_H and e.center().Y < -P.ARM_L + P.HEAD_R]
     s = _tilt(s.fillet(P.TONGUE_R, corners))
@@ -168,10 +168,10 @@ def cup():
     for k in range(EARS):
         a = pi / 4 + 2 * pi * k / EARS
         c = (P.FLANGE_X0, y + P.EAR_R * cos(a), z + P.EAR_R * sin(a))
-        web = box(P.FLANGE_X0, P.FLANGE_X1, 0, P.EAR_R, -EAR_WEB / 2, EAR_WEB / 2)
+        web = box((P.FLANGE_X0, P.FLANGE_X1), (0, P.EAR_R), (-EAR_WEB / 2, EAR_WEB / 2))
         web = web.rotate(b.Axis.X, degrees(a)).moved(b.Location((0, y, z)))
         s = fuse(s, rod(P.EAR_BOSS, c, (1, 0, 0), P.FLANGE_X1 - P.FLANGE_X0), web)
     # crossed slots join the shaft hole and the cap screw holes, no slivers between them
-    slot = box(x0 - 1, P.CUP_END, -P.CAP_PCR, P.CAP_PCR, -SLOT_HW, SLOT_HW)
+    slot = box((x0 - 1, P.CUP_END), (-P.CAP_PCR, P.CAP_PCR), (-SLOT_HW, SLOT_HW))
     slots = [slot.rotate(b.Axis.X, degrees(t * pi / EARS)).moved(b.Location((0, y, z))) for t in (1, -1)]
     return cut(s, *slots, rod(P.CUP_IR, (P.CUP_END, y, z), (1, 0, 0), FAR))

@@ -145,7 +145,7 @@ def body():
     # hinge pin: free fit up to the pressed left end, blind there
     solid -= rod_x(P.PIN_BORE / 2, -P.PIN_X, 0, P.HINGE_Y, P.HINGE_Z) + rod_x(P.PIN_FREE / 2, body_knuckles()[1][0], BIG, P.HINGE_Y, P.HINGE_Z)
     solid -= bd.Pos(P.SW_X, 0, P.TOP) * bd.extrude(bd.RectangleRounded(*P.SW_SLOT, P.ROUND), -P.SW_PAD - 2 * P.SKIN)
-    return one(cut_holes(P, screws(), "body", solid))
+    return one(cut_holes(screws(), "body", solid))
 
 
 # ---------------------------------------------------------------- belly plate
@@ -161,7 +161,7 @@ def belly():
         for dx in P.MOTOR_RIB_X:
             x = P.MOTOR_X + dx
             s += both(box(x - P.RIB / 2, x + P.RIB / 2, y - P.MOTOR_HALF_Y, y + P.MOTOR_HALF_Y, low, under))
-    return one(cut_holes(P, screws(), "belly", s))
+    return one(cut_holes(screws(), "belly", s))
 
 
 # ---------------------------------------------------------------- ramp sheet and lip
@@ -177,7 +177,7 @@ def plate():
     corner = [v for v in face.vertices() if abs(abs(v.X) - x0) < P.SNUG and v.Y > P.RIB]
     face = bd.fillet(corner, P.ROUND)
     sheet = bd.extrude(face, -P.PLATE_T)
-    return one(cut_holes(P, screws(), "plate", bd.Pos(0, P.RAMP_Y0, P.TOP) * bd.Rot(-P.RAMP_A, 0, 0) * sheet))
+    return one(cut_holes(screws(), "plate", bd.Pos(0, P.RAMP_Y0, P.TOP) * bd.Rot(-P.RAMP_A, 0, 0) * sheet))
 
 
 def lip():

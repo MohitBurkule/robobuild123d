@@ -13,7 +13,7 @@ WEB_T = 1.2
 
 
 def _tube(d, r0, r1, x0, x1):
-    return rod_x(x0, x1, P.WHEEL_Y, d.axle_z, r1) - rod_x(x0 - 1, x1 + 1, P.WHEEL_Y, d.axle_z, r0)
+    return rod_x(r1, x0, x1, P.WHEEL_Y, d.axle_z) - rod_x(r0, x0 - 1, x1 + 1, P.WHEEL_Y, d.axle_z)
 
 
 def rim_r(d):
@@ -22,10 +22,10 @@ def rim_r(d):
 
 def hub(d):
     x0, x1 = d.wheel_x, d.wheel_x + d.wheel_w
-    face = rod_x(x1 - WEB_T, x1, P.WHEEL_Y, d.axle_z, rim_r(d) - P.RIB / 2)
-    h = _tube(d, rim_r(d) - P.RIB, rim_r(d), x0, x1) + face + rod_x(x1 - min(BOSS_L, d.wheel_w), x1, P.WHEEL_Y, d.axle_z, BOSS_R)
+    face = rod_x(rim_r(d) - P.RIB / 2, x1 - WEB_T, x1, P.WHEEL_Y, d.axle_z)
+    h = _tube(d, rim_r(d) - P.RIB, rim_r(d), x0, x1) + face + rod_x(BOSS_R, x1 - min(BOSS_L, d.wheel_w), x1, P.WHEEL_Y, d.axle_z)
     fit = P.SNUG / 4
-    bore = rod_x(x0 - 1, x1 + 1, P.WHEEL_Y, d.axle_z, P.SHAFT_R + fit)
+    bore = rod_x(P.SHAFT_R + fit, x0 - 1, x1 + 1, P.WHEEL_Y, d.axle_z)
     flat = box(x0 - 1, x1 + 1, P.WHEEL_Y + P.SHAFT_FLAT + fit, P.WHEEL_Y + d.wheel_r, d.axle_z - P.POST, d.axle_z + P.POST)
     return h - (bore - flat)
 

@@ -5,7 +5,7 @@ import build123d as bd
 
 from . import params as P
 from . import lid as L
-from .shapes import both, box, cyl_x, cyl_z, poly, prism_x, prism_z, soften
+from .shapes import both, box, poly, prism_x, prism_z, rod_x, rod_z, soften
 
 TOP = 2 * P.CAM_Z   # above everything: tall cutters stop here
 
@@ -74,9 +74,9 @@ def _well_rear_wall():
 def _guard_bosses():
     """Inside bosses for the axle and guide screws, and the axle's raised head seat outside."""
     x1 = P.guard_face_x(P.CAM_Y) - P.GUARD_T / 2
-    s = cyl_x(P.M3_CSK_R, P.CAM_Y, P.CAM_Z, x1, P.guard_face_x(P.CAM_Y) + P.AXLE_PAD)
+    s = rod_x(P.M3_CSK_R, x1, P.guard_face_x(P.CAM_Y) + P.AXLE_PAD, P.CAM_Y, P.CAM_Z)
     for z in (P.CAM_Z, P.GUIDE_Z):
-        s += cyl_x(P.BOSS_R, P.CAM_Y, z, P.BOSS_X, x1)
+        s += rod_x(P.BOSS_R, P.BOSS_X, x1, P.CAM_Y, z)
     return s
 
 
@@ -88,16 +88,16 @@ def _motor_slot():
 
 
 def _nose():
-    return cyl_z(P.NOSE_R, 0, 0, P.BELLY_Z, P.NOSE_TOP)
+    return rod_z(P.NOSE_R, P.BELLY_Z, P.NOSE_TOP, 0, 0)
 
 
 def _nose_cuts():
     base = P.NOSE_TOP - P.NOSE_T
     b = P.BEARING
-    well = cyl_z(P.WELL_R, 0, 0, 0, base)
-    s = bd.fillet(well.edges().group_by(bd.Axis.Z)[-1], ROUND) + cyl_z(b["od"] / 2, 0, 0, 0, TOP)
+    well = rod_z(P.WELL_R, 0, base, 0, 0)
+    s = bd.fillet(well.edges().group_by(bd.Axis.Z)[-1], ROUND) + rod_z(b["od"] / 2, 0, TOP, 0, 0)
     for x, y in P.mount_holes():
-        s += cyl_z(P.M2_CLEAR_R, x, y, 0, TOP)
+        s += rod_z(P.M2_CLEAR_R, 0, TOP, x, y)
     half_w, drop = 2.5, 5.0     # slot the three phase leads leave through
     lead = box(P.WELL_R - P.WALL, P.NOSE_R + 3 * P.WALL, -half_w, half_w, base - drop, base - P.SKIN)
     lead = bd.Rot(0, 0, P.motor_port_deg()) * bd.fillet(lead.edges().filter_by(bd.Axis.X), ROUND)
@@ -253,7 +253,7 @@ def tub():
     s += _servo_mount()
     s += _floor_ribs()
     s -= _nose_cuts() + _arm_slots()
-    return s - both(_motor_slot()) - _screw_bores() - cyl_z(P.LOCK_D / 2, *P.lock_hole(), 0, P.FLOOR_IN + 1)
+    return s - both(_motor_slot()) - _screw_bores() - rod_z(P.LOCK_D / 2, 0, P.FLOOR_IN + 1, *P.lock_hole())
 
 
 def _floor_ribs():
@@ -274,9 +274,9 @@ def _floor_ribs():
 def _screw_bores():
     """Tap and clearance bores of every screw that enters the tub."""
     x_out = P.guard_face_x(P.CAM_Y) + 1
-    side = cyl_x(P.M3_TAP_R, P.CAM_Y, P.CAM_Z, P.BOSS_X - 1, x_out)
-    side += cyl_x(P.M3_CLEAR_R, P.CAM_Y, P.GUIDE_Z, P.BOSS_X - 1, x_out)
-    side += cyl_x(P.M3_TAP_R, P.CAM_Y, P.GUIDE_Z, P.REAR_X - 2 * P.WALL, P.GUIDE_SEAT_X + 1)
+    side = rod_x(P.M3_TAP_R, P.BOSS_X - 1, x_out, P.CAM_Y, P.CAM_Z)
+    side += rod_x(P.M3_CLEAR_R, P.BOSS_X - 1, x_out, P.CAM_Y, P.GUIDE_Z)
+    side += rod_x(P.M3_TAP_R, P.REAR_X - 2 * P.WALL, P.GUIDE_SEAT_X + 1, P.CAM_Y, P.GUIDE_Z)
     head = P.M3_CSK_R
     proud = 0.4    # the cone runs on past the bowed face
     cone = bd.Pos(x_out - 1 + proud - (head + proud) / 2, P.CAM_Y, P.GUIDE_Z) * bd.Rot(0, 90, 0) * bd.Cone(0, head + proud, head + proud)
@@ -285,7 +285,7 @@ def _screw_bores():
         depth = P.LID_POST_H + P.LID_T - 2 * P.SKIN
         s += L.on_lid(x, y, bd.Pos(0, 0, -depth / 2) * bd.Cylinder(P.M2_TAP_R, depth))
     for y in P.servo_screw_y():
-        s += cyl_x(P.M2_TAP_R, y, P.SERVO_Z, -P.REAR_X + P.SKIN, P.servo_pad_x() + 1)
+        s += rod_x(P.M2_TAP_R, -P.REAR_X + P.SKIN, P.servo_pad_x() + 1, y, P.SERVO_Z)
     return s
 
 
@@ -293,6 +293,6 @@ def _arm_slots():
     """Left side: horn bore through the wall and the notch the arm's neck swings through at the back."""
     y, z = P.ARM_PIVOT
     x0, x1 = P.ARM_X
-    horn = cyl_x(3.6, y, z, -P.REAR_X - 1, -P.REAR_X + P.WALL + 1)
+    horn = rod_x(3.6, -P.REAR_X - 1, -P.REAR_X + P.WALL + 1, y, z)
     notch = box(x0 - P.RUN, x1 + 0.9, 2 * P.REAR_Y, P.rear_wall_y(x0) + 2 * P.WALL, z - 14.0, TOP)
     return horn + notch

@@ -24,8 +24,8 @@ def wedge(n):
     top = P.FORK_ROOT + P.FORK_COVER
     bosses = [rod(P.FACE_BOSS_R, (x, P.WEDGE_BACK, z), (0, 1, 0), P.WEDGE_TOE_Y - P.WEDGE_BACK) for x, z in P.FACE_SCREWS]
     # solid cheek blocks either side of each tine
-    clamps = [box(xo - P.CLAMP_IN, n.hw, P.WEDGE_BACK, P.CLAMP_Y, 0, top),
-              box(0, xi + P.CLAMP_IN, P.WEDGE_BACK, P.CLAMP_Y, 0, top)]
+    clamps = [box((xo - P.CLAMP_IN, n.hw), (P.WEDGE_BACK, P.CLAMP_Y), (0, top)),
+              box((0, xi + P.CLAMP_IN), (P.WEDGE_BACK, P.CLAMP_Y), (0, top))]
     s = fuse(shell, *[common(a, block) for a in bosses + clamps])
     hole = rod(P.FACE_HOLE_R, (P.FACE_HOLE_X, P.WEDGE_BACK - 1, P.FACE_HOLE_Z), (0, 1, 0), BIG)
     return cut(s, hole, _slot(n, 0), _slot(n, 1))

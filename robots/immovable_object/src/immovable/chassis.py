@@ -2,8 +2,9 @@
 
 import build123d as bd
 
+from robot.shapes import box as bx, one as solid, pair as both, rod_x, rod_z
+
 from . import fasteners as F, params as P
-from .geo import both, bx, cyl_x, cyl_z, solid
 
 AXLES = ((P.REAR_Y, P.REAR_R), (P.FRONT_Y, P.FRONT_R))
 
@@ -17,7 +18,7 @@ def _cradle(y, z):
 def _motor_pocket(y, z):
     hy, hz = P.MOT_W / 2 + P.GAP, P.MOT_H / 2 + P.SLIP
     pocket = bx(0, P.IN_X, y - hy, y + hy, z - hz, P.LID_TOP)
-    shaft = cyl_x(P.SLOT_HW, P.IN_X - P.EPS, P.BODY_HX + P.EPS, y, z)
+    shaft = rod_x(P.SLOT_HW, P.IN_X - P.EPS, P.BODY_HX + P.EPS, y, z)
     slot = bx(P.IN_X - P.EPS, P.BODY_HX + P.EPS, y - P.SLOT_HW, y + P.SLOT_HW, z, P.LID_TOP)
     return [pocket, shaft, slot]
 
@@ -116,7 +117,7 @@ def build_lid():
     add += both(bx(hx, hx + P.RAIL_T, P.BAT_Y - hx, P.BAT_Y + hx, bat_top, P.BODY_Z1))
     sx, sy = P.SW_XY
     tip = P.SW_Z + P.SW_FLANGE_Z + P.SW_FLANGE_T - P.SW_SCREW_L
-    add += both(cyl_z(P.SW_BOSS_R, sx + P.SW_EAR_X, sy, tip, P.BODY_Z1))
+    add += both(rod_z(P.SW_BOSS_R, tip, P.BODY_Z1, sx + P.SW_EAR_X, sy))
     lid = plate + add - _switch_window(P.FLOOR_Z, P.LID_TOP + P.EPS)
     return solid(F.cut("lid", lid))
 

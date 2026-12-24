@@ -6,7 +6,7 @@ from math import asin, atan2, degrees
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE / "src"))
+sys.path[:0] = [str(HERE / "src"), str(HERE.parents[1])]
 from build123d import Axis, Vector  # noqa: E402
 from smart_ant import params as P  # noqa: E402
 from smart_ant.parts import PARTS  # noqa: E402

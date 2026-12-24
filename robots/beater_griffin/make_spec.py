@@ -11,7 +11,7 @@ for _p in (os.path.abspath(os.path.join(HERE, "..", "..")), os.path.join(HERE, "
 
 from griffin import params as P  # noqa: E402
 from griffin.parts import host  # noqa: E402
-from griffin.screws import SIDES, table, tool  # noqa: E402
+from griffin.screws import SIDES, table  # noqa: E402
 
 WHITE, FROST, ORANGE, BLACK, STEEL, PURPLE, RED = "#ece6ee", "#f4f4ee", "#f58220", "#1c1d20", "#a9b0b2", "#b0309c", "#c22536"
 EXPIRES = " [expires 2027-12-23]"
@@ -110,13 +110,13 @@ connect("link", "lid", "press_fit", "socket half pushed into the lid's hole and 
 
 fasteners = []
 for fid, f in table().items():
-    rec = tool(f)[1]
-    fasteners.append(rec.to_spec(fid, through=f["through"], threads_into=f["thread"], tool=f["tool"], removable=True, **f["extra"]))
-    if f["into"] == "insert":
-        d = f["axis"]
-        at = [a + v * (f["grip"] + rec.hole["insert_len"] / 2) for a, v in zip(f["at"], d)]
-        cots(f["thread"], "insert", "heatset_m2", at, (0, math.degrees(math.atan2(d[0], d[2])), 0), retained="press_fit")
-        connect(f["thread"], host(f["thread"]), "press_fit", "brass insert melted into its bore with a soldering iron, knurls bite the plastic", interference_mm=0.1)
+    rec = f.record()
+    fasteners.append(f.to_spec(rec))
+    if f.thread == "insert":
+        d = f.axis
+        at = [a + v * (f.grip + rec.hole["insert_len"] / 2) for a, v in zip(f.at, d)]
+        cots(f.into, "insert", "heatset_m2", at, (0, math.degrees(math.atan2(d[0], d[2])), 0), retained="press_fit")
+        connect(f.into, host(f.into), "press_fit", "brass insert melted into its bore with a soldering iron, knurls bite the plastic", interference_mm=0.1)
 
 yb = P.AXIS_Y - P.WMOTOR_LEAD
 zl = P.LEAD_Z

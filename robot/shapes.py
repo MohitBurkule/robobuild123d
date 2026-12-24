@@ -434,3 +434,194 @@ def shape_key(s, base_dir: Path | None, extra: str = "") -> str:
         h.update(cache.model_hash(f).encode())
     h.update(extra.encode())
     return h.hexdigest()[:24]
+
+
+# ---------------------------------------------------------------------------- drawing helpers for robot model files
+#
+# Two families, because build123d has two: `box`, `rod_*`, `prism_*` return Parts for the `+ - &` style; `solid_*` and
+# `slab_*` return bare Solids for the `.fuse() .cut()` style. Limits may come in either order.
+
+
+def _centre(sign=0):
+    b = _b()
+    return (b.Align.CENTER, b.Align.CENTER, (b.Align.MIN, b.Align.CENTER, b.Align.MAX)[sign + 1])
+
+
+def box(x0, x1, y0, y1, z0, z1):
+    """Box from its limits."""
+    b = _b()
+    return b.Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * b.Box(abs(x1 - x0), abs(y1 - y0), abs(z1 - z0))
+
+
+def rod_x(r, x0, x1, y=0.0, z=0.0):
+    """Cylinder along x at (y, z)."""
+    b = _b()
+    return b.Pos((x0 + x1) / 2, y, z) * b.Rot(0, 90, 0) * b.Cylinder(r, abs(x1 - x0))
+
+
+def rod_y(r, y0, y1, x=0.0, z=0.0):
+    b = _b()
+    return b.Pos(x, max(y0, y1), z) * b.Rot(90, 0, 0) * b.Cylinder(r, abs(y1 - y0), align=_centre(-1))
+
+
+def rod_z(r, z0, z1, x=0.0, y=0.0):
+    b = _b()
+    return b.Pos(x, y, (z0 + z1) / 2) * b.Cylinder(r, abs(z1 - z0))
+
+
+def outline(points):
+    """Closed polygon face in the sketch plane."""
+    b = _b()
+    return b.make_face(b.Polyline(*points, close=True))
+
+
+def prism_x(points, x0, x1, at=(0.0, 0.0)):
+    """(y, z) outline (or a sketch drawn in y, z) extruded from x0 to x1, its origin at the (y, z) of `at`."""
+    b = _b()
+    face = outline(points) if isinstance(points, (list, tuple)) else points
+    return b.Pos(min(x0, x1), *at) * b.extrude(b.Plane.YZ * face, abs(x1 - x0), dir=(1, 0, 0))
+
+
+def prism_y(points, y0, y1):
+    """(x, z) outline extruded from y0 to y1."""
+    b = _b()
+    return b.Pos(0, max(y0, y1), 0) * b.extrude(b.Plane.XZ * outline(points), abs(y1 - y0))
+
+
+def prism_z(points, z0, z1):
+    """(x, y) outline extruded from z0 to z1."""
+    b = _b()
+    return b.Pos(0, 0, min(z0, z1)) * b.extrude(outline(points), abs(z1 - z0))
+
+
+def solid_box(x, y, z):
+    """Solid box from (lo, hi) pairs."""
+    b = _b()
+    (x0, x1), (y0, y1), (z0, z1) = (sorted(v) for v in (x, y, z))
+    return b.Solid.make_box(x1 - x0, y1 - y0, z1 - z0).moved(b.Location((x0, y0, z0)))
+
+
+def solid_rod(r, start, axis, length):
+    """Solid cylinder from the point `start` along `axis`."""
+    b = _b()
+    return b.Solid.make_cylinder(r, length, b.Plane(origin=start, z_dir=axis))
+
+
+def solid_rod_x(r, x0, x1, y, z):
+    b = _b()
+    x0, x1 = sorted((x0, x1))
+    return b.Solid.make_cylinder(r, x1 - x0, b.Plane(origin=(x0, y, z), x_dir=(0, 1, 0), z_dir=(1, 0, 0)))
+
+
+def solid_rod_z(r, x, y, z0, z1):
+    return solid_rod(r, (x, y, z0), (0, 0, 1), z1 - z0)
+
+
+def _slab(points, move, fillet, only):
+    b = _b()
+    face = b.Face(b.Wire.make_polygon(points, close=True))
+    if fillet and only is None:
+        face = face.fillet_2d(fillet, face.vertices())
+    elif fillet:
+        for p in (points[i] for i in only):
+            face = face.fillet_2d(fillet, [min(face.vertices(), key=lambda v: (b.Vector(v) - p).length)])
+    return b.Solid.extrude(face, move)
+
+
+def slab_x(points, x0, x1, fillet=0.0, only=None):
+    """Solid from a (y, z) outline extruded from x0 to x1; its corners (all, or the indices in `only`) rounded."""
+    b = _b()
+    return _slab([b.Vector(x0, y, z) for y, z in points], b.Vector(x1 - x0, 0, 0), fillet, only)
+
+
+def slab_z(points, z0, z1, fillet=0.0, only=None):
+    """Solid from an (x, y) outline extruded from z0 to z1."""
+    b = _b()
+    return _slab([b.Vector(x, y, z0) for x, y in points], b.Vector(0, 0, z1 - z0), fillet, only)
+
+
+def one(shape, clean=""):
+    """The single solid of a finished part: raises when a boolean left it in pieces. `clean` = "first" merges split
+    faces before counting, "last" cleans the solid found."""
+    if clean == "first" and hasattr(shape, "clean"):
+        shape = shape.clean()
+    found = shape.solids()
+    if len(found) != 1:
+        raise ShapeError(f"expected one solid, got {len(found)}: {[(round(q.volume, 2), q.center()) for q in found]}")
+    return found[0].clean() if clean == "last" else found[0]
+
+
+def cut(base, *tools):
+    return base.cut(*tools) if tools else base
+
+
+def mirror_x(shape):
+    """The left-hand twin of a right-hand part (or the other way round)."""
+    return shape.mirror(_b().Plane.YZ)
+
+
+def for_side(shape, side):
+    """Parts are drawn for the right side; `side` < 0 gives the left one."""
+    return shape if side > 0 else mirror_x(shape)
+
+
+def both(shape):
+    """The shape and its mirror image, left and right."""
+    return shape + mirror_x(shape)
+
+
+def touches(edge, centre, size, gap):
+    """True when the edge's bounding box comes within `gap` of the box of this centre and size."""
+    b = edge.bounding_box()
+    return all(lo - gap < c + s / 2 and hi + gap > c - s / 2 for lo, hi, c, s in zip(b.min, b.max, centre, size))
+
+
+def pair(half):
+    """[the part drawn on the right side, its mirror image]"""
+    return [half, mirror_x(half)]
+
+
+def yz_face(edges):
+    """Face from edges drawn as (y, z) points on the plane x = 0."""
+    b = _b()
+    return b.Plane.YZ * b.make_face(edges)
+
+
+def _convex(points):
+    from scipy.spatial import ConvexHull
+
+    b = _b()
+    hull_ = ConvexHull(points)
+    planes = {}
+    for eq, tri in zip(hull_.equations, hull_.simplices):
+        planes.setdefault(tuple(np.round(eq, PLANE_DIGITS)), set()).update(tri)
+    faces = []
+    for eq, ids in planes.items():
+        n = np.array(eq[:3])
+        P = points[sorted(ids)]
+        c = P.mean(0)
+        u = np.cross(n, [1, 0, 0] if abs(n[0]) < STEEP else [0, 1, 0])
+        u /= np.linalg.norm(u)
+        order = np.argsort(np.arctan2((P - c) @ np.cross(n, u), (P - c) @ u))
+        faces.append(b.Face(b.Wire.make_polygon([b.Vector(*p) for p in P[order]], close=True)))
+    return b.Solid(b.Shell(faces))
+
+
+PLANE_DIGITS = 4     # hull triangles whose plane equations agree to this many digits are one face
+CAVITY_DIGITS = 6
+STEEP = 0.9          # a normal further from x than this takes x as its helper direction
+LEVEL = 0.99         # |z| of a unit normal from which a face counts as top or bottom
+
+
+def convex(points, wall=0.0, top=None, bottom=None):
+    """Convex solid through the points. With `wall`: the cavity that leaves this wall inside it; `top` and `bottom` are
+    the walls there when they differ, negative to run the cavity out through that face."""
+    from scipy.spatial import ConvexHull, HalfspaceIntersection
+
+    points = np.asarray(points, float)
+    if not wall:
+        return _convex(points)
+    eq = ConvexHull(points).equations.copy()
+    nz = eq[:, 2]
+    eq[:, 3] += np.select([nz > LEVEL, nz < -LEVEL], [wall if top is None else top, wall if bottom is None else bottom], wall)
+    return _convex(HalfspaceIntersection(np.unique(np.round(eq, CAVITY_DIGITS), axis=0), points.mean(0)).intersections)

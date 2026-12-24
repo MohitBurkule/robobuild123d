@@ -178,10 +178,10 @@ def parts():
         ),
     ]
     for s in F.screws():
-        if s.into == "insert":
+        if s.thread == "insert":
             tilt = -P.SLOPE if s.axis[1] else 0
             out.append(
-                _bought(f"ins_{s.id[2:]}", "insert", "heatset_m2", s.insert_centre(), (tilt, 0, 0), parent=s.host)
+                _bought(f"ins_{s.id[2:]}", "insert", "heatset_m2", s.insert_centre(P.INSERT_L), (tilt, 0, 0), parent=s.into)
             )
     return out
 
@@ -189,12 +189,11 @@ def parts():
 def fasteners():
     out = []
     for s in F.screws():
-        _, rec = s.tool_and_record()
-        host = f"ins_{s.id[2:]}" if s.into == "insert" else s.host
-        why = {"reason": s.reason} if s.reason else {}
+        host = f"ins_{s.id[2:]}" if s.thread == "insert" else s.into
+        why = {}
         if s.id.startswith("f_lid"):  # the shell and its sticker go on after the lid is closed
             why["access_before"] = ["shell", *(f"sticker_{k}" for k in STICKER)]
-        out.append(rec.to_spec(s.id, through=list(s.through), threads_into=host, tool=s.tool, removable=True, **why))
+        out.append(s.to_spec(threads_into=host, **why))
     return out
 
 
@@ -237,7 +236,7 @@ def connections():
             ),
         ]
     for s in F.screws():
-        if s.into != "insert":
+        if s.thread != "insert":
             continue
         ins = f"ins_{s.id[2:]}"
         out += [
@@ -247,7 +246,7 @@ def connections():
         out.append(
             c(
                 ins,
-                s.host,
+                s.into,
                 "press_fit",
                 "brass insert melted into its printed boss, takes the screw tension",
                 interference_mm=P.SLIP,
