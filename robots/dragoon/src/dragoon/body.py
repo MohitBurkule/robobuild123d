@@ -1,4 +1,6 @@
-"""Blue printed body: tub (floor, walls, bevel, post sockets) and the flat lid."""
+"""Blue printed body: tub (floor, walls, bevel, post sockets), the flat lid, and the wheels."""
+
+import math
 
 import build123d as bd
 
@@ -165,20 +167,30 @@ def build_lid():
     return one(lid)
 
 
-def build_wheel():
-    """Printed wheel about the local x axis: ribbed tread, five spokes, D bore."""
-    axis, x0 = (1, 0, 0), -P.WHEEL_W / 2
-
-    def disc(r, extra=0.0):
-        return rod((x0 - extra, 0, 0), axis, r, P.WHEEL_W + 2 * extra)
-
-    wheel = disc(P.WHEEL_R)
-    pitch = 360 / P.TREAD_RIBS
+def build_tyre():
+    """Soft tyre with a ribbed tread about the local x axis."""
+    x0, axis = -P.WHEEL_W / 2, (1, 0, 0)
+    tyre = rod((x0, 0, 0), axis, P.WHEEL_R, P.WHEEL_W).cut(rod((x0 - P.RUN, 0, 0), axis, P.TYRE_IN_R, P.WHEEL_W + 2 * P.RUN))
     groove = box(x0 - P.RUN, -x0 + P.RUN, -P.TREAD_D, P.TREAD_D, P.WHEEL_R - P.TREAD_D, P.WHEEL_R + P.RUN)
-    gap = disc(P.WHEEL_R - P.WHEEL_RIM, P.RUN).cut(disc(P.WHEEL_HUB_R, 2 * P.RUN))
-    turn = 360 / P.SPOKES
-    for k in range(P.SPOKES):
-        gap = gap.cut(box(x0 - 2 * P.RUN, -x0 + 2 * P.RUN, -P.SPOKE_T / 2, P.SPOKE_T / 2, 0, P.WHEEL_R).rotate(bd.Axis.X, k * turn))
-    wheel = wheel.cut(gap, *(groove.rotate(bd.Axis.X, k * pitch) for k in range(P.TREAD_RIBS)))
-    bore = disc(P.D_BORE_R, P.RUN) & box(-P.WHEEL_W, P.WHEEL_W, -P.WHEEL_R, P.WHEEL_R, -P.WHEEL_R, P.D_FLAT)
-    return one(wheel.cut(bore))
+    return one(tyre.cut(*(groove.rotate(bd.Axis.X, k * 360 / P.TREAD_RIBS) for k in range(P.TREAD_RIBS))))
+
+
+def _hub_window():
+    """Kidney: a round hole swept along its circle."""
+    x0, w, axis = -P.WHEEL_W / 2, P.WHEEL_W, (1, 0, 0)
+    turn, side = P.HUB_HOLE_SWEEP, abs(P.HUB_HOLE_AT * math.sin(math.radians(P.HUB_HOLE_SWEEP)))
+    band = rod((x0, 0, 0), axis, P.HUB_HOLE_AT + P.HUB_HOLE_R, w).cut(rod((x0 - P.RUN, 0, 0), axis, P.HUB_HOLE_AT - P.HUB_HOLE_R, w + 2 * P.RUN))
+    reach = 2 * P.HUB_HOLE_AT
+    band = band & slab(((0, 0), (-reach * math.tan(math.radians(turn)), reach), (reach * math.tan(math.radians(turn)), reach)), x0, -x0)
+    z = P.HUB_HOLE_AT * math.cos(math.radians(turn))
+    return band.fuse(*(rod((x0, y, z), axis, P.HUB_HOLE_R, w) for y in (-side, side)))
+
+
+def build_hub():
+    """Printed hub about the local x axis: rim, a plate with three windows, boss with the D bore."""
+    x0, w, axis = -P.WHEEL_W / 2, P.WHEEL_W, (1, 0, 0)
+    hub = rod((x0, 0, 0), axis, P.TYRE_IN_R, w).cut(rod((x0 - P.RUN, 0, 0), axis, P.TYRE_IN_R - P.HUB_RIM, w + 2 * P.RUN))
+    hub = hub.fuse(rod((-P.HUB_WEB / 2, 0, 0), axis, P.TYRE_IN_R - P.HUB_RIM / 2, P.HUB_WEB), rod((x0, 0, 0), axis, P.HUB_BOSS_R, w))
+    bore = rod((-w, 0, 0), axis, P.D_BORE_R, 2 * w) & box(-w, w, -P.WHEEL_R, P.WHEEL_R, -P.WHEEL_R, P.D_FLAT)
+    window = _hub_window()
+    return one(hub.cut(bore, *(window.rotate(bd.Axis.X, k * 360 / P.HUB_HOLES) for k in range(P.HUB_HOLES))))

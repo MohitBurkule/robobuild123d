@@ -67,6 +67,7 @@ SIDE_SCREWS = (-6.6, 6.4)
 SIDE_SCREW_Z = -1.4
 TAB_X, TAB_W, TAB_L = 22.0, 4.5, 6.0     # tongue of the front pod hooked over the tub front
 VENT_W = 1.6
+VENT_D = 0.6             # the vents are grooves: both photos show red at their bottom
 FRAME_H = 0.5            # raised triangle on the short nose
 TIP_T = 0.95             # fork tip height
 FORK_X0, FORK_X1 = 38.4, 45.2            # fork inner / outer face

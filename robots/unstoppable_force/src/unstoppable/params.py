@@ -121,14 +121,18 @@ BOSS_L = 4.0
 BOSS_SLOPE = 1.2           # rise over run of the ramp under a hanging boss
 INSERT_R = 1.6             # bore for an M2 heat-set insert; bores run right through, no blind step
 
+# REAR_ROUND: radius of the tub's side and rear corners in plan. DRUM_TURN: degrees the tails lean back from level.
 MAIN = "aws71"
 BUILDS = {
     # S-shaped aluminium blade, wide pocket, lid held at the arms and the rear corners, window in the lid, salmon tyres
     "aws71": {"ROTOR": "blade", "DEEP": None, "WINDOW": (15.9, 19.7, 7.6, 6.6), "SWITCH_AT": (-9.4, 22.0),
-              "LID_SCREWS": ((28.6, 39.3, "arm"), (37.2, -21.8, "body")), "PARK": 0.0, "TYRE": "#d9674f", "COLLAR": "#26292c"},
-    # taped drum with two tails, red collar at the left end, narrow deep pocket, screws along the bulkheads, black tyres
+              "LID_SCREWS": ((28.6, 39.3, "arm"), (37.2, -21.8, "body")), "PARK": 0.0, "TYRE": "#d9674f", "COLLAR": "#26292c",
+              "ROTOR_COLOR": "#b9b9b4", "REAR_ROUND": 0.0, "TYRE_ROUND": 0.0},
+    # taped drum with two tails, red collar at the left end, narrow deep pocket, screws along the bulkheads,
+    # rounded side and rear corners, black tyres with a round tread
     "aws69": {"ROTOR": "drum", "DEEP": (20.5, 11.5), "WINDOW": None, "SWITCH_AT": (-1.0, 3.8),
-              "LID_SCREWS": ((25.4, 22.3, "body"), (29.0, -9.2, "body")), "PARK": 0.0, "TYRE": "#26272a", "COLLAR": "#c22536"},
+              "LID_SCREWS": ((25.4, 22.3, "body"), (29.0, -9.2, "body")), "PARK": 0.0, "TYRE": "#26272a", "COLLAR": "#c22536",
+              "ROTOR_COLOR": "#b3a681", "DRUM_TURN": 25.0, "REAR_ROUND": 8.0, "TYRE_ROUND": 2.4},
 }
 
 

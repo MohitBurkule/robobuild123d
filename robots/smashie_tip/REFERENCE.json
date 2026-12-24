@@ -4,7 +4,8 @@
  "weapon": {
   "kind": "disc",
   "axis": "x",
-  "teeth": 2
+  "teeth": 1,
+  "teeth_source": "was 2: aws74 shows the rim opposite the tooth, and it is plain; aws76 shows the same plain rim on top and one long tooth below; aws73 shows no second tooth either"
  },
  "photos": [
   "smashie_1.aws74.webp",

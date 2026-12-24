@@ -11,3 +11,7 @@
 - Battery sag: a 180 mAh pack drops too far at 20 A. The 350 mAh pack (36 x 17 x 11 mm) passes the 2.75 V per cell limit
   at 3.19 V. To fit it the rear wall moved back 0.9 mm and the weapon ESC hangs in a snap cradle under the lid, above the
   receiver. The lid lifts with the ESC on its wires. Still warnings: sag under 3.5 V, and 20 A peak is over the pack's 10.5 A rating.
+- Fork outline: read off aws72 through the fitted camera (REFERENCE.md). The arm is only 2.6 mm wide, so it yields under the
+  300 N side-hit check like the first model did; that stays a warning on a sourced copy. The photo suggests a sheet nearer
+  2 mm, but M3x12 then has 7.0 mm of thread in the printed lug (7.5 needed), so the sheet stays 1.5 mm.
+- The front lugs moved 0.5 mm inboard: the outline fits aws72 better there (IoU 0.888 before, 0.892 now).
