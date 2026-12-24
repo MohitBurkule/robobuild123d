@@ -104,7 +104,12 @@ def shell():
                     (P.SEAM_Y, P.TALL), (P.SEAM_Y, 0)], -BIG, BIG)
     t += both(walls & inside)
     # shelf under the front wedge
-    return t + box(-P.HALF_W + P.WALL, P.HALF_W - P.WALL, P.SEAM_Y - P.FUSE, P.SEAM_Y + P.SHELF, P.BELLY_Z, P.BELLY_Z + P.SHELF_T)
+    return t + round_front(box(-P.HALF_W, P.HALF_W, P.SEAM_Y - P.FUSE, P.SEAM_Y + P.SHELF, P.BELLY_Z, P.BELLY_Z + P.SHELF_T), P.SHELF_R)
+
+
+def round_front(b, r):
+    """Box b with its top front edge rounded."""
+    return bd.fillet(b.edges().filter_by(bd.Axis.X).sort_by(lambda e: e.center().Y + e.center().Z)[-1], r)
 
 
 def lid_bosses():
@@ -185,9 +190,8 @@ def fence(x, y, sx, sy, h):
 def tub():
     t = soften(shell() + lid_bosses(), P.FIL)
     # rounded corners must not stand into the wedge
-    x_in, y0 = P.HALF_W - P.WALL, P.SEAM_Y
+    y0 = P.SEAM_Y
     t -= box(-P.HALF_W, P.HALF_W, y0, y0 + P.TALL, P.BELLY_Z + P.SHELF_T, P.TALL)
-    t -= both(box(x_in, P.HALF_W + 1, y0, y0 + P.TALL, 0, P.TALL))
     seat, ear_slot = servo_seat()
     t += cradles() + seat
     # the shaft leaves along the 45 degree way out of the wheel
@@ -284,9 +288,8 @@ def wedge(gills=True):
     y0, y1 = P.SEAM_Y + P.GAP / 2, P.FRONT_Y
     z0, z1 = P.BELLY_Z, P.BELLY_Z + P.SHELF_T + P.HOLD_CLEAR
     edge = P.SEAM_Y + P.SHELF + P.GAP
-    toe = 0.3
-    w = prism([(y1, toe), (y1, P.deck_z(y1)), (y0, P.deck_z(y0)), (y0, z0), (y1 - P.SHELF, z0)], -P.HALF_W, P.HALF_W)
-    w -= box(-P.HALF_W + P.WALL - P.GAP, P.HALF_W - P.WALL + P.GAP, y0 - 1, edge, 0, z1)
+    w = prism([(y1, P.SOLE_Z), (y1, P.deck_z(y1)), (y0, P.deck_z(y0)), (y0, z0), (edge, z0), (edge, P.SOLE_Z)], -P.HALF_W, P.HALF_W)
+    w -= round_front(box(-P.TALL, P.TALL, y0 - 1, edge, 0, z1), P.REBATE_R)
     if gills:
         n = P.N_GILL - 1
         for i in range(P.N_GILL):

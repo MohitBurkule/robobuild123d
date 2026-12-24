@@ -69,10 +69,10 @@ def parts():
             "module",
             "module",
             "wedge",
-            "petg",
+            "nylon",
             P.COL_PURPLE,
-            solid_fraction=0.5,
-            label="Purple front module: beam and two prongs, 3 perimeters and 20 % infill",
+            solid_fraction=P.MOD_FILL,
+            label="Purple front module: nylon beam and two prongs, 5 perimeters, 2.2 mm solid top and bottom, 20 % infill",
         ),
         _made(
             "tape",

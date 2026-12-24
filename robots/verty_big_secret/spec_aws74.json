@@ -1,0 +1,2058 @@
+{
+ "name": "verty big secret",
+ "profile": "aws2025",
+ "robot_type": "vertical_spinner",
+ "locomotion": "roller",
+ "generator": "make_spec.py",
+ "proven_design": {
+  "robot": "Verty Big Secret",
+  "source": "AWS 74 and 76 event photos in reference/"
+ },
+ "reference_copy": {
+  "robot": "Verty Big Secret",
+  "source": "AWS 74 and 76 event photos in reference/"
+ },
+ "parts": [
+  {
+   "id": "tub",
+   "kind": "structure",
+   "material": "abs",
+   "process": "fdm",
+   "color": "#17191b",
+   "shape": {
+    "type": "model",
+    "file": "vbs.py",
+    "params": {
+     "part": "tub"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    -11.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "+z",
+   "sharp_corners_ok": "the corners left square are slot, boss and cradle joints that carry no weapon load: the uprights' screws clamp onto rounded pads and the pod pockets have 1.2 mm radii",
+   "label": "One-piece tub: two pods, centre battery bay, corner blocks and wheel guards"
+  },
+  {
+   "id": "lid_r",
+   "kind": "structure",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#17191b",
+   "shape": {
+    "type": "model",
+    "file": "vbs.py",
+    "params": {
+     "part": "lid_r"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    -11.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "+x",
+   "sharp_corners_ok": "tough FDM nylon that yields before it cracks; the corners left square are screw boss and rib joints off the load path",
+   "label": "Right lid with the motor upright and horn"
+  },
+  {
+   "id": "lid_l",
+   "kind": "structure",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#17191b",
+   "shape": {
+    "type": "model",
+    "file": "vbs.py",
+    "params": {
+     "part": "lid_l"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    -11.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "-x",
+   "sharp_corners_ok": "tough FDM nylon that yields before it cracks; the corners left square are screw boss and rib joints off the load path",
+   "label": "Left lid with the bearing upright and horn"
+  },
+  {
+   "id": "fork_r",
+   "kind": "fork",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#17191b",
+   "shape": {
+    "type": "model",
+    "file": "vbs.py",
+    "params": {
+     "part": "fork"
+    }
+   },
+   "at": [
+    29.7,
+    0,
+    -11.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "+x",
+   "sharp_corners_ok": "tough FDM nylon that yields before it cracks; the corners left square are screw boss and rib joints off the load path"
+  },
+  {
+   "id": "fork_l",
+   "kind": "fork",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#17191b",
+   "shape": {
+    "type": "model",
+    "file": "vbs.py",
+    "params": {
+     "part": "fork"
+    }
+   },
+   "at": [
+    -29.7,
+    0,
+    -11.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "+x",
+   "sharp_corners_ok": "tough FDM nylon that yields before it cracks; the corners left square are screw boss and rib joints off the load path"
+  },
+  {
+   "id": "battery_clamp",
+   "kind": "plate",
+   "material": "nylon",
+   "process": "fdm",
+   "color": "#17191b",
+   "shape": {
+    "type": "model",
+    "file": "vbs.py",
+    "params": {
+     "part": "cover"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    -11.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "-z",
+   "sharp_corners_ok": "tough FDM nylon that yields before it cracks; the corners left square are screw boss and rib joints off the load path",
+   "label": "Battery cover: a plate between the uprights on two ribs, their ends trapped under the lids"
+  },
+  {
+   "id": "weapon",
+   "kind": "weapon",
+   "material": "steel",
+   "process": "waterjet",
+   "color": "#a9adb2",
+   "shape": {
+    "type": "model",
+    "file": "vbs.py",
+    "params": {
+     "part": "saw"
+    }
+   },
+   "at": [
+    -7.3,
+    45.0,
+    28.3
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "secondary_ops": [
+    "drilled"
+   ],
+   "min_web_mm": 1.8,
+   "min_web_reason": "BE1806 bell pattern: four M2 on 9 mm around the 2 mm shaft",
+   "weapon": {
+    "kind": "disc",
+    "spin_axis": [
+     1,
+     0,
+     0
+    ],
+    "teeth": 5,
+    "cells": 2,
+    "reduction": 1.0,
+    "motor": "weapon_motor_stator",
+    "locking_bar": "lock_pin"
+   },
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "pivot": [
+     -7.3,
+     45.0,
+     28.3
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   },
+   "rotates_with": "weapon"
+  },
+  {
+   "id": "weapon_motor_stator",
+   "kind": "weapon_motor",
+   "catalog": "bbb_be1806_2300kv__fixed",
+   "at": [
+    3.45,
+    45.0,
+    28.3
+   ],
+   "rot": [
+    180,
+    0,
+    180
+   ],
+   "stator_face": "-x",
+   "exposed": true,
+   "exposed_reason": "as on the real robot: the BE1806 sits in the open slot between the two uprights"
+  },
+  {
+   "id": "weapon_motor_can",
+   "kind": "other",
+   "catalog": "bbb_be1806_2300kv__bell",
+   "parent": "weapon",
+   "rotates_with": "weapon",
+   "at": [
+    10.75,
+    0,
+    0
+   ],
+   "rot": [
+    180,
+    0,
+    180
+   ],
+   "role": "rotor",
+   "exposed": true,
+   "exposed_reason": "outrunner bell carrying the hook plate"
+  },
+  {
+   "id": "motor_shaft",
+   "kind": "shaft",
+   "material": "steel",
+   "process": "cots",
+   "stock": "BE1806 2 mm rotor shaft",
+   "color": "#2b2e31",
+   "shape": {
+    "type": "cylinder",
+    "radius": 1.0,
+    "height": 22.4
+   },
+   "parent": "weapon",
+   "rotates_with": "weapon",
+   "shaft_of": "weapon_motor_can",
+   "at": [
+    7.8,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "id": "weapon_axle",
+   "kind": "shaft",
+   "material": "steel",
+   "process": "turned",
+   "color": "#2b2e31",
+   "shape": {
+    "type": "model",
+    "file": "vbs.py",
+    "params": {
+     "part": "axle"
+    }
+   },
+   "at": [
+    -1.5,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "parent": "weapon",
+   "rotates_with": "weapon",
+   "secondary_ops": [
+    "drilled"
+   ],
+   "label": "Turned flange + 5 mm journal, M5 end thread"
+  },
+  {
+   "id": "axle_nut",
+   "kind": "nut",
+   "catalog": "nut_m5_nyloc",
+   "parent": "weapon",
+   "rotates_with": "weapon",
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "at": [
+    -13.5,
+    0,
+    0
+   ],
+   "label": "M5 nyloc nut"
+  },
+  {
+   "id": "shim",
+   "kind": "other",
+   "material": "steel",
+   "process": "laser",
+   "color": "#2b2e31",
+   "shape": {
+    "type": "model",
+    "file": "vbs.py",
+    "params": {
+     "part": "shim"
+    }
+   },
+   "at": [
+    -11.0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "parent": "weapon",
+   "rotates_with": "weapon",
+   "label": "5 x 6 x 0.5 shim washer, cut from 0.5 mm sheet"
+  },
+  {
+   "id": "weapon_bearing",
+   "kind": "bearing",
+   "material": "steel",
+   "process": "cots",
+   "color": "#2b2e31",
+   "shape": {
+    "type": "model",
+    "file": "vbs.py",
+    "params": {
+     "part": "bearing"
+    }
+   },
+   "at": [
+    -17.8,
+    45.0,
+    28.3
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "designation": "MF85ZZ",
+   "stock": "MF85ZZ 5 x 8 x 2.5, 9.2 flange",
+   "rotates_with": "fixed"
+  },
+  {
+   "id": "lock_pin",
+   "kind": "locking_bar",
+   "material": "steel",
+   "process": "cots",
+   "color": "#b3202a",
+   "tethered": true,
+   "stock": "3 mm steel dowel",
+   "shape": {
+    "type": "cylinder",
+    "radius": 1.5,
+    "height": 14.0
+   },
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "at": [
+    -14.0,
+    52.3291,
+    16.4015
+   ]
+  },
+  {
+   "id": "drive_r",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    35.75,
+    11.1,
+    0.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "exposed": true,
+   "exposed_reason": "only the output shaft stands outside the tub wall, inside its wheel, as on the real robot"
+  },
+  {
+   "id": "wheel_r",
+   "kind": "wheel",
+   "material": "tpu",
+   "process": "fdm",
+   "color": "#2b2e31",
+   "shape": {
+    "type": "model",
+    "file": "vbs.py",
+    "params": {
+     "part": "wheel"
+    }
+   },
+   "at": [
+    56.0,
+    11.1,
+    0.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "print_orientation": "+x",
+   "retained": "press_fit",
+   "retained_reason": "bore printed undersize, pressed on the 3 mm gearbox shaft"
+  },
+  {
+   "id": "drive_l",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    -35.75,
+    11.1,
+    0.0
+   ],
+   "rot": [
+    0,
+    0,
+    180
+   ],
+   "exposed": true,
+   "exposed_reason": "only the output shaft stands outside the tub wall, inside its wheel, as on the real robot"
+  },
+  {
+   "id": "wheel_l",
+   "kind": "wheel",
+   "material": "tpu",
+   "process": "fdm",
+   "color": "#2b2e31",
+   "shape": {
+    "type": "model",
+    "file": "vbs.py",
+    "params": {
+     "part": "wheel"
+    }
+   },
+   "at": [
+    -56.0,
+    11.1,
+    0.0
+   ],
+   "rot": [
+    0,
+    0,
+    180
+   ],
+   "print_orientation": "+x",
+   "retained": "press_fit",
+   "retained_reason": "bore printed undersize, pressed on the 3 mm gearbox shaft"
+  },
+  {
+   "id": "battery",
+   "kind": "battery",
+   "catalog": "lipo_2s_180_turnabot",
+   "at": [
+    0.0,
+    6.55,
+    -4.4
+   ],
+   "retained": "pocket"
+  },
+  {
+   "id": "rx",
+   "kind": "esc",
+   "catalog": "bbb_malenki_nano",
+   "at": [
+    -32.6,
+    36.6,
+    -8.55
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "retained": "tape"
+  },
+  {
+   "id": "wesc",
+   "kind": "esc",
+   "catalog": "bbb_ant_esc",
+   "at": [
+    30.0,
+    36.0,
+    -7.9
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "retained": "tape"
+  },
+  {
+   "id": "switch",
+   "kind": "switch",
+   "catalog": "switch_bbb_ant_rvrn2",
+   "at": [
+    -24.6,
+    28.0,
+    4.05
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "tool_free": true,
+   "marked": true,
+   "label": "ON/OFF slide switch",
+   "off_dir": [
+    0,
+    -1,
+    0
+   ]
+  },
+  {
+   "id": "nut_fork_r0",
+   "kind": "nut",
+   "catalog": "nut_m3_alu",
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "at": [
+    22.2,
+    58.8,
+    -0.6
+   ]
+  },
+  {
+   "id": "nut_fork_r1",
+   "kind": "nut",
+   "catalog": "nut_m3_alu",
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "at": [
+    37.2,
+    58.8,
+    -0.6
+   ]
+  },
+  {
+   "id": "nut_fork_l0",
+   "kind": "nut",
+   "catalog": "nut_m3_alu",
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "at": [
+    -22.2,
+    58.8,
+    -0.6
+   ]
+  },
+  {
+   "id": "nut_fork_l1",
+   "kind": "nut",
+   "catalog": "nut_m3_alu",
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "at": [
+    -37.2,
+    58.8,
+    -0.6
+   ]
+  }
+ ],
+ "fasteners": [
+  {
+   "id": "fs_lid_r0",
+   "designation": "M2x8",
+   "at": [
+    45.0,
+    50.2,
+    5.8
+   ],
+   "dir": [
+    0,
+    0,
+    -1
+   ],
+   "through": [
+    "lid_r"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "tool": "hex1.3",
+   "removable": true,
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.4,
+    "tap_d": 1.6,
+    "thread_depth": 7.1
+   },
+   "reason": "lid screw with a wide washer, as on the real robot; the lid drops on along z",
+   "washer": true
+  },
+  {
+   "id": "fs_lid_r1",
+   "designation": "M2x8",
+   "at": [
+    21.4,
+    1.9,
+    5.8
+   ],
+   "dir": [
+    0,
+    0,
+    -1
+   ],
+   "through": [
+    "lid_r"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "tool": "hex1.3",
+   "removable": true,
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.4,
+    "tap_d": 1.6,
+    "thread_depth": 7.1
+   },
+   "reason": "lid screw with a wide washer, as on the real robot; the lid drops on along z",
+   "washer": true
+  },
+  {
+   "id": "fs_skirt_r0",
+   "designation": "M2x10",
+   "at": [
+    12.7,
+    29.0,
+    -6.0
+   ],
+   "dir": [
+    1,
+    0,
+    0
+   ],
+   "through": [
+    "lid_r"
+   ],
+   "threads_into": "tub",
+   "head": "countersunk",
+   "tool": "hex1.3",
+   "removable": true,
+   "hole": {
+    "d": 2.0,
+    "length": 10.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 4.1,
+    "csk_depth": 0.85,
+    "sink": 0.0,
+    "grip": 3.5,
+    "tap_d": 1.6,
+    "thread_depth": 7.0
+   },
+   "reason": "ties the upright's skirt to the tub's slot wall, square to the face it sits on"
+  },
+  {
+   "id": "fs_skirt_r1",
+   "designation": "M2x10",
+   "at": [
+    12.7,
+    48.5,
+    -6.0
+   ],
+   "dir": [
+    1,
+    0,
+    0
+   ],
+   "through": [
+    "lid_r"
+   ],
+   "threads_into": "tub",
+   "head": "countersunk",
+   "tool": "hex1.3",
+   "removable": true,
+   "hole": {
+    "d": 2.0,
+    "length": 10.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 4.1,
+    "csk_depth": 0.85,
+    "sink": 0.0,
+    "grip": 3.5,
+    "tap_d": 1.6,
+    "thread_depth": 7.0
+   },
+   "reason": "ties the upright's skirt to the tub's slot wall, square to the face it sits on"
+  },
+  {
+   "id": "fs_fork_r0",
+   "designation": "M3x8",
+   "at": [
+    22.2,
+    53.9,
+    -0.6
+   ],
+   "dir": [
+    0,
+    1,
+    0
+   ],
+   "through": [
+    "tub",
+    "fork_r"
+   ],
+   "threads_into": "nut_fork_r0",
+   "head": "button",
+   "tool": "hex2",
+   "removable": true,
+   "hole": {
+    "d": 3.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 5.7,
+    "head_k": 1.65,
+    "clearance_d": 3.4,
+    "into": "through",
+    "side": "both",
+    "cbore_d": 6.1,
+    "cbore_depth": 0.0,
+    "grip": 3.7
+   },
+   "reason": "fork bolt from inside the pod with the nut on the nose, as in the photos"
+  },
+  {
+   "id": "fs_fork_r1",
+   "designation": "M3x8",
+   "at": [
+    37.2,
+    53.9,
+    -0.6
+   ],
+   "dir": [
+    0,
+    1,
+    0
+   ],
+   "through": [
+    "tub",
+    "fork_r"
+   ],
+   "threads_into": "nut_fork_r1",
+   "head": "button",
+   "tool": "hex2",
+   "removable": true,
+   "hole": {
+    "d": 3.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 5.7,
+    "head_k": 1.65,
+    "clearance_d": 3.4,
+    "into": "through",
+    "side": "both",
+    "cbore_d": 6.1,
+    "cbore_depth": 0.0,
+    "grip": 3.7
+   },
+   "reason": "fork bolt from inside the pod with the nut on the nose, as in the photos"
+  },
+  {
+   "id": "fs_lid_l0",
+   "designation": "M2x8",
+   "at": [
+    -45.0,
+    50.2,
+    5.8
+   ],
+   "dir": [
+    0,
+    0,
+    -1
+   ],
+   "through": [
+    "lid_l"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "tool": "hex1.3",
+   "removable": true,
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.4,
+    "tap_d": 1.6,
+    "thread_depth": 7.1
+   },
+   "reason": "lid screw with a wide washer, as on the real robot; the lid drops on along z",
+   "washer": true
+  },
+  {
+   "id": "fs_lid_l1",
+   "designation": "M2x8",
+   "at": [
+    -21.4,
+    1.9,
+    5.8
+   ],
+   "dir": [
+    0,
+    0,
+    -1
+   ],
+   "through": [
+    "lid_l"
+   ],
+   "threads_into": "tub",
+   "head": "button",
+   "tool": "hex1.3",
+   "removable": true,
+   "hole": {
+    "d": 2.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 1.4,
+    "tap_d": 1.6,
+    "thread_depth": 7.1
+   },
+   "reason": "lid screw with a wide washer, as on the real robot; the lid drops on along z",
+   "washer": true
+  },
+  {
+   "id": "fs_skirt_l0",
+   "designation": "M2x10",
+   "at": [
+    -12.7,
+    29.0,
+    -6.0
+   ],
+   "dir": [
+    -1,
+    0,
+    0
+   ],
+   "through": [
+    "lid_l"
+   ],
+   "threads_into": "tub",
+   "head": "countersunk",
+   "tool": "hex1.3",
+   "removable": true,
+   "hole": {
+    "d": 2.0,
+    "length": 10.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 4.1,
+    "csk_depth": 0.85,
+    "sink": 0.0,
+    "grip": 4.5,
+    "tap_d": 1.6,
+    "thread_depth": 6.0
+   },
+   "reason": "ties the upright's skirt to the tub's slot wall, square to the face it sits on"
+  },
+  {
+   "id": "fs_skirt_l1",
+   "designation": "M2x10",
+   "at": [
+    -12.7,
+    48.5,
+    -6.0
+   ],
+   "dir": [
+    -1,
+    0,
+    0
+   ],
+   "through": [
+    "lid_l"
+   ],
+   "threads_into": "tub",
+   "head": "countersunk",
+   "tool": "hex1.3",
+   "removable": true,
+   "hole": {
+    "d": 2.0,
+    "length": 10.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 4.1,
+    "csk_depth": 0.85,
+    "sink": 0.0,
+    "grip": 4.5,
+    "tap_d": 1.6,
+    "thread_depth": 6.0
+   },
+   "reason": "ties the upright's skirt to the tub's slot wall, square to the face it sits on"
+  },
+  {
+   "id": "fs_fork_l0",
+   "designation": "M3x8",
+   "at": [
+    -22.2,
+    53.9,
+    -0.6
+   ],
+   "dir": [
+    0,
+    1,
+    0
+   ],
+   "through": [
+    "tub",
+    "fork_l"
+   ],
+   "threads_into": "nut_fork_l0",
+   "head": "button",
+   "tool": "hex2",
+   "removable": true,
+   "hole": {
+    "d": 3.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 5.7,
+    "head_k": 1.65,
+    "clearance_d": 3.4,
+    "into": "through",
+    "side": "both",
+    "cbore_d": 6.1,
+    "cbore_depth": 0.0,
+    "grip": 3.7
+   },
+   "reason": "fork bolt from inside the pod with the nut on the nose, as in the photos"
+  },
+  {
+   "id": "fs_fork_l1",
+   "designation": "M3x8",
+   "at": [
+    -37.2,
+    53.9,
+    -0.6
+   ],
+   "dir": [
+    0,
+    1,
+    0
+   ],
+   "through": [
+    "tub",
+    "fork_l"
+   ],
+   "threads_into": "nut_fork_l1",
+   "head": "button",
+   "tool": "hex2",
+   "removable": true,
+   "hole": {
+    "d": 3.0,
+    "length": 8.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 5.7,
+    "head_k": 1.65,
+    "clearance_d": 3.4,
+    "into": "through",
+    "side": "both",
+    "cbore_d": 6.1,
+    "cbore_depth": 0.0,
+    "grip": 3.7
+   },
+   "reason": "fork bolt from inside the pod with the nut on the nose, as in the photos"
+  },
+  {
+   "id": "fs_stator_0",
+   "designation": "M2x4",
+   "at": [
+    15.0,
+    51.0,
+    28.3
+   ],
+   "dir": [
+    -1,
+    0,
+    0
+   ],
+   "through": [
+    "lid_r"
+   ],
+   "threads_into": "weapon_motor_stator",
+   "head": "socket",
+   "tool": "hex1.5",
+   "removable": true,
+   "hole": {
+    "d": 2.0,
+    "length": 4.0,
+    "head": "cap",
+    "head_std": "ISO 4762",
+    "head_dk": 3.8,
+    "head_k": 2.0,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 4.2,
+    "cbore_depth": 1.2,
+    "grip": 3.5,
+    "tap_d": 1.6,
+    "thread_depth": 2.2
+   },
+   "reason": "BE1806 base screws on its 12/16 mm pattern"
+  },
+  {
+   "id": "fs_stator_1",
+   "designation": "M2x4",
+   "at": [
+    15.0,
+    39.0,
+    28.3
+   ],
+   "dir": [
+    -1,
+    0,
+    0
+   ],
+   "through": [
+    "lid_r"
+   ],
+   "threads_into": "weapon_motor_stator",
+   "head": "socket",
+   "tool": "hex1.5",
+   "removable": true,
+   "hole": {
+    "d": 2.0,
+    "length": 4.0,
+    "head": "cap",
+    "head_std": "ISO 4762",
+    "head_dk": 3.8,
+    "head_k": 2.0,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 4.2,
+    "cbore_depth": 1.2,
+    "grip": 3.5,
+    "tap_d": 1.6,
+    "thread_depth": 2.2
+   },
+   "reason": "BE1806 base screws on its 12/16 mm pattern"
+  },
+  {
+   "id": "fs_stator_2",
+   "designation": "M2x4",
+   "at": [
+    15.0,
+    45.0,
+    36.3
+   ],
+   "dir": [
+    -1,
+    0,
+    0
+   ],
+   "through": [
+    "lid_r"
+   ],
+   "threads_into": "weapon_motor_stator",
+   "head": "socket",
+   "tool": "hex1.5",
+   "removable": true,
+   "hole": {
+    "d": 2.0,
+    "length": 4.0,
+    "head": "cap",
+    "head_std": "ISO 4762",
+    "head_dk": 3.8,
+    "head_k": 2.0,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 4.2,
+    "cbore_depth": 1.2,
+    "grip": 3.5,
+    "tap_d": 1.6,
+    "thread_depth": 2.2
+   },
+   "reason": "BE1806 base screws on its 12/16 mm pattern"
+  },
+  {
+   "id": "fs_stator_3",
+   "designation": "M2x4",
+   "at": [
+    15.0,
+    45.0,
+    20.3
+   ],
+   "dir": [
+    -1,
+    0,
+    0
+   ],
+   "through": [
+    "lid_r"
+   ],
+   "threads_into": "weapon_motor_stator",
+   "head": "socket",
+   "tool": "hex1.5",
+   "removable": true,
+   "hole": {
+    "d": 2.0,
+    "length": 4.0,
+    "head": "cap",
+    "head_std": "ISO 4762",
+    "head_dk": 3.8,
+    "head_k": 2.0,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 4.2,
+    "cbore_depth": 1.2,
+    "grip": 3.5,
+    "tap_d": 1.6,
+    "thread_depth": 2.2
+   },
+   "reason": "BE1806 base screws on its 12/16 mm pattern"
+  },
+  {
+   "id": "fs_hub_0",
+   "designation": "M2x6",
+   "at": [
+    -10.2,
+    48.182,
+    31.482
+   ],
+   "dir": [
+    1,
+    0,
+    0
+   ],
+   "through": [
+    "weapon_axle",
+    "weapon"
+   ],
+   "threads_into": "weapon_motor_can",
+   "head": "button",
+   "tool": "hex1.3",
+   "removable": true,
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 4.4,
+    "tap_d": 1.6,
+    "thread_depth": 2.1
+   },
+   "reason": "clamps axle flange and hook plate on the bell's M2 taps; driven before the left lid goes on",
+   "access_before": [
+    "weapon_bearing",
+    "lid_l",
+    "axle_nut"
+   ]
+  },
+  {
+   "id": "fs_hub_1",
+   "designation": "M2x6",
+   "at": [
+    -10.2,
+    41.818,
+    31.482
+   ],
+   "dir": [
+    1,
+    0,
+    0
+   ],
+   "through": [
+    "weapon_axle",
+    "weapon"
+   ],
+   "threads_into": "weapon_motor_can",
+   "head": "button",
+   "tool": "hex1.3",
+   "removable": true,
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 4.4,
+    "tap_d": 1.6,
+    "thread_depth": 2.1
+   },
+   "reason": "clamps axle flange and hook plate on the bell's M2 taps; driven before the left lid goes on",
+   "access_before": [
+    "weapon_bearing",
+    "lid_l",
+    "axle_nut"
+   ]
+  },
+  {
+   "id": "fs_hub_2",
+   "designation": "M2x6",
+   "at": [
+    -10.2,
+    41.818,
+    25.118
+   ],
+   "dir": [
+    1,
+    0,
+    0
+   ],
+   "through": [
+    "weapon_axle",
+    "weapon"
+   ],
+   "threads_into": "weapon_motor_can",
+   "head": "button",
+   "tool": "hex1.3",
+   "removable": true,
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 4.4,
+    "tap_d": 1.6,
+    "thread_depth": 2.1
+   },
+   "reason": "clamps axle flange and hook plate on the bell's M2 taps; driven before the left lid goes on",
+   "access_before": [
+    "weapon_bearing",
+    "lid_l",
+    "axle_nut"
+   ]
+  },
+  {
+   "id": "fs_hub_3",
+   "designation": "M2x6",
+   "at": [
+    -10.2,
+    48.182,
+    25.118
+   ],
+   "dir": [
+    1,
+    0,
+    0
+   ],
+   "through": [
+    "weapon_axle",
+    "weapon"
+   ],
+   "threads_into": "weapon_motor_can",
+   "head": "button",
+   "tool": "hex1.3",
+   "removable": true,
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 4.4,
+    "tap_d": 1.6,
+    "thread_depth": 2.1
+   },
+   "reason": "clamps axle flange and hook plate on the bell's M2 taps; driven before the left lid goes on",
+   "access_before": [
+    "weapon_bearing",
+    "lid_l",
+    "axle_nut"
+   ]
+  },
+  {
+   "id": "fs_switch_0",
+   "designation": "M2x6",
+   "at": [
+    -24.6,
+    20.5,
+    6.3
+   ],
+   "dir": [
+    0,
+    0,
+    -1
+   ],
+   "through": [
+    "switch"
+   ],
+   "threads_into": "lid_l",
+   "head": "button",
+   "tool": "hex1.3",
+   "removable": true,
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 0.5,
+    "tap_d": 1.6,
+    "thread_depth": 6.0
+   },
+   "reason": "switch ear screw into a boss under the lid"
+  },
+  {
+   "id": "fs_switch_1",
+   "designation": "M2x6",
+   "at": [
+    -24.6,
+    35.5,
+    6.3
+   ],
+   "dir": [
+    0,
+    0,
+    -1
+   ],
+   "through": [
+    "switch"
+   ],
+   "threads_into": "lid_l",
+   "head": "button",
+   "tool": "hex1.3",
+   "removable": true,
+   "hole": {
+    "d": 2.0,
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "clearance_d": 2.4,
+    "into": "tapped",
+    "side": "both",
+    "cbore_d": 3.9,
+    "cbore_depth": 0.0,
+    "grip": 0.5,
+    "tap_d": 1.6,
+    "thread_depth": 6.0
+   },
+   "reason": "switch ear screw into a boss under the lid"
+  }
+ ],
+ "wires": [
+  {
+   "id": "w_bat_sw",
+   "from": "battery.jst_rcy",
+   "to": "switch.in",
+   "awg": 20,
+   "kind": "power",
+   "slack_mm": 8,
+   "via": [
+    [
+     -5,
+     17.25,
+     -6.4
+    ],
+    [
+     0.0,
+     17.25,
+     -6.4
+    ],
+    [
+     -18.0,
+     17.25,
+     -6.4
+    ],
+    [
+     -22,
+     23.5,
+     -2.0
+    ]
+   ],
+   "connector": "2 mm bullet"
+  },
+  {
+   "id": "w_sw_rx",
+   "from": "switch.out",
+   "to": "rx.bat",
+   "awg": 24,
+   "kind": "power",
+   "slack_mm": 8,
+   "via": [
+    [
+     -29.2,
+     27.5,
+     -2.8
+    ],
+    [
+     -29.2,
+     22.5,
+     -5.0
+    ]
+   ],
+   "connector": "2 mm bullet"
+  },
+  {
+   "id": "w_sw_wesc",
+   "from": "switch.out",
+   "to": "wesc.bat",
+   "awg": 20,
+   "kind": "power",
+   "slack_mm": 8,
+   "via": [
+    [
+     -21.5,
+     27,
+     -2.2
+    ],
+    [
+     -18.0,
+     17.25,
+     -4.3
+    ],
+    [
+     0.0,
+     17.25,
+     -4.3
+    ],
+    [
+     18.0,
+     17.25,
+     -4.3
+    ],
+    [
+     24,
+     21.5,
+     -2.5
+    ],
+    [
+     32,
+     21.8,
+     -5.0
+    ]
+   ],
+   "connector": "2 mm bullet"
+  },
+  {
+   "id": "w_rx_l",
+   "from": "rx.m2",
+   "to": "drive_l.terminals",
+   "awg": 26,
+   "kind": "motor",
+   "slack_mm": 8,
+   "via": [
+    [
+     -35,
+     19.9,
+     -5.5
+    ],
+    [
+     -26,
+     20.2,
+     -3.0
+    ],
+    [
+     -21.4,
+     19.8,
+     -1.5
+    ],
+    [
+     -21.2,
+     14.5,
+     0.0
+    ]
+   ],
+   "connector": "2 mm bullet"
+  },
+  {
+   "id": "w_rx_r",
+   "from": "rx.m1",
+   "to": "drive_r.terminals",
+   "awg": 26,
+   "kind": "motor",
+   "slack_mm": 8,
+   "via": [
+    [
+     -38.0,
+     49,
+     -5.2
+    ],
+    [
+     -35,
+     26,
+     -4.8
+    ],
+    [
+     -20.0,
+     17.25,
+     -1.9
+    ],
+    [
+     0.0,
+     17.25,
+     -1.9
+    ],
+    [
+     18.0,
+     17.25,
+     -1.9
+    ],
+    [
+     21.4,
+     17.5,
+     0.2
+    ]
+   ],
+   "connector": "2 mm bullet"
+  },
+  {
+   "id": "w_rx_wesc",
+   "from": "rx.wpn",
+   "to": "wesc.rx",
+   "awg": 30,
+   "kind": "signal",
+   "slack_mm": 8,
+   "via": [
+    [
+     -26.5,
+     49,
+     -5.6
+    ],
+    [
+     -26.5,
+     25,
+     -5.4
+    ],
+    [
+     -20.0,
+     17.25,
+     -8.3
+    ],
+    [
+     0.0,
+     17.25,
+     -8.3
+    ],
+    [
+     18.0,
+     17.25,
+     -8.3
+    ],
+    [
+     25,
+     22.5,
+     -6.0
+    ]
+   ]
+  },
+  {
+   "id": "w_wesc_wm",
+   "from": "wesc.motor",
+   "to": "weapon_motor_stator.phases",
+   "awg": 20,
+   "kind": "motor",
+   "slack_mm": 8,
+   "via": [
+    [
+     29,
+     49.0,
+     -5.0
+    ],
+    [
+     24,
+     42,
+     -1.5
+    ],
+    [
+     18.95,
+     33.6,
+     5.5
+    ],
+    [
+     14.45,
+     33.6,
+     9.0
+    ],
+    [
+     11.85,
+     32.6,
+     13.5
+    ],
+    [
+     11.85,
+     32.6,
+     23.2
+    ]
+   ],
+   "external": true,
+   "connector": "2 mm bullet",
+   "exposed_reason": "the motor stands in the open slot as on the real robot; only the last 12 mm shows, between the motor's own lead exit and the port through the right upright, tucked behind the bell and tied at the port",
+   "rotor_ok": "the exposed part runs along the upright's face outboard of the bell's open end, in the motor's own lead position"
+  }
+ ],
+ "connections": [
+  {
+   "a": "weapon_motor_stator",
+   "b": "lid_r",
+   "method": "screw",
+   "reason": "four M2 screws clamp the BE1806 base on the right upright"
+  },
+  {
+   "a": "weapon",
+   "b": "weapon_motor_can",
+   "method": "screw",
+   "reason": "four M2 screws through axle flange and plate into the bell"
+  },
+  {
+   "a": "weapon_axle",
+   "b": "weapon",
+   "method": "screw",
+   "reason": "axle flange bolted flat on the plate, carries the bearing-side load"
+  },
+  {
+   "a": "motor_shaft",
+   "b": "weapon_motor_can",
+   "method": "press_fit",
+   "reason": "the motor's own rotor shaft, pressed in the bell at the factory",
+   "interference_mm": 0.05,
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_shaft",
+   "b": "weapon_axle",
+   "method": "press_fit",
+   "reason": "shaft end pilots the axle flange so the plate runs true",
+   "interference_mm": 0.05,
+   "mechanical_key": true
+  },
+  {
+   "a": "weapon_axle",
+   "b": "weapon_bearing",
+   "method": "shaft",
+   "reason": "5 mm journal runs in the MF85ZZ inner race: second support of the weapon"
+  },
+  {
+   "a": "weapon_bearing",
+   "b": "lid_l",
+   "method": "press_fit",
+   "reason": "MF85ZZ pressed in the left upright from outside, its flange seats on the outer face",
+   "interference_mm": 0.05,
+   "mechanical_key": true
+  },
+  {
+   "a": "axle_nut",
+   "b": "weapon_axle",
+   "method": "press_fit",
+   "reason": "M5 thread on the axle end; the nyloc collar grips it and pulls the inner race against the axle shoulder",
+   "interference_mm": 0.05,
+   "mechanical_key": true
+  },
+  {
+   "a": "shim",
+   "b": "weapon_axle",
+   "method": "press_fit",
+   "reason": "shim washer clamped between the inner race and the M5 nut on the journal",
+   "interference_mm": 0.02,
+   "mechanical_key": true
+  },
+  {
+   "a": "lock_pin",
+   "b": "lid_l",
+   "method": "pin",
+   "reason": "3 mm pin through the left upright into a window of the plate, tethered, removed to fight"
+  },
+  {
+   "a": "battery",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "pack sits in the centre bay between front, rear and end walls, clamp plate on top"
+  },
+  {
+   "a": "battery_clamp",
+   "b": "lid_r",
+   "method": "interlock",
+   "reason": "clamp plate is trapped between the pack and the two bolted lids"
+  },
+  {
+   "a": "rx",
+   "b": "tub",
+   "method": "tape",
+   "reason": "foam tape on the pod floor, boxed in by the slot wall bosses and the side wall"
+  },
+  {
+   "a": "wesc",
+   "b": "tub",
+   "method": "tape",
+   "reason": "foam tape on the pod floor beside the phase lead port"
+  },
+  {
+   "a": "switch",
+   "b": "lid_l",
+   "method": "screw",
+   "reason": "two M2 screws through the switch's steel ears into the lid"
+  },
+  {
+   "a": "lid_r",
+   "b": "tub",
+   "method": "screw",
+   "reason": "two washer screws on top, two countersunk screws through the skirt"
+  },
+  {
+   "a": "fork_r",
+   "b": "tub",
+   "method": "screw",
+   "reason": "two M3 bolts through the tab, the tab let into the nose"
+  },
+  {
+   "a": "drive_r",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "gearbox drops into a cradle: ribs both sides, rails under, side wall and end stops, bolted lid on top"
+  },
+  {
+   "a": "wheel_r",
+   "b": "drive_r",
+   "method": "press_fit",
+   "reason": "TPU bore printed undersize and pushed on the 3 mm gearbox D-shaft",
+   "interference_mm": 0.05,
+   "mechanical_key": true
+  },
+  {
+   "a": "lid_l",
+   "b": "tub",
+   "method": "screw",
+   "reason": "two washer screws on top, two countersunk screws through the skirt"
+  },
+  {
+   "a": "fork_l",
+   "b": "tub",
+   "method": "screw",
+   "reason": "two M3 bolts through the tab, the tab let into the nose"
+  },
+  {
+   "a": "drive_l",
+   "b": "tub",
+   "method": "interlock",
+   "reason": "gearbox drops into a cradle: ribs both sides, rails under, side wall and end stops, bolted lid on top"
+  },
+  {
+   "a": "wheel_l",
+   "b": "drive_l",
+   "method": "press_fit",
+   "reason": "TPU bore printed undersize and pushed on the 3 mm gearbox D-shaft",
+   "interference_mm": 0.05,
+   "mechanical_key": true
+  }
+ ],
+ "electronics": {
+  "failsafe": true,
+  "weapon_remote_disable": true,
+  "radio": "AFHDS 2A (Malenki-Nano)",
+  "cells": 2,
+  "indicator": "rx"
+ },
+ "allow_overlap": [
+  {
+   "a": "weapon_axle",
+   "b": "weapon_bearing",
+   "max_depth_mm": 1.2,
+   "reason": "the 5 mm journal runs in the 5 mm bearing bore: a running fit, no solid overlap"
+  },
+  {
+   "a": "weapon_axle",
+   "b": "lid_l",
+   "max_depth_mm": 1.2,
+   "reason": "the axle shoulder turns in the upright's 7.4 mm bore with 0.6 mm radial gap"
+  },
+  {
+   "a": "fs_hub_0",
+   "b": "weapon_motor_stator",
+   "max_depth_mm": 1.0,
+   "reason": "the screw tip ends inside the bell cap, 0.3 mm ahead of the stator, as on the real motor with its specified screw length"
+  },
+  {
+   "a": "fs_hub_1",
+   "b": "weapon_motor_stator",
+   "max_depth_mm": 1.0,
+   "reason": "the screw tip ends inside the bell cap, 0.3 mm ahead of the stator, as on the real motor with its specified screw length"
+  },
+  {
+   "a": "fs_hub_2",
+   "b": "weapon_motor_stator",
+   "max_depth_mm": 1.0,
+   "reason": "the screw tip ends inside the bell cap, 0.3 mm ahead of the stator, as on the real motor with its specified screw length"
+  },
+  {
+   "a": "fs_hub_3",
+   "b": "weapon_motor_stator",
+   "max_depth_mm": 1.0,
+   "reason": "the screw tip ends inside the bell cap, 0.3 mm ahead of the stator, as on the real motor with its specified screw length"
+  }
+ ],
+ "modules": [
+  {
+   "id": "weapon_module",
+   "root": "lid_r",
+   "parts": [
+    "lid_l",
+    "weapon",
+    "weapon_motor_stator",
+    "weapon_bearing",
+    "switch"
+   ],
+   "note": "two uprights with the weapon between them"
+  },
+  {
+   "id": "drive_unit_r",
+   "root": "drive_r",
+   "parts": [
+    "wheel_r"
+   ],
+   "note": "gearmotor with its wheel pushed on"
+  },
+  {
+   "id": "drive_unit_l",
+   "root": "drive_l",
+   "parts": [
+    "wheel_l"
+   ],
+   "note": "gearmotor with its wheel pushed on"
+  }
+ ],
+ "teardown": [
+  {
+   "parts": [
+    "lid_l",
+    "weapon"
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ],
+   "reason": "lifts out of the slot once the lid and skirt screws are out"
+  },
+  {
+   "parts": [
+    "drive_r",
+    "wheel_r"
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ],
+   "reason": "drops in from the top, shaft in the open slot"
+  },
+  {
+   "parts": [
+    "drive_l",
+    "wheel_l"
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ],
+   "reason": "drops in from the top, shaft in the open slot"
+  }
+ ],
+ "claims": [
+  {
+   "id": "c_mass",
+   "text": "150 g or less",
+   "metric": "mass_total_g",
+   "op": "<=",
+   "value": 150.0
+  },
+  {
+   "id": "c_footprint",
+   "text": "Fits 150 mm square",
+   "metric": "footprint_mm",
+   "op": "<=",
+   "value": 150.0
+  }
+ ],
+ "reference": [
+  {
+   "image": "reference/verty_big_secret.aws74.webp",
+   "mask": "reference/verty_big_secret.aws74_mask.png",
+   "view": "iso",
+   "approximate": true
+  },
+  {
+   "image": "reference/verty_big_secret.aws76.webp",
+   "mask": "reference/verty_big_secret.aws76_mask.png",
+   "view": "iso",
+   "approximate": true
+  }
+ ]
+}

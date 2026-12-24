@@ -104,7 +104,7 @@
   {
    "id": "wedge",
    "kind": "wedge",
-   "material": "abs",
+   "material": "petg",
    "process": "fdm",
    "shape": {
     "type": "model",

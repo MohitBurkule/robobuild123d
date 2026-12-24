@@ -2,9 +2,9 @@
 
 ![Reference 2WD wedge](renders/iso.png)
 
-Verifier (`aws2025`): passes. 0 blockers, 2 warnings, 38 checks passed. 7 items NOT CHECKED (see REPORT.md).
+Verifier (`aws2025`): passes. 0 blockers, 107 warnings, 323 checks passed. 50 items NOT CHECKED (see REPORT.md).
 
-Mass 114.6 g (range 93.6 to 135.6 g).
+Mass 133.3 g (range 108.6 to 158.1 g).
 
 | Top | Exploded | Section |
 |---|---|---|
