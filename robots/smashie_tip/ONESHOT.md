@@ -9,7 +9,11 @@ The first model (kit.json, rounds 1 to 4) was a generic 55 x 42 box and was drop
 - aws73: Smashie stands on a loose blue pad on a cluttered table. `robot mask`, also with `--cut`, merges the pad, so this
   photo is not scored. An outline traced by hand scored 0.90 with 15 degrees of camera roll, 0.86 without.
 
+- Disc: one camera fit over aws73, aws74 and aws76 puts the round body at 13.5 to 15 mm radius and the one tooth's tip at 20 to
+  22 mm (scale: lid 88 mm wide). The rim opposite the tooth is plain in aws74 and aws76, so it is not a two-tooth disc.
+
 ## Choices that no photo settles
+- The disc's three balance holes: the photos show dark openings near the hub, not their shape. They are sized to balance the tooth.
 - The motor bracket's rear screw sits behind the disc in every photo; its place is a guess.
 - The deck screw is about 4 mm from its place in the photos, to leave a lane for the wires.
 - The motor is a DYS BE1104 4000 kV by size; the split between bell and base was measured on aws76.

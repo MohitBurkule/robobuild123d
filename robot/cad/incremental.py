@@ -226,7 +226,7 @@ def verify_incremental(spec, opts=None):
             for k in [k for k in vars(ctx) if k.startswith("_")]:
                 delattr(ctx, k)
             before = _ctx_bytes(ctx)
-            gkey = cache.h("incr", name, base, sorted((k, v) for k, v in before.items()))
+            gkey = cache.h("incr", name, base, checks.group_reads(name, r), sorted((k, v) for k, v in before.items()))
             hit = cache.get(KIND, gkey)
             if not cache.is_missing(hit) and all(sigs.get(p) == s for p, s in hit[0].items()):
                 _, found, delta = hit
@@ -269,8 +269,7 @@ def verify_incremental(spec, opts=None):
     from ..checks import group_stats
 
     group_stats(rep, owned)  # the registry refactor moved the per-group table here; incremental needs it too
-    from ..checks import waiver as _waiver
-    waivers = _waiver.apply(r.spec, findings)
+    exceptions = checks.apply_exceptions(r.spec, findings)
     rep.metrics = ctx.metrics if ctx else {}
     rep.checks_revision = checks.CHECKS_REVISION
     rep.not_checked = not_checked(r, opts) + (ctx.not_checked if ctx else ["Every geometric check: the spec is not valid"])
@@ -278,8 +277,7 @@ def verify_incremental(spec, opts=None):
     rep.finish()
     from .. import autohelp  # measured context, mass budget, jiggle proposal: the same enrichment the full verify does
     autohelp.enrich(rep, ctx, r)
-    if waivers:
-        rep.summary["waivers"] = waivers
+    rep.summary.update(exceptions)
     return rep, stats
 
 
@@ -302,4 +300,4 @@ def cli(a):
     print_report(rep, a.full)
     if a.json:
         Path(a.json).write_text(json.dumps(rep.to_dict(), indent=2))
-    return 0 if rep.ok else 2
+    return rep.exit_code

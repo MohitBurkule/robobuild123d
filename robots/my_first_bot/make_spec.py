@@ -24,6 +24,7 @@ SHELL, ARM = ("#d9b445", "#1f2b29") if BLADE else (WHITE, WHITE)
 PLASTIC = "abs"
 NOSE = "petg"             # stronger than ABS across the layers, where a hit on the wedge tip bends it
 POSE = P.ARM67_DEG if BLADE else 0.0
+V = "67"                  # part variants of the AWS67 build
 UNTIL = " [expires 2028-12-31]"
 parts, fasteners, connections, overlaps = [], [], [], []
 
@@ -46,14 +47,15 @@ connect = connector(into=connections)
 made("tub", "structure", "printed tub: floor, side walls, rounded rear, motor cradles, servo bed", "+z", SHELL,
      sharp_corners_ok="screw columns and wall feet are r 1.1; what is left are the corners of the lid seat, where the lid only presses down, "
                       "and the feet of 1.2 mm locating fences that carry no weight")
-made("lid", "structure", "flat lid with arm slot; its ribs clamp motors, battery and servo", "-z", SHELL,
+made("lid", "structure", "flat lid with arm slot; its ribs clamp motors, battery and servo", "-z", SHELL, part=f"lid{V}" if BLADE else None,
      sharp_corners_ok="ribs are r 1.1 at the root and only pressed on; what is left are the 0.3 mm deep eye recesses and rib ends in compression")
 made("wedge", "wedge", "front wedge, one plane with the lid", "-z", SHELL, material=NOSE, part="wedge67" if BLADE else None)
 for tag, side in (("r", "right"), ("l", "left")):
-    made(f"eye_{tag}", "other", f"{side} eye dome, glued into the lid", "+z", "#f4f3f8")
-    made(f"pupil_{tag}", "other", f"{side} pupil, dark second colour of the eye print", "+z", GREY, fused_with=f"eye_{tag}")
+    made(f"eye_{tag}", "other", f"{side} eye dome, glued into the lid", "+z", "#f4f3f8", part=f"eye{V}_{tag}" if BLADE else None)
+    made(f"pupil_{tag}", "other", f"{side} pupil, dark second colour of the eye print", "+z", GREY, fused_with=f"eye_{tag}",
+         part=f"pupil{V}_{tag}" if BLADE else None)
 pivot = rounded([P.ARM_X, P.PIVOT_Y, P.PIVOT_Z])
-made("arm", "other", "cranked waving arm on the servo spline", "+x", ARM, actuated_by="servo",
+made("arm", "other", "cranked waving arm on the servo spline", "+x", ARM, actuated_by="servo", part=f"arm{V}" if BLADE else None,
      joint={"kind": "revolute", "axis": [1.0, 0.0, 0.0], "pivot": pivot, "min": P.ARM_MIN, "max": P.ARM_MAX, "default": POSE})
 made("prop", "other", "propeller cap on the arm", "+z", ARM, part="prop67" if BLADE else None, parent="arm")
 if BLADE:
@@ -102,15 +104,11 @@ for i, x in enumerate(G.nose_screws()):
 
 for i, (x, back) in enumerate(P.PLATE_SCREWS if BLADE else ()):
     under = ["blade"] if back < P.BLADE_IN else []
-    fasteners.append({"id": f"bolt_plate{i}", "designation": "M2x5", "material": "steel", "at": rounded([x, *P.deck(back, P.PLATE_T)]), "dir": rounded(P.INTO_DECK),
-                      "through": ["plate", *under], "threads_into": f"insert_plate{i}", "tool": "hex1.3", "removable": True, "head": "button",
-                      "hole": {"d": P.M2, "clearance_d": P.CLEAR_D, "into": "through", "side": "head", "length": 5, "head": "button",
-                               "head_std": "ISO 7380-1", "head_dk": P.BTN2_D, "head_k": P.BTN2_H, "grip": P.PLATE_T}})
-    bought(f"insert_plate{i}", "insert", "heatset_m2", [x, *P.deck(back, -P.INSERT_L / 2)], [-P.DECK_DEG, 0, 0], "M2 heat-set insert in the wedge",
-           retained="press_fit")
-    connect(f"insert_plate{i}", "wedge", "press_fit", "M2 brass heat-set insert melted into the solid wedge; the knurl keys it against pull-out",
-            interference_mm=0.1)
-    overlaps.append({"a": f"insert_plate{i}", "b": "wedge", "max_depth_mm": 0.15, "reason": "heat-set OD 3.2 melted into the 3.0 mm printed bore" + UNTIL})
+    fasteners.append({"id": f"bolt_plate{i}", "designation": f"M1.6x{P.PLATE_SCREW_L}", "material": "steel", "at": rounded([x, *P.deck(back, P.PLATE_T)]),
+                      "dir": rounded(P.INTO_DECK), "through": ["plate", *under], "threads_into": "wedge", "tool": "hex1.5", "removable": True, "head": "socket",
+                      "hole": {"d": P.M16, "clearance_d": P.CLEAR16_D, "into": "through", "side": "head", "length": P.PLATE_SCREW_L, "head": "cap",
+                               "head_std": "ISO 4762", "head_dk": P.CAP16_D, "head_k": P.CAP16_H, "grip": P.PLATE_T},
+                      "reason": "thread-forming screw like the black ones in the photo: 4.2 mm of thread in the solid PETG wedge"})
 if BLADE:
     connect("blade", "wedge", "interlock", "the strip lies on the wedge, butts the rebate step of the plate behind it and is clamped under the plate by the middle screw",
             mechanical_key=True)

@@ -3,14 +3,14 @@ from robot.cad import fastener_catalog as fc
 
 from . import params as P
 
-UP, DOWN = (0, 0, 1), (0, 0, -1)
+UP, FORWARD = (0, 0, 1), (0, 1, 0)
 
 
 def _screws():
     out = [fc.ScrewRow(f"f_floor_{name}", "M2x8", (*at, P.CLEAR_Z), UP, ["floor"], "shell", P.PAD_T, opts={"cbore": P.SINK})
            for name, at in P.FLOOR_SCREWS.items()]
-    x, y = P.REAR_SCREW
-    return out + [fc.ScrewRow(f"f_strap_{side}", "M2x8", (s * x, y, P.COVER_TOP + P.STRAP_T), DOWN, ["strap"], "shell", P.STRAP_T)
+    x = P.REAR_SCREW[0]
+    return out + [fc.ScrewRow(f"f_strap_{side}", "M2x8", (s * x, P.REAR_Y - P.STRAP_T, P.STRAP_Z), FORWARD, ["strap"], "shell", P.STRAP_T)
                   for side, s in (("r", 1), ("l", -1))]
 
 

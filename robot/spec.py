@@ -24,6 +24,10 @@ KIND_ALIASES = {"drive_motor": "motor", "gearmotor": "motor", "brushless": "weap
                 "bar": "weapon", "disc": "weapon", "lipo": "battery", "rx": "receiver", "tire": "tyre", "ball": "caster",
                 "foot": "skid"}
 ROBOT_TYPES = {"wedge", "horizontal_spinner", "vertical_spinner", "drum", "lifter", "flipper", "other"}
+TYPE_ALIASES = {"hspin": "horizontal_spinner", "hspin_bar": "horizontal_spinner", "vspin": "vertical_spinner", "vspin_drisk": "vertical_spinner",
+                "drum_spinner": "drum", "pusher": "wedge", "grabber": "other"}
+LOCOMOTION = {"roller", "wheels", "wheeled", "wheel", "tracks", "tracked", "treads", "walker", "shuffler"}
+JOINT_KINDS = {"revolute", "prismatic", "fixed"}
 SPINNER_TYPES = {"horizontal_spinner", "vertical_spinner", "drum"}
 
 
@@ -108,9 +112,51 @@ AllowOverlap = _obj({"a": "", "b": "", "max_depth_mm": None, "reason": ""})
 Claim = _obj({"id": "", "text": "", "metric": "", "op": "<=", "value": 0.0})
 
 
+def _name_tyres(parts):
+    """A rim of kind `wheel` with a part of kind `tyre` on it: the tyre is what touches the floor, so it is the wheel every
+    check looks for and the rim is its hub. Both spellings of one robot are then judged alike."""
+    kind = {p.id: p for p in parts}
+    for p in parts:
+        rim = kind.get(p.tyre_of)
+        if str(p.kind).lower() in ("tyre", "tire") and rim is not None:
+            p.kind = "wheel"
+            if rim.kind == "wheel":
+                rim.kind = "wheel_hub"
+
+
+# top-level keys the checks read from the raw spec, beside the fields of `Spec`
+TOP_KEYS = ("overlay", "params", "reference_copy", "proven_design", "requirements", "gears", "linkages", "cluster", "weapon_lock", "archetype",
+            "archetype_params", "photos", "reference_cad", "reference_bom", "reference_doc", "harness", "review", "targets", "generator")
+LISTS = ("parts", "fasteners", "wires", "connections", "allow_overlap", "claims", "teardown")
+TABLES = ("electronics", "start_pose", "calibration", "sim")
+
+
+def schema_keys() -> dict:
+    """{section: its field names} of a spec."""
+    kinds = {"parts": Part, "fasteners": Fastener, "wires": Wire, "connections": Connection, "allow_overlap": AllowOverlap, "claims": Claim,
+             "electronics": Electronics, "joint": Joint, "weapon": Weapon, "belt": Belt, "tensioner": Tensioner}
+    out = {k: {f for f in make({}).__dict__ if f != "_extra"} for k, make in kinds.items()}
+    return {**out, "spec": {*Spec({}).to_dict(), "teardown", "sim", *TOP_KEYS}}
+
+
+def _shaped(d):
+    """The sections have the JSON type the fields are read as; says which one does not."""
+    if not isinstance(d, dict):
+        raise ValueError("the spec must be a JSON object")
+    for k in LISTS:
+        v = d.get(k)
+        if v is not None and not (isinstance(v, list) and all(isinstance(x, dict) for x in v)):
+            raise ValueError(f"`{k}` must be a list of objects: [{{...}}, {{...}}]")
+    for k in TABLES:
+        if d.get(k) is not None and not isinstance(d[k], dict):
+            raise ValueError(f"`{k}` must be an object")
+
+
 class Spec:
     def __init__(self, d: dict, base_dir: str | Path | None = None):
-        d = dict(d or {})
+        d = d if d is not None else {}
+        _shaped(d)
+        d = dict(d)
         if d.get("overlay"):  # declarative settings overlay (robot/overlay.py): a variant robot without code edits
             from . import overlay as _ov
 
@@ -125,9 +171,10 @@ class Spec:
         self.base_dir = Path(base_dir) if base_dir else Path.cwd()
         self.name = d.get("name") or ""
         self.profile = d.get("profile") or ""
-        self.robot_type = d.get("robot_type") or "wedge"
+        self.robot_type = TYPE_ALIASES.get(d.get("robot_type"), d.get("robot_type") or "wedge")
         self.locomotion = d.get("locomotion") or "roller"
         self.parts = [Part(p) for p in (d.get("parts") or [])]
+        _name_tyres(self.parts)
         self.fasteners = [Fastener(f) for f in (d.get("fasteners") or [])]
         self.wires = [Wire(w) for w in (d.get("wires") or [])]
         self.electronics = Electronics(d.get("electronics") or {})
@@ -155,7 +202,7 @@ class Spec:
         return self.robot_type in SPINNER_TYPES
 
     def to_dict(self) -> dict:
-        return {
+        known = {
             "name": self.name, "profile": self.profile, "robot_type": self.robot_type, "locomotion": self.locomotion,
             "parts": [p.to_dict() for p in self.parts], "fasteners": [f.to_dict() for f in self.fasteners],
             "wires": [w.to_dict() for w in self.wires], "electronics": self.electronics.to_dict(),
@@ -165,15 +212,23 @@ class Spec:
             **({"teardown": self.teardown} if self.teardown else {}),
             **({"sim": self.sim} if self.sim else {}),
         }
+        # checks also read keys of `raw` that have no field here (weapon_lock, reference_copy, cluster ...); expressions,
+        # overlays and mates are already worked into the parts, so their instructions must not run again
+        rest = {k: v for k, v in self.raw.items() if k not in known and k not in ("overlay", "params")}
+        return {**json.loads(json.dumps(rest)), **known}
 
     def copy(self) -> "Spec":
         return Spec(json.loads(json.dumps(self.to_dict())), self.base_dir)
 
 
+def _no_constant(name):
+    raise ValueError(f"{name} is not a number a spec may hold")
+
+
 def load(path: str | Path) -> Spec:
     path = Path(path)
     try:
-        data = json.loads(path.read_text())
+        data = json.loads(path.read_text(), parse_constant=_no_constant)
     except (OSError, ValueError) as e:
         raise ValueError(f"{path} is not a valid spec: {e}") from e
     if not isinstance(data, dict):

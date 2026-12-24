@@ -12,7 +12,7 @@ for _p in (ROOT, SHARED, HERE):
 from tip import fasteners, moving, shell  # noqa: E402
 
 PARTS = {
-    "shell": shell.shell, "floor": shell.floor, "strap": shell.strap, "plate": moving.plate, "horn": moving.horn, "hinge_r": moving.hinge_right, "hinge_l": moving.hinge_left,
+    "shell": shell.shell, "floor": shell.floor, "strap": shell.strap, "label": shell.label, "plate": moving.plate, "horn": moving.horn, "hinge_r": moving.hinge_right, "hinge_l": moving.hinge_left,
      "foam_block": moving.foam_block,
     "hub_r": moving.hub_right, "hub_l": moving.hub_left, "wheel_r": moving.tyre_right, "wheel_l": moving.tyre_left,
 }

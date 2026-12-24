@@ -67,7 +67,7 @@
     "type": "model",
     "file": "src/build_pantherk.py",
     "params": {
-     "part": "tub"
+     "part": "tub_white"
     }
    },
    "at": [
@@ -81,7 +81,7 @@
     0.0
    ],
    "color": "#ece6d6",
-   "label": "blue PETG tub: motor cradles, side pods, screw bosses, switch tray",
+   "label": "white PETG tub: motor cradles, side pods, screw bosses, switch tray, floor tongue under the name plate",
    "print_orientation": "+z"
   },
   {
@@ -93,7 +93,7 @@
     "type": "model",
     "file": "src/build_pantherk.py",
     "params": {
-     "part": "lid"
+     "part": "lid_white"
     }
    },
    "at": [
@@ -106,8 +106,8 @@
     0.0,
     0.0
    ],
-   "color": "#1c1d20",
-   "label": "black lid: motor / battery / ESC hold-down pads, switch slot, two front tabs",
+   "color": "#ece6d6",
+   "label": "white lid: motor / battery / ESC hold-down pads, switch slot, open slot ahead of the picture",
    "print_orientation": "-z"
   },
   {
@@ -119,7 +119,7 @@
     "type": "model",
     "file": "src/build_pantherk.py",
     "params": {
-     "part": "picture"
+     "part": "picture_white"
     }
    },
    "at": [
@@ -132,7 +132,7 @@
     0.0,
     0.0
    ],
-   "color": "#7d5650",
+   "color": "#80694f",
    "label": "panther-man picture panel, colour change in the lid print",
    "fused_with": "lid",
    "print_orientation": "-z"
@@ -164,15 +164,15 @@
    "print_orientation": "+y"
   },
   {
-   "id": "side_guard",
-   "kind": "armor",
+   "id": "name",
+   "kind": "other",
    "material": "petg",
    "process": "fdm",
    "shape": {
     "type": "model",
     "file": "src/build_pantherk.py",
     "params": {
-     "part": "side_guard"
+     "part": "name"
     }
    },
    "at": [
@@ -185,9 +185,62 @@
     0.0,
     0.0
    ],
-   "color": "#ece6d6",
-   "label": "side guard outside the right wheels, bolted to the side pod and the prong lug",
-   "print_orientation": "+x"
+   "color": "#2a2430",
+   "label": "PANTHERK II, colour change in the name-plate print",
+   "fused_with": "nameplate_wedgelet",
+   "print_orientation": "+y"
+  },
+  {
+   "id": "guard_r",
+   "kind": "armor",
+   "material": "pc",
+   "process": "laser",
+   "shape": {
+    "type": "model",
+    "file": "src/build_pantherk.py",
+    "params": {
+     "part": "guard_white_r"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#d3dadd",
+   "label": "clear guard outside the wheels, runs on ahead of the name plate",
+   "alpha": 0.5
+  },
+  {
+   "id": "guard_l",
+   "kind": "armor",
+   "material": "pc",
+   "process": "laser",
+   "shape": {
+    "type": "model",
+    "file": "src/build_pantherk.py",
+    "params": {
+     "part": "guard_white_l"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#d3dadd",
+   "label": "clear guard outside the wheels, runs on ahead of the name plate",
+   "alpha": 0.5
   },
   {
    "id": "ins_lid0",
@@ -314,15 +367,15 @@
    "catalog": "heatset_m2",
    "at": [
     -13.0,
-    33.1,
-    0.0
+    39.2,
+    -7.5
    ],
    "rot": [
-    90,
+    180,
     0,
     0
    ],
-   "label": "M2 heat-set in the front wall",
+   "label": "M2 heat-set in the name plate",
    "retained": "press_fit"
   },
   {
@@ -331,15 +384,15 @@
    "catalog": "heatset_m2",
    "at": [
     0.0,
-    33.1,
-    0.0
+    39.2,
+    -7.5
    ],
    "rot": [
-    90,
+    180,
     0,
     0
    ],
-   "label": "M2 heat-set in the front wall",
+   "label": "M2 heat-set in the name plate",
    "retained": "press_fit"
   },
   {
@@ -348,15 +401,15 @@
    "catalog": "heatset_m2",
    "at": [
     13.0,
-    33.1,
-    0.0
+    39.2,
+    -7.5
    ],
    "rot": [
-    90,
+    180,
     0,
     0
    ],
-   "label": "M2 heat-set in the front wall",
+   "label": "M2 heat-set in the name plate",
    "retained": "press_fit"
   },
   {
@@ -399,6 +452,57 @@
    "catalog": "heatset_m2",
    "at": [
     44.0,
+    49.2,
+    -7.6
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "label": "M2 heat-set in the front block lug",
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_guard_l0",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -44.0,
+    0.0,
+    -6.6
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "label": "M2 heat-set in the side pod",
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_guard_l1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -44.0,
+    0.0,
+    2.6
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "label": "M2 heat-set in the side pod",
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_guard_l2",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -44.0,
     49.2,
     -7.6
    ],
@@ -896,110 +1000,122 @@
   },
   {
    "id": "s_front0",
-   "designation": "M2x8",
+   "designation": "M2x5",
    "material": "steel",
    "at": [
     -13.0,
-    38.6,
-    0.0
+    39.2,
+    -11.0
    ],
    "dir": [
     0,
-    -1,
-    0
+    0,
+    1
    ],
    "through": [
-    "nameplate_wedgelet"
+    "tub"
    ],
    "threads_into": "ins_front0",
    "tool": "hex1.3",
    "removable": true,
-   "head": "button",
+   "head": "countersunk",
    "hole": {
     "d": 2.0,
     "clearance_d": 2.4,
     "into": "insert",
     "side": "head",
-    "length": 8.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "grip": 4.0,
+    "length": 5.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "grip": 2.0,
     "insert_d": 3.0,
-    "insert_len": 3.0
+    "insert_len": 3.0,
+    "csk_angle": 90.0,
+    "csk_d": 4.2,
+    "csk_depth": 1.2,
+    "sink": 0.0
    }
   },
   {
    "id": "s_front1",
-   "designation": "M2x8",
+   "designation": "M2x5",
    "material": "steel",
    "at": [
     0.0,
-    38.6,
-    0.0
+    39.2,
+    -11.0
    ],
    "dir": [
     0,
-    -1,
-    0
+    0,
+    1
    ],
    "through": [
-    "nameplate_wedgelet"
+    "tub"
    ],
    "threads_into": "ins_front1",
    "tool": "hex1.3",
    "removable": true,
-   "head": "button",
+   "head": "countersunk",
    "hole": {
     "d": 2.0,
     "clearance_d": 2.4,
     "into": "insert",
     "side": "head",
-    "length": 8.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "grip": 4.0,
+    "length": 5.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "grip": 2.0,
     "insert_d": 3.0,
-    "insert_len": 3.0
+    "insert_len": 3.0,
+    "csk_angle": 90.0,
+    "csk_d": 4.2,
+    "csk_depth": 1.2,
+    "sink": 0.0
    }
   },
   {
    "id": "s_front2",
-   "designation": "M2x8",
+   "designation": "M2x5",
    "material": "steel",
    "at": [
     13.0,
-    38.6,
-    0.0
+    39.2,
+    -11.0
    ],
    "dir": [
     0,
-    -1,
-    0
+    0,
+    1
    ],
    "through": [
-    "nameplate_wedgelet"
+    "tub"
    ],
    "threads_into": "ins_front2",
    "tool": "hex1.3",
    "removable": true,
-   "head": "button",
+   "head": "countersunk",
    "hole": {
     "d": 2.0,
     "clearance_d": 2.4,
     "into": "insert",
     "side": "head",
-    "length": 8.0,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "grip": 4.0,
+    "length": 5.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.8,
+    "head_k": 1.2,
+    "grip": 2.0,
     "insert_d": 3.0,
-    "insert_len": 3.0
+    "insert_len": 3.0,
+    "csk_angle": 90.0,
+    "csk_d": 4.2,
+    "csk_depth": 1.2,
+    "sink": 0.0
    }
   },
   {
@@ -1007,7 +1123,7 @@
    "designation": "M2x5",
    "material": "steel",
    "at": [
-    46.7,
+    47.5,
     0.0,
     -6.6
    ],
@@ -1017,7 +1133,7 @@
     0
    ],
    "through": [
-    "side_guard"
+    "guard_r"
    ],
    "threads_into": "ins_guard0",
    "tool": "hex1.3",
@@ -1033,7 +1149,7 @@
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
-    "grip": 1.2,
+    "grip": 2.0,
     "insert_d": 3.0,
     "insert_len": 3.0
    }
@@ -1043,7 +1159,7 @@
    "designation": "M2x5",
    "material": "steel",
    "at": [
-    46.7,
+    47.5,
     0.0,
     2.6
    ],
@@ -1053,7 +1169,7 @@
     0
    ],
    "through": [
-    "side_guard"
+    "guard_r"
    ],
    "threads_into": "ins_guard1",
    "tool": "hex1.3",
@@ -1069,7 +1185,7 @@
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
-    "grip": 1.2,
+    "grip": 2.0,
     "insert_d": 3.0,
     "insert_len": 3.0
    }
@@ -1079,7 +1195,7 @@
    "designation": "M2x5",
    "material": "steel",
    "at": [
-    46.7,
+    47.5,
     49.2,
     -7.6
    ],
@@ -1089,7 +1205,7 @@
     0
    ],
    "through": [
-    "side_guard"
+    "guard_r"
    ],
    "threads_into": "ins_guard2",
    "tool": "hex1.3",
@@ -1105,7 +1221,115 @@
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
-    "grip": 1.2,
+    "grip": 2.0,
+    "insert_d": 3.0,
+    "insert_len": 3.0
+   }
+  },
+  {
+   "id": "s_guard_l0",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    -47.5,
+    0.0,
+    -6.6
+   ],
+   "dir": [
+    1,
+    0,
+    0
+   ],
+   "through": [
+    "guard_l"
+   ],
+   "threads_into": "ins_guard_l0",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "head",
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 2.0,
+    "insert_d": 3.0,
+    "insert_len": 3.0
+   }
+  },
+  {
+   "id": "s_guard_l1",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    -47.5,
+    0.0,
+    2.6
+   ],
+   "dir": [
+    1,
+    0,
+    0
+   ],
+   "through": [
+    "guard_l"
+   ],
+   "threads_into": "ins_guard_l1",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "head",
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 2.0,
+    "insert_d": 3.0,
+    "insert_len": 3.0
+   }
+  },
+  {
+   "id": "s_guard_l2",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    -47.5,
+    49.2,
+    -7.6
+   ],
+   "dir": [
+    1,
+    0,
+    0
+   ],
+   "through": [
+    "guard_l"
+   ],
+   "threads_into": "ins_guard_l2",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "insert",
+    "side": "head",
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 2.0,
     "insert_d": 3.0,
     "insert_len": 3.0
    }
@@ -1213,24 +1437,24 @@
   },
   {
    "a": "ins_front0",
-   "b": "tub",
+   "b": "nameplate_wedgelet",
    "method": "press_fit",
    "interference_mm": 0.1,
-   "reason": "brass heat-set melted into its front wall boss; knurls key it against pull-out and spin"
+   "reason": "brass heat-set melted into its name plate boss; knurls key it against pull-out and spin"
   },
   {
    "a": "ins_front1",
-   "b": "tub",
+   "b": "nameplate_wedgelet",
    "method": "press_fit",
    "interference_mm": 0.1,
-   "reason": "brass heat-set melted into its front wall boss; knurls key it against pull-out and spin"
+   "reason": "brass heat-set melted into its name plate boss; knurls key it against pull-out and spin"
   },
   {
    "a": "ins_front2",
-   "b": "tub",
+   "b": "nameplate_wedgelet",
    "method": "press_fit",
    "interference_mm": 0.1,
-   "reason": "brass heat-set melted into its front wall boss; knurls key it against pull-out and spin"
+   "reason": "brass heat-set melted into its name plate boss; knurls key it against pull-out and spin"
   },
   {
    "a": "ins_guard0",
@@ -1248,6 +1472,27 @@
   },
   {
    "a": "ins_guard2",
+   "b": "nameplate_wedgelet",
+   "method": "press_fit",
+   "interference_mm": 0.1,
+   "reason": "brass heat-set melted into its front block lug boss; knurls key it against pull-out and spin"
+  },
+  {
+   "a": "ins_guard_l0",
+   "b": "tub",
+   "method": "press_fit",
+   "interference_mm": 0.1,
+   "reason": "brass heat-set melted into its side pod boss; knurls key it against pull-out and spin"
+  },
+  {
+   "a": "ins_guard_l1",
+   "b": "tub",
+   "method": "press_fit",
+   "interference_mm": 0.1,
+   "reason": "brass heat-set melted into its side pod boss; knurls key it against pull-out and spin"
+  },
+  {
+   "a": "ins_guard_l2",
    "b": "nameplate_wedgelet",
    "method": "press_fit",
    "interference_mm": 0.1,
@@ -1380,21 +1625,21 @@
   },
   {
    "a": "ins_front0",
-   "b": "tub",
+   "b": "nameplate_wedgelet",
    "max_depth_mm": 0.2,
-   "reason": "knurls of ins_front0 sink into its undersize front wall bore"
+   "reason": "knurls of ins_front0 sink into its undersize name plate bore"
   },
   {
    "a": "ins_front1",
-   "b": "tub",
+   "b": "nameplate_wedgelet",
    "max_depth_mm": 0.2,
-   "reason": "knurls of ins_front1 sink into its undersize front wall bore"
+   "reason": "knurls of ins_front1 sink into its undersize name plate bore"
   },
   {
    "a": "ins_front2",
-   "b": "tub",
+   "b": "nameplate_wedgelet",
    "max_depth_mm": 0.2,
-   "reason": "knurls of ins_front2 sink into its undersize front wall bore"
+   "reason": "knurls of ins_front2 sink into its undersize name plate bore"
   },
   {
    "a": "ins_guard0",
@@ -1413,6 +1658,24 @@
    "b": "nameplate_wedgelet",
    "max_depth_mm": 0.2,
    "reason": "knurls of ins_guard2 sink into its undersize front block lug bore"
+  },
+  {
+   "a": "ins_guard_l0",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "knurls of ins_guard_l0 sink into its undersize side pod bore"
+  },
+  {
+   "a": "ins_guard_l1",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "knurls of ins_guard_l1 sink into its undersize side pod bore"
+  },
+  {
+   "a": "ins_guard_l2",
+   "b": "nameplate_wedgelet",
+   "max_depth_mm": 0.2,
+   "reason": "knurls of ins_guard_l2 sink into its undersize front block lug bore"
   },
   {
    "a": "motor_fr",
