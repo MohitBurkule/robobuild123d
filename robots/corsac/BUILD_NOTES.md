@@ -26,7 +26,7 @@ All sizes marked PHOTO come from one pinhole solve over the three photos (`refer
 - A rib under the face and a trough in the deck for it. A plain 3 mm plate would bend at 88 MPa under the 300 N tip load; with the rib it is 21 MPa (printed polycarbonate: 30). Both are hidden by the face.
 - The rear guard screw sits about 1.2 mm further from the plate's edge, for a 2 mm web.
 - Servo and motors stay open from above, as in all three photos (`exposed`, `proven_design`).
-- The fox print is a paper sheet on the black face, traced from the AWS 72 photo (`src/corsac/print_face.py`) and mirrored; the AWS 76 tears are left out.
+- No fox print on the face.
 
 ## Taking it apart
 

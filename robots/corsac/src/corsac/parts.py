@@ -8,7 +8,8 @@ from robot.cad.parts_lib import BlindBore, both, Fence, mirrored as flip, OVERRU
 from robot.cad import rounding
 from robot.cad.rounding import somewhere
 
-from . import params as P, print_face
+from . import foxprint
+from . import params as P
 
 soften = partial(rounding.soften, refind=True)
 
@@ -329,45 +330,29 @@ def face(teeth=True):
     return p
 
 
-def face_print(name):
-    """One colour of the fox print, lying on the face plate, in the plate's own frame."""
-    out = bd.Part()
-    for o in print_face.outline(name):
-        sheet = bd.Face(_cut_line(o.exterior), [_cut_line(h) for h in o.interiors])
-        out += bd.extrude(sheet, amount=print_face.SHEET_T, dir=UP)
-    for x, y, r in print_face.heads():
-        out -= rod((x, y, -BIG), UP, r, 2 * BIG)
-    return out
-
-
-def _cut_line(ring):
-    """Closed wire along a sheet outline, inside corners rounded."""
-    at = lambda z: (z.real, z.imag, 0)  # noqa: E731
-    marks = print_face.corners(ring)
-    edges = [bd.Edge.make_three_point_arc(at(a), at(m), at(b)) for _, a, m, b in marks if a is not None]
-    for (p, _, _, out), (q, into, _, _) in zip(marks, marks[1:] + marks[:1]):
-        edges.append(bd.Edge.make_line(at(p if out is None else out), at(q if into is None else into)))
-    return bd.Wire(edges)
-
-
 def to_face(p):
     """Body frame point in the face plate's own frame."""
     v = bd.Vector(*p) - bd.Vector(*P.face_pt(0, 0))
     return (v.X, v.dot(bd.Vector(*P.FACE_DOWN)), v.dot(bd.Vector(*P.FACE_OUT)))
 
 
+def tooth_section(y, x0, x1, ridge, top, h):
+    """Section across a tooth at y: the ridge at height `top`, the foot h below it from x0 to x1, its sides blunt."""
+    foot, side = top - h, top - h + P.TOE_SIDE
+    return bd.make_face(bd.Polyline((x0, y, foot), (x1, y, foot), (x1, y, side), (ridge, y, top), (x0, y, side), close=True))
+
+
 def jaw():
-    """Row of leaning saw teeth along the chin, flatter than the face so that they end on the floor."""
+    """Row of leaning saw teeth along the chin, one print with the plate: ridged pyramids, flatter than the face so that they
+    end on the floor. Between them the chin slopes down to a thin edge."""
     out = bd.Part()
-    chin, half = P.FACE_CHIN[1], P.FACE_CHIN[0]
-    y0 = chin - P.JAW_BACK
-    for i, (tx, ty) in enumerate(zip(P.TEETH_TIP_X, P.TEETH_TIP_Y)):
-        a, b = P.TEETH_ROOT_X[i]
-        root = tile(((a + b) / 2, chin, -P.TOOTH_T / 2), abs(a - b), P.TOOTH_T)
-        t = to_face((tx, ty, P.floor_z(ty, P.TOE_LIFT)))
-        end = tile((t[0], t[1], t[2] + P.TOE_T / 2), P.TOE_W, P.TOE_T)
-        out += bd.loft([root, end])
-    return out + box(-half, half, y0, chin + P.JAW_LIP, -P.FACE_T, 0)
+    chin, half, t = P.FACE_CHIN[1], P.FACE_CHIN[0], P.FACE_T
+    for tx, ty, ridge, root in zip(P.TEETH_TIP_X, P.TEETH_TIP_Y, P.TEETH_RIDGE_X, P.TEETH_ROOT_X):
+        x, y, z = to_face((tx, ty, P.floor_z(ty, P.TOE_LIFT)))
+        out += bd.loft([tooth_section(chin, min(root), max(root), ridge, 0.0, P.TOOTH_T),
+                        tooth_section(y, x - P.TOE_W / 2, x + P.TOE_W / 2, x, z + P.TOE_T, P.TOE_T)], ruled=True)
+    lip = chin + P.JAW_LIP
+    return out + prism([(chin - P.JAW_BACK, 0), (chin, 0), (lip, P.JAW_EDGE - t), (lip, -t), (chin - P.JAW_BACK, -t)], -half, half)
 
 
 def rib():
@@ -423,7 +408,7 @@ def local(name):
 PARTS = {
     "tub": tub, "lid": lid, "arm": arm, "hinge_pin": hinge_pin, "side_rod": side_rod,
     "face": face, "face_plain": lambda: face(False),
-    **{n: partial(face_print, n) for n in print_face.LAYERS},
     "cap_r": lambda: cap(1), "cap_l": lambda: cap(-1), "guard_r": lambda: guard(1), "guard_l": lambda: guard(-1),
     "wheel_r": lambda: wheel(1), "wheel_l": lambda: wheel(-1),
+    **{f"print_{name}": partial(foxprint.printed, name) for name in foxprint.COLORS},
 }

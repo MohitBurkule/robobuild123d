@@ -176,13 +176,13 @@
     0.0
    ],
    "color": "#1b1c20",
-   "label": "plain fox face plate (AWS 72)",
+   "label": "black printed face plate, plain chin (AWS 72)",
    "parent": "arm",
    "rotates_with": "arm",
    "print_orientation": "-z"
   },
   {
-   "id": "print_fur",
+   "id": "print_white",
    "kind": "other",
    "material": "tape",
    "process": "laser",
@@ -190,7 +190,7 @@
     "type": "model",
     "file": "src/build_corsac.py",
     "params": {
-     "part": "print_fur"
+     "part": "print_white"
     }
    },
    "at": [
@@ -203,9 +203,11 @@
     0.0,
     0.0
    ],
-   "color": "#8c8d92",
-   "label": "paper fox print on the face, grey fur",
+   "color": "#f4f2ee",
+   "label": "fox face print on paper, white",
    "retained": "adhesive",
+   "solids": 9,
+   "solids_reason": "separate colour areas of one printed sheet",
    "parent": "arm",
    "rotates_with": "arm"
   },
@@ -231,16 +233,16 @@
     0.0,
     0.0
    ],
-   "color": "#cfc9bd",
-   "label": "paper fox print on the face, cream muzzle and inner ears",
+   "color": "#d9d3c8",
+   "label": "fox face print on paper, cream",
    "retained": "adhesive",
+   "solids": 3,
+   "solids_reason": "separate colour areas of one printed sheet",
    "parent": "arm",
-   "rotates_with": "arm",
-   "solids": 4,
-   "solids_reason": "separate areas of one printed sheet"
+   "rotates_with": "arm"
   },
   {
-   "id": "print_white",
+   "id": "print_grey",
    "kind": "other",
    "material": "tape",
    "process": "laser",
@@ -248,7 +250,7 @@
     "type": "model",
     "file": "src/build_corsac.py",
     "params": {
-     "part": "print_white"
+     "part": "print_grey"
     }
    },
    "at": [
@@ -261,13 +263,43 @@
     0.0,
     0.0
    ],
-   "color": "#f1f0ec",
-   "label": "paper fox print on the face, whites of the eyes and ear tufts",
+   "color": "#a3a2a5",
+   "label": "fox face print on paper, grey",
    "retained": "adhesive",
+   "solids": 3,
+   "solids_reason": "separate colour areas of one printed sheet",
    "parent": "arm",
-   "rotates_with": "arm",
-   "solids": 4,
-   "solids_reason": "separate areas of one printed sheet"
+   "rotates_with": "arm"
+  },
+  {
+   "id": "print_ink",
+   "kind": "other",
+   "material": "tape",
+   "process": "laser",
+   "shape": {
+    "type": "model",
+    "file": "src/build_corsac.py",
+    "params": {
+     "part": "print_ink"
+    }
+   },
+   "at": [
+    0.0,
+    27.1728,
+    37.6084
+   ],
+   "rot": [
+    -42.6,
+    0.0,
+    0.0
+   ],
+   "color": "#2a2b2c",
+   "label": "fox face print on paper, ink",
+   "retained": "adhesive",
+   "solids": 9,
+   "solids_reason": "separate colour areas of one printed sheet",
+   "parent": "arm",
+   "rotates_with": "arm"
   },
   {
    "id": "hinge_pin",
@@ -1247,22 +1279,28 @@
  ],
  "connections": [
   {
-   "a": "print_fur",
+   "a": "print_white",
    "b": "face",
    "method": "tape",
-   "reason": "self-adhesive printed sheet, stuck flat on the face plate; decoration, carries no load"
+   "reason": "paper print glued flat on the face plate over its whole area; decoration, carries no load"
   },
   {
    "a": "print_cream",
    "b": "face",
    "method": "tape",
-   "reason": "self-adhesive printed sheet, stuck flat on the face plate; decoration, carries no load"
+   "reason": "paper print glued flat on the face plate over its whole area; decoration, carries no load"
   },
   {
-   "a": "print_white",
+   "a": "print_grey",
    "b": "face",
    "method": "tape",
-   "reason": "self-adhesive printed sheet, stuck flat on the face plate; decoration, carries no load"
+   "reason": "paper print glued flat on the face plate over its whole area; decoration, carries no load"
+  },
+  {
+   "a": "print_ink",
+   "b": "face",
+   "method": "tape",
+   "reason": "paper print glued flat on the face plate over its whole area; decoration, carries no load"
   },
   {
    "a": "motor_r",
@@ -1584,10 +1622,7 @@
     "arm",
     "hinge_pin",
     "face",
-    "side_rod",
-    "print_fur",
-    "print_cream",
-    "print_white"
+    "side_rod"
    ],
    "dir": [
     0.0,
@@ -1710,9 +1745,6 @@
     "face",
     "side_rod",
     "hinge_pin",
-    "print_fur",
-    "print_cream",
-    "print_white",
     "insert_face_r0",
     "insert_face_r1",
     "insert_face_l0",
