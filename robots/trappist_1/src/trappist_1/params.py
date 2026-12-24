@@ -178,6 +178,7 @@ BAY_Y0 = WELL_Y - AXLE_Y                              # front face of the rear m
 BAT_X = -(CUT_HW + GAP + BAT_W / 2)                   # just under the carbon
 STEP_R, STEP_F = BAY_Y0 - SKIN, -BAY_Y0               # where the tub widens between the wheels
 SILL_Z = DECK_Z + 2 * SKIN                            # wall between a rear wheel and the bays, no higher: the wheel turns over it
+LEDGE_T = 1.6                                         # behind the ESC, up to the carbon: thick enough to round its foot
 BAT_Y = BAY_Y0 + GAP / 2 + BAT_L / 2
 RAIL_SHARE = 0.4                                      # share of a pack's inboard side that has a rail
 PAD_X0, PAD_X1 = -41.8, -(PLATE_IN + GAP)             # soft corner pad over the pack's front corner, in the carbon's wheel notch

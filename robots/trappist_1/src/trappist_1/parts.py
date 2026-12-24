@@ -178,7 +178,7 @@ def columns():
     side, ahead = P.ESC_X + P.ESC_W / 2 + P.POCKET, P.ESC_Y + P.ESC_L / 2 + P.POCKET
     right = [(xi - P.POST_R, P.BULK_X1, yi - P.POST_R, P.RIB_Y), (side, P.WALL_OUT, P.SCREW_F[1] - P.POST_R, ahead + P.SKIN),
              (side, P.WALL_OUT, P.STEP_R, P.SCREW_R[1] + P.POST_R)]
-    ledges = [(side - P.WALL, side + P.EPS, y, y + P.SKIN) for y in (ahead, P.BAY_Y0)]
+    ledges = [(x0, side + P.EPS, y, y + t) for x0, y, t in ((side - P.WALL, ahead, P.SKIN), (P.BULK_X0, P.BAY_Y0, P.LEDGE_T))]
     return (*right, *((-x1, -x0, y0, y1) for x0, x1, y0, y1 in right), *ledges)
 
 
@@ -189,7 +189,7 @@ CHASSIS = Chassis(
     Shell(PLAN, P.SKIN, P.BELLY_Z, P.DECK_Z, P.REST_Z, keep=columns(), corner_r=0.0, notch_r=0.0),
     Lid(PLAN, P.STRAP_Z, P.STRAP_Z + P.STRAP_T),
     motors=(seat(True), seat(False)),
-    bays=(Rails("battery", P.BATTERY.at(P.BAT_X, P.BAT_Y, P.DECK_Z + P.LIFT), P.SKIN, P.BAT_Z - P.DECK_Z, P.POCKET, P.RAIL_SHARE, skip=("-x", "+y", "-y")),
+    bays=(Rails("battery", P.BATTERY.at(P.BAT_X, P.BAT_Y, P.DECK_Z + P.LIFT), P.SKIN, P.BAT_Z - P.DECK_Z, P.GAP / 2, P.RAIL_SHARE, skip=("-x", "+y", "-y")),
           Rails("ESC", P.ESC.at(P.ESC_X, P.ESC_Y, P.DECK_Z + P.LIFT), P.SKIN, P.LIFT + P.ESC_H, P.POCKET, P.RAIL_SHARE, skip=("+x", "+y", "-y")),
           Cradle("switch", P.SWITCH.at(P.SW_X, P.SW_Y, P.DECK_Z + P.LIFT), (), P.SKIN, P.SW_H / 2, P.POCKET, walls=(P.SW_X - P.SKIN, P.SW_X + P.SKIN)),
           ServoSeat("servo", P.SERVO, (P.SERVO_X, P.SERVO_Y, P.SERVO_Z), (P.EAR_POST, P.EAR_POST), P.SERVO_W / 2 + P.STOP_W, P.POCKET, P.FIT)),
