@@ -179,3 +179,20 @@ def test_runtime_unknown_current_is_not_a_pass():
     rep = verify(spec.Spec(d), Options(only=["power"], deep=False, fast=True))
     f = [f for f in rep.findings if f.id == "power.runtime"]
     assert f and not f[0].passed and any("runtime" in n.lower() for n in rep.not_checked)
+
+
+# 1b. split outrunner: the bell turns round its own stator -----------------------------------------------------------
+
+def _outrunner(bell_at):
+    return [{"id": "st", "kind": "weapon_motor", "catalog": "gr1507", "at": [0, 0, 0], "rot": [0, 90, 0]},
+            {"id": "bell", "kind": "other", "role": "rotor", "catalog": "gr1507_can", "at": list(bell_at), "rot": [0, 90, 0]}]
+
+
+def test_bell_on_its_own_stator_is_one_motor():
+    c = _ctx(_outrunner((0, 0, 0)))
+    assert interference.allowed_depth(c.r, c.world.body("bell"), c.world.body("st")) == float("inf")
+
+
+def test_bell_off_its_stator_is_still_judged():
+    c = _ctx(_outrunner((0.5, 0, 0)))
+    assert interference.allowed_depth(c.r, c.world.body("bell"), c.world.body("st")) < 1.0

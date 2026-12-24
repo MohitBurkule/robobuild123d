@@ -1,0 +1,19 @@
+{
+ "robot_type": "vertical_spinner",
+ "wheels": 4,
+ "weapon": {
+  "kind": "disc",
+  "axis": "x",
+  "teeth": 1,
+  "teeth_source": "was 8 (automatic label). aws67 and aws66 show a smooth steel loop with one hooked spur, no tooth row"
+ },
+ "photos": [
+  "sawcon.aws67.webp"
+ ],
+ "view": {
+  "sawcon.aws67.webp": "front_left_iso"
+ },
+ "view_source": {
+  "sawcon.aws67.webp": "user camera pick (azimuth 120, elevation 35); replaces the automatic label"
+ }
+}
