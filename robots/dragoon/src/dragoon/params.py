@@ -2,9 +2,26 @@
 
 Proportions come from a camera fit to the AWS72 and AWS74 photos (corner points of the lid, bevel, pod plates, tines,
 motor pod and ring); the absolute scale is set by the 12 mm motor-screw circle on the pod's end cap.
+Swap MOTOR, BATTERY, RECEIVER or WEAPON_ESC by catalogue id: tub, lid and spec follow (robot/cad/chassis).
 """
 
 import math
+
+from robot.cad.chassis import Gearmotor, Pack
+
+# --- bought parts, by catalogue id
+MOTOR = "n10_2200rpm_6v"
+BATTERY = "lipo_2s_450"       # the smallest pack that holds 3.3 V per cell at 20 A
+RECEIVER = "malenki_nano"
+WEAPON_ESC = "bbb_ant_esc"
+MOT, PACK = Gearmotor.of(MOTOR, upright=True), Pack.of(BATTERY, 180)
+
+
+def on_edge(part_id):
+    """(x, y, z) size of a board that stands on its long edge along y."""
+    long, short, thick = Pack.of(part_id).size
+    return thick, long, short
+
 
 # --- running gaps and walls
 WALL = 1.6            # 4 perimeters of a 0.4 mm nozzle
@@ -37,11 +54,11 @@ WHEEL_W = 8.0
 WHEEL_Y = -37.0
 WHEEL_X = REAR_HW + RUN + WHEEL_W / 2
 WELL_R = WHEEL_R + 1.2
-MOTOR_BODY_END = 10.55  # catalogue n10: gearbox face from the part origin
-MOTOR_H = 12.0
-MOTOR_D = 10.0
+MOTOR_BODY_END = MOT.face  # gearbox face from the part origin
+MOTOR_H = MOT.height
+MOTOR_D = MOT.width
 MOTOR_X = REAR_HW - WALL - FIT - MOTOR_BODY_END
-MOTOR_IN_X = MOTOR_X - MOTOR_BODY_END
+MOTOR_IN_X = MOTOR_X + MOT.tail
 SHAFT_SLOT = 4.0
 HOLD_W = 3.0          # lid posts that press parts down
 
@@ -145,16 +162,16 @@ TREAD_D = 0.6
 WHEEL_RIM = 3.4
 WHEEL_HUB_R = 4.6
 SPOKE_T = 2.4
-D_BORE_R = 1.5                # line to line on the 3 mm gearmotor shaft
-D_FLAT = 1.0                  # its flat, from the axis
+D_BORE_R = MOT.shaft_r           # line to line on the 3 mm gearmotor shaft
+D_FLAT = MOT.flat                # its flat, from the axis
 
 # --- electronics
-BAT = (36.0, 20.0, 13.0)      # catalogue lipo_2s_450: the smallest pack that holds 3.3 V per cell at 20 A
+BAT = PACK.size
 BAT_X = BODY_HW - FIT - BAT[0] / 2
 BAT_Y = -1.9                  # between the wheel well and the cheek socket
 BAT_Z = FLOOR_TOP + FIT / 2 + BAT[2] / 2
-RX = (5.0, 23.0, 16.0)        # malenki_nano, on edge along y
-ESC = (4.0, 22.0, 11.0)       # bbb_ant_esc, on edge beside it
+RX = on_edge(RECEIVER)
+ESC = on_edge(WEAPON_ESC)     # beside it
 ESC_X = SLOT_L - WALL - FIT - ESC[0] / 2          # against the slot wall
 RX_X = ESC_X - ESC[0] / 2 - WALL - 2 * FIT - RX[0] / 2
 BOARD_Y = LID_Y1 - FIT - RX[1] / 2               # under the lid opening, so both boards lift straight out
@@ -172,6 +189,7 @@ M2_BOSS_R = 3.0
 ROUND = 1.05          # inner corners in the load paths
 CSK_CLEAR = 0.6               # room for the 0.3 mm rim of a real countersunk head
 LID_SIDE = (28.8, WHEEL_Y + 10.8)
+LID_POST_HALF = 2.65         # square posts, run into the well wall beside them
 LID_REAR = (0.0, REAR_Y + 2.9)
 POD_SCREW_Z = 11.0
 POD_SCREW_X = 33.6

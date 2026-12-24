@@ -2,8 +2,10 @@
 
 Marked [photo]: measured on the AWS 76 photo through a fitted pinhole camera (azimuth 145, elevation 50; the fit
 closes to a few pixels), scaled so that the robot fits the 101.6 mm cube it was built for. Everything else follows from
-bought parts, wall thicknesses and clearances.
+bought parts, wall thicknesses and clearances. Swap MOTOR, BATTERY or ESC by catalogue id: tub, lid and spec follow
+(robot/cad/chassis).
 """
+from robot.cad.chassis import Gearmotor, Pack
 
 # ---- wheels and running clearances
 WHEEL_R = 14.5             # [photo]
@@ -24,15 +26,16 @@ SNUG = 0.15                # printed pocket clearance per side
 LID_GAP = 0.2
 LEDGE = 1.1                # lid seat width
 
-# ---- drive motor (N10, 10 mm side along y): distances from the catalog origin
+# ---- drive motor, its narrow side along y; distances from the catalog origin
 MOTOR = "bbb_n10_1000rpm"
-MOTOR_FACE = 11.25
-MOTOR_TAIL = 12.75
-MOTOR_HALF_Y = 5.0
-MOTOR_HALF_Z = 6.0
-SHAFT_D = 3.0
-SHAFT_FLAT = 0.5
-BOSS_D = 4.0               # round boss on the gearbox face
+MOT = Gearmotor.of(MOTOR, roll=90, upright=True)
+MOTOR_FACE = MOT.face
+MOTOR_TAIL = -MOT.back
+MOTOR_HALF_Y = MOT.width / 2
+MOTOR_HALF_Z = MOT.height / 2
+SHAFT_D = 2 * MOT.shaft_r
+SHAFT_FLAT = MOT.shaft_r - MOT.flat
+BOSS_D = 2 * MOT.collar_r     # round boss on the gearbox face
 
 # ---- plan (x), from the outside in
 HALF_W = 48.2              # [photo]
@@ -43,8 +46,9 @@ BAY_X = WELL_IN - WALL     # inside face of the wall that carries the gearbox
 MOTOR_X = BAY_X - 0.1 - MOTOR_FACE
 
 # ---- plan (y)
-BAY_YF = WHEEL_YF + MOTOR_HALF_Y + 0.1
-BAY_YR = WHEEL_YR - MOTOR_HALF_Y - 0.1
+MOTOR_GAP = 0.1            # bay wall to gearbox
+BAY_YF = WHEEL_YF + MOTOR_HALF_Y + MOTOR_GAP
+BAY_YR = WHEEL_YR - MOTOR_HALF_Y - MOTOR_GAP
 FRAME_YF = 24.8            # [photo] root of the front notches and of the fork slots
 FRAME_YR = BAY_YR - 2.0
 POD_YF = 34.2              # [photo]
@@ -101,13 +105,16 @@ LID_SCREW = "M2x6"
 
 # ---- battery and radio stack in the middle bay
 BATTERY = "lipo_2s_180_turnabot"
-BAT = (36.0, 18.0, 11.0)
+PACK = Pack.of(BATTERY)
+BAT = PACK.size
 ESC = "malenki_nano"
-ESC_SIZE = (23.0, 16.0, 5.0)
+RADIO = Pack.of(ESC)
+ESC_SIZE = RADIO.size
 MID_Y = (WHEEL_YF + WHEEL_YR) / 2
 ESC_Z = LID_Z - SNUG - ESC_SIZE[2] / 2
+RAIL_GAP = 0.05
 BAT_Z = ESC_Z - ESC_SIZE[2] / 2 - SNUG - BAT[2] / 2
-RAIL_TOP = BAT_Z - BAT[2] / 2 - 0.05
+RAIL_TOP = BAT_Z - BAT[2] / 2 - RAIL_GAP
 BAT_WALL_TOP = 0.0
 BAT_WALL_Y = BAT[1] / 2 + SNUG     # inner faces of the battery walls, from MID_Y
 BAT_WALL_X = BAT[0] / 2 + SNUG

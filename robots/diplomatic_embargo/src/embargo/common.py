@@ -4,6 +4,7 @@ from __future__ import annotations
 import math
 
 import build123d as bd
+from robot.cad.chassis import Chassis, Clamp, Cradle, Lid, MotorSeat, Plan, Rails, Shell, Stop
 from robot.cad.parts_lib import both, rod_x, side_profile as slab_x, span as box  # noqa: F401
 
 BIG = 200.0
@@ -37,12 +38,6 @@ def one(shape):
     return s[0]
 
 
-def axle_slot(P, y):
-    """Slot the gearbox boss and axle drop into from above."""
-    r = P.AXLE_SLOT / 2
-    return box(P.BAY_X - 1, P.WELL_IN + 1, y - r, y + r, 0, P.TOP + 1) + rod_x(r, P.BAY_X - 1, P.WELL_IN + 1, y)
-
-
 def wells(P):
     """Both wheel wells of the right side, open above and below, the rear one open to the back."""
     web = P.PARTITION / 2
@@ -51,60 +46,56 @@ def wells(P):
     return front + rear
 
 
-def lid_seat(P, gap=0.0):
-    """The lid's outline: plate plus a tab over each axle slot (gap < 0 gives the lid itself)."""
-    s = box(-P.LID_X - gap, P.LID_X + gap, P.LID_YR - gap, P.LID_YF + gap, P.LID_Z, P.TOP)
-    for y in (P.WHEEL_YF, P.WHEEL_YR):
-        h = P.TAB_W / 2 + gap
-        s += both(box(P.BAY_X, P.WELL_IN, max(y - h, P.LID_YR - gap), min(y + h, P.LID_YF + gap), P.LID_Z, P.TOP))
-    return s
+def lid_plan(P):
+    """The lid's outline: plate plus a tab over each axle slot."""
+    h = P.TAB_W / 2
+    steps = [p for y in (P.WHEEL_YR, P.WHEEL_YF) for p in ((P.LID_X, y - h), (P.WELL_IN, y - h), (P.WELL_IN, y + h), (P.LID_X, y + h))]
+    return Plan(tuple((x, y, 0.0) for x, y in ((P.LID_X, P.LID_YR), *steps, (P.LID_X, P.LID_YF))))
 
 
-def tub_ribs(P):
-    """Ribs on the belly: motor cradles and end stops, battery walls and rails, screw posts."""
-    base = P.BOTTOM + P.SKIN / 2
-    t = P.RIB
-    under = -P.MOTOR_HALF_Z - P.LID_GAP / 2
-    ribs = []
-    for y, y0, y1 in ((P.WHEEL_YF, P.WHEEL_YF - P.MOTOR_HALF_Y, P.BAY_YF + t), (P.WHEEL_YR, P.BAY_YR - t, P.WHEEL_YR + P.MOTOR_HALF_Y)):
-        for dx in P.MOTOR_RIB_X:
-            x = P.MOTOR_X + dx
-            ribs.append(both(box(x - t / 2, x + t / 2, y0, y1, base, under)))
-        x = P.MOTOR_X - P.MOTOR_TAIL - P.LID_GAP
-        ribs.append(both(box(x - t, x, y0, y1, base, under + P.STOP_H)))
-    # where the bay is wider than the motors: walls that close their pockets along y
-    for y0, y1 in getattr(P, "MOTOR_WALLS", ()):
-        ribs.append(both(box(P.MOTOR_X - P.MOTOR_TAIL - P.LID_GAP - t, P.BAY_X + t / 2, y0, y1, base, P.BAT_WALL_TOP)))
-    # battery: walls on four sides, two rails under it
-    wx, wy = P.BAT_WALL_X, P.BAT_WALL_Y
-    frame = box(-wx - t, wx + t, P.MID_Y - wy - t, P.MID_Y + wy + t, base, P.BAT_WALL_TOP)
-    frame -= box(-wx, wx, P.MID_Y - wy, P.MID_Y + wy, base - 1, P.BAT_WALL_TOP + 1)
-    frame -= box(-P.PORT_GAP / 2, P.PORT_GAP / 2, P.MID_Y, P.MID_Y + BIG, P.RAIL_TOP, BIG)
-    ribs.append(frame)
-    ribs.append(both(box(P.RAIL_X - t / 2, P.RAIL_X + t / 2, P.MID_Y - wy - t / 2, P.MID_Y + wy + t / 2, base, P.RAIL_TOP)))
-    for x, y in P.POSTS:
-        h = P.LID_Z - base
-        ribs.append(bd.Pos(x, y, base + h / 2) * bd.Cylinder(P.POST_R, h))
-    return ribs
+def _motor_seat(P, name, y):
+    """Two saddles under an upright gearmotor and a post behind its solder tabs; the bay's end wall is close beside it."""
+    half, gap = P.RIB / 2, P.LID_GAP / 2
+    ribs = tuple((P.MOTOR_X + dx - half, P.MOTOR_X + dx + half) for dx in P.MOTOR_RIB_X)
+    stop = Stop(-1, P.MOTOR_HALF_Y + P.MOTOR_GAP, P.RIB, P.STOP_H - gap, P.MOT.tail + P.MOTOR_TAIL + P.LID_GAP)
+    return MotorSeat(name, P.MOT, P.MOTOR_X, y, 0.0, ribs, P.RIB, P.MOTOR_GAP, slip=P.LID_GAP, stop=stop,
+                     slot_gap=P.AXLE_SLOT / 2 - P.MOT.collar_r, grip=-gap, under=gap, way=P.MOTOR_GAP)
 
 
-def lid_ribs(P):
-    """Under the lid: tongues that close the axle slots, ribs that hold the motors and the radio down."""
+def chassis(P, posts=()):
+    """The middle bay and its lid: four motors, the pack in a walled pocket on two rails, the radio over it.
+    The wheel pods, the nose and the rest of the outside are the build's own."""
+    plan = Plan.rect(P.WELL_IN, P.BAY_YR - P.WALL, P.BAY_YF + P.WALL)
+    floor = P.BOTTOM + P.SKIN
+    battery = P.PACK.at(0, P.MID_Y, P.BAT_Z - P.BAT[2] / 2)
+    rails = tuple((s * P.RAIL_X - P.RIB / 2, s * P.RAIL_X + P.RIB / 2) for s in (-1, 1))
+    closed = 1 + P.RIB / P.BAT_WALL_Y              # the end walls run on past the corners, so that the pocket is one frame
+    return Chassis(
+        Shell(plan, P.WALL, P.BOTTOM, floor, P.TOP, tuple(posts), corner_r=0.0, notch_r=0.0),
+        Lid(lid_plan(P), P.LID_Z, P.TOP, P.LID_GAP),
+        motors=tuple(_motor_seat(P, name, y) for name, y in (("front motor", P.WHEEL_YF), ("rear motor", P.WHEEL_YR))),
+        bays=(Rails("battery", battery, P.RIB, P.BAT_WALL_TOP - floor, P.SNUG, (closed, 1.0)),
+              Cradle("battery", battery, rails, P.RIB / 2, -P.RAIL_GAP, P.SNUG, P.RAIL_GAP)),
+        clamp=Clamp(0.0, P.RIB / 2, over=P.TONGUE_CLEAR),
+        loose=(("radio", P.RADIO.at(0, P.MID_Y, P.ESC_Z - P.ESC_SIZE[2] / 2)), *P.PACK.leads("battery", battery)),
+    )
+
+
+def lead_gap(P):
+    """Opening in the front wall of the battery pocket."""
+    wall = P.MID_Y + P.BAT_WALL_Y
+    return box(-P.PORT_GAP / 2, P.PORT_GAP / 2, wall - P.RIB, wall + P.RIB, P.RAIL_TOP, P.TOP)
+
+
+def radio_ribs(P):
+    """Ribs under the lid that box in the radio."""
     ribs = []
     root = P.LID_Z + P.SKIN / 2
     t = P.RIB
-    down = P.MOTOR_HALF_Z + P.LID_GAP / 2
-    for y in (P.WHEEL_YF, P.WHEEL_YR):
-        w = P.AXLE_SLOT / 2 - P.LID_GAP
-        ribs.append(both(box(P.BAY_X + P.LID_GAP, P.WELL_IN, y - w, y + w, P.BOSS_D / 2 + P.TONGUE_CLEAR, root)))
-        for dx in P.MOTOR_RIB_X:
-            x, h = P.MOTOR_X + dx, P.MOTOR_HALF_Y - P.LID_GAP
-            ribs.append(both(box(x - t / 2, x + t / 2, y - h, y + h, down, root)))
     ex, ey = P.ESC_SIZE[0] / 2 + P.SNUG, P.ESC_SIZE[1] / 2 + P.SNUG
-    low = P.ESC_Z
     for sy in (-1, 1):
-        ribs.append(box(-ex + 2 * t, ex - 2 * t, P.MID_Y + sy * ey, P.MID_Y + sy * (ey + t), low, root))
-    ribs.append(both(box(ex, ex + t, P.MID_Y - t, P.MID_Y + t, low, root)))
+        ribs.append(box(-ex + 2 * t, ex - 2 * t, P.MID_Y + sy * ey, P.MID_Y + sy * (ey + t), P.ESC_Z, root))
+    ribs.append(both(box(ex, ex + t, P.MID_Y - t, P.MID_Y + t, P.ESC_Z, root)))
     return ribs
 
 

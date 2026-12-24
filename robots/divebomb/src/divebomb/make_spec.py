@@ -83,8 +83,7 @@ def _parts():
               parent="arm", tethered=True),
     ]
     for s, v in SIDE.items():
-        flip = [0, 0, 0] if v > 0 else [0, 0, 180]
-        parts.append(_bought(f"motor_{s}", "motor", "n10_2200rpm_6v", [v * P.MOTOR_X, P.MOTOR_Y[v], P.WHEEL_R], flip, retained="pocket",
+        parts.append(_bought(f"motor_{s}", "motor", P.MOTOR, [v * P.MOTOR_X, P.MOTOR_Y[v], P.WHEEL_R], P.MOT.spec_rot(v), retained="pocket",
                              exposed=True, exposed_reason="gearbox end shows through the lid notch beside the wheel, as on the real robot"))
         for e in ("front", "rear"):
             parts.append(_made(f"hub_{e}_{s}", "other", "nylon", "fdm", P.DARK, "Wheel hub with drive gear",
@@ -98,11 +97,11 @@ def _parts():
     parts += [
         _made("axle_front_r", "shaft", "steel", "turned", P.STEEL, "Headed front wheel axle"),
         _made("axle_rear_l", "shaft", "steel", "turned", P.STEEL, "Rear wheel axle, turns with the wheel, headed inside"),
-        _bought("servo", "servo", "servo_cs07", [P.SERVO_X, P.SERVO_Y, P.SERVO_Z_AXIS], [90, 0, -90], retained="pocket"),
-        _bought("battery", "battery", "tattu_2s_300_75c_hv", P.BATTERY_AT, retained="pocket"),
-        _bought("rx", "esc", "malenki_nano", P.RX_AT, [90, 0, 90], retained="clamp",
+        _bought("servo", "servo", P.SERVO, [P.SERVO_X, P.SERVO_Y, P.SERVO_Z_AXIS], P.SERVO_ROT, retained="pocket"),
+        _bought("battery", "battery", P.BATTERY, P.BATTERY_AT, retained="pocket"),
+        _bought("rx", "esc", P.RECEIVER, P.RX_AT, [90, 0, 90], retained="clamp",
                 retained_reason="stands in a printed slot, the lid presses on its top edge"),
-        _bought("wesc", "esc", "bbb_ant_esc", P.ESC_AT, retained="strap", retained_reason="cable tie through two floor slots"),
+        _bought("wesc", "esc", P.WEAPON_ESC, P.ESC_AT, retained="strap", retained_reason="cable tie through two floor slots"),
         _bought("switch", "switch", "switch_bbb_ant_rvrn2", P.SWITCH_AT, [0, 0, 90], tool_free=True, marked=True, label="POWER ON/OFF",
                 off_dir=[0, -1, 0]),
     ]
