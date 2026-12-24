@@ -11,7 +11,7 @@ import math
 FIT = 0.2            # printed locating fit, per side
 DISC_RUN = 1.1      # beside and around the disc
 RUN = 1.0            # running clearance around anything that turns
-WALL = 1.8           # four perimeters
+WALL = 1.6
 FLOOR_T = 1.0
 LID_T = 1.8
 PLATE = 1.8          # structural side plates
@@ -40,14 +40,14 @@ MOTOR_REAR_X = 12.5       # back of the can: a floor stop stands behind it
 TUB_REAR_HALF_W = 37.3   # flat relief beside the wheel
 WHEEL_X0 = TUB_REAR_HALF_W + 2.1
 WHEEL_X = WHEEL_X0 + WHEEL_W / 2
-HUB_R = 13.1
+HUB_R = 13.3
 SHAFT_R = 1.5
 
 RELIEF_Y = (-1.1, -0.3)  # the tub steps in between these to clear the tyre
 
 # wheel guard
-GUARD_T = 1.8
-GUARD_X0 = WHEEL_X0 + WHEEL_W + RUN
+GUARD_T = 1.4
+GUARD_X0 = WHEEL_X0 + WHEEL_W + RUN + 0.4
 GUARD_X1 = GUARD_X0 + GUARD_T
 GUARD_R = 13.4
 GUARD_Y, GUARD_Z = WHEEL_Y + 0.1, WHEEL_Z
@@ -123,7 +123,13 @@ FORK_TIP_Y = 66.0
 FORK_TIP_T = 1.4
 FORK_TIP_Z = 6.3
 FORK_FACE = 28.0
-FORK_RIB_Z = (12.0, 16.0, 20.0)     # roots of the ribs on the front plate
+HIT_N = 300.0                # hit on the tip that the tine must take
+TINE_MPA = 645.0             # stress it may reach then (Ti-6Al-4V yields at 830)
+TINE_TAB, TINE_TOP = 2.4, 18.0       # root block in front of the flange
+TINE_EDGE = 2.4              # metal below the lower screw's axis
+TINE_SCREWS = ((1.0, 10.0), (-1.0, 15.2))     # (x off the fork's middle, z), driven from behind
+FLANGE_T, FLANGE_R = 1.4, 2.8
+FLARE_TOP, FLANGE_Z0 = 9.4, 11.0
 FORK_SIDE = TUB_HALF_W + PLATE
 FORK_IN = 18.6
 FORK_SIDE_Y0 = 16.0
@@ -132,7 +138,7 @@ FS_SCREW = (23.6, 17.6)      # (x, z)
 SS_SCREW = (21.7, 14.0)      # (y, z)
 
 # lids (screws, right side)
-LID_FO = (35.6, 24.6)
+LID_FO = (35.6, 24.0)
 LID_RO = (33.6, -7.7)
 LID_RI = (6.4, -21.4)
 LID_FI = (18.8, 22.0)
@@ -147,7 +153,7 @@ BATTERY = (1.15, -0.7, FLOOR + BAT_PAD + 6.5 + 0.1)
 BATTERY_L, BATTERY_W = 36.0, 20.0
 RXESC = (-25.95, 6.85, FLOOR + 3.0)
 WESC = (27.6, 6.9, FLOOR + 2.4)
-SWITCH_PAD = 1.3              # pad on the well wall, holds the switch clear of the battery
+SWITCH_PAD = 1.5              # pad on the well wall, holds the switch clear of the battery
 SWITCH = (WELL_X + WALL + SWITCH_PAD + 1.9, 12.0, LID_TOP - 3.2)     # stands along the well wall, glued to it
 SWITCH_L, SWITCH_W = 11.8, 3.8
 
@@ -225,16 +231,18 @@ LEAD_X, LEAD_ROOM, LEAD_Z = 8.0, 1.4, 11.5     # signal lead: low behind the bat
 WELL_BACK_T = 1.2            # back wall of the well: thin enough to stay out of the disc's trench
 SHELF_Z = 15.0               # wire ports start here
 TRENCH_RUN = 1.6       # disc clearance inside the tub
-LIP_ROOT, LIP_T = 14.0, 1.6
+LIP_ROOT, LIP_T = 14.0, 1.4
 PHASE_PORT_Y = (11.9, 14.7)
 PHASE_PORT_Z = (12.6, 18.4)
 LEAD_PORT_X = (10.6, 14.9)
 PAD_X, PAD_HW = (28.0, 34.0), 2.0                # lid pad on the gearbox
 GROOVE_X, GROOVE_Y, GROOVE_D = (11.0, 27.0), (-22.5, -8.6), 0.8   # wire groove under the lid, over the motor
+LID_POCKET_X, LID_POCKET_Y = (20.8, 34.0), (-3.0, 14.8)    # the lid is thinned on its inside here
+SLOT_BACK = 1.8              # corner of the disc's trench, from the well's rear wall
 SLOT_FIT = 0.4               # switch slot, per side
 LID_NOTCH = 1.0              # lid to pod
 TOE_Y, TOE_Z = 18.2, 22.9    # where the arm's lower edge meets the pod
-LID_POD_Y = 14.0             # the lid's inner edge steps out round the pod here
+LID_POD_Y = 15.2             # the lid's inner edge steps out round the pod here
 
 # weapon details
 HUMP_REAR_DEG = (180, 165, 150, 135, 120, 106)   # facets of the rounded rear corner
@@ -253,7 +261,8 @@ COVER_DISC_RUN = 1.6
 HORN_WAIST = 2.05
 HORN_RISE, HORN_HOLE_R, HORN_HOLE_Z = 6.3, 1.1, 9.3
 STRAP_WAIST, STRAP_WAIST_DY, STRAP_WAIST_DZ = 0.62, 2.6, 1.6
-HUB_WALL, HUB_CORE_R, HUB_CORE_IN = 1.6, 3.6, 0.4
+HUB_WALL, HUB_CORE_R, HUB_CORE_IN = 1.4, 3.6, 0.4
+HUB_HOLE_R, HUB_HOLE_AT, HUB_HOLES = 3.0, 7.8, 6     # lightening holes in the hub's web
 SHAFT_FLAT = 1.0             # flat of the D shaft, from its axis
 
 

@@ -79,7 +79,9 @@ for n, s in (("r", 1), ("l", -1)):
     side = "right" if s > 0 else "left"
     parts += [
         made(f"lid_{n}", "armor", "nylon", BLACK, f"{side} lid", "+z"),
-        made(f"fork_{n}", "fork", "nylon", BLACK, f"{side} corner module: front plate, side wrap and fork in one print", "+z"),
+        made(f"fork_{n}", "fork", "nylon", BLACK, f"{side} corner module: front plate and side wrap that carry the fork", "+z"),
+        made(f"tine_{n}", "fork", "titanium", "#5c6060", f"{side} fork: Ti-6Al-4V, blade on edge with a flange over the front plate", process="milled",
+             secondary_ops=["drilled", "tapped"]),
         made(f"guard_{n}", "armor", "nylon", BLUE, f"{side} wheel guard", "+x" if s < 0 else "-x"),
         made(f"horn_{n}", "structure", "nylon", BLACK, f"{side} upright horn: keeps the robot from resting on its back", "+x"),
         bought(f"motor_{n}", "motor", "bbb_n10_1000rpm", (s * P.MOTOR_X, P.WHEEL_Y, P.WHEEL_Z), 0 if s > 0 else 180, f"{side} drive"),
@@ -131,7 +133,9 @@ for sc in screws.table():
     fasteners.append({"id": f"bolt_{sc.id}", "designation": sc.size, "at": world(rec["at"]),
                       "dir": [round(v, 6) for v in vec(sc.axis)], "through": sc.through, "threads_into": into,
                       **({"reason": SIDE_SCREW} if sc.id.startswith("fork_") and sc.id.endswith("side") else {}),
-                      **({"access_before": ["cover"]} if sc.id.startswith("core_") else {}), "tool": "hex1.5" if sc.size.startswith("M2.5") else "hex1.3", "removable": True, "head": HEAD[sc.head],
+                      **({"access_before": ["cover"]} if sc.id.startswith("core_") else {}),
+                      **({"access_before": ["tub", "wesc", "rxesc"] + [f"ins_fork_{n}_side" for n in "rl"]} if sc.id.startswith("tine_") else {}),
+                      "material": "aluminium" if sc.id.startswith(("lid_", "cover_", "horn_", "guard_")) else "titanium", "tool": "hex1.5" if sc.size.startswith("M2.5") else "hex1.3", "removable": True, "head": HEAD[sc.head],
                       "hole": rec["hole"]})
 
 D_BORE = "D-bore on the flat of the 3 mm gearmotor shaft: the flat carries the drive torque, 0.1 mm interference stops the hub walking off"
@@ -179,7 +183,7 @@ teardown = [{"parts": [f["threads_into"]], "dir": back_out(f)} for f in fastener
 MODULE = ["core", "arm_r", "arm_l", "weapon_motor_stator", "weapon", "wbearing"]
 teardown += [{"parts": ["cover"], "dir": [-v for v in FRONT]}, {"parts": MODULE, "dir": UP}]
 teardown += [{"parts": [x], "dir": UP} for x in ("lid_r", "lid_l", "switch", "motor_r", "motor_l", "battery", "rxesc", "wesc")]
-teardown += [{"parts": [x], "dir": FRONT} for x in ("fork_r", "fork_l")]
+teardown += [{"parts": [f"fork_{n}", f"tine_{n}"], "dir": FRONT} for n in "rl"]
 ly, lz = P.polar(P.LOCK_R, P.LOCK_DEG)
 spec = {
     "name": "Ice Breaker Junior", "profile": "aws2025", "robot_type": "vertical_spinner", "locomotion": "roller",
