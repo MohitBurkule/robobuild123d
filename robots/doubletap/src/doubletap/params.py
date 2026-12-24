@@ -105,7 +105,7 @@ BATTERY, ESC, WESC = Pack.of(BATTERY_ID, yaw=90), Pack.of(ESC_ID, yaw=90), Pack.
 SIDE_BY_SIDE = REAR_IN + SNUG + ESC.size[1] / 2          # battery and drive board, their inner stops are one block
 BAT_BOX = BATTERY.at(10.6, SIDE_BY_SIDE, DECK + PAD)
 ESC_BOX = ESC.at(-10.4, SIDE_BY_SIDE, DECK + PAD)
-WESC_BOX = WESC.at(12.0, 34.9, DECK + PAD)
+WESC_BOX = WESC.at(11.5, PLATE_SCREWS[0][0] + PLATE_BOSS_R + SNUG + WESC.size[1] / 2, DECK + PAD)    # its rear stop is flush with the boss
 HOLD_L = 18.0                                           # ribs of the lid over the pack
 SW_FLANGE_Z, SW_FLANGE_T, SW_HOLE = 1.75, 0.5, 7.5      # CAT
 SW_BODY = (10.6, 5.8)                                   # CAT
