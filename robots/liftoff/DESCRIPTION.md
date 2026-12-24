@@ -1,5 +1,12 @@
 # Liftoff: full rebuild description from reference photos
 
+> **Built model (2026-12-24), where it differs from the estimates below.** Sizes now come from a camera solve (`reference/cameras.json`):
+> 120 mm wide, 116 mm long, 23 mm tall, wedges at 21 degrees. Image right is the robot's **left** pod. The seam across the black strip is
+> modelled as the lifter's hinge: the blue servo in the left pod sits right beside it, so the part ahead of the seam lifts and the part
+> behind it is a fixed cap over battery and switch (a guess, the photo cannot prove it). The left pod's lid is shown closed; in the photo
+> its screws are backed out and it stands a little open. The wear plates are modelled as printed plates with three screws and one open hole each.
+> Edit `src/liftoff/params.py`, then run `python robots/liftoff/make_spec.py`; do not edit `spec.json`.
+
 Source photo (cut out onto white by the AWS wiki):
 - `robots/liftoff/reference/liftoff.aws76.webp`: AWS 76, native 1759 × 1100 px. **Front-right, low-to-mid**: camera about 25–30° above the floor and about 30–35° to the robot's right of straight-on, close (noticeable perspective: the right front wedge looks much larger than the left). Visible: both front wedges with their clear plates, the black centre lifter plate, the tops of both side pods, the right side's sloped outer face with a hole, both rear wheels (right fully, left top only), a screw/pin sticking up at the rear-right corner, and a blue part under the right pod's lid. Not visible: the rear, the underside, the left outer side.
 

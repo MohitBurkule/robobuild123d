@@ -5,12 +5,13 @@ import build123d as bd
 from OCP.BRepClass3d import BRepClass3d_SolidClassifier
 from OCP.TopAbs import TopAbs_IN
 
-ROUND = False       # off for quick shape work
+ROUND = True       # off for quick shape work
 DEBUG = False       # print what stays sharp
 EPS = 0.02          # probe distance beside an edge
 MESH_TOL = 0.05
 UPRIGHT = 0.99
 UPRIGHT_R = 1.25    # upright corners rounder than the feet: equal radii meet in a degenerate patch
+PROBES = 12         # points tested along each edge
 MIN_SINE = 0.3      # faces flatter than this to each other are not a corner
 
 
@@ -67,24 +68,29 @@ def _chains(corners):
 
 
 def soften(part, r, wanted=lambda p: True):
-    """Fillet every concave edge whose midpoint is wanted, chain by chain; what cannot take r stays sharp."""
+    """Fillet every concave edge that has a wanted point, chain by chain; what cannot take r stays sharp.
+
+    Upright corners first, then the edges that run round their feet, found again on the rounded solid."""
     solid = max(part.solids(), key=lambda s: s.volume)
-    if not ROUND:
-        return bd.Part([solid])
-    corners = [c for c in concave_edges(solid) if wanted(c[1])]
-    upright = [c for c in corners if abs((c[0] % 0.5).Z) > UPRIGHT]
-    # upright corners first, then the edges that run round their feet
-    feet = [c for c in corners if all(c is not u for u in upright)]
-    queue = [(mids, r) for mids in _chains(feet)] + [(mids, r * UPRIGHT_R) for mids in _chains(upright)]
+    if ROUND:
+        solid = _round(solid, r * UPRIGHT_R, wanted, True)
+        solid = _round(solid, r, wanted, False)
+    return bd.Part([solid])
+
+
+def _round(solid, r, wanted, upright):
+    corners = [c for c in concave_edges(solid) if (abs((c[0] % 0.5).Z) > UPRIGHT) == upright
+               and any(wanted(c[0] @ (k / PROBES)) for k in range(PROBES + 1))]
+    queue = _chains(corners)
     while queue:
-        mids, radius = queue.pop()
+        mids = queue.pop()
         edges = [e for e, p in concave_edges(solid) if any((p - q).length < EPS for q in mids)]
-        out = _fillet(solid, edges, radius) if edges else None
+        out = _fillet(solid, edges, r) if edges else None
         if out is not None:
             solid = out
         elif len(mids) > 1 and edges:
             half = len(mids) // 2
-            queue += [(mids[:half], radius), (mids[half:], radius)]
+            queue += [mids[:half], mids[half:]]
         elif edges and DEBUG:
-            print("sharp", [tuple(round(v, 1) for v in q) for q in mids])
-    return bd.Part([solid])
+            print("sharp", [round(e.length, 2) for e in edges], [tuple(round(v, 1) for v in q) for q in mids])
+    return solid

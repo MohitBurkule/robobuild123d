@@ -119,9 +119,9 @@ for side, tag in SIDES:
         screw(f"bolt_lid_{tag}{i}", (side * x, y, P.DECK_Z), G.DOWN, [f"lid_{tag}"], f"insert_lid_{tag}{i}", 5, P.LID_T)
         insert(f"insert_lid_{tag}{i}", (side * x, y, P.LID_Z), G.DOWN, "tub")
 for i, (x, y) in enumerate(G.columns()):
-    screw(f"bolt_cover{i}", (x, y, P.SEAT_Z), G.UP, ["tub"], f"insert_cover{i}", 10, P.COVER_Z0 - P.SEAT_Z,
+    screw(f"bolt_cover{i}", (x, y, P.BELLY_Z), G.UP, ["tub"], f"insert_cover{i}", 16, P.COL_Z - P.BELLY_Z, "csk",
           reason="holds the front of the cap down on its two columns from below: the photo shows no screws on top")
-    insert(f"insert_cover{i}", (x, y, P.COVER_Z0), G.UP, "cover")
+    insert(f"insert_cover{i}", (x, y, P.COL_Z), G.UP, "cover")
 
 for i, (x, y, z) in enumerate(G.skirt_screws()):
     screw(f"bolt_skirt{i}", (x, y, z), G.BACK_IN, ["cover"], f"insert_skirt{i}", 6, P.BAY_REAR_Y - P.TAIL_Y, "csk")
@@ -147,7 +147,8 @@ wires = [
     {"id": "w_sw_esc", "from": "switch.out", "to": "esc.bat", "awg": 22, "kind": "power", "slack_mm": 8.0},
     {"id": "w_esc_mr", "from": "esc.m2", "to": "motor_r.terminals", "awg": 26, "kind": "motor", "slack_mm": 6.0},
     {"id": "w_esc_ml", "from": "esc.m1", "to": "motor_l.terminals", "awg": 26, "kind": "motor", "slack_mm": 6.0},
-    {"id": "w_esc_servo", "from": "esc.wpn", "to": "servo.signal", "awg": 26, "kind": "signal", "slack_mm": 6.0},
+    {"id": "w_esc_servo", "from": "esc.wpn", "to": "servo.signal", "awg": 26, "kind": "signal", "slack_mm": 6.0,
+     "via": [r4(p) for p in G.servo_lead()]},
 ]
 
 spec = {

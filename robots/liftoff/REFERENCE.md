@@ -4,4 +4,4 @@ Source: AWS (Antweight World Series) fan wiki page `Liftoff` (https://aws.fandom
 
 - `reference/liftoff.aws76.webp` — wiki file `File:Liftoff.aws76.jpg`
 
-TODO for next agent: build `robots/liftoff/` CAD to match these photos (see robots/revron, robots/expandabot for layout).
+CAD: `make_spec.py` + `src/liftoff/`; camera solve in `reference/cameras.json`.
