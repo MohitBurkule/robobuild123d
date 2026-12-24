@@ -1,0 +1,183 @@
+{
+ "spec": "/home/user/robobuild123d/robots/antic/spec.json",
+ "rendered_at": 1798073117.5918612,
+ "bodies": [
+  "tub",
+  "deck",
+  "flap",
+  "plate",
+  "arms",
+  "tip",
+  "skirt",
+  "hinge_pin",
+  "rail_r",
+  "motor_r",
+  "hub_front_r",
+  "tyre_front_r",
+  "hub_rear_r",
+  "tyre_rear_r",
+  "idler_r",
+  "axle_rear_r",
+  "insert_rear_r",
+  "axle_idler_r",
+  "insert_idler_r",
+  "insert_rail0_r",
+  "insert_rail1_r",
+  "insert_foot_r",
+  "insert_back_r",
+  "rail_l",
+  "motor_l",
+  "hub_front_l",
+  "tyre_front_l",
+  "hub_rear_l",
+  "tyre_rear_l",
+  "idler_l",
+  "axle_rear_l",
+  "insert_rear_l",
+  "axle_idler_l",
+  "insert_idler_l",
+  "insert_rail0_l",
+  "insert_rail1_l",
+  "insert_foot_l",
+  "insert_back_l",
+  "insert_plate0",
+  "insert_plate1",
+  "insert_plate2",
+  "insert_plate3",
+  "insert_tip0",
+  "insert_tip1",
+  "insert_flap0",
+  "insert_flap1",
+  "insert_flap2",
+  "insert_flap3",
+  "tank",
+  "fill_valve",
+  "ram",
+  "insert_ram",
+  "valve",
+  "battery",
+  "esc",
+  "switch",
+  "bolt_rear_r",
+  "bolt_idler_r",
+  "bolt_rail0_r",
+  "bolt_rail1_r",
+  "bolt_foot_r",
+  "bolt_back_r",
+  "bolt_rear_l",
+  "bolt_idler_l",
+  "bolt_rail0_l",
+  "bolt_rail1_l",
+  "bolt_foot_l",
+  "bolt_back_l",
+  "bolt_plate0",
+  "bolt_plate1",
+  "bolt_plate2",
+  "bolt_plate3",
+  "bolt_tip0",
+  "bolt_tip1",
+  "bolt_flap0",
+  "bolt_flap1",
+  "bolt_flap2",
+  "bolt_flap3",
+  "bolt_ram"
+ ],
+ "wires": {
+  "hose_fill": {
+   "from": [
+    24.0,
+    -0.3,
+    27.0
+   ],
+   "to": [
+    23.5,
+    -4.1,
+    20.5
+   ]
+  },
+  "hose_supply": {
+   "from": [
+    10.0,
+    -4.0,
+    19.0
+   ],
+   "to": [
+    6.199999999999999,
+    18.3,
+    7.65
+   ]
+  },
+  "hose_ram": {
+   "from": [
+    9.7,
+    21.3,
+    11.15
+   ],
+   "to": [
+    5.5,
+    6.415527254144395,
+    24.341419858454802
+   ]
+  },
+  "w_bat_sw": {
+   "from": [
+    0.0,
+    -11.05,
+    37.82
+   ],
+   "to": [
+    35.6,
+    23.0,
+    8.65
+   ]
+  },
+  "w_sw_esc": {
+   "from": [
+    35.6,
+    31.0,
+    8.65
+   ],
+   "to": [
+    -36.6,
+    23.8,
+    5.4
+   ]
+  },
+  "w_esc_mr": {
+   "from": [
+    -4.600000000000001,
+    35.8,
+    5.4
+   ],
+   "to": [
+    4.0,
+    8.0,
+    10.9
+   ]
+  },
+  "w_esc_ml": {
+   "from": [
+    -36.6,
+    35.8,
+    5.4
+   ],
+   "to": [
+    -4.0,
+    1.9999999999999982,
+    10.9
+   ]
+  },
+  "w_esc_valve": {
+   "from": [
+    -4.600000000000001,
+    23.8,
+    5.4
+   ],
+   "to": [
+    1.6999999999999993,
+    26.8,
+    7.65
+   ]
+  }
+ }
+}

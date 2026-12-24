@@ -135,6 +135,13 @@ def floor_plate():
     return t - both(box(*P.WINDOW, 0, f1 + 1))
 
 
+def shaft_groove():
+    """Groove in the inside of the wall in which the motor shaft's tip rises on its way out."""
+    x0, x1, y, r = P.WALL_IN - 1, P.GROOVE, P.FRONT_Y, P.MOTOR_BOSS_R
+    ends = [x_rod(x0, x1, y, z, r) for z in (P.AXLE_Z, P.AXLE_Z + P.MOTOR_UP)]
+    return box(x0, x1, y - r, y + r, P.AXLE_Z, P.AXLE_Z + P.MOTOR_UP) + ends
+
+
 def tub_bores():
     """Insert bores, screw holes and shaft holes of the right half."""
     out = P.WALL_X + 1
@@ -149,7 +156,7 @@ def tub_bores():
 
 def tub():
     t = floor_plate() + box(-P.WALL_X, P.WALL_X, P.TUB_Y0, P.TUB_Y0 + P.WALL, P.BELLY, P.BACK_Z)
-    t += both(ring_wall() + pod() + cradle() + saddle())
+    t += both(ring_wall() - shaft_groove() + pod() + cradle() + saddle())
     t += fence(P.ESC_X, P.ESC_Y, P.ESC, "ne") + fence(P.SWITCH_X, P.SWITCH_Y, (P.SWITCH[1], P.SWITCH[0]), "ew") + fence(P.VALVE_X, P.VALVE_Y, P.VALVE, "n")
     t = soften(t, P.FIL)
     slot = P.SW_SLOT

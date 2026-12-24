@@ -1306,8 +1306,8 @@
    "catalog": "lipo_2s_180",
    "at": [
     0.0,
-    -22.2,
-    37.45
+    -22.05,
+    37.82
    ],
    "rot": [
     0.0,
@@ -2853,7 +2853,17 @@
    ],
    "path": [
     [
-     -9.5,
+     -7.6,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     10.4
+    ],
+    [
+     -3,
      0,
      0
     ],
@@ -2863,7 +2873,7 @@
      60
     ]
    ],
-   "reason": "with the deck off, the motor slides inwards until its shaft leaves the wall, then lifts out"
+   "reason": "with the deck off, the motor slides inwards, its shaft tip rises in the groove of the wall until it is above the other motor, then it goes in and out"
   },
   {
    "parts": [
@@ -2871,7 +2881,17 @@
    ],
    "path": [
     [
-     9.5,
+     7.6,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     10.4
+    ],
+    [
+     3,
      0,
      0
     ],
@@ -2881,7 +2901,7 @@
      60
     ]
    ],
-   "reason": "with the deck off, the motor slides inwards until its shaft leaves the wall, then lifts out"
+   "reason": "with the deck off, the motor slides inwards, its shaft tip rises in the groove of the wall until it is above the other motor, then it goes in and out"
   }
  ]
 }

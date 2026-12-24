@@ -32,6 +32,8 @@ SHAFT_R, SHAFT_FLAT, SHAFT_L = 1.5, 1.0, 9.0      # 3 mm D shaft, flat 1.0 above
 MOTOR_FACE, MOTOR_W, MOTOR_H, MOTOR_L = 11.25, 12.0, 10.0, 22.5
 MOTOR_X = WALL_IN - MOTOR_FACE
 MOTOR_BOSS_R = 2.3
+MOTOR_IN, MOTOR_UP = 7.6, 10.4         # way out: towards the middle as far as the other motor lets it, then up past it
+GROOVE = MOTOR_FACE + MOTOR_X + SHAFT_L - MOTOR_IN + 0.3      # x to which the wall is grooved for the shaft tip on that way
 MOTOR_GAP = 0.35                      # sideways gap in the cradle
 
 # ---- side rails (1 mm titanium)
@@ -125,12 +127,12 @@ TAB_GAP = 0.05
 DECK_Z, DECK_Y0, DECK_Z0 = 42.5, TUB_Y0 + WALL + TAB_GAP, 32.4
 BACK_T = 1.6
 REAR_SCREW_X, REAR_SCREW_Z = 11.0, 9.0
-TAB_W, TAB_Z0, TAB_T = 6.4, 4.3, INSERT_L + 0.6
+TAB_W, TAB_Z0, TAB_T = 6.4, 4.3, INSERT_L
 BAT = (28.0, 18.0, 10.0)
-BAT_GAP = 0.4
+BAT_GAP = 0.5
 BAT_PAD = 0.42                        # foam tape under the pack, lifts it over the rounded shelf corner
-BAT_Y, BAT_Z = -22.2, TANK_Z + TANK_R + 0.4
-FRONT_WALL_Y0, FRONT_WALL_Y1 = BAT_Y + BAT[1] / 2 + BAT_GAP, -11.4
+BAT_Y, BAT_Z = -22.05, TANK_Z + TANK_R + 0.4
+FRONT_WALL_Y0, FRONT_WALL_Y1 = BAT_Y + BAT[1] / 2 + BAT_GAP, -11.3
 WIRE_GATE = (6.0, 37.0)
 LEDGE = (8.0, 5.4, 2.0)               # inner x, depth, thickness of the shelves under the battery's rear edge
 SHELF_Y1 = DECK_Y0 + BACK_T + LEDGE[1]

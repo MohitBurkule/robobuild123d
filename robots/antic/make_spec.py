@@ -113,8 +113,8 @@ for s, tag in ((1, "r"), (-1, "l")):
          reason="clamps the deck foot down on the post and the motor; the back screws hold the other end of the deck")
     bolt(f"back_{tag}", (s * P.REAR_SCREW_X, P.TUB_Y0, P.REAR_SCREW_Z), (0.0, 1.0, 0.0), ["tub"], "deck", 5, P.WALL + P.TAB_GAP, parent="deck", reason="pulls the deck's rear tab against the back wall; the foot screws take the vertical load")
 
-    teardown.append({"parts": [f"motor_{tag}"], "path": [[-s * 9.5, 0, 0], [0, 0, 60]],
-                     "reason": "with the deck off, the motor slides inwards until its shaft leaves the wall, then lifts out"})
+    teardown.append({"parts": [f"motor_{tag}"], "path": [[-s * P.MOTOR_IN, 0, 0], [0, 0, P.MOTOR_UP], [-s * 3, 0, 0], [0, 0, 60]],
+                     "reason": "with the deck off, the motor slides inwards, its shaft tip rises in the groove of the wall until it is above the other motor, then it goes in and out"})
 
 # ----------------------------------------------------------------------------------------------- flipper and flap screws
 for i, (x, u) in enumerate(G.plate_screws()):
