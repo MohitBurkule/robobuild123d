@@ -418,7 +418,7 @@
   {
    "id": "front_pod_l",
    "kind": "wedge",
-   "material": "nylon",
+   "material": "pa_cf",
    "process": "fdm",
    "color": "#26272a",
    "label": "black hollow wedge pod with a blade slot",
@@ -572,7 +572,7 @@
   {
    "id": "front_pod_r",
    "kind": "wedge",
-   "material": "nylon",
+   "material": "pa_cf",
    "process": "fdm",
    "color": "#26272a",
    "label": "black hollow wedge pod with a blade slot",
