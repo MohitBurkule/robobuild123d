@@ -2,15 +2,23 @@
 
 Sizes come from a perspective camera fitted to 30 points of the AWS 72 photo (camera azimuth ~150, elevation ~35),
 scaled by the 18.2 mm can of the 1404 motor. Everything else is a relation of these masters.
+Swap a bought part by its catalogue id: the tub, the deck and the spec follow (robot/cad/chassis).
 """
+
+from robot.cad.chassis import Gearmotor, MotorSeat, Pack
+
+# --- bought parts, by catalogue id --------------------------------------------------------------------------------
+MOTOR = "bbb_n10_1000rpm"
+BATTERY = "lipo_2s_350"
+RECEIVER = "malenki_nano"
+WEAPON_ESC = "bbb_ant_esc"
 
 # --- running gear -------------------------------------------------------------------------------------------------
 WHEEL_R, WHEEL_W = 15.0, 8.0            # wheel_30x8
 AXLE_Y, AXLE_Z = -11.8, WHEEL_R
 WHEEL_GAP = 1.0                         # wheel to pocket, sideways
 TREAD_GAP = 1.5                         # wheel to pocket, front and rear
-GM_FACE, GM_BACK = 11.25, -12.75        # N10 gearmotor: gearbox face / rear terminals from its origin
-GM_Y, GM_Z = 12.0, 10.0                 # gearmotor section
+GM = Gearmotor.of(MOTOR)
 
 # --- printing: 3 perimeters (1.2 mm) and 20 % infill; share of each part's volume that is plastic, measured on a 0.3 mm
 # voxel model (everything deeper than 1.2 mm under a face is infill) ------------------------------------------------
@@ -26,9 +34,9 @@ X_CAP_IN = X_WHEEL + WHEEL_W / 2 + WHEEL_GAP
 CAP_T = 1.8
 SHAFT_SLOT_R = 2.0                      # open-top slot for the 3 mm gearmotor shaft
 SADDLE_W = 2.0                          # saddle ribs under the gearmotor
-SADDLE_BACK, SADDLE_FRONT = 5.0, 2.4    # rear saddle ahead of the can's end, front one behind the wheel wall
+SADDLE_BACK, SADDLE_FRONT = 5.0, 2.4    # rear saddle ahead of the terminals, front one behind the wheel wall
 SADDLE_WALL_H = 4.0                     # side cheeks above the motor axis
-STOP_H, STOP_IN = 3.0, 2.5              # rear stop: above the axis, clear of the terminals beside it
+STOP_H, STOP_IN = 3.0, 2.5              # stop behind the terminals: above the axis, only on their front half
 X_CAP = X_CAP_IN + CAP_T                # half width of the robot
 Z_IN = Z_BOT + FLOOR                    # tub floor, inside
 Z_RIM = Z_DECK - DECK                   # the deck sits on the tub walls
@@ -39,7 +47,7 @@ RIB = 1.2                               # thickness of stop ribs
 MERGE = 0.1                             # overlap that fuses a rib into its plate
 ROUND = 1.2                             # radius of every inside corner in a load path
 FAR = 99.0                              # cuts that run out of the part
-MOTOR_X = X_WELL - WALL - GM_FACE - 0.1
+MOTOR_X = MotorSeat.x_at_wall(GM, X_WELL, WALL, TOUCH)
 
 # --- end caps and fork bosses (same stadium height: the cap is the outer boss run back past the wheel) ------------
 BOSS_R = 10.6
@@ -138,9 +146,10 @@ SHAFT_BORE_R, SHAFT_CLEAR = 0.75, 0.2
 STATOR_PCR = 4.5                        # 4 x M2 on 9 mm
 
 # --- electronics --------------------------------------------------------------------------------------------------
-BAT = (36.0, 17.0, 11.0)
+BAT_YAW, ESC_YAW = 180, 90
+BAT_PACK, RX_BOARD, ESC_BOARD = Pack.of(BATTERY, BAT_YAW), Pack.of(RECEIVER), Pack.of(WEAPON_ESC, ESC_YAW)
+BAT, RX, ESC = BAT_PACK.size, RX_BOARD.size, ESC_BOARD.size      # as they lie
 BAT_AT = (0.0, Y_FRONT - WALL - FIT - BAT[1] / 2, Z_IN + 0.1 + BAT[2] / 2)
-RX, ESC = (23.0, 16.0, 5.0), (22.0, 11.0, 4.0)
 RX_AT = (0.0, Y_FRONT - WALL - SNUG - RX[1] / 2, BAT_AT[2] + BAT[2] / 2 + 0.3 + RX[2] / 2)
 ESC_AT = (-25.0, -1.4, Z_IN + 0.1 + ESC[2] / 2)
 SWITCH_X, SWITCH_Z = 0.0, 13.0
@@ -151,10 +160,10 @@ SWITCH_POST = (3.0, 9.6, 5.0, 4.6)     # x from, x to, depth behind the wall, ha
 SWITCH_SCREW_X = 7.5
 DECK_SCREWS = ((32.6, 12.6), (31.0, -27.6))
 DECK_POST = 2.7                         # half width of the posts under the deck screws
+POST_GAP = 3.0                          # a post this close to a wall runs into it
 BAT_RIB = (6.0, 2.0)                    # side ribs: length, height above the pack's middle
-BAT_BACK_X = (11.0, 16.0)               # rear stops of the pack
-BAT_HOLD_X = (14.6, 16.0)               # ribs under the deck that press the pack, outside the receiver
-BAT_HOLD_Y = (-1.0, 5.0)                # ahead of the pack's middle
+BAT_BACK = (5.0, 2.0)                   # rear stops of the pack: width, how far inside its side
+BAT_HOLD = (1.4, 6.0, 0.425)            # ribs under the deck that press the pack, outside the receiver: thickness, length, share of the pack's width
 ESC_TRAY_H = 3.5
 ESC_SIDE_Y = (-2.0, 8.0)                # side ribs along the board, clear of the gearmotor
 ESC_END_X = 5.0                         # end stops, off the board's centre line
@@ -162,8 +171,7 @@ ESC_HOLD = (1.6, 1.0, 6.0)              # rib under the deck: width, y from, y t
 RX_HOLD_X, RX_HOLD_Y = (9.6, 11.0), (-6.0, -2.0)
 RX_STOP_X = (7.0, 9.4)                  # rear stops, either side of the solder pads
 RX_SIDE_L = 2.4
-HOLD_BACK = 3.5                         # front rib under the deck stays clear of the tub wall
-MOTOR_HOLD_L = 8.0                      # hold-down ribs across the gearmotors
+MOTOR_HOLD_L, MOTOR_HOLD_AT = 8.0, 0.27  # hold-down ribs across the gearmotors: length, share of the motor's length from its middle
 
 GREEN, MINT, PLATE, STEEL = "#22d331", "#8cf29a", "#16181a", "#8d8f8c"
 YELLOW, BLACK = "#f2c832", "#1b1b1d"

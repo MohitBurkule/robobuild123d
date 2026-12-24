@@ -3,8 +3,17 @@
 Frame: +X = robot right, +Y = forward (scoop end), +Z = up, floor Z = 0, Y = 0 = rear face of the central body.
 Source: a two-camera solve on the AWS 60 and AWS 63 photos (22 named points, residual about 5 px in 1000), scaled so
 the body is 98 mm wide. The tyre then fits a 26 mm circle: the ribbed 25 mm DuraHubs wheel. Hidden parts are our design.
+Swap a bought part by its catalogue id: the tub, the panels and the spec follow (robot/cad/chassis).
 """
 import math
+
+from robot.cad.chassis import Gearmotor, MotorSeat, Pack, Servo
+
+# --- bought parts, by catalogue id --------------------------------------------------------------
+WHEEL_ID = "durahubs_25"
+MOTOR_ID = "pololu_hpcb6v_30to1"
+SERVO_ID = "servo_cs07"
+BATTERY_ID, ESC_ID, SWITCH_ID = "lipo_2s_180", "bbb_malenki_nano", "switch_slide_12x4"
 
 # --- process fits -------------------------------------------------------------------------------
 WALL = 1.6          # printed wall
@@ -39,20 +48,21 @@ FLOOR_Z = BASE_Z + FLOOR_T
 LEDGE_Z = DECK_Z - PANEL_T
 
 # --- drive --------------------------------------------------------------------------------------
-WHEEL_ID = "durahubs_25"
 WHEEL_D, WHEEL_W, WHEEL_BOSS = 25.0, 6.0, 2.0
 AXLE_Y, AXLE_Z = 15.6, WHEEL_D / 2
 WHEEL_X = 44.2
 WELL_Y1 = 31.2                                 # front wall of the wheel well
-MOTOR_ID = "pololu_hpcb6v_30to1"
-MOTOR_L, MOTOR_W, MOTOR_H = 24.0, 12.0, 10.0   # catalogue box, centred on the motor origin
+MOTOR = Gearmotor.of(MOTOR_ID)
 CAN_L = 15.0
-STOP_T, STOP_IN_Y = 1.3, 4.4                   # inboard end stops, either side of the motor terminals
+STOP_T = 1.3                                   # inboard end stop, between the motor terminals
 LIP_T = 1.2
 LIP_X1 = WHEEL_X - WHEEL_W / 2 - WHEEL_BOSS - RUN   # outboard stop in front of the gearbox face
-MOTOR_X = LIP_X1 - LIP_T - FIT / 2 - MOTOR_L / 2
+MOTOR_X = MotorSeat.x_at_wall(MOTOR, LIP_X1, LIP_T, FIT / 2)
+MOTOR_BED_X = MOTOR_X + MOTOR.tail + CAN_L / 2    # the bed carries the gearbox and the front half of the can
+SILL_Z = AXLE_Z - 2.5                          # the wheel well is open above this
 SHAFT_CLEAR_D = 5.0
-MOTOR_TAB = (-13.4, -3.0, 0.0)                 # solder tab in the motor's own frame (catalogue shape)
+TAB_INSET = 0.1
+MOTOR_TAB = (round(MOTOR.back + TAB_INSET, 2), -3.0, 0.0)      # solder tab in the motor's own frame
 
 # --- lifter frame (arms, rear plate, scoop) -----------------------------------------------------
 ARM_X, ARM_W = 29.0, 7.5
@@ -82,9 +92,8 @@ PLATE_BAR_Z1 = 20.0                            # low bar between the tabs
 LIFT_DEG = 25.0
 
 # --- link and servo (four-bar: frame - link - horn) ----------------------------------------------
-SERVO_ID = "servo_cs07"
-SERVO_L, SERVO_H, SERVO_D = 23.0, 12.0, 22.7   # along Y, Z, X as mounted
-SERVO_EAR_L, SERVO_EAR_T, SERVO_EAR_Z = 32.0, 2.5, 6.9
+SERVO = Servo.of(SERVO_ID, (90, 0, 90))        # on its side, output inboard
+SERVO_D, SERVO_L, SERVO_H = SERVO.body.size    # along X, Y, Z as mounted
 SERVO_SHAFT_IN = 5.9                           # SG90 datasheet: output axis from the case end
 SERVO_FACE_X = -8.2                            # output face
 SERVO_Y = 43.2
@@ -109,9 +118,9 @@ SLOT_X0, SLOT_X1 = ARM_X - ARM_W / 2 - RUN, ARM_X + ARM_W / 2 + RUN
 SLOT_Y0 = 57.0
 
 # --- electronics ---------------------------------------------------------------------------------
-BATTERY_ID, ESC_ID, SWITCH_ID = "lipo_2s_180", "bbb_malenki_nano", "switch_slide_12x4"
-BAT_L, BAT_W, BAT_H = 28.0, 18.0, 10.0
-ESC_L, ESC_W, ESC_H = 32.0, 19.0, 2.5
+BATTERY, ESC = Pack.of(BATTERY_ID, 90), Pack.of(ESC_ID, 90)
+BAT_W, BAT_L, BAT_H = BATTERY.size               # along X, Y, Z as they lie
+ESC_W, ESC_L, ESC_H = ESC.size
 ESC_X = 1.5
 ESC_Y = WALL + FIT + ESC_L / 2
 ESC_Z = FLOOR_Z + FIT / 2 + ESC_H / 2
@@ -130,6 +139,7 @@ CHANNEL_Y0, CHANNEL_Y1 = 31.0, 38.0            # where it widens
 PANEL_OUT_X0, PANEL_OUT_X1 = 46.5, 40.5        # outer edge at the wheel well and at the front
 PANEL_GAP = ROOT_R + FIT / 2                   # seam along the outer edge, seen in the photos: clears the corner fillet
 PANEL_FRONT_IN_Y, PANEL_FRONT_OUT_Y = 65.5, 66.5
+POST_GAP = 0.6                                 # a boss further than this from a wall stands free
 PANEL_SCREWS = ((15.7, 5.6), (37.8, WELL_Y1 + BOSS_D / 2))
 
 # --- wheel guards --------------------------------------------------------------------------------
