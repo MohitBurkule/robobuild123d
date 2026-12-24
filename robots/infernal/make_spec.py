@@ -83,7 +83,7 @@ made("pad", "other", "soft TPU block under the top plate, presses on the battery
 # ----------------------------------------------------------------------------------------------------- drive
 for s, t in SIDES:
     m, w, c = f"motor_{t}", f"wheel_{t}", f"motor_cap_{t}"
-    bought(m, "motor", P.MOTOR_ID, [s * P.MOTOR_X, P.WHEEL_Y, P.AXLE_Z], [0, 0, 90 * (1 - s)], retained="clamp",
+    bought(m, "motor", P.MOTOR_ID, [s * P.MOTOR_X, P.WHEEL_Y, P.AXLE_Z], list(P.MOT.spec_rot(s)), retained="clamp",
            retained_reason="drops between ribs; the cap under the screwed top plate shuts it in", rotates_with="fixed", exposed=True,
            exposed_reason="copy of the real robot: both photos show the open servo window beside the motors and the gearbox end beside the wheel")
     made(c, "other", "white block that clamps the gearmotor under the top plate's tab", "+z", WHITE)

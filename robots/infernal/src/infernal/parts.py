@@ -340,6 +340,7 @@ def wheel(side):
     d = P.SHAFT_D
     sk = bd.Circle(P.WHEEL_D / 2) - bd.PolarLocations(P.WHEEL_D / 2, P.TEETH) * bd.Rectangle(2 * P.TOOTH_D, P.TOOTH_GAP)
     bore = bd.Circle(d / 2 - P.SHAFT_FIT) & bd.Pos(0, -P.SHAFT_FLAT - P.SHAFT_FIT) * bd.Rectangle(2 * d, d)
+    bore = bd.Rot(0, 0, P.MOT.roll) * bore
     w = bd.extrude(bd.Plane.YZ * sk, amount=P.WHEEL_W) - bd.extrude(bd.Plane.YZ * bore, amount=P.WHEEL_W - P.FACE_SKIN)
     w = bd.Pos(P.WHEEL_X0, P.WHEEL_Y, P.AXLE_Z) * w
     return w if side > 0 else flip(w)
