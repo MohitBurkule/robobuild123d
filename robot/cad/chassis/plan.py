@@ -7,6 +7,8 @@ from itertools import groupby
 
 import build123d as bd
 
+from robot.shapes import self_intersecting
+
 SAME = 1e-6
 NEAR = 1e-3             # mm, finds a corner again after an earlier fillet
 MIN_R = 0.6             # mm, a corner that was round stays round when the outline is inset
@@ -69,6 +71,24 @@ class Plan:
             moved[0], moved[-1] = ((x, y), moved[0][1]), ((-x, y), moved[-1][1])
         return [(*p, max(r - inset, MIN_R) if r and convex else r) for (p, convex), (_, _, r) in zip(moved, ring)]
 
+    def inset(self, d) -> Plan:
+        """This outline moved in by `d` (out, if negative) as a plan of its own: for a lid between the walls or a seat in them."""
+        half = tuple(self.corners(d)[:len(self.half)])
+        if not self.bow:
+            return Plan(half)
+        mid, r = self._arc
+        return Plan(half, bow=half[0][1] - (mid - (r - d)))
+
+    def problems(self, inset=0.0) -> list[str]:
+        """Why the outline moved in by `inset` is no outline: it crosses itself, or one of its sides has shrunk to nothing."""
+        was, now = ([c[:2] for c in self.corners(d)] for d in (0.0, inset))
+        sides = [list(zip(ring, ring[1:] + ring[:1])) for ring in (was, now)]
+        gone = [p for (p, q), (a, b) in zip(*sides) if (q[0] - p[0]) * (b[0] - a[0]) + (q[1] - p[1]) * (b[1] - a[1]) < -SAME]
+        if gone:
+            return [f"the side from ({x:g}, {y:g}) on is too short to be moved in by {inset:g} mm" for x, y in gone]
+        where = f" once moved in by {inset:g} mm" if inset else ""
+        return [f"the outline crosses itself{where}"] if self_intersecting(now) else []
+
     @property
     def _arc(self) -> tuple[float, float]:
         """(y of the middle, radius) of the bowed rear edge."""
@@ -96,8 +116,29 @@ class Plan:
             s = bd.fillet([v for v in s.vertices() if any((bd.Vector(v) - p).length < NEAR for p in spots)], r)
         return s
 
+    def holds(self, x, y) -> bool:
+        """True for a point inside the outline."""
+        ring, inside = [c[:2] for c in self.corners()], False
+        for (px, py), (qx, qy) in zip(ring, ring[1:] + ring[:1]):
+            if (py > y) != (qy > y) and x < px + (y - py) / (qy - py) * (qx - px):
+                inside = not inside
+        if self.bow and not inside and y <= self.half[0][1]:
+            mid, r = self._arc
+            return x * x + (y - mid) ** 2 < r * r
+        return inside
+
     def reach(self, x, y, axis, sign) -> float:
         """Distance from (x, y) to the outline, going along X (0) or Y (1) in the direction of `sign`."""
+        hits = self._hits(x, y, axis, sign)
+        if not hits:
+            raise ValueError(f"({x:g}, {y:g}) is outside the plan")
+        return min(hits)
+
+    def gap_to(self, x, y, axis, sign) -> float:
+        """Like `reach`, for a point outside the outline: infinite where nothing lies ahead."""
+        return min(self._hits(x, y, axis, sign), default=float("inf"))
+
+    def _hits(self, x, y, axis, sign) -> list[float]:
         ring, here = [c[:2] for c in self.corners()], (x, y)
         hits = []
         for p, q in zip(ring, ring[1:] + ring[:1]):
@@ -109,9 +150,7 @@ class Plan:
                     mid, r = self._arc
                     d = y - mid + (r * r - x * x) ** 0.5
                 hits += [d] if d >= -SAME else []
-        if not hits:
-            raise ValueError(f"({x:g}, {y:g}) is outside the plan")
-        return min(hits)
+        return hits
 
     def half_width(self, y) -> float:
         return self.reach(0.0, y, 0, 1)

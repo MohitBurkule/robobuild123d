@@ -107,28 +107,32 @@ def _measured(part_id: str) -> Gearmotor:
 
 @dataclass(frozen=True)
 class Pack:
-    """A flat bought part (battery, board) lying on its broad side, turned by `yaw` (0, 90, 180 or 270 degrees)."""
+    """A flat bought part (battery, board) lying on its broad side, turned by `yaw` (0, 90, 180 or 270 degrees), or any way
+    round with the `rot` it has in the spec."""
 
     id: str
     size: tuple
     port: str           # its first lead, as named in the catalogue
     yaw: int = 0
     drawn: Box3 | None = None    # a lead that the catalogue draws beyond the body, from the middle of the part
+    rot: tuple | None = None
 
     @classmethod
-    def of(cls, part_id: str, yaw=0) -> Pack:
+    def of(cls, part_id: str, yaw=0, rot=None, on_edge=False) -> Pack:
+        """The catalogue part; `on_edge` stands it on its long edge, `rot` turns it at will, in quarter turns."""
         from robot.catalog import find
 
         entry = find(part_id)
         env = part_envelope(entry)
-        turn = bd.Rot(0, 0, yaw)
+        rot = (QUARTER_TURN, 0, yaw) if on_edge else rot
+        turn = bd.Rot(0, 0, yaw) if rot is None else shapes.location(xform.pose(ORIGIN, rot))
         body = _box(turn * env.body.solid())
         lead = _box(turn * _lead(env).solid()) if _lead(env) else None
-        return cls(part_id, tuple(round(v, DIGITS) for v in body.size), next(iter(entry.ports), ""), yaw, lead)
+        return cls(part_id, tuple(round(v, DIGITS) for v in body.size), next(iter(entry.ports), ""), yaw, lead, rot if rot is None else tuple(rot))
 
     @property
     def spec_rot(self) -> tuple:
-        return 0, 0, self.yaw
+        return (0, 0, self.yaw) if self.rot is None else self.rot
 
     def at(self, x, y, z0) -> Box3:
         """Its box, standing on z0 with its middle at (x, y)."""
