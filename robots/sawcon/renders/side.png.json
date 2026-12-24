@@ -1,0 +1,154 @@
+{
+ "spec": "/home/user/robobuild123d/robots/sawcon/spec.json",
+ "rendered_at": 1798070456.3921125,
+ "bodies": [
+  "tub",
+  "lid_l",
+  "lid_r",
+  "plough",
+  "arm",
+  "pinion",
+  "pivot_stud",
+  "nut_l",
+  "nut_r",
+  "wm_stator",
+  "blade",
+  "blade_cap",
+  "wm_bell",
+  "blade_lock",
+  "motor_l",
+  "hub_front_l",
+  "tyre_front_l",
+  "hub_rear_l",
+  "tyre_rear_l",
+  "axle_l",
+  "motor_r",
+  "hub_front_r",
+  "tyre_front_r",
+  "hub_rear_r",
+  "tyre_rear_r",
+  "axle_r",
+  "servo",
+  "battery",
+  "rx",
+  "wesc",
+  "switch",
+  "link_tab",
+  "f_lid_l1",
+  "f_lid_l2",
+  "f_lid_l3",
+  "f_lid_l4",
+  "f_plough_l",
+  "f_lid_r1",
+  "f_lid_r2",
+  "f_lid_r3",
+  "f_lid_r4",
+  "f_plough_r",
+  "f_switch_1",
+  "f_switch_2",
+  "f_stator_1",
+  "f_stator_2",
+  "f_stator_3",
+  "f_stator_4",
+  "f_blade_1",
+  "f_blade_2"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    -38.0,
+    -16.0,
+    9.25
+   ],
+   "to": [
+    -22.5,
+    5.0,
+    10.3
+   ]
+  },
+  "w_sw_wesc": {
+   "from": [
+    -22.5,
+    8.0,
+    10.3
+   ],
+   "to": [
+    39.7,
+    -4.350000000000001,
+    6.25
+   ]
+  },
+  "w_sw_rx": {
+   "from": [
+    -22.5,
+    8.0,
+    10.3
+   ],
+   "to": [
+    14.350000000000001,
+    -26.4,
+    6.75
+   ]
+  },
+  "w_ml": {
+   "from": [
+    14.350000000000001,
+    -18.4,
+    6.75
+   ],
+   "to": [
+    -17.800000000000004,
+    -37.2,
+    12.0
+   ]
+  },
+  "w_mr": {
+   "from": [
+    37.35,
+    -18.4,
+    6.75
+   ],
+   "to": [
+    17.800000000000004,
+    -37.2,
+    12.0
+   ]
+  },
+  "w_weapon": {
+   "from": [
+    17.7,
+    -7.349999999999998,
+    6.25
+   ],
+   "to": [
+    5.800000000000002,
+    -35.0,
+    38.0
+   ]
+  },
+  "w_servo": {
+   "from": [
+    37.35,
+    -26.4,
+    6.75
+   ],
+   "to": [
+    21.75,
+    22.261370550235974,
+    12.5
+   ]
+  },
+  "w_sig_wesc": {
+   "from": [
+    37.35,
+    -26.4,
+    6.75
+   ],
+   "to": [
+    39.7,
+    -10.350000000000001,
+    6.25
+   ]
+  }
+ }
+}

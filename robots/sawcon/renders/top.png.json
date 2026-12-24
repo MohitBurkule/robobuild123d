@@ -1,144 +1,153 @@
 {
- "spec": "/tmp/pr_153/robots/sawcon/spec.json",
- "rendered_at": 1797517341.0070624,
+ "spec": "/home/user/robobuild123d/robots/sawcon/spec.json",
+ "rendered_at": 1798070456.6728923,
  "bodies": [
-  "pod_l",
-  "pod_r",
-  "bridge",
-  "weapon",
-  "wheel_l0",
-  "wheel_r0",
-  "wheel_l1",
-  "wheel_r1",
-  "plow",
-  "plow_face",
+  "tub",
+  "lid_l",
+  "lid_r",
+  "plough",
   "arm",
-  "arm_mount",
-  "dt_hub_wheel_l0",
-  "dt_hub_wheel_r0",
-  "dt_hub_wheel_l1",
-  "dt_hub_wheel_r1",
-  "dt_shaft_weapon",
-  "dm_wheel_l0",
-  "dm_wheel_r0",
-  "dm_wheel_l1",
-  "dm_wheel_r1",
-  "el_battery",
-  "el_rx_esc",
-  "el_wesc",
-  "el_switch",
-  "lock_pin",
-  "weapon_motor_stator",
-  "weapon_motor_can",
-  "wm_bracket"
+  "pinion",
+  "pivot_stud",
+  "nut_l",
+  "nut_r",
+  "wm_stator",
+  "blade",
+  "blade_cap",
+  "wm_bell",
+  "blade_lock",
+  "motor_l",
+  "hub_front_l",
+  "tyre_front_l",
+  "hub_rear_l",
+  "tyre_rear_l",
+  "axle_l",
+  "motor_r",
+  "hub_front_r",
+  "tyre_front_r",
+  "hub_rear_r",
+  "tyre_rear_r",
+  "axle_r",
+  "servo",
+  "battery",
+  "rx",
+  "wesc",
+  "switch",
+  "link_tab",
+  "f_lid_l1",
+  "f_lid_l2",
+  "f_lid_l3",
+  "f_lid_l4",
+  "f_plough_l",
+  "f_lid_r1",
+  "f_lid_r2",
+  "f_lid_r3",
+  "f_lid_r4",
+  "f_plough_r",
+  "f_switch_1",
+  "f_switch_2",
+  "f_stator_1",
+  "f_stator_2",
+  "f_stator_3",
+  "f_stator_4",
+  "f_blade_1",
+  "f_blade_2"
  ],
  "wires": {
-  "w_sw_wesc": {
-   "from": [
-    32.0,
-    -42.0,
-    -3.0
-   ],
-   "to": [
-    16.513,
-    -2.983,
-    8.011
-   ]
-  },
   "w_bat_sw": {
    "from": [
-    17.013,
-    -0.9829999999999993,
-    -1.489
+    -38.0,
+    -16.0,
+    9.25
    ],
    "to": [
-    24.0,
-    -42.0,
-    -3.0
+    -22.5,
+    5.0,
+    10.3
    ]
   },
-  "w_sw_esc": {
+  "w_sw_wesc": {
    "from": [
-    32.0,
-    -42.0,
-    -3.0
+    -22.5,
+    8.0,
+    10.3
    ],
    "to": [
-    16.013,
-    36.4,
-    -4.489
+    39.7,
+    -4.350000000000001,
+    6.25
    ]
   },
-  "w_m1": {
+  "w_sw_rx": {
    "from": [
-    39.013000000000005,
-    44.4,
-    -4.489
+    -22.5,
+    8.0,
+    10.3
    ],
    "to": [
-    21.1,
-    -30.0,
-    0.0
+    14.350000000000001,
+    -26.4,
+    6.75
    ]
   },
-  "w_m2": {
+  "w_ml": {
    "from": [
-    16.013,
-    44.4,
-    -4.489
+    14.350000000000001,
+    -18.4,
+    6.75
    ],
    "to": [
-    -21.1,
-    -30.0,
-    0.0
+    -17.800000000000004,
+    -37.2,
+    12.0
    ]
   },
-  "w_m3": {
+  "w_mr": {
    "from": [
-    39.013000000000005,
-    44.4,
-    -4.489
+    37.35,
+    -18.4,
+    6.75
    ],
    "to": [
-    21.1,
-    25.0,
-    0.0
+    17.800000000000004,
+    -37.2,
+    12.0
    ]
   },
-  "w_m4": {
+  "w_weapon": {
    "from": [
-    16.013,
-    44.4,
-    -4.489
+    17.7,
+    -7.349999999999998,
+    6.25
    ],
    "to": [
-    -21.1,
-    25.0,
-    0.0
+    5.800000000000002,
+    -35.0,
+    38.0
    ]
   },
-  "w_wm": {
+  "w_servo": {
    "from": [
-    38.513000000000005,
-    0.017,
-    8.011
+    37.35,
+    -26.4,
+    6.75
    ],
    "to": [
-    20.6,
-    -8.0,
-    63.0
+    21.75,
+    22.261370550235974,
+    12.5
    ]
   },
-  "w_wesc_sig": {
+  "w_sig_wesc": {
    "from": [
-    39.013000000000005,
-    36.4,
-    -4.489
+    37.35,
+    -26.4,
+    6.75
    ],
    "to": [
-    16.513,
-    3.017,
-    8.011
+    39.7,
+    -10.350000000000001,
+    6.25
    ]
   }
  }
