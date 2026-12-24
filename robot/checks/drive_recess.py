@@ -37,8 +37,8 @@ def expected_depth(f):
         return 0.0
     d = dl[0]
     head = "countersunk" if f.head == "countersunk" else f.head
-    # the world models any other head (pan, cheese) as the cap screw, so that socket is what is measured
-    _, t = fc.drive_key(d, head if head in ("countersunk", "button") else None)
+    # the world models any other head (pan) as the cap screw, so that socket is what is measured
+    _, t = fc.drive_key(d, head if head in fc.SHAPED else None)
     k = world_head_height(d, head)
     return min(t, k + 0.5)
 
@@ -49,6 +49,8 @@ def world_head_height(d, head):
         return world.csk_dims(d)[1]
     if head == "button":
         return world.button_dims(d)[1]
+    if head == "cheese":
+        return fc.head(d, "cheese")[1]
     return catalog.screw_dims(d)[1]
 
 

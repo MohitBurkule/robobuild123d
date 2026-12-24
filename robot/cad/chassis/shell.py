@@ -63,7 +63,7 @@ class Shell:
     top: float              # top of the walls
     posts: tuple = ()
     keep: tuple = ()
-    corner_r: float = 1.0   # upright inside corners of the rooms
+    corner_r: float = 1.0   # upright inside corners of the rooms; 0 leaves them to a robot that rounds the finished tub
     notch_r: float = 1.0    # inside corners where a post meets a wall
     floor_r: float = 0.0    # between the floor and the walls
 
@@ -77,7 +77,8 @@ class Shell:
         for spans in self.keep:
             s = s - rect(*spans)
         s = bd.Sketch() + [f for f in s.faces() if f.area > MIN_ROOM]
-        return round_notches(round_notches(s, self.corner_r, notch=False), self.notch_r)
+        s = round_notches(s, self.corner_r, notch=False) if self.corner_r else s
+        return round_notches(s, self.notch_r) if self.notch_r else s
 
     def hollows(self, top: float) -> list:
         """One cutter per room, from the floor up to `top`."""

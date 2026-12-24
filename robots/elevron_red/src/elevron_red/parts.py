@@ -13,6 +13,7 @@ from build123d import (Align, Axis, Box, Cone, Cylinder, Face, GeomType, Plane, 
 from scipy.spatial import ConvexHull, HalfspaceIntersection  # noqa: E402
 
 import params as P  # noqa: E402
+from robot.cad.chassis import Chassis, Lid, MotorSeat, Plan, Post, Rails, ServoSeat, Shell as Tub  # noqa: E402
 from robot.cad.parts_lib import plan_profile as _plan, rod_x as _cyl_x  # noqa: E402
 
 EPS = 0.01
@@ -114,7 +115,7 @@ def _notches(body):
             u = u * -1
         if u.dot(n2) > EPS:
             out.append(e)
-    return out
+    return sorted(out, key=lambda e: e.length)       # the order decides which corners round together: keep it the same however the part was made
 
 
 def soften(body, r=P.NOTCH_R):
@@ -151,26 +152,22 @@ def _well(sx, y):
 
 
 # ---------------------------------------------------------------- tub + lid
-def _block(z0, z1):
-    """tub outline from z0 to z1: rectangle with a flank between the wheels, wheel wells, front cut back under the arm"""
-    b = _box(-P.MID_X, P.MID_X, P.CH_REAR, P.CH_FRONT, z0, z1)
-    if z0 < P.lid_z0():
-        b += _box(-P.FLANK_X, P.FLANK_X, P.CH_REAR, P.CH_FRONT, z0, P.WEB_TOP - P.SKIN - P.FIT)
+def _ramp():
+    """cutter: the front top edge runs down under the arm"""
+    y, z, r = P.CH_FRONT, P.CH_TOP, P.FRONT_RAMP
+    return _side([(y - r, z + EPS), (y + 1, z + EPS), (y + 1, z - r - 1)], -FAR, FAR)
+
+
+def _block():
+    """the tub's outside: rectangle with a flank between the wheels, wheel wells, front cut back under the arm"""
+    b = _box(-P.MID_X, P.MID_X, P.CH_REAR, P.CH_FRONT, P.CH_Z0, P.lid_z0())
+    b += _box(-P.FLANK_X, P.FLANK_X, P.CH_REAR, P.CH_FRONT, P.CH_Z0, P.WEB_TOP - P.SKIN - P.FIT)
     for sx, y in _stations():
         b -= _well(sx, y)
-    r = P.FRONT_RAMP
-    return b - _side([(P.CH_FRONT - r, P.CH_TOP + EPS), (P.CH_FRONT + 1, P.CH_TOP + EPS), (P.CH_FRONT + 1, P.CH_TOP - r - 1)], -FAR, FAR)
+    return b - _ramp()
 
 
-def _servo_env(grow, up=0.0):
-    cx, cy, cz = P.servo_center()
-    zl, zh = cz - P.SERVO_W / 2 - grow, cz + P.SERVO_W / 2 + grow + up
-    ex = cx + P.SERVO_EAR_OFF
-    return (_box(cx - P.SERVO_H / 2 - grow, cx + P.SERVO_H / 2 + grow, cy - P.SERVO_L / 2 - grow, cy + P.SERVO_L / 2 + grow, zl, zh)
-            + _box(ex - P.SERVO_EAR_T / 2 - grow, ex + P.SERVO_EAR_T / 2 + grow, cy - P.SERVO_EAR_L / 2 - grow,
-                   cy + P.SERVO_EAR_L / 2 + grow, zl, zh))
-
-
+PILOT_SPARE = 0.6        # a pilot runs on past the screw's tip
 EAR_POST = 2.4           # ear pocket wall reach along x beside the ear plate
 SW_HOOK = (1.6, 0.9, 1.2)     # lid hooks under the switch ends: inner and outer half width, reach
 SW_BACK = 2.5            # half length of the rib behind the switch
@@ -192,62 +189,68 @@ def _pad(x0, x1, y0, y1, z_root, z_face):
                   for e, z in ((0, z_face), (k, z_root - np.sign(z_face - z_root) * EPS))])
 
 
-def chassis():
-    z1 = P.lid_z0()
+def _outline(y1):
+    """Plan of the lid: narrow beside the four wheels, wider between them."""
+    w, m, y = P.well_x(), P.MID_X, P.FLANK_Y
+    return Plan(((w, P.CH_REAR, 0), (w, -y, P.WELL_R), (m, -y, 0), (m, y, 0), (w, y, P.WELL_R), (w, y1, 0)))
+
+
+def _keep(sx):
+    """What stays solid in the room on one side: the side wall, thicker in front of the two gearboxes."""
+    x, w, m, half = P.bay_x(), P.well_x(), P.motor_x() + P.MOT.face + P.FIT, P.MOTOR_W / 2 + P.FIT + P.WALL
+    spans = [(x, w, P.CH_REAR, P.CH_FRONT)] + [(m, w, sy * P.AXLE_Y - half, sy * P.AXLE_Y + half) for sy in (1, -1)]
+    return [span if sx > 0 else (-span[1], -span[0], *span[2:]) for span in spans]
+
+
+def _build_chassis():
     f, w = P.FIT, P.WALL
-    outer = _block(P.CH_Z0, z1)
-    hw, mid, ey, my = P.bay_x(), P.MID_X - w, P.bay_y(), P.LEAD_Y
-    cav = _box(-hw, hw, -ey, ey, P.floor_top(), z1 + 1) + _box(-mid, 0, -my, my, P.floor_top(), z1 + 1)
-    # room for the battery lead in the left flank, between the two side screws
-    cav += _box(-P.FLANK_X + w, -hw, -my, my, P.floor_top(), P.WEB_TOP - P.SKIN - f - w)
-    body = outer - cav
-    xo = P.motor_x()
-    g = f + w
-    # motor cradles
-    for sx, y in _stations():
-        body += _mx(_box(xo - P.MOTOR_BACK + CRADLE_OPEN, P.well_x() - EPS, y - P.MOTOR_W / 2 - g, y + P.MOTOR_W / 2 + g, P.floor_top() - EPS, z1), sx) & outer
-    # columns under the cover screws fill the room between the bay and the motor cradles
-    for x, y in P.COV_SCREWS:
-        for sx in (1, -1):
-            body += _mx(_box(x - P.COL_R, P.well_x(), np.sign(y) * (P.BAT_L / 2 + f), np.sign(y) * (P.AXLE_Y - P.MOTOR_W / 2 - g + EPS), P.floor_top() - EPS, z1), sx) & outer
-    # ear posts of the servo and ribs locating the battery and the ESC
-    cx, _, cz = P.servo_center()
-    ex = cx + P.SERVO_EAR_OFF
-    for sy in (1, -1):
-        body += _box(ex - P.SERVO_EAR_T / 2 - f - EAR_POST, ex + P.SERVO_EAR_T / 2 + f + w, sy * (P.SERVO_L / 2 + f), sy * (P.SERVO_EAR_L / 2 + f),
-                     P.floor_top() - EPS, cz + P.SERVO_W / 2)
-    bx, _, bz = P.bat_center()
-    ix = bx + P.BAT_W / 2
-    for sy in (1, -1):
-        body += _box(ix + f, ix + f + w, sy * (P.SERVO_L / 2 + f), sy * (P.BAT_L / 2 + g), P.floor_top() - EPS, bz)
-        body += _box(bx - P.BAT_W / 2 + 1, ix + f + w, sy * (P.BAT_L / 2 + f), sy * (P.BAT_L / 2 + g), P.floor_top() - EPS, bz)
-    ex0, _, ez = P.esc_center()
-    for sy in (1, -1):
-        for sx in (1, -1):
-            xo_ = P.MID_X if sx > 0 else ex0 - P.ESC_W / 2 - g
-            c = _box(ex0 + sx * (P.ESC_W / 2 - ESC_LAP), xo_, sy * (P.ESC_L / 2 - ESC_LAP), sy * (P.BAT_L / 2 + g),
-                     P.floor_top() - EPS, ez + P.ESC_H / 2)
-            body += c - _box(ex0 - P.ESC_W / 2 - f, ex0 + P.ESC_W / 2 + f, -P.ESC_L / 2 - f, P.ESC_L / 2 + f, P.floor_top(), FAR)
-    body &= outer
-    # pockets, open upward
-    body -= _servo_env(f, up=FAR)
-    for sx, y in _stations():
-        body -= _mx(_box(xo - P.MOTOR_BACK - f, xo + P.MOTOR_GB + f, y - P.MOTOR_W / 2 - f, y + P.MOTOR_W / 2 + f, -P.MOTOR_H / 2 - P.SEAT_LIFT, FAR), sx)
-        body -= _mx(_cyl_x(P.SHAFT_ROOM, xo, FAR, y, 0) + _box(xo, FAR, y - P.SHAFT_ROOM, y + P.SHAFT_ROOM, 0, FAR), sx)
-    body -= _box(bx - P.BAT_W / 2 - f, ix + f, -P.BAT_L / 2 - f, P.BAT_L / 2 + f, P.floor_top(), FAR)
-    hx = P.horn_x()
-    body -= _cyl_x(P.HORN_HUB_R + P.HORN_ROOM, hx[0] - 1, hx[1] + P.HORN_ROOM, P.horn_y(), P.SERVO_Z)
-    # low pads under the motors, the battery and the ESC keep their edges clear of the rounded pocket floors
-    for sx, y in _stations():
-        body += _mx(_pad(xo + PAD[0], xo + PAD[1], y - PAD[2], y + PAD[2], -P.MOTOR_H / 2 - P.SEAT_LIFT, -P.MOTOR_H / 2 - CLAMP), sx)
-    for x, (dx, dy) in ((bx, BAT_PAD), (ex0, ESC_PAD)):
-        body += _pad(x - dx, x + dx, -dy, dy, P.floor_top(), P.floor_top() + P.SEAT_LIFT - CLAMP)
-    # screw pilots
+    front = P.CH_FRONT - P.FRONT_RAMP + P.LID_T - P.EDGE
+    # the end walls back the motors, so they are thinner or thicker than the side walls; the columns under the cover
+    # screws run on to the wheel well's wall
+    thin = min(w, -P.bay_y() - P.CH_REAR)
+    reach = P.well_x() - thin - P.COV_SCREWS[0][0] - P.COL_R + EPS
+    posts = tuple(Post(sx * x, y, P.COL_R, square=True, min_gap=reach) for sx in (1, -1) for x, y in P.COV_SCREWS)
+    keep = (*_keep(1), *_keep(-1), *((-P.well_x(), P.well_x(), *ys) for ys in ((P.CH_REAR, -P.bay_y()), (P.bay_y(), P.CH_FRONT))))
+    x = P.motor_x()
+    ribs = ((x - P.MOTOR_BACK + CRADLE_OPEN, P.well_x()),)
+    motors = tuple(MotorSeat(f"{n} motor", P.MOT, x, y, 0, ribs, w, f, f, slot_gap=P.SHAFT_ROOM - P.MOT.collar_r,
+                             grip=P.lid_z0() + P.MOTOR_H / 2, under=P.SEAT_LIFT) for n, y in (("rear", -P.AXLE_Y), ("front", P.AXLE_Y)))
+    battery, esc = P.PACK.at(*P.bat_center()[:2], P.floor_top() + P.SEAT_LIFT), P.BOARD.at(*P.esc_center()[:2], P.floor_top() + P.SEAT_LIFT)
+    return Chassis(
+        Tub(Plan.rect(P.well_x(), P.CH_REAR, P.CH_FRONT), thin, P.CH_Z0, P.floor_top(), P.lid_z0(), posts, keep, corner_r=0, notch_r=0),
+        Lid(_outline(front), P.lid_z0(), P.CH_TOP), motors,
+        bays=(Rails("battery", battery, w, P.SEAT_LIFT + P.BAT_H / 2, f, lap=P.BAT_W / 2 + f),
+              Rails("receiver", esc, w, P.SEAT_LIFT + P.ESC_H, f, lap=ESC_LAP),
+              ServoSeat("servo", P.LIFT_SERVO, P.servo_center(), (EAR_POST, w), P.SERVO_W, f, f)))
+
+
+CHASSIS = _build_chassis()
+
+
+def _esc_corners():
+    """The ESC's corner stops run on to the columns of the cover screws."""
+    x, w, f, z = P.esc_center()[0], P.ESC_W / 2, P.FIT, P.floor_top()
+    y0, y1 = P.ESC_L / 2 + f, P.BAT_L / 2 + f + P.WALL
+    sides = (x - w - f - P.WALL, x - w + ESC_LAP), (x + w - ESC_LAP, P.bay_x() + EPS)
+    return [_box(*xs, sy * y0, sy * y1, z - EPS, z + P.SEAT_LIFT + P.ESC_H) for xs in sides for sy in (1, -1)]
+
+
+def chassis():
+    f, w, my, z = P.FIT, P.WALL, P.LEAD_Y, P.floor_top()
+    # room for the battery lead in the left flank, between the two side screws; room for the horn's hub; screw pilots
+    x, mid, hx = P.bay_x(), P.MID_X - w, P.horn_x()
+    cuts = [_box(-mid, -x + EPS, -my, my, z, P.lid_z0() + 1), _box(-P.FLANK_X + w, -x + EPS, -my, my, z, P.WEB_TOP - P.SKIN - f - w),
+            _cyl_x(P.HORN_HUB_R + P.HORN_ROOM, hx[0] - 1, hx[1] + P.HORN_ROOM, P.horn_y(), P.SERVO_Z)]
     for sx in (1, -1):
-        for x, y in P.COV_SCREWS:
-            body -= _cyl_z(P.TAP_D / 2, sx * x, y, P.COV_SEAT_Z - P.COV_SCREW_L - 0.6, FAR)
-        for y in P.SIDE_SCREWS:
-            body -= _mx(_cyl_x(P.TAP_D / 2, P.bay_x() - 1, FAR, y, P.SIDE_SCREW_Z), sx)
+        cuts += [_cyl_z(P.TAP_D / 2, sx * a, y, P.COV_SEAT_Z - P.COV_SCREW_L - PILOT_SPARE, FAR) for a, y in P.COV_SCREWS]
+        cuts += [_mx(_cyl_x(P.TAP_D / 2, x - 1, FAR, y, P.SIDE_SCREW_Z), sx) for y in P.SIDE_SCREWS]
+    body = CHASSIS.tub(_esc_corners(), cuts, _block())
+    # low pads under the motors, the battery and the ESC keep their edges clear of the rounded pocket floors
+    xo, under = P.motor_x(), -P.MOTOR_H / 2
+    for sx, y in _stations():
+        body += _mx(_pad(xo + PAD[0], xo + PAD[1], y - PAD[2], y + PAD[2], under - P.SEAT_LIFT, under - CLAMP), sx)
+    for (x, *_), (dx, dy) in ((P.bat_center(), BAT_PAD), (P.esc_center(), ESC_PAD)):
+        body += _pad(x - dx, x + dx, -dy, dy, z, z + P.SEAT_LIFT - CLAMP)
     return soften(body)
 
 
@@ -272,39 +275,38 @@ def _lugs():
 
 def lid():
     f = P.FIT
-    s = _block(P.lid_z0(), P.CH_TOP) & _box(-FAR, FAR, -FAR, P.CH_FRONT - P.FRONT_RAMP + P.LID_T - P.EDGE, -FAR, FAR)
+    adds, cuts = [_lugs()], [_ramp()]
     # pads clamping the motors, the battery and the ESC
     for sx, y in _stations():
-        s += _mx(_pad(P.motor_x() + PAD[0], P.motor_x() + PAD[1], y - PAD[2], y + PAD[2], P.lid_z0(), P.MOTOR_H / 2 + CLAMP), sx)
+        adds += [_mx(_pad(P.motor_x() + PAD[0], P.motor_x() + PAD[1], y - PAD[2], y + PAD[2], P.lid_z0(), P.MOTOR_H / 2 + CLAMP), sx)]
     bx, _, bz = P.bat_center()
     ex, _, ez = P.esc_center()
     for sy in (1, -1):
         for x, z, (dx, dy, rad) in ((bx, bz + P.BAT_H / 2, BAT_POST), (ex, ez + P.ESC_H / 2, ESC_POST)):
-            s += _cyl_z(rad, x + dx, sy * dy, z + CLAMP, P.lid_z0() + EPS)
-    s += _lugs()
+            adds += [_cyl_z(rad, x + dx, sy * dy, z + CLAMP, P.lid_z0() + EPS)]
     # groove for the battery lead over the pack
     r, z, x0, x1, ye = LEAD_GROOVE_R, P.CH_TOP - P.EDGE - LEAD_GROOVE_R, -P.bay_x(), bx, P.BAT_L / 2 + 2 * P.FIT + P.WALL
-    s -= _cyl_x(r, x0, x1, 0, z) + _cyl_y(r, x1, -ye, ye, z)
+    cuts += [_cyl_x(r, x0, x1, 0, z), _cyl_y(r, x1, -ye, ye, z)]
     for x, y in ((x0, 0), (x1, ye), (x1, -ye)):
-        s -= Pos(x, y, z) * Sphere(r)
+        cuts += [Pos(x, y, z) * Sphere(r)]
     # slot for the horn's travel
     hx, y = P.horn_x(), P.horn_y()
     reach = (P.CH_TOP - P.SERVO_Z) * np.tan(np.radians(P.HORN_TRAVEL_DEG)) + P.HORN_W / 2 + P.HORN_ROOM
-    s -= _box(hx[0] - P.HORN_SLOT, hx[1] + P.HORN_SLOT, y - P.HORN_W / 2 - 2 * P.HORN_ROOM, y + reach, P.lid_z0() - 1, P.CH_TOP + 1)
+    cuts += [_box(hx[0] - P.HORN_SLOT, hx[1] + P.HORN_SLOT, y - P.HORN_W / 2 - 2 * P.HORN_ROOM, y + reach, P.lid_z0() - 1, P.CH_TOP + 1)]
     # the switch hangs in two hooks under the lid; it slides in from the outside, where the tub wall then stops it
     sx, sy, sz = P.sw_center()
     (hi, ho, reach), f = SW_HOOK, P.FIT
     bottom = sz - P.SW_H / 2 - f
     for k in (1, -1):
         ye = sy + k * (P.SW_L / 2 + f)
-        s += _box(sx - hi, sx + ho, ye, ye + k * P.WALL, bottom - P.WALL, P.lid_z0() + EPS) + _box(sx - hi, sx + ho, ye - k * (reach + f), ye + k * P.WALL, bottom - P.WALL, bottom)
-    s += _box(sx - P.SW_W / 2 - f - P.WALL, sx - P.SW_W / 2 - f, sy - SW_BACK, sy + SW_BACK, sz, P.lid_z0() + EPS)
+        adds += [_box(sx - hi, sx + ho, ye, ye + k * P.WALL, bottom - P.WALL, P.lid_z0() + EPS), _box(sx - hi, sx + ho, ye - k * (reach + f), ye + k * P.WALL, bottom - P.WALL, bottom)]
+    adds += [_box(sx - P.SW_W / 2 - f - P.WALL, sx - P.SW_W / 2 - f, sy - SW_BACK, sy + SW_BACK, sz, P.lid_z0() + EPS)]
     # opening over the slider, from the tub wall to the front hook
-    s -= _box(sx - P.SW_W / 2 + SW_LIP[0], sx + P.SW_W / 2 + f, sy - P.SW_L / 2 + SW_LIP[1], sy + P.SW_L / 2 + f, P.lid_z0() - 1, P.CH_TOP + 1)
+    cuts += [_box(sx - P.SW_W / 2 + SW_LIP[0], sx + P.SW_W / 2 + f, sy - P.SW_L / 2 + SW_LIP[1], sy + P.SW_L / 2 + f, P.lid_z0() - 1, P.CH_TOP + 1)]
     for x, y in P.COV_SCREWS:
         for k in (1, -1):
-            s -= _cyl_z(P.CLEAR_D / 2, k * x, y, P.lid_z0() - 1, P.CH_TOP + 1)
-    return soften(s)
+            cuts += [_cyl_z(P.CLEAR_D / 2, k * x, y, P.lid_z0() - 1, P.CH_TOP + 1)]
+    return soften(CHASSIS.lid(adds, cuts))
 
 
 # ---------------------------------------------------------------- red covers

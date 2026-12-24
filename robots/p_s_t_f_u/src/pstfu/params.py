@@ -1,0 +1,81 @@
+"""Master dimensions (mm) of P.S.T.F.U. World frame: +x robot right, +y forward, +z up, z = 0 on the wheel axles, y = 0 on the
+top edge of the wedge plate.
+
+[photo]: from a camera solve on 25 landmarks of the AWS 69 photo (azimuth 124, elevation 36), scaled to the 101.6 mm cube of its day.
+The rest follows from bought parts, walls and clearances.
+"""
+from robot.cad.four_wheel import Drive, Gearmotor, SlideSwitch, WedgePlate
+
+# ---- outside
+WHEEL_R = 10.8             # [photo]
+WHEEL_W = 8.5              # [photo]
+AXLES = (-8.0, -50.0)      # [photo]
+BODY_X = 32.6              # [photo] half width of the box between the wheels
+BOTTOM = -8.2
+RAIL_X = (45.5, 50.5)      # [photo] yellow side rails
+RAIL_Y = (-4.0, -53.0)     # [photo]
+RAIL_SKIRT = (3.0, -5.0)   # wall under the rail: thickness, lower edge
+
+# ---- walls, upwards: belly, tub, black cover, white deck sheet
+WALL = 1.6
+SKIN = 1.4
+COVER_T = 1.4
+DECK_T = 1.0
+RIB = 1.4
+SNUG = 0.15
+GAP = 0.2
+BITE = 0.6
+CORNER = 1.6
+CORNER_REAR = 0.5          # the motors stand right in the rear corners of the bay
+FLOOR_Z = BOTTOM + SKIN
+LID_Z = 6.4
+COVER_TOP = LID_Z + COVER_T
+DECK = COVER_TOP + DECK_T  # [photo] 2 mm under the wheel tops: it also drives inverted
+
+# ---- drive
+MOTOR = Gearmotor()
+SWITCH = SlideSwitch()
+BAY_X = BODY_X - WALL
+WHEEL_X = 37.8
+DRIVE = Drive(bay_x=BAY_X, wall=WALL, axles=AXLES, floor_z=FLOOR_Z, lid_z=LID_Z, wheel_x=WHEEL_X, wheel_r=WHEEL_R, wheel_w=WHEEL_W, hub_r=8.2,
+              motor=MOTOR, rib=RIB, snug=SNUG, gap=GAP)
+REAR_IN = AXLES[1] - MOTOR.half_y - SNUG
+REAR = REAR_IN - WALL
+BRIDGE_Y = (-19.8, -38.2)  # web between the wheels that carries the rail
+BRIDGE_Z = -5.0
+
+# ---- folded aluminium wedge
+PLATE_T = 1.2
+WEDGE = WedgePlate(top=(0.0, DECK), foot=(17.8, -9.6), half=46.0, t=PLATE_T, bend_r=1.2, angle=60.0, wing=((6.5, 6.0), (6.5, 18.0)))     # [photo]
+TOE = 1.2                  # blunt front end of the printed nose
+FLOOR_R = 1.05              # round foot of the walls
+NOSE_IN_Y = AXLES[0] + MOTOR.half_y + SNUG
+
+# ---- between the motor rows: switch ahead of the battery, radio beside them
+BATTERY, BAT, BAT_AT = "lipo_2s_180", (28.0, 18.0, 10.0), (-10.0, -32.6)
+ESC, ESC_SIZE, ESC_AT = "malenki_nano", (16.0, 23.0, 5.0), (15.0, -29.0)
+BAT_Z = FLOOR_Z + 0.1 + BAT[2] / 2
+ESC_Z = FLOOR_Z + 0.1 + ESC_SIZE[2] / 2
+SW_X, SW_Y = -8.0, -18.75
+SW_PAD_H = 3.2
+ESC_STOP_X = 2.5           # half width of the cover's tongue behind the radio, whose fence is open there for the leads
+FENCE_H = SW_PAD_H         # flush with the switch pads that lean on the battery fence
+SW_Z = FLOOR_Z + SW_PAD_H + SWITCH.face          # upside down: the lever points through the belly
+
+# ---- screws [photo]
+POST_R = 3.0
+POST_FIL, POST_REACH = 1.1, 4.6
+DECK_SCREW = "M2x6"
+SIDE_SCREWS = ((27.5, -17.6), (28.0, -40.4), (40.6, -24.4))     # the photo has the first one 6 mm further forward, where the motor lies
+REAR_SCREW = (0.0, -45.4)
+SW_SCREW = "M2x4"
+PLATE_SCREWS = ((22.0, 7.6), (0.0, 13.6), (-22.0, 7.6))          # x, distance down the slope
+PLATE_SCREW = "M2x8"
+
+# ---- white deck sheet: openings where the photo shows the inside, here the black cover [photo]
+TAB_X = 45.0
+OPEN_LEFT = ((-9.0, -47.5), (-9.0, -38.0), (-13.0, -20.0), (-19.0, -24.0), (-16.0, -38.0), (-20.0, -47.5))
+OPEN_RIGHT = ((9.0, -46.5), (11.0, -38.5), (17.0, -42.0), (18.5, -46.5))
+
+PRINT = "abs"
+YELLOW, WHITE, METAL, BLACK, HUB, COVER = "#e3b81f", "#ecebe2", "#b9b6bb", "#232628", "#15171a", "#1b1d20"

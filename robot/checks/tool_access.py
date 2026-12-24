@@ -79,7 +79,7 @@ def run(ctx):
         skip = lambda b: b is own or b.is_wire or b.id in joint or b.id in later  # noqa: E731
         n += 1
         if not f.tool:
-            key = fastener_catalog.drive_key(d, f.head if f.head in ("countersunk", "button") else None)[0]
+            key = fastener_catalog.drive_key(d, f.head if f.head in fastener_catalog.SHAPED else None)[0]
             hit = driver_path_blocked(w, dr, at, d, key, r.profile.driver_access_len_mm, skip)
             if hit is not None:
                 t, bid = hit

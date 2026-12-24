@@ -419,6 +419,26 @@ def skirt_right():
     return cut(s, *[cyl("z", SCREW_R + 0.2, z0 - 3, z0 + 1, (x, SKIRT_SCREW_Y)) for x in SKIRT_SCREWS_X])
 
 
+# ---------------------------------------------------------------- name label on the left plate
+LABEL_SIZE = (37.8, 12.9)
+LABEL_IN, LABEL_DOWN = 3.1, 2.4        # from the plate's slot side and top edge (photo aws74, plate corners as scale)
+NAME_IN, NAME_DOWN = 20.8, 7.6         # centre of the lettering, from the same two edges
+LABEL_T = 0.1
+NAME, NAME_H = "MUTANT", 7.5
+
+
+def name_label():
+    """Printed strip on the left front plate: white film and black letters side by side in one layer."""
+    w, h = LABEL_SIZE
+    shift = [r4(LABEL_IN + w / 2 - NAME_IN), r4(NAME_DOWN - LABEL_DOWN - h / 2)]
+    base = {"at": [r4(-SLOT - 0.4 - NAME_IN), 0, r4(DECK - NAME_DOWN)], "thickness": LABEL_T, "text": NAME, "height": NAME_H}
+    film = lambda pid, color, label, solids, why, **more: {
+        "id": pid, "kind": "other", "material": "tape", "process": "laser", "shape": {"type": "model", "file": "nameplate.py", "params": {**base, **more}},
+        "at": [0, 0, 0], "retained": "adhesive", "color": color, "label": label, "solids": solids, "solids_reason": why}
+    return [film("label", WHITE, "white name strip", 1 + NAME.count("A"), "the strip and the white inside each A", size=[w, h], shift=shift),
+            film("label_name", "#15181a", f"{NAME} in black print", len(NAME), "separate printed letters in the strip")]
+
+
 # ---------------------------------------------------------------- side fins (stop it resting on its side)
 def fin_shape(y, sx):
     x = HALF_W - 0.3
@@ -626,6 +646,7 @@ def build():
         parts += drive(side)
     for pid, y, sx in (("fin_rf", -14.0, 1), ("fin_rr", -63.0, 1), ("fin_lf", -14.0, -1)):
         parts.append(printed(pid, fin_shape(y, sx), "+z", kind="other", fused_with="tub"))
+    parts += name_label()
     parts += [
         {"id": "weapon", "kind": "weapon", "material": "steel", "process": "laser", "shape": disc_shape(), "at": [DISC_X, DISC_Y, DISC_Z],
          "rot": [0, 90, 0], "color": "#c3c8cc", "rotates_with": "weapon",
@@ -719,6 +740,8 @@ def build():
     join("el_wesc", "tub", "interlock", "board stands on a sill between printed pads on the slot end wall and two printed fingers; two lid legs hold it down")
     join("el_switch", "lid", "snap", "slide switch clipped from below into the lid's cradle, slider reached through the lid slot", mechanical_key=True)
     join("charge_port", "lid", "snap", "socket snaps into the lid's printed sleeve and rests on its floor; the mating plug is only in place on the bench", mechanical_key=True)
+    join("label", "front_plate_l", "tape", "self-adhesive name strip on the flat upper face of the plate; it carries no load")
+    join("label_name", "front_plate_l", "tape", "black print of the same strip, drawn as its own film on the plate; it carries no load")
     for s in "rl":
         for i in range(3):
             allow(f"cam_{s}{i}", f"foot_{s}{i}", 4.2, "coupled motion: the foot orbits with its eccentric; the checks turn one while the other stands still. "
