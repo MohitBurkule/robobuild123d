@@ -115,8 +115,8 @@
   },
   {
    "parts": [
-    "arm_r",
     "arm_l",
+    "arm_r",
     "rotor",
     "ins_arm_r0",
     "ins_arm_r1",
@@ -133,9 +133,9 @@
  "modules": [
   {
    "id": "weapon",
-   "root": "arm_r",
+   "root": "arm_l",
    "parts": [
-    "arm_l",
+    "arm_r",
     "rotor",
     "axle",
     "collar",
@@ -154,12 +154,12 @@
  "module_teardown": [
   {
    "parts": [
-    "arm_l",
-    "ins_arm_l0",
-    "ins_arm_l1"
+    "arm_r",
+    "ins_arm_r0",
+    "ins_arm_r1"
    ],
    "dir": [
-    -1,
+    1,
     0,
     0
    ]
@@ -286,7 +286,7 @@
    "kind": "weapon",
    "material": "aluminium",
    "process": "cnc",
-   "color": "#b9b9b4",
+   "color": "#b3a681",
    "label": "aluminium drum with two tangent tails, one web on the motor bell",
    "shape": {
     "type": "model",
@@ -302,7 +302,7 @@
     19.0
    ],
    "rot": [
-    0.0,
+    25.0,
     0,
     0
    ],
@@ -370,7 +370,7 @@
    "kind": "other",
    "material": "asa",
    "process": "fdm",
-   "color": "#c22536",
+   "color": "#26292c",
    "label": "grooved collar between the rotor and the bearing's inner race",
    "shape": {
     "type": "model",
@@ -457,7 +457,7 @@
    "kind": "nut",
    "catalog": "nut_m5_nyloc",
    "at": [
-    -35.4,
+    35.4,
     0.0,
     0.0
    ],
@@ -474,13 +474,13 @@
    "kind": "weapon_motor",
    "catalog": "bbb_be1806_2300kv__fixed",
    "at": [
-    16.5,
+    -16.5,
     54.3,
     19.0
    ],
    "rot": [
     0.0,
-    180.0,
+    0.0,
     0.0
    ],
    "rotates_with": "fixed",
@@ -493,13 +493,13 @@
    "kind": "other",
    "catalog": "bbb_be1806_2300kv__bell",
    "at": [
-    16.5,
+    -16.5,
     0.0,
     0.0
    ],
    "rot": [
     0.0,
-    180.0,
+    0.0,
     0.0
    ],
    "rotates_with": "rotor",
@@ -813,9 +813,9 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    33.1589,
-    36.9913,
-    9.6
+    32.333,
+    37.8913,
+    16.6
    ],
    "rot": [
     42.541,
@@ -830,9 +830,9 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    33.1589,
-    36.9913,
-    24.0
+    37.4719,
+    32.2913,
+    16.6
    ],
    "rot": [
     42.541,
@@ -881,9 +881,9 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -33.1589,
-    36.9913,
-    9.6
+    -32.333,
+    37.8913,
+    16.6
    ],
    "rot": [
     42.541,
@@ -898,9 +898,9 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -33.1589,
-    36.9913,
-    24.0
+    -37.4719,
+    32.2913,
+    16.6
    ],
    "rot": [
     42.541,
@@ -992,9 +992,9 @@
    "id": "s_arm_r0",
    "designation": "M2x8",
    "at": [
-    36.4376,
-    40.0,
-    9.6
+    35.6118,
+    40.9,
+    16.6
    ],
    "dir": [
     -0.736794,
@@ -1033,9 +1033,9 @@
    "id": "s_arm_r1",
    "designation": "M2x8",
    "at": [
-    36.4376,
-    40.0,
-    24.0
+    40.7506,
+    35.3,
+    16.6
    ],
    "dir": [
     -0.736794,
@@ -1150,9 +1150,9 @@
    "id": "s_arm_l0",
    "designation": "M2x8",
    "at": [
-    -36.4376,
-    40.0,
-    9.6
+    -35.6118,
+    40.9,
+    16.6
    ],
    "dir": [
     0.736794,
@@ -1191,9 +1191,9 @@
    "id": "s_arm_l1",
    "designation": "M2x8",
    "at": [
-    -36.4376,
-    40.0,
-    24.0
+    -40.7506,
+    35.3,
+    16.6
    ],
    "dir": [
     0.736794,
@@ -1232,17 +1232,17 @@
    "id": "s_wm_12a",
    "designation": "M2x8",
    "at": [
-    32.0,
+    -32.0,
     60.3,
     19.0
    ],
    "dir": [
-    -1.0,
+    1.0,
     0.0,
     0.0
    ],
    "through": [
-    "arm_r"
+    "arm_l"
    ],
    "threads_into": "wmotor_stator",
    "head": "countersunk",
@@ -1272,17 +1272,17 @@
    "id": "s_wm_12b",
    "designation": "M2x8",
    "at": [
-    32.0,
+    -32.0,
     48.3,
     19.0
    ],
    "dir": [
-    -1.0,
+    1.0,
     0.0,
     0.0
    ],
    "through": [
-    "arm_r"
+    "arm_l"
    ],
    "threads_into": "wmotor_stator",
    "head": "countersunk",
@@ -1312,17 +1312,17 @@
    "id": "s_wm_16a",
    "designation": "M2x8",
    "at": [
-    32.0,
+    -32.0,
     54.3,
     27.0
    ],
    "dir": [
-    -1.0,
+    1.0,
     0.0,
     0.0
    ],
    "through": [
-    "arm_r"
+    "arm_l"
    ],
    "threads_into": "wmotor_stator",
    "head": "countersunk",
@@ -1352,17 +1352,17 @@
    "id": "s_wm_16b",
    "designation": "M2x8",
    "at": [
-    32.0,
+    -32.0,
     54.3,
     11.0
    ],
    "dir": [
-    -1.0,
+    1.0,
     0.0,
     0.0
    ],
    "through": [
-    "arm_r"
+    "arm_l"
    ],
    "threads_into": "wmotor_stator",
    "head": "countersunk",
@@ -1392,12 +1392,12 @@
    "id": "s_bell_a",
    "designation": "M2x5",
    "at": [
-    4.2,
+    -4.2,
     57.482,
-    15.818
+    22.182
    ],
    "dir": [
-    1.0,
+    -1.0,
     0.0,
     0.0
    ],
@@ -1431,12 +1431,12 @@
    "id": "s_bell_b",
    "designation": "M2x5",
    "at": [
-    4.2,
+    -4.2,
     51.118,
-    22.182
+    15.818
    ],
    "dir": [
-    1.0,
+    -1.0,
     0.0,
     0.0
    ],
@@ -1528,12 +1528,12 @@
    "rotor_ok": "the motor's own leads leave its base beside the bell, as sold, and turn at once into the channel in the arm [expires 2027-12-24]",
    "via": [
     [
-     25.7,
+     -25.7,
      33.0,
      19.0
     ],
     [
-     25.7,
+     -25.7,
      41.4,
      19.0
     ]
@@ -1595,7 +1595,7 @@
   },
   {
    "a": "bearing",
-   "b": "arm_l",
+   "b": "arm_r",
    "method": "press_fit",
    "reason": "outer race pressed into the arm from outside against a lip",
    "interference_mm": 0.05

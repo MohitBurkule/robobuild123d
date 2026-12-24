@@ -35,7 +35,7 @@ POCKET_X = 25.0            # lid's front edge steps here, beside the arms
 # ---- wheels, inside the side walls, proud of the lid and the floor so it drives either way up
 WHEEL_R = 19.5
 WHEEL_Y = 3.8
-WHEEL_X0, WHEEL_X1 = 35.2, 44.2
+WHEEL_X0 = 35.2
 TYRE_T = 2.6
 HUB_WEB_T = 1.4
 HUB_RIM_T = 1.2
@@ -60,11 +60,8 @@ ARM_X0, ARM_X1 = 24.2, 32.0
 ARM_R = 9.6
 ARM_Z0, ARM_Z1 = 0.7, 37.3
 TONGUE_T = 6.0             # thickness square to the slanted wall it lies on
-TONGUE_L = 10.0            # length along that wall
 LEAD_Y0 = 34.0
 TONGUE_LIFT = CORNER_R + 0.1
-ARM_SCREW_Y = 40.0         # where the arm screws cross the slanted corner wall
-ARM_SCREW_Z = (9.6, 24.0)
 CSK_CLEAR = 0.7            # countersinks this much wider than the head
 
 # ---- weapon motor (BE1806) sunk in one arm, its bell carries the rotor; 5 mm axle in an MR105 bearing in the other arm
@@ -121,14 +118,19 @@ BOSS_L = 4.0
 BOSS_SLOPE = 1.2           # rise over run of the ramp under a hanging boss
 INSERT_R = 1.6             # bore for an M2 heat-set insert; bores run right through, no blind step
 
+# MOTOR_SIDE: +1 = weapon motor in the right arm, -1 = left. ARM_SCREWS: (y, z) where the arm screws cross the slanted corner wall.
+# TONGUE_L: length of the arms' tongues along that wall. REAR_ROUND: radius of the tub's side and rear corners in plan.
 MAIN = "aws71"
 BUILDS = {
     # S-shaped aluminium blade, wide pocket, lid held at the arms and the rear corners, window in the lid, salmon tyres
     "aws71": {"ROTOR": "blade", "DEEP": None, "WINDOW": (15.9, 19.7, 7.6, 6.6), "SWITCH_AT": (-9.4, 22.0),
-              "LID_SCREWS": ((28.6, 39.3, "arm"), (37.2, -21.8, "body")), "PARK": 0.0, "TYRE": "#d9674f", "COLLAR": "#26292c"},
-    # taped drum with two tails, red collar at the left end, narrow deep pocket, screws along the bulkheads, black tyres
+              "LID_SCREWS": ((28.6, 39.3, "arm"), (37.2, -21.8, "body")), "PARK": 0.0, "TYRE": "#d9674f", "ROTOR_COLOR": "#b9b9b4",
+              "MOTOR_SIDE": 1, "ARM_SCREWS": ((40.0, 9.6), (40.0, 24.0)), "TONGUE_L": 10.0, "REAR_ROUND": 0.0, "WHEEL_X1": 44.2, "TYRE_ROUND": 0.0},
+    # taped drum with two tails, its motor (red windings) in the near = left arm, so the axle nut is on the far side; narrow deep pocket,
+    # screws along the bulkheads, arm screws side by side, rounded rear corners, narrow black tyres with a round tread
     "aws69": {"ROTOR": "drum", "DEEP": (20.5, 11.5), "WINDOW": None, "SWITCH_AT": (-1.0, 3.8),
-              "LID_SCREWS": ((25.4, 22.3, "body"), (29.0, -9.2, "body")), "PARK": 0.0, "TYRE": "#26272a", "COLLAR": "#c22536"},
+              "LID_SCREWS": ((25.4, 22.3, "body"), (29.0, -9.2, "body")), "PARK": 25.0, "TYRE": "#26272a", "ROTOR_COLOR": "#b3a681",
+              "MOTOR_SIDE": -1, "ARM_SCREWS": ((40.9, 16.6), (35.3, 16.6)), "TONGUE_L": 16.0, "REAR_ROUND": 8.0, "WHEEL_X1": 41.2, "TYRE_ROUND": 2.4},
 }
 
 
@@ -138,6 +140,14 @@ def use(build):
 
 
 use(MAIN)
+
+
+def motor_arm():
+    return "arm_r" if MOTOR_SIDE > 0 else "arm_l"
+
+
+def bearing_arm():
+    return "arm_l" if MOTOR_SIDE > 0 else "arm_r"
 
 
 def rad(d):

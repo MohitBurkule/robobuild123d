@@ -12,7 +12,7 @@ from unstoppable import params as P, rotor  # noqa: E402
 from unstoppable.screws import SIDES, host, table  # noqa: E402
 from robot.specgen import revolute, rounded, write_spec  # noqa: E402
 
-BLACK, LID_BLACK, STEEL, ALU, RED, HUB = "#26292c", "#303437", "#a9b0b2", "#b9b9b4", "#c22536", "#1b1c1e"
+BLACK, LID_BLACK, STEEL, RED, HUB = "#26292c", "#303437", "#a9b0b2", "#c22536", "#1b1c1e"
 EXPIRES = " [expires 2027-12-24]"
 SEEN = "replica: the real Unstoppable Force's weapon motor sits open beside the arm (reference/unstoppable_force.aws69.webp shows its red windings)"
 FILES = {"aws71": "spec.json", "aws69": "spec_aws69.json"}
@@ -36,6 +36,7 @@ def make(build):
     def overlap(a, b, depth, reason):
         overlaps.append({"a": a, "b": b, "max_depth_mm": depth, "reason": reason + EXPIRES})
 
+    m, motor_arm, bearing_arm = P.MOTOR_SIDE, P.motor_arm(), P.bearing_arm()
     hang = (0, P.AXIS_Y, P.AXIS_Z)
     turning = {"rotates_with": "rotor", "parent": "rotor"}      # rotor parts are drawn in the rotor's own frame
 
@@ -50,25 +51,25 @@ def make(build):
     # ---- weapon
     label = {"blade": "S-shaped blade milled from an aluminium bar, window round the axle",
              "drum": "aluminium drum with two tangent tails, one web on the motor bell"}[P.ROTOR]
-    made("rotor", "weapon", "aluminium", "cnc", ALU, label, at=rounded(hang), rot=[P.PARK, 0, 0], rotates_with="rotor", joint=revolute(hang),
+    made("rotor", "weapon", "aluminium", "cnc", P.ROTOR_COLOR, label, at=rounded(hang), rot=[P.PARK, 0, 0], rotates_with="rotor", joint=revolute(hang),
          weapon={"kind": "drum", "spin_axis": [1, 0, 0], "teeth": 2, "cells": 2, "reduction": 1.0, "motor": "wmotor_stator",
                  "supported_both_ends": True})
     made("axle", "shaft", "titanium", "turned", "#3a3c40", "5 mm axle bar through both webs, on through the bearing to the lock nut", **turning)
-    made("collar", "other", "asa", "fdm", P.COLLAR, "grooved collar between the rotor and the bearing's inner race", print_orientation="+x", solid_fraction=1.0, **turning)
+    made("collar", "other", "asa", "fdm", BLACK, "grooved collar between the rotor and the bearing's inner race", print_orientation="+x", solid_fraction=1.0, **turning)
     made("washer", "other", "steel", "turned", STEEL, "washer that bears on the inner race only", **turning)
     made("bearing", "bearing", "steel", "cots", STEEL, "MR105 ball bearing pressed into the arm", stock="MR105 5 x 10 x 4", designation="MR105")
     x_nut = (rotor.bearing_x()[1] - P.WASHER_T - 2 * P.GAP - P.NUT_H / 2)
-    cots("nut", "nut", "nut_m5_nyloc", (x_nut, 0, 0), (0, 90, 0), **turning)
-    flip = (0, 180, 0)
-    cots("wmotor_stator", "weapon_motor", "bbb_be1806_2300kv__fixed", (P.WMOTOR_X, *hang[1:]), flip, color=RED, exposed=True, exposed_reason=SEEN)
-    cots("wmotor_bell", "other", "bbb_be1806_2300kv__bell", (P.WMOTOR_X, 0, 0), flip, color=HUB, role="rotor", exposed=True, exposed_reason=SEEN, **turning)
+    cots("nut", "nut", "nut_m5_nyloc", (m * x_nut, 0, 0), (0, 90, 0), **turning)
+    flip = (0, 180 if m > 0 else 0, 0)
+    cots("wmotor_stator", "weapon_motor", "bbb_be1806_2300kv__fixed", (m * P.WMOTOR_X, *hang[1:]), flip, color=RED, exposed=True, exposed_reason=SEEN)
+    cots("wmotor_bell", "other", "bbb_be1806_2300kv__bell", (m * P.WMOTOR_X, 0, 0), flip, color=HUB, role="rotor", exposed=True, exposed_reason=SEEN, **turning)
     connect("rotor", "wmotor_bell", "screw", "two M2 screws clamp the web flat on the bell's end face")
     connect("axle", "rotor", "press_fit", "bar pressed through both webs and locked with Loctite 638", interference_mm=0.05)
     connect("axle", "collar", "press_fit", "collar clamped between the far web and the bearing's inner race by the lock nut", interference_mm=0.05)
     connect("axle", "bearing", "shaft", "5 mm journal in the inner race, clamped between the collar's boss and the washer")
     connect("axle", "washer", "press_fit", "washer clamped by the lock nut", interference_mm=0.05)
     connect("nut", "axle", "press_fit", "M5 nyloc run up the threaded end of the axle bar, its nylon ring grips the thread", interference_mm=0.05)
-    connect("bearing", "arm_l", "press_fit", "outer race pressed into the arm from outside against a lip", interference_mm=0.05)
+    connect("bearing", bearing_arm, "press_fit", "outer race pressed into the arm from outside against a lip", interference_mm=0.05)
 
     # ---- drive
     for s, n in SIDES:
@@ -110,7 +111,7 @@ def make(build):
             cots(f.into, "insert", "heatset_m2", at, (-math.degrees(math.asin(d[1])), math.degrees(math.atan2(d[0], d[2])), 0), retained="press_fit")
             connect(f.into, host(f.into), "press_fit", "brass insert melted into its bore with a soldering iron, knurls bite the plastic", interference_mm=0.1)
 
-    x_lead = (P.ARM_X0 + P.LEAD_X) / 2
+    x_lead = m * (P.ARM_X0 + P.LEAD_X) / 2
     phase_ok = "the motor's own leads leave its base beside the bell, as sold, and turn at once into the channel in the arm" + EXPIRES
     wires = [
         ("w_bat_sw", "battery.xt30", "switch.in", 22, "power", {}),
@@ -124,9 +125,9 @@ def make(build):
     ]
     wires = [{"id": i, "from": a, "to": b, "awg": g, "kind": k, "slack_mm": 10, **kw} for i, a, b, g, k, kw in wires]
 
-    weapon = ["arm_l", "rotor", "axle", "collar", "washer", "bearing", "nut", "wmotor_stator", "wmotor_bell",
-              *(f"ins_arm_{n}{k}" for _, n in SIDES for k in range(len(P.ARM_SCREW_Z)))]
-    lifted = ["arm_r", *(p for p in weapon if p.startswith(("arm_", "ins_", "rotor")))]      # the rest hangs on these
+    weapon = [bearing_arm, "rotor", "axle", "collar", "washer", "bearing", "nut", "wmotor_stator", "wmotor_bell",
+              *(f"ins_arm_{n}{k}" for _, n in SIDES for k in range(len(P.ARM_SCREWS)))]
+    lifted = [motor_arm, *(p for p in weapon if p.startswith(("arm_", "ins_", "rotor")))]      # the rest hangs on these
     photos = ("aws71", "aws72", "aws69")
     spec = {
         "name": f"unstoppable force {build}", "profile": "aws2025", "robot_type": "drum", "locomotion": "roller", "generator": "make_spec.py",
@@ -144,8 +145,8 @@ def make(build):
                    {"id": "c_fit", "text": "fits the 150 mm square", "metric": "footprint_mm", "op": "<=", "value": 150}],
         "teardown": [{"parts": [f"drive_{n}", f"hub_{n}", f"wheel_{n}"], "dir": [0, 0, 1]} for _, n in SIDES]
         + [{"parts": lifted, "dir": [0, 0, 1]}],      # both arms lift out with the rotor between them
-        "modules": [{"id": "weapon", "root": "arm_r", "parts": weapon}],
-        "module_teardown": [{"parts": ["arm_l", "ins_arm_l0", "ins_arm_l1"], "dir": [-1, 0, 0]}],
+        "modules": [{"id": "weapon", "root": motor_arm, "parts": weapon}],
+        "module_teardown": [{"parts": [bearing_arm, *(f"ins_{bearing_arm}{k}" for k in range(len(P.ARM_SCREWS)))], "dir": [-m, 0, 0]}],
         "parts": parts, "fasteners": fasteners, "wires": wires, "connections": conns, "allow_overlap": overlaps,
     }
     write_spec(HERE, spec, FILES[build], end="\n")
