@@ -334,10 +334,10 @@ def rear_cap():
     soft = math.tan(math.radians(P.SOFT))
     nose = P.HINGE_Y + P.LUG_R
     back, front = P.HINGE_Y - P.LUG_R - P.GAP, nose + (top - P.CAP_TOP) / soft
-    for a, b in ((P.HORN_SLOT[0], P.LUG_X0), (P.LUG_X1, knuckles(P.GAP)[1][1])):
+    for a, b in ((knuckles(P.GAP)[0][0], P.LUG_X0), (P.LUG_X1, knuckles(P.GAP)[1][1])):
         body -= span(a, b, back, front, 0, P.FAR)
-    reach = P.SERVO_OUT_Y - P.HORN_R - P.ROLL_R - P.HORN_ROOM
-    body -= span(*P.HORN_SLOT, reach, 0, low - 1, P.FAR)
+    # the roof runs on beside the knuckle up to the raised horn, so the left motor stays covered
+    body -= span(*P.HORN_SLOT, P.horn_back(P.CAP_TOP) - P.HORN_ROOM, 0, low - 1, P.FAR)
     body -= span(P.LUG_X0, P.LUG_X1, back, front, 0, low)
     # hinge lug, sloped into the strap ahead of it
     z1 = P.HINGE_Z - P.LUG_R

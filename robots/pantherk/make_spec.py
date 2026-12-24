@@ -76,6 +76,8 @@ def make(front="wedgelets", spec_name="Pantherk II"):
         insert(f"ins_front{i}", (x, P.LEDGE_SCREW_Y, P.LEDGE_Z1 + P.INSERT_L / 2), [180, 0, 0], "name plate", front)
         up = screw(f"s_front{i}", (x, P.LEDGE_SCREW_Y, P.TUB_Z0), [0, 0, 1], "tub", f"ins_front{i}", 5, P.LEDGE_T)
         up["head"] = "countersunk"
+        up["reason"] = ("the photo shows no screws on the name plate, so a tongue of the tub floor holds it from below; a hit from the front presses "
+                        "the plate on the whole front wall, the screws only keep it from sliding off")
         up["hole"] |= {"head": "csk", "head_std": "ISO 14581", "head_dk": 2 * P.CSK_R, "head_k": P.CSK_H, "csk_angle": 90.0,
                        "csk_d": 2 * P.CSK_SEAT_R, "csk_depth": P.CSK_H, "sink": 0.0}
         fasteners.append(up)

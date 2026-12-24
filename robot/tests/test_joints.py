@@ -258,3 +258,29 @@ def test_good_plate_is_clean():
 def test_axis_reason_accepts_off_axis():
     rep = run(side_panel("top", reason="shear pin through the tab"))
     assert not rep.failed("joint.axis_vs_interface") and rep.get("joint.axis_reason").passed
+
+
+def test_upright_clamped_through_its_foot_beside_a_low_step():
+    """The foot (56 mm2) is the larger contact and the screws pull it down squarely; that the plate also leans on a low step
+    (50 mm2) does not make the step the main interface. With the screws from the side of the foot's edge it still blocks."""
+    screws = [{"id": f"s{i}", "designation": "M2x8", "at": [0, y, 4], "dir": [0, 0, -1], "through": ["post"], "threads_into": "block",
+               "tool": "hex1.5", "removable": True} for i, y in enumerate((-4, 4))]
+    d = {"name": "t", "fasteners": screws, "parts": [
+        {"id": "block", "kind": "structure", "material": "pla", "process": "fdm",
+         "shape": {"type": "union", "items": [placed(BOX(40, 30, 5), (0, 0, -2.5)), placed(BOX(8, 14, 3.6), (6, 0, 1.8))]}},
+        {"id": "post", "kind": "plate", "material": "pla", "process": "fdm", "shape": placed(BOX(4, 14, 30), (0, 0, 15))}]}
+    assert not run(d).failed("joint.axis_vs_interface")
+    for f, y in zip(screws, (-4, 4)):
+        f.update(at=[0, y * 3, 4], dir=[0, -y / 4, 0])
+    assert run(d).failed("joint.axis_vs_interface")
+
+
+def test_tip_near_the_floor_is_not_a_head_on_the_floor():
+    """My First Bot AWS 67: a screw in the top of a thin wedge ends 0.7 mm over the floor inside the part. Its head is on top."""
+    d = {"name": "t", "ground_z": 0.0, "parts": [
+        {"id": "block", "kind": "structure", "material": "pla", "process": "fdm", "shape": placed(BOX(40, 30, 5.4), (0, 0, 2.7))},
+        {"id": "plate", "kind": "plate", "material": "pla", "process": "fdm", "shape": placed(BOX(40, 30, 1.3), (0, 0, 6.05))}],
+        "fasteners": [{"id": f"s{x}", "designation": "M2x6", "at": [x, 0, 6.7], "dir": [0, 0, -1], "through": ["plate"],
+                       "threads_into": "block", "tool": "hex1.5", "head": "socket"} for x in (-14, 14)]}
+    rep = run(d)
+    assert not rep.failed("joint.head_ground") and rep.failed("joint.head_proud")

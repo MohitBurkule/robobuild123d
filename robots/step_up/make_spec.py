@@ -71,9 +71,9 @@ for i, u in enumerate(P.SCREW_U):
 for c, sx, sy in CORNERS:
     w, m, y = f"wheel_{c}", f"motor_{c}", sy * P.AXLE
     at = [sx * P.TRACK, y, P.AXLE_Z]
-    parts.append(cots(w, "wheel", P.WHEEL_ID, at, [0, 0, 0 if sx > 0 else 180], rotates_with=w,
+    parts.append(cots(w, "wheel", P.WHEEL, at, [0, 0, 0 if sx > 0 else 180], rotates_with=w,
                       joint=revolute(at, [1.0, 0.0, 0.0]), label="34 mm kit wheel, three spokes"))
-    parts.append(cots(m, "motor", P.MOTOR_ID, [sx * P.MOTOR_X, y, P.AXLE_Z], [0, 0, 0 if sx > 0 else 180], retained="clamp",
+    parts.append(cots(m, "motor", P.MOTOR, [sx * P.MOTOR_X, y, P.AXLE_Z], list(P.MOT.spec_rot(sx)), retained="clamp",
                       retained_reason="drops between ribs and a stop; bars under the screwed skin close it from above", rotates_with="fixed"))
     link(m, "tub", "interlock", "gearbox sits between the side wall, two ribs and a rear stop, so the tub takes the drive torque", mechanical_key=True)
     link(m, "skin", "interlock", "bars under the skin end 0.15 mm above the motor and five M2 screws hold the skin, so the motor cannot lift out", mechanical_key=True)
@@ -81,14 +81,14 @@ for c, sx, sy in CORNERS:
     overlap(w, m, 2.0, "D bore pressed on the D shaft: the turning wheel's flat passes the round side of the shaft in the sweep")
 
 parts += [
-    cots("servo", "servo", P.SERVO_ID, [P.SERVO_X, P.SERVO_Y, P.SERVO_Z], [-90, 0, 90], retained="clamp",
+    cots("servo", "servo", P.SERVO, [P.SERVO_X, P.SERVO_Y, P.SERVO_Z], list(P.SERVO_ROT), retained="clamp",
          retained_reason="ears stand in slotted posts, the box of the screwed skin closes them from above", exposed=True,
          exposed_reason="AWS 64 photo: the servo shows through the open notch in the scoop beside the arm"),
-    cots("battery", "battery", P.BATTERY_ID, [P.BAT_X, P.BAT_Y, P.BAT_Z], [0, 0, 180], retained="pocket",
+    cots("battery", "battery", P.BATTERY, rounded(P.BATTERY_BOX.center), list(P.BATTERY_PACK.spec_rot), retained="pocket",
          retained_reason="corner posts on four sides, two ribs under the skin hold it down"),
-    cots("rx_esc", "esc", P.ESC_ID, [P.ESC_X, P.ESC_Y, P.ESC_Z], [0, 0, 0], retained="adhesive",
+    cots("rx_esc", "esc", P.RECEIVER, rounded(P.RECEIVER_BOX.center), list(P.RECEIVER_PACK.spec_rot), retained="adhesive",
          retained_reason="foam tape on the floor inside four corner posts"),
-    cots("switch", "switch", P.SWITCH_ID, [P.SW_X, P.SW_Y, P.SW_Z], [180, 0, 0], tool_free=True, marked=True,
+    cots("switch", "switch", P.SWITCH, [P.SW_X, P.SW_Y, P.SW_Z], [180, 0, 0], tool_free=True, marked=True,
          label="POWER ON/OFF", off_dir=[-1, 0, 0], retained="screws"),
 ]
 for i, sx in enumerate((1, -1)):
@@ -107,7 +107,7 @@ link("rx_esc", "tub", "tape", "3.5 g board on foam tape, corner posts on all fou
 wire = wirer(into=wires)
 
 
-wire("w_bat_sw", "battery.xt30", "switch.in", "power", 24)
+wire("w_bat_sw", f"battery.{P.BATTERY_PACK.port}", "switch.in", "power", 24)
 wire("w_sw_esc", "switch.out", "rx_esc.bat", "power", 24)
 wire("w_m_rf", "rx_esc.m1", "motor_rf.terminals", "motor", 26)
 wire("w_m_rb", "rx_esc.m1", "motor_rb.terminals", "motor", 26)

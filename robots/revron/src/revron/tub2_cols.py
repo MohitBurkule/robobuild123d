@@ -1,6 +1,6 @@
 """[tub2] Insert columns: the rear-centre boss with its R-skin fillet, and the heat-set bores."""
-from build123d import Align, BuildSketch, Circle, Cone, Cylinder, Locations, Plane, Pos
-from .tub2_params import (INS, INS_AXIS, TOP_XY, TOP_SCREW_WEB, TOP_NECK, TOP_PILOT_R, COL_R, SKIN, BORE_R, BORE_CH, CH_Z0, CH_Z1, DECK, OVER,
+from build123d import Align, Axis, BuildSketch, Circle, Cone, Cylinder, Locations, Plane, Pos, fillet
+from .tub2_params import (INS, INS_AXIS, TOP_XY, TOP_SCREW_WEB, TOP_NECK, TOP_PILOT_R, COL_R, SKIN, BORE_R, BORE_CH, CH_Z0, CH_Z1, DECK, OVER, ROUND_R,
                           WALL_IN_REAR, SEAT_Z, BOSS_AT_REAR, FLANK_X, STOP_X)
 from .tub2_util import box_xy, concave_filler, prism
 
@@ -30,7 +30,10 @@ def bores():
     for x, y in INS:
         top_screw = TOP_SCREW_WEB and (x, y) in TOP_XY
         z_end = CH_Z1 - TOP_NECK if top_screw else CH_Z1
-        cutters.append(Pos(x, y, CH_Z0 - OVER) * Cylinder(BORE_R, z_end - CH_Z0 + OVER, align=(Align.CENTER, Align.CENTER, Align.MIN)))
+        bore = Cylinder(BORE_R, z_end - CH_Z0 + OVER, align=(Align.CENTER, Align.CENTER, Align.MIN))
+        if top_screw:                          # blind end under the web (not in the STEP): rounded, so the top screw's pull does not start a crack at the floor corner
+            bore = fillet(bore.edges().sort_by(Axis.Z)[-1], ROUND_R)
+        cutters.append(Pos(x, y, CH_Z0 - OVER) * bore)
         cutters.append(Pos(x, y, SEAT_Z) * Cone(BORE_R + BORE_CH, BORE_R, BORE_CH, align=(Align.CENTER, Align.CENTER, Align.MIN)))
         if top_screw:
             cutters.append(Pos(x, y, z_end - OVER) * Cylinder(TOP_PILOT_R, TOP_NECK + 2 * OVER, align=(Align.CENTER, Align.CENTER, Align.MIN)))

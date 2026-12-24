@@ -157,6 +157,7 @@ CRADLE_GAP, CRADLE_LOW = 0.15, 1.5
 SHAFT_CLEAR = 0.85
 HOLD_CLEAR = 0.1
 PEG_R = 2.2
+CURTAIN_T, CURTAIN_Z = 1.2, 16.5     # slot side walls beside the motors: thickness, lower edge (motor leads pass below)
 PLATE_BEVEL = 1.2
 COVE_R, COVE_STEPS = 1.5, 7
 POCKET_FIL = 0.84

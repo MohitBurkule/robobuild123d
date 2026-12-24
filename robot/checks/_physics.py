@@ -11,6 +11,7 @@ import numpy as np
 from .. import catalog
 from .arm_sweep import SPIN_WEAPONS as SPINS
 from .power import spin_axis
+from .rotor import FIGHT_SPEED
 
 FRONT = np.array([0.0, 1.0, 0.0])
 G0 = 9.81
@@ -78,6 +79,31 @@ def impact_n(ctx):
     return robot_mass_g(ctx) * 1e-3 * IMPACT_G * G0
 
 
+def hit_impulse(ctx, p, wb, origin, axis):
+    """Impulse (N s) of one tooth hit at the declared speed: the mass the tooth has behind it (2 E / v²) meets half of an
+    opponent of the same class, since a hit is rarely through its centre. None without a stored energy."""
+    e, rpm = ctx.metrics.get(f"weapon_energy_j.{p.id}"), ctx.metrics.get(f"weapon_rpm.{p.id}", ctx.metrics.get("weapon_rpm"))
+    if not e or not rpm:
+        return None
+    v = float(perp_radius(wb.mesh.vertices, origin, axis).max()) * 1e-3 * float(rpm) * FIGHT_SPEED * np.pi / 30
+    tooth, other = 2 * e / v ** 2, 0.5e-3 * ctx.r.profile.mass_limit(True)
+    return v * tooth * other / (tooth + other)
+
+
+HIT_REF_NS = 0.4  # median hit impulse of the fleet's real spinners (0.13 to 1.2 N s, 2026-12-24): these live on parts sized for IMPACT_G
+
+
+def hit_n(ctx, p, wb, origin, axis):
+    """(static load N for the parts that carry weapon `p`, how it was found). Nobody publishes hit forces of this class, so
+    the scale is set by robots that survive: IMPACT_G up to the usual impulse, and in proportion to the impulse above it."""
+    F, J = impact_n(ctx), hit_impulse(ctx, p, wb, origin, axis)
+    basis = f"{IMPACT_G:.0f} g on {robot_mass_g(ctx):.0f} g"
+    if J is not None and J > HIT_REF_NS:
+        F *= J / HIT_REF_NS
+        basis += f", times {J / HIT_REF_NS:.1f} for a hit of {J:.2f} N s"
+    return F, f"static load of {F:.0f} N ({basis})"
+
+
 def weapons(ctx):
     """[(part, body, origin, unit axis)] for every spinning weapon with a resolvable spin axis."""
     w, r = ctx.world, ctx.r
@@ -106,40 +132,68 @@ def bearing_rating(bore, od):
     return None
 
 
+MOTORS = ("motor", "weapon_motor")
+RING_MM = 0.3  # a race or bore wall is looked for this far outside the shaft
+
+
 def shaft_layout(ctx, wb, origin, axis):
-    """How the weapon shaft is supported: the shaft body through the weapon centre, its diameter, and each side's support
-    (signed distance along the axis from the weapon centre, the bearing or structure body that holds it). None when no
-    shaft passes through the weapon centre."""
+    """How the weapon shaft is supported: the shaft body through the weapon, its diameter, and each side's support
+    (signed distance along the axis from the weapon centre, the bearing, motor or structure body that holds it). None when
+    no shaft runs through the weapon. Parts that turn with the weapon (its hub, bearings on a dead axle) support nothing."""
+    from .interference import rotor_ids
+
     w = ctx.world
-    shaft = next((b for b in w.bodies if b.kind == "shaft" and not b.fastener and b.inside(origin)[0]), None)
+    half = (wb.mesh.vertices - origin) @ axis
+    inside = origin + np.outer(np.linspace(float(half.min()), float(half.max()), 9), axis)
+    shaft = next((b for b in w.bodies if b.kind in ("shaft", "pin") and not b.fastener and b.inside(inside).any()), None)
     if shaft is None:
         return None
     t = (shaft.mesh.vertices - origin) @ axis
     d = 2.0 * float(np.percentile(perp_radius(shaft.mesh.vertices, origin, axis), 99))
     ts = np.arange(float(t.min()) + 0.1, float(t.max()) - 0.1, 0.25)
-    P = origin + np.outer(ts, axis)
-    bearings = [b for b in w.bodies if b.kind == "bearing" and not b.fastener]
-    holders = [b for b in w.bodies if b not in (wb, shaft) and not b.fastener and b.kind in SUPPORT]
+    u = np.cross(axis, [0.0, 0.0, 1.0] if abs(axis[2]) < 0.9 else [1.0, 0.0, 0.0])
+    u /= np.linalg.norm(u)
+    v = np.cross(axis, u)
+    ang = np.arange(8) * np.pi / 4
+    ring = (d / 2 + RING_MM) * (np.outer(np.cos(ang), u) + np.outer(np.sin(ang), v))
+    P = (origin + np.outer(ts, axis))[:, None, :] + ring[None]
+    turning = set().union(*(rotor_ids(ctx.r, p) for p in ctx.r.spec.parts if p.kind == "weapon"))
+    still = [b for b in w.bodies if b not in (wb, shaft) and not b.fastener and not b.is_wire and b.id not in turning]
+    out_ = (ts > float(half.max())) | (ts < float(half.min()))   # within the weapon the shaft carries the load, not a support
+    ranks = [[b for b in still if b.kind == "bearing"], [b for b in still if b.kind in SUPPORT + ("motor",)]]
+    hub = [b for b in still if b.kind == "weapon_motor" and coaxial(b, origin, axis)]
     sides = {}
     for sign in (1.0, -1.0):
-        m = (ts * sign) > 0
-        best = None
-        for b in bearings:
-            hit = b.inside(P[m])
-            if hit.any():
-                tc = float(ts[m][hit].mean())
-                if best is None or abs(tc) < abs(best[0]):
-                    best = (tc, b)
-        if best is None:
-            for b in holders:
-                hit = b.inside(P[m])
+        m = ((ts * sign) > 0) & out_
+        if not m.any():
+            continue
+        for group in ranks:   # a bearing before the bore it sits in
+            best = None
+            for b in group:
+                hit = b.inside(P[m].reshape(-1, 3)).reshape(-1, len(ang)).sum(1) >= len(ang) // 2
                 if hit.any():
                     tc = float(ts[m][hit].mean())
                     if best is None or abs(tc) < abs(best[0]):
                         best = (tc, b)
-        if best is not None:
-            sides[sign] = best
+            if best is not None:
+                sides[sign] = best
+                break
+        # A rotor on its motor's bell: the motor's own bearings carry it, whether or not the shaft is drawn into the stator.
+        for b in hub:
+            tc = float(((b.mesh.vertices - origin) @ axis).mean())
+            if tc * sign > 0 and (sign not in sides or abs(tc) < abs(sides[sign][0])):
+                sides[sign] = (tc, b)
     return {"shaft": shaft, "d": d, "sides": sides}
+
+
+COAX_MM = 2.0  # a stator is drawn with its lead stubs on one side
+
+
+def coaxial(b, origin, axis):
+    """The middle of `b`'s outline, seen along the axis, lies on the axis."""
+    q = b.mesh.vertices - origin
+    q = q - np.outer(q @ axis, axis)
+    return float(np.linalg.norm((q.min(0) + q.max(0)) / 2)) <= COAX_MM
 
 
 def reactions(F, sides):

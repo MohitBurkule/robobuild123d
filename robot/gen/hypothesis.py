@@ -29,7 +29,7 @@ FRONTS = ("none", "wedge", "wedgelets", "forks", "skirt", "plow", "weapon_is_fro
 DRIVE_LAYOUTS = ("2WD", "2WD_skid", "4WD", "4WD_skid", "6WD", "8WD", "oring_track", "rotating_pods", "shuffle", "melty",
                  "gyro_walker")
 DRIVE_MOTORS = ("n10", "n20")
-WHEEL_DIAS = (16, 20, 22, 25, 28, 30, 34, 40)
+WHEEL_DIAS = (16, 20, 22, 25, 28, 30, 34, 36, 40)
 TRANSMISSIONS = ("direct", "belt")
 BATTERIES = ("lipo_2s_180", "lipo_2s_350", "lipo_1s_300", "c_typical_2s_300mah_lipo_lihv_betafpv_tbs_")
 DRIVE_ESCS = ("esc_dual_brushed", "c_malenki_nano_antweight_esc_receiver", "c_bbb_antweight_dual_esc_v3_1")
@@ -329,7 +329,9 @@ PRESETS = {
                       drive_esc="c_malenki_nano_antweight_esc_receiver", rx="integrated",
                       skirts="rear"),  # the 180 mAh pack is 3 g lighter but its xt30 lands in a dead-end wire corner
     "undercutter": dict(weapon="undercutter", mount="under", orientation="flat", attachment="hub_motor", front="weapon_is_front",
-                        wheel_dia=30, weapon_esc="c_bbb_antweight_spinner_brushless_esc",
+                        # 36 mm wheels: the bar and caster under the belly lift the floor plate; the axle must rise with
+                        # it, or the drive motors stick out through the belly
+                        wheel_dia=36, weapon_esc="c_bbb_antweight_spinner_brushless_esc",
                         battery="c_typical_2s_300mah_lipo_lihv_betafpv_tbs_",
                         drive_esc="c_malenki_nano_antweight_esc_receiver", rx="integrated", skirts="rear", invertible=False),
     "vspin_drisk": dict(weapon="vspin_drisk", mount="front", orientation="vertical", attachment="drisk", front="wedgelets",

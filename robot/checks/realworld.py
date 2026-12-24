@@ -220,6 +220,23 @@ def kind_of(ctx, pid):
     return p.kind if p is not None else None
 
 
+def esc_load(ctx, ends):
+    """Peak current of the motors behind the ESC that a power wire ends at, or None when the wire may feed more than those."""
+    cat = {rp.part.id: rp.cat for rp in ctx.r.parts}
+    for esc in (e for e in ends if kind_of(ctx, e) == "esc"):
+        mine = [w for w in ctx.r.spec.wires if esc in [str(e).split(".")[0] for e in (_from(w), w.to)]]
+        if sum(w.kind == "power" for w in mine) != 1:       # it hands power on to something else
+            continue
+        motors = {next((e for e in (str(v).split(".")[0] for v in (_from(w), w.to)) if e != esc), None) for w in mine if w.kind == "motor"}
+        amps = []                                           # once per motor: three phase wires are one load
+        for m in motors:
+            p = cat[m].props if cat.get(m) is not None else {}
+            amps.append(p.get("max_current_a") or p.get("stall_current_a"))
+        if amps and all(amps):
+            return float(sum(amps))
+    return None
+
+
 def gauge_current(ctx):
     r = ctx.r
     out = []
@@ -238,7 +255,7 @@ def gauge_current(ctx):
                     amp = c.props.get("max_current_a") or c.props.get("stall_current_a") or amp
         elif wr.kind == "power":
             low = any(k in ("receiver", "servo", "led") for k in (kind_of(ctx, e) for e in ends))
-            amp = None if low else peak
+            amp = None if low else esc_load(ctx, ends) or peak
         if amp is None:
             if wr.kind in ("power", "motor"):
                 ctx.not_checked.append(f"wire.gauge_current `{wr.id}`: current unknown (set `current_a`)")
@@ -290,14 +307,17 @@ def strain_relief(ctx):
 def connector_rating_check(ctx):
     r = ctx.r
     peak = ctx.metrics.get("peak_current_a")
-    names = []
+    names, sold = [], {}
     for rp in r.parts:
+        if rp.part.kind == "battery" and rp.cat is not None and rp.cat.props.get("connector_burst_a"):
+            sold[rp.part.id] = float(rp.cat.props["connector_burst_a"])     # the maker rates pack and fitted plug together
         c = rp.part._extra.get("connector") or (rp.cat.props.get("connector") if rp.cat is not None else None)
         if c and (rp.part.kind in ("battery", "connector", "switch") or "connector" in rp.part._extra):
             names.append((rp.part.id, c))
     for wr in r.spec.wires:
         if x(wr, "connector"):
             names.append((wr.id, x(wr, "connector")))
+            sold.update({wr.id: sold[e] for e in (str(v).split(".")[0] for v in (_from(wr), wr.to)) if e in sold})
     if not names:
         if any(rp.part.kind == "battery" for rp in r.parts):
             ctx.not_checked.append("connector.rating: battery connector not declared (`connector: \"XT30\"`)")
@@ -308,7 +328,7 @@ def connector_rating_check(ctx):
         if a is None:
             ctx.not_checked.append(f"connector.rating `{who}`: unknown connector {c!r}")
             continue
-        a *= BURST
+        a = max(a * BURST, sold.get(who, 0.0))
         if peak is not None and peak > a:
             out.append(fail("connector.rating", G, BLOCKER if peak > 1.5 * a else WARNING, "Connector under-rated",
                             f"`{who}` uses {c} (about {a:g} A burst) but the robot peaks at {peak:.1f} A.")
