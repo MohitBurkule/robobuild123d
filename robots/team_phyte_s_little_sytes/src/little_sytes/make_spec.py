@@ -69,7 +69,7 @@ def _bought(id_, kind, catalog, at, rot=(0, 0, 0), **kw):
 
 def _parts(recs):
     out = [
-        _printed("chassis", "structure", "chassis", "petg", "#1f5a38", "+z", label="Green tub with side guards"),
+        _printed("chassis", "structure", "chassis", "abs", "#1f5a38", "+z", label="Green tub with side guards"),
         _printed("wedge", "wedge", "wedge", "abs", "#1c2422", "+z", label="Scoop wedge with V wall and switch deck",
                  at=list(we.PRINT_POSE.position), rot=list(we.PRINT_POSE.orientation)),
     ]

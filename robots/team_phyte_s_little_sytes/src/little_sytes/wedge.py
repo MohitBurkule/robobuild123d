@@ -24,6 +24,12 @@ def _scoop():
     return fillet(corner, P.SCOOP_R)
 
 
+def _toe():
+    """Thick front of the plate: flat on the floor at the lip, then TOE_T thick until it rests on the guard noses."""
+    top = -P.PLATE_T / 2
+    return _side([(0, top), (0, -P.TOE_T), (P.TOE_S, -P.TOE_T), (P.TOE_S, top)])
+
+
 def _v_cut():
     """Everything above the straight lines from the deck's front edge at the middle up to the two ear tips."""
     low = (P.DECK_Z - P.on_plate(P.WALL_S)[1]) / cos(P.A)
@@ -104,10 +110,10 @@ def _switch_seat(deck):
     return deck - rounded(SW_BODY[0] + f, ly, FAR)
 
 
-PRINT_POSE = Location((0, P.AXLE_TO_LIP, P.LIP_EDGE), (-P.SLOPE, 0, 0))  # part frame: plate flat on the bed
+PRINT_POSE = Location((0, P.AXLE_TO_LIP, P.LIP_EDGE), (-P.SLOPE, 0, 0))  # part frame: plate level, thick toe on the bed, support under the rest
 
 
 def wedge():
-    body = _scoop() - _v_cut() + _switch_seat(_deck()) + _tabs() + _skirt()
+    body = _scoop() - _v_cut() + _toe() + _switch_seat(_deck()) + _tabs() + _skirt()
     body -= Pos(0, 0, P.LIP_GAP) * Box(FAR, FAR, FAR, align=(Align.CENTER, Align.CENTER, Align.MAX))
     return body

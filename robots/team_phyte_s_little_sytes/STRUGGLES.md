@@ -81,8 +81,11 @@ Applied Haiku list items 1,2,11 (small wheels r8 raised 14 mm at rear corners, m
 
 The earlier generated model was dropped. This one is parametric code in `src/little_sytes/`, with shape from `MEASURED.md`.
 
-- Mass is the tight limit: the pair shares 150 g, so one robot gets 75 g and this one is estimated at 74.7 g. The estimate range is 63 to 86 g, so weigh the real parts.
+- Mass is the tight limit: the pair shares 150 g, so one robot gets 75 g and this one is estimated at 73.9 g. The estimate has a wide range, about 12 g either way, so weigh the real parts.
 - Equal radii where a vertical and a floor fillet meet gave zero-size triangles and an "open shell" blocker. The vertical one is now larger.
 - `hole()` cut on both sides leaves a 0.01 mm ring in the threaded part. Cutting the threaded part with `side="thread"` avoids it.
 - `mfg.sharp_internal_corner` reads r 0 on real 1.2 mm fillets when a convex corner is the next vertex, and flags M2 thread bores. Fixed on dev in #281, nothing is waived here.
 - Motor wires were visible from behind between the switch bump and the rear wall. They now run low behind the wall before rising to the terminals.
+- The first lip was 1.8 mm thick, 14.5 mm ahead of its support, and yielded under a 300 N tip load (`arch.blade_root_stress`, 73 MPa against 19). It is now 4.1 mm thick up to the guards: 18 MPa. The chassis went from PETG to ABS to pay for the weight.
+- Still weak: a hit that lifts the lip bends the 1.8 mm plate behind it at the two front screws. By hand, 300 N there gives about 120 MPa against 38 for ABS. Thickening that far back does not fit the 75 g.
+- The wedge now needs print support behind the thick toe.

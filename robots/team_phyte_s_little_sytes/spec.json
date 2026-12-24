@@ -29,7 +29,7 @@
   {
    "id": "chassis",
    "kind": "structure",
-   "material": "petg",
+   "material": "abs",
    "process": "fdm",
    "print_orientation": "+z",
    "shape": {
