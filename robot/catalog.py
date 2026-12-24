@@ -282,10 +282,10 @@ def outrunner(id, name, dia, length, shaft_len, mass, kv, p):
                         {"at": [length / 2 - 1, 0, 0], "dir": [1, 0, 0], "len": shaft_len, "dia": 5.0}, pr, "#3a3d42")
 
 
-def lipo(id, name, l, w, h, mass, cells, mah, c, conn="xt30"):
+def lipo(id, name, l, w, h, mass, cells, mah, c, conn="xt30", **more):
     return CatalogEntry(id, "battery", name, mass, "estimate", box(l, w, h), {conn: [0, w / 2 + 2, 0]}, None, {
         "cells": cells, "capacity_mah": mah, "c_rating": c, "nominal_v": 3.7 * cells,
-        "internal_resistance_mohm": 90 / max(mah / 100, 0.5) * cells}, "#2a9d8f")
+        "internal_resistance_mohm": 90 / max(mah / 100, 0.5) * cells, **more}, "#2a9d8f")
 
 
 def flat(id, name, kind, x, y, z, mass, pts, p, color):
@@ -488,12 +488,13 @@ def builtin() -> list[CatalogEntry]:
                                   at(box(1.5, 5.0, 8.0), -7.6, 0, -15.5)]), [cyl_x(2.55, 22.0)]),
                      {"phases": [-7.5, 0, -15.0]}, {"at": [8.25, 0, 0], "dir": [1, 0, 0], "len": 2.0, "dia": 5.0},
                      {"kv": 2300, "max_current_a": 15.0, "typ_current_a": 8.0, "bell_mass_frac": 0.5}, "#3a3d42"),
-        lipo("lipo_2s_180_turnabot", "Turnabot 2S 180 mAh LiPo (36 x 18 x 11)", 36, 18, 11, 12.5, 2, 180, 40, conn="jst_rcy"),
+        # Sold with its JST RCY plug fitted and rated 90C (16.2 A) for 15 s as a unit (itgresa.com, Turnabot 180 mAh 2S 45-90C)
+        lipo("lipo_2s_180_turnabot", "Turnabot 2S 180 mAh LiPo (36 x 18 x 11)", 36, 18, 11, 12.5, 2, 180, 40, conn="jst_rcy", connector_burst_a=16.2),
         # Malenki-Nano user documentation (2021-12): 3 brushed channels, 1.8 A at most each, 3.6 to 8.5 V, servo pads give pulses only.
         # The 3 A / 6 A these entries used to carry were wrong; the maker sells the board as 1 A continuous.
         flat("malenki_nano", "Malenki Nano (Rx + 2 brushed drive ESC), kapton wrapped", "esc", 23, 16, 5, 3.5,
              {"bat": [-11.5, -4, 0], "m1": [11.5, 4, 0], "m2": [-11.5, 4, 0], "wpn": [11.5, -4, 0]},
-             {"cont_current_a": 1.0, "burst_current_a": 1.8, "channels": 3.0, "max_cells": 2.0}, "#e76f51"),
+             {"cont_current_a": 1.0, "burst_current_a": 1.8, "channels": 3.0, "max_cells": 2.0, "min_supply_v": 3.6}, "#e76f51"),
         flat("bbb_ant_esc", "BBB brushless ant ESC (heat-shrunk)", "esc", 22, 11, 4, 3.0,
              {"bat": [-11, -3, 0], "motor": [11, 0, 0], "rx": [-11, 3, 0]},
              {"cont_current_a": 12.0, "burst_current_a": 18.0, "channels": 1.0, "max_cells": 4.0}, "#d4af37"),
@@ -518,7 +519,7 @@ def builtin() -> list[CatalogEntry]:
                      {}, {"at": [4.1, 0, 0], "dir": [1, 0, 0], "len": 14.6, "dia": 5.0}, {"solid_core_r": BELL_CORE_R}, "#3a3d42"),
         flat("malenki_nano_rvrn2", "Malenki Nano (Rx + 2 brushed ESC), kapton wrapped with its leads (RVRN 2.0 RV13 envelope)", "esc", 32, 20, 4.4, 4.0,
              {"bat": [-16, -6, -1.0], "m1": [16, 6, -1.0], "m2": [-16, 6, -1.0], "wpn": [16, -6, -1.0]},
-             {"cont_current_a": 1.0, "burst_current_a": 1.8, "channels": 3.0, "max_cells": 2.0}, "#e76f51"),
+             {"cont_current_a": 1.0, "burst_current_a": 1.8, "channels": 3.0, "max_cells": 2.0, "min_supply_v": 3.6}, "#e76f51"),
         flat("bbb_ant_esc_rvrn2", "BBB brushless ant ESC, heat-shrunk (RVRN 2.0 RV14 envelope)", "esc", 23.5, 12, 5, 3.0,
              {"bat": [-11.75, -3, 0], "motor": [11.75, 0, 0], "rx": [-11.75, 3, 0]},
              {"cont_current_a": 12.0, "burst_current_a": 18.0, "channels": 1.0, "max_cells": 4.0}, "#d4af37"),

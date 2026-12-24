@@ -55,6 +55,7 @@ parts[], fasteners[], wires[], connections[], allow_overlap[], electronics{fails
   `scale_source` (photo or date of the weighing, or the shop page that gives the mass); `calibration` 0.9 to 1.1. A motor's own shaft drawn as a part: `"shaft_of": "<motor id>"`.
 - `retained`: how a part with no screw stays put (`tape`, `adhesive`, `press_fit`, `velcro`). Otherwise it must be captive in a pocket.
 - `fused_with`: printed as one piece with that part (same material, both printed). A wedge in PETG on a nylon shell is NOT fused.
+  Walls and inside corners are judged on the whole print, so a colour inlay 0.5 mm deep in a thick plate is fine; one in a plate that is thin itself is not.
 - Spinners: `weapon: {kind, motor, cells, reduction, spin_axis (3-element local axis array such as [0,0,1], not a letter), locking_bar}` on the weapon part; the weapon motor,
   the weapon and a `locking_bar` part must exist. Tip speed is limited to 600 mph.
 - Moving parts: `parent` plus `joint: {kind (revolute|prismatic), axis, pivot, min, max, default}`; the verifier sweeps it. `pivot` and `axis` are in the parent's declared frame: the parent's `at`/`rot` composed with its own parents (and their joints), the same frame the child's `at`/`rot` uses, never the catalog model's internal origin. Under a rotated parent (e.g. a servo at `rot: [90, 0, 90]`) write them in that rotated frame; with no `parent` they are world coordinates.
@@ -405,6 +406,8 @@ mesh edge is sectioned normal to its direction and its local radius measured (ar
   bulkhead-to-deck), or of a declared `sharp_corner_loads` / `load_interfaces` entry `{part, near: [x,y,z], r_mm}`.
 - WARNING: r < 0.5 mm anywhere else. Flexible materials (TPU, rubber) cap at WARNING unless the reference is rounder at a bolt.
 - INFO "matches original": the `reference_cad` part measured at the same spot has r <= ours + 0.2 mm.
+  Reference files that may not be in the repository: name a file in `reference_cad.corners` and write it where they are at hand with
+  `python -m robot.checks.sharp_corner SPEC --record`; CI then judges by the measured corners. Write it again after the part changes. Never by hand.
 - Opt out only with a reason: part `"sharp_corners_ok": "reason"` or spec `"sharp_ok": [{part, near, r_mm, reason}]`.
   A missing or empty reason is a BLOCKER (`mfg.sharp_ok_reason`) and the opt-out is ignored.
 - Tune with spec `"sharp_corner": {min_r_mm, load_min_r_mm, load_dist_mm, ref_tol_mm, window_mm, grid_mm, link_mm}`.
@@ -760,6 +763,10 @@ NOT CHECKED, never a pass.
 - `waive` on a fastener: key = the exact check id (`fastener_seat.csk_flush`; a group name does nothing), reason of 20 characters or more naming a
   part id of THIS robot's own `reference_cad` / `reference_bom`. Measured strength is never waived: `fastener.engagement`, `fastener_seat.thread_bite`,
   `fastener_seat.pilot_open`, `strength.bolt_pullout`. `loose_ok`, `gap_ok` and intent `exempt` need the same kind of reason.
+- Weapon shaft, bearings and uprights (`strength.shaft`, `.bearing`, `.upright`): the load is the robot stopped at 100 g, and
+  more when the weapon hits harder than 0.4 N s, the usual hit of real spinners of this class (`design_hit_n.<weapon>` in the
+  metrics). A shaft that yields blocks, on a sourced copy it warns. A weapon that runs only on its motor's bearings is noted,
+  not judged. Nobody publishes hit forces of this class: a pass means it holds that static load, not that it survives a fight.
 - `allow_overlap` is for fits. Where the parts stand it counts to 2 mm deep; more counts only while a joint is swept (linkages).
   `interference.allowed_bulk` (BLOCKER): a listed pair shares over 20 mm3 that is over 0.5 mm thick on average, so one part runs through the other.
 - `reference_copy` / `proven_design` need `source` (or `evidence`) and photos in `reference/` (`validity.copy_unsourced`).
@@ -813,10 +820,14 @@ the fit. Parts without a mesh or a valid `print_orientation` are NOT CHECKED, ne
 Rule: **the pack must hold voltage at peak current.** Loaded voltage is `nominal_v - I_peak * R_pack`
 (`internal_resistance_mohm` from the catalogue battery; `I_peak` from the power group's `peak_current_a` metric, else the
 sum of the motors' rated max current - stated as a lower bound in the finding). `thermal.brownout` (BLOCKER): loaded
-cell voltage under 2.75 V (5.5 V on 2S, where the 5 V regulator gives out; 3.3 V on 1S) - the receiver resets mid-fight and it looks like a radio failure. `thermal.sag` (WARNING):
+voltage under what the receiver needs: the catalogue's `min_supply_v` plus 0.5 V (Malenki Nano 3.6 V), or without that figure 2.75 V per cell (5.5 V on 2S, where the 5 V regulator gives out; 3.3 V on 1S) - the receiver resets mid-fight and it looks like a radio failure. `thermal.sag` (WARNING):
 under 3.5 V/cell - margin is thin, a fresher charge or a higher-C pack helps. `thermal.ok` (pass): loaded voltage with
 the numbers stated. The load on each ESC is judged by `electrical.esc_*_current`. A spec without a
 catalogue battery, or missing cells / internal resistance / any current number, is NOT CHECKED, never a pass.
+
+`wire.gauge_current`: a power wire that only feeds a drive ESC carries the peak of that ESC's motors; one that feeds more, or whose load is
+unknown, carries the robot's peak. `connector.rating`: 3 times the plug's continuous rating, or the catalogue battery's `connector_burst_a`
+when the maker rates pack and fitted plug together. Never put a figure in the catalogue without its source.
 
 ## Hit reaction and gyroscopic wheel-lift (`impact.*`, group `impact`)
 

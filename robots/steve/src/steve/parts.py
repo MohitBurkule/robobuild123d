@@ -168,6 +168,12 @@ def hold_down(x, y, z):
     return rod((x, y, z), (0, 0, 1), P.PEG_R, P.TALL) & under_arch(-P.FUSE)
 
 
+def slot_curtain():
+    """Side wall of the slot's open rear end (deep in the photo too): hides the motor behind it."""
+    y1 = P.WHEEL_Y + P.MOTOR_W / 2 + P.POCKET_GAP
+    return box(P.SLOT_HALF, P.SLOT_HALF + P.CURTAIN_T, P.SLOT_Y0 - P.WALL, y1, P.CURTAIN_Z, P.TALL) & under_arch(-P.FUSE)
+
+
 def plate(ink=True):
     """Green arched top plate with the arm slot; ribs under it clamp motors and battery."""
     shell = under_arch(0) - under_arch(-P.PLATE_T)
@@ -177,6 +183,7 @@ def plate(ink=True):
     p -= prism([(y - c, z - c), (y + 2 * c, z - c), (y + 2 * c, z + 2 * c)], -BIG, BIG)
     p += both(hold_down(P.MOTOR_X + P.PEG_R, P.WHEEL_Y, P.AXLE_Z + P.MOTOR_H / 2 + P.HOLD_CLEAR))
     p += hold_down(P.BAT_X, P.BAT_Y, P.FLOOR_Z + P.BAT_H + P.HOLD_CLEAR)
+    p += both(slot_curtain())
     p = soften(p, P.FIL)
     slot = bd.fillet(bd.Rectangle(2 * P.SLOT_HALF, P.TALL + P.PLATE_Y1 - P.SLOT_Y0).vertices(), P.FIL)
     p -= bd.extrude(bd.Pos(0, (P.TALL + P.PLATE_Y1 + P.SLOT_Y0) / 2, 0) * slot, amount=P.TALL)

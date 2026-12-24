@@ -156,8 +156,8 @@ CSK_SEAT_R = CSK_R + 0.2
 
 NAME_ROWS = (("PANTHERK", 6.7, 10.2, 6.7, 8.3), ("II", 14.9, 4.2, 2.6, 3.2))     # PHOTO: text, middle down the ramp, height, width, pitch
 NAME_STROKE, NAME_II_STROKE = 1.9, 1.0
-NAME_T, NAME_WEB = 0.6, 0.6        # letters, and the hidden spine under their feet that joins them into one print body
-NAME_SPINE, NAME_SPINE_AT = 1.6, 1.1
+NAME_T, NAME_WEB = 2 * LAYER, 2 * LAYER        # letters, and the hidden spine under their feet that joins them into one print body
+NAME_SPINE, NAME_SPINE_AT = 1.4, 1.1      # narrower than the 1.6 gap between two letters: flush edges leave an open mesh
 GLYPHS = {                         # strokes on a unit box, x to the reader's right, y up
     "P": [((0, 0), (0, 1)), ((0, 1), (1, .8)), ((1, .8), (0, .5))],
     "A": [((0, 0), (.5, 1)), ((.5, 1), (1, 0)), ((.2, .35), (.8, .35))],

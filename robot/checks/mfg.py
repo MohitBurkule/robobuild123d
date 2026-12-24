@@ -7,6 +7,7 @@ import numpy as np
 from .. import catalog, meshq
 from ..finding import BLOCKER, WARNING, fail, ok
 from ..spec import ELECTRONIC
+from . import one_print
 
 G = "mfg"
 MAX_SAMPLES = 150_000  # a fin of 4 x 4 mm on a 140 mm tub still gets dozens of rays
@@ -124,6 +125,12 @@ def run(ctx):
             out.append(fail("mfg.sharp_edge", G, WARNING, "Edge too sharp to print",
                             f"`{p.id}` ends in an edge of 20 to 35 degrees near ({at[0]:.1f}, {at[1]:.1f}, {at[2]:.1f}); it prints blunt and shorter than drawn.")
                        .on(p.id).here(at).fix(f"End it in a flat nose of {min_wall:.1f} mm, or accept the rounding."))
+        one = one_print.whole(ctx, body) if thin.any() else None
+        if one is not None:                                # a colour area of a bigger print: the wall is the whole print's
+            t, P, cos, mm2 = _wall_samples(one, min_wall)   # not cached: the key knows only the part itself
+            here = one_print.on(body, P)
+            t, P, cos = t[here], P[here], cos[here]
+            thin = (t < min_wall - 0.05) & (cos >= WALL_COS)
         if not thin.any():
             continue
         k = int(np.argmin(np.where(thin, t, np.inf)))

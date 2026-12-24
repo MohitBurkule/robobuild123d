@@ -48,8 +48,8 @@ def frame_params(h, user: dict | None = None) -> dict:
     if h.weapon == "hspin_bar":
         p.update(axle_y=-14.0, y0=-48.0, y1=44.0, floor=1.1)
     if h.weapon == "undercutter":
-        from .external.weapon_under import belly_z
-        p.update(axle_y=-30.0, y0=-50.0, y1=44.0, floor=1.1, zb=belly_z(-R), zt=12.5)
+        from .external.weapon_under import belly_z, roof_z
+        p.update(axle_y=-30.0, y0=-50.0, y1=44.0, floor=1.1, zb=belly_z(-R), zt=roof_z(-R))
     if h.weapon == "vspin_drisk":
         # y1 50: the front bay must take the 52 mm 2S research pack above the ESC (layout CSP)
         p.update(axle_y=-14.0, y0=-36.0, y1=50.0, floor=1.1)
@@ -217,7 +217,7 @@ def add_wiring(plan, h):
         avoid = {"drive_mid"}
         avoid |= set(plan.extra.get("wire_avoid_ok", ()))
         wiring.add_wire(plan, wid, a, b, kind, awg=awg, slack=8.0 if kind == "power" else 6.0, avoid=avoid)
-    if wm:
+    if wm and h.weapon != "undercutter":  # (its motor sits inside the body: no gap to cross)
         for w in plan.wires:
             if w.get("to") == f"{wm}.phases":
                 # the weapon motor is the front hub module: its phase leads must cross the open gap between the

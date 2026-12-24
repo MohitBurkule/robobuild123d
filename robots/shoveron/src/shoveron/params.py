@@ -161,6 +161,7 @@ JOURNAL = (LEFT_LEG[1] + 0.3, SERVO_BASE - 0.3)
 PIN_D, PIN_HEAD_D, PIN_HEAD_T = 3.0, 6.0, 1.0
 SWING_R = 9.5                                   # arm underside clears the servo hood by turning inside this
 HOOD_GAP, HOOD_T = 0.4, 1.2
+HOOD_ROOM = 0.6                                 # hood's front edge to the turning arm
 RELIEF_X = 18.6                                 # cheek inner wall beside the pivot
 RELIEF_Y = -66.0
 
@@ -232,6 +233,7 @@ EAR_BOSS_L = 5.6                                # thread length for the servo's 
 WAIST_ROOM = 1.0                                # room in the guard round the waist foot
 CSK_D = 4.4                                     # flush countersunk heads in the 2 mm feet
 PIN_ACCESS_R = PIN_HEAD_D / 2 + 0.3             # holes in line with the pivot: pin and horn screw go in through them
+HOOD_Y1 = PIVOT_Y + math.sqrt((SWING_R - HOOD_ROOM) ** 2 - (SERVO_W / 2 + HOOD_GAP + HOOD_T) ** 2)      # hood reaches forward to the arm
 COWL_Y, COWL_TOP = -86.9, PIVOT_Z + SERVO_W / 2  # rear wall behind the servo
 FORK_SCREW_L = 16.0
 POD_RIM_R = 3.0                                 # PHOTO: soft top edge of the front shell
