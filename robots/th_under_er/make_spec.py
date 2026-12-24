@@ -1,6 +1,4 @@
 """Writes spec.json from src/th_params.py. Run: python3 robots/th_under_er/make_spec.py"""
-import json
-import math
 import sys
 from pathlib import Path
 
@@ -9,6 +7,7 @@ sys.path[:0] = [str(HERE / "src"), str(HERE.parents[1])]
 import parts as G  # noqa: E402
 import th_params as P  # noqa: E402
 from robot.cad.holes import hole_plan  # noqa: E402
+from robot.specgen import buyer, connector, maker, tidy, write_spec  # noqa: E402
 
 BLACK, BLUE, WHITE, TYRE, STEEL = "#1d1f22", "#3b28c4", "#eceef0", "#9aa3dc", "#b9bdc2"
 holes, fasteners, parts, connections = {}, [], [], []
@@ -29,22 +28,11 @@ def screw(fid, at, axis, size, through, into, grip, tool="torx6", cut=None, **kw
             holes.setdefault(p, []).append([list(at), list(axis), size, {**args, "side": "head"}])
 
 
-def made(pid, kind, part, material, color, orient, side=1, process="fdm", **kw):
-    shape = {"type": "model", "file": "src/parts.py", "params": {"part": part, "side": side}}
-    p = {"id": pid, "kind": kind, "material": material, "process": process, "color": color, "shape": shape,
-         "at": [0, 0, 0], "rot": [0, 0, 0]}
-    if orient:
-        p["print_orientation"] = orient
-    p.update(kw)
-    parts.append(p)
-
-
-def bought(pid, kind, cat, at, rot=(0, 0, 0), **kw):
-    parts.append({"id": pid, "kind": kind, "catalog": cat, "at": list(at), "rot": list(rot), **kw})
-
-
-def join(a, b, method, reason, **kw):
-    connections.append({"a": a, "b": b, "method": method, "reason": reason, **kw})
+made = maker("src/parts.py", "part", "material", "color", "orient", "side", "process",
+             order="id kind material process color shape at rot print_orientation *", into=parts, param_fields=("side",),
+             at_as=tidy, rot_as=tidy, side=1, process="fdm")
+bought = buyer("at", "rot", into=parts, at_as=list, rot_as=tidy)
+join = connector(into=connections)
 
 
 # ---------------------------------------------------------------- made parts
@@ -153,5 +141,5 @@ spec = {
     "claims": [{"id": "c_mass", "text": "150 g or less", "metric": "mass_total_g", "op": "<=", "value": 150.0},
                {"id": "c_fit", "text": "fits the 150 mm square", "metric": "footprint_mm", "op": "<=", "value": 150.0}],
 }
-(HERE / "spec.json").write_text(json.dumps(spec, indent=1))
+write_spec(HERE, spec)
 print("wrote spec.json:", len(parts), "parts", len(fasteners), "screws")

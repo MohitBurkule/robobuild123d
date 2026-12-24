@@ -1,5 +1,4 @@
 """Writes robots/surprisefuthermucker/spec.json from src/sfm: python3 robots/surprisefuthermucker/make_spec.py"""
-import json
 import sys
 from pathlib import Path
 
@@ -7,6 +6,7 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE.parents[1]), str(HERE / "src")]
 from sfm import params as P  # noqa: E402
 from sfm.screws import table, tool  # noqa: E402
+from robot.specgen import buyer, connector, maker, revolute, tidy, wirer, write_spec  # noqa: E402
 
 ORANGE, CLEAR, BLACK, STEEL, BLUE, RED = "#f58212", "#d9d6d2", "#1b1b1d", "#55534f", "#1d3fae", "#a5121f"
 PETG = {"material": "petg", "process": "fdm", "solid_fraction": 1.0}
@@ -16,25 +16,10 @@ WMOTOR = "emax_rs1106_4500kv"
 parts, conns, overlaps, wires = [], [], [], []
 
 
-def r4(v):
-    return [round(float(x), 4) for x in v]
-
-
-def made(pid, kind, label, model=None, at=(0, 0, 0), rot=(0, 0, 0), **kw):
-    parts.append({"id": pid, "kind": kind, "shape": {"type": "model", "file": "src/build_sfm.py", "params": {"part": model or pid}},
-                  "at": r4(at), "rot": list(rot), "rotates_with": "fixed", "label": label, **kw})
-
-
-def cots(pid, kind, catalog, at, rot=(0, 0, 0), **kw):
-    parts.append({"id": pid, "kind": kind, "catalog": catalog, "at": r4(at), "rot": list(rot), "rotates_with": "fixed", **kw})
-
-
-def connect(a, b, method, reason, **kw):
-    conns.append({"a": a, "b": b, "method": method, "reason": reason, **kw})
-
-
-def spin(pivot):
-    return {"kind": "revolute", "axis": [1, 0, 0], "pivot": r4(pivot), "min": 0, "max": 360, "default": 0}
+made = maker("src/build_sfm.py", "label", "model", "at", "rot", order="id kind shape at rot rotates_with label *", into=parts,
+             rot_as=tidy, rotates_with="fixed")
+cots = buyer("at", "rot", into=parts, rot_as=tidy, rotates_with="fixed")
+connect = connector(into=conns)
 
 
 made("chassis", "structure", "one-piece printed H chassis: two pods and the spine", **{**PETG, "solid_fraction": SOLID["chassis"]}, print_orientation="+z", color=ORANGE)
@@ -52,7 +37,7 @@ CUT = {"min_web_mm": 0.6, "min_web_reason": "the bell's own 5 mm screw circle le
 base = (P.DISC_X1 - P.PLATE_T, P.AXIS_Y, P.AXIS_Z)
 made("plate_0", "weapon", "disc lamination next to the motor bell", "plate", base, **CUT,
      weapon={"kind": "disc", "spin_axis": [1, 0, 0], "teeth": 2, "cells": 2, "reduction": 1.0, "motor": "wmotor_stator", "supported_both_ends": True},
-     joint=spin(axle))
+     joint=revolute(axle))
 parts[-1]["rotates_with"] = "weapon"
 for i in range(1, P.PLATES):
     made(f"plate_{i}", "other", "disc lamination", "plate_outer" if i == P.PLATES - 1 else "plate", (-i * P.PLATE_T, 0, 0), **CUT, role="blade")
@@ -86,7 +71,7 @@ for s, n in ((1, "r"), (-1, "l")):
              exposed_reason="only the 3 mm steel output shaft leaves the pod, straight into its wheel hub, as on the real robot",
              retained_reason="lies in its pocket between the pod wall, the bay rib and the heel; the screwed lid sits 0.15 mm above it and a rib under it stops the front motors")
         at = (s * P.WHEEL_X0, y, 0)
-        made(h, "pulley", "printed hub with three holes, D bore", f"hub_{n}", at, **{**PETG, "solid_fraction": SOLID["hub"]}, print_orientation="+x", color=ORANGE, joint=spin(at))
+        made(h, "pulley", "printed hub with three holes, D bore", f"hub_{n}", at, **{**PETG, "solid_fraction": SOLID["hub"]}, print_orientation="+x", color=ORANGE, joint=revolute(at))
         made(w, "wheel", "ribbed TPU tyre", f"tyre_{n}", material="tpu", process="fdm", print_orientation="+x", color=BLACK, tyre_of=h, parent=h)
         for p in parts[-2:]:
             p["rotates_with"] = h
@@ -125,8 +110,7 @@ for fid, f in table().items():
         cots(f["thread"], "insert", "heatset_m2", [a + v * (f["grip"] + L / 2) for a, v in zip(f["at"], f["axis"])], retained="press_fit")
 
 
-def wire(wid, a, b, awg, kind, **kw):
-    wires.append({"id": wid, "from": a, "to": b, "awg": awg, "kind": kind, "slack_mm": 8, **kw})
+wire = wirer("awg", "kind", order="id from to awg kind slack_mm *", into=wires, slack_mm=8)
 
 
 wire("w_bat_sw", "battery.xt30", "switch.in", 22, "power")
@@ -157,5 +141,5 @@ spec = {
                {"id": "c_fit", "text": "fits the 150 mm square", "metric": "footprint_mm", "op": "<=", "value": 150}],
     "parts": parts, "fasteners": fasteners, "wires": wires, "connections": conns, "allow_overlap": overlaps,
 }
-(HERE / "spec.json").write_text(json.dumps(spec, indent=1) + "\n")
+write_spec(HERE, spec, end="\n")
 print(len(parts), "parts,", len(fasteners), "screws")

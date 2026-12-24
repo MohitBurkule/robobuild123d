@@ -1,5 +1,4 @@
 """Writes spec.json. Run from the repo root: python3 robots/bzwroink/make_spec.py"""
-import json
 import sys
 from pathlib import Path
 
@@ -8,6 +7,7 @@ sys.path[:0] = [str(HERE / "src"), str(HERE.parents[1])]
 from bzwroink import params as P  # noqa: E402
 from bzwroink.fasteners import screws  # noqa: E402
 from bzwroink.screws import records  # noqa: E402
+from robot.specgen import buyer, write_spec  # noqa: E402
 
 PHOTOS = ("bzwroink.aws68", "bzwroink..._and_li_llest_stoink_.aws65")
 WHEELS = [("fr", 1, 1), ("rr", 1, -1), ("fl", -1, 1), ("rl", -1, -1)]
@@ -23,8 +23,7 @@ def part(pid, kind, model, material, process, color, label, at=(0, 0, 0), **kw):
             "shape": {"type": "model", "file": "src/build_bzwroink.py", "params": {"part": model}}, **kw}
 
 
-def bought(pid, kind, catalog, at, rot=(0, 0, 0), **kw):
-    return {"id": pid, "kind": kind, "catalog": catalog, "at": r(*at), "rot": r(*rot), **kw}
+bought = buyer("at", "rot")
 
 
 def insert_seats():
@@ -98,5 +97,5 @@ spec = {
 }
 
 if __name__ == "__main__":
-    (HERE / "spec.json").write_text(json.dumps(spec, indent=1) + "\n")
+    write_spec(HERE, spec, end="\n")
     print("wrote spec.json,", len(parts), "parts")

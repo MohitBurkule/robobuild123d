@@ -1,6 +1,5 @@
 """Writes spec.json from src/smart_ant/params.py. Run: python3 robots/smart_ant_5/make_spec.py [door angle out.json]"""
 import hashlib
-import json
 import sys
 from math import asin, atan2, degrees
 from pathlib import Path
@@ -10,6 +9,8 @@ sys.path.insert(0, str(HERE / "src"))
 from build123d import Axis, Vector  # noqa: E402
 from smart_ant import params as P  # noqa: E402
 from smart_ant.parts import PARTS  # noqa: E402
+sys.path.append(str(HERE.parents[1]))
+from robot.specgen import buyer, connector, maker, overlapper, revolute, rounded, write_spec  # noqa: E402
 
 REV = hashlib.sha256(b"".join(p.read_bytes() for p in sorted((HERE / "src").rglob("*.py")))).hexdigest()[:10]
 ORANGE, WHITE, BLUE, STEEL, ALU, CLEAR, BRASS, SHEET = "#f2701a", "#eceae4", "#1f5fb0", "#b9bec4", "#b4b6b0", "#cfe3ea", "#c9a545", "#30343a"
@@ -19,36 +20,19 @@ TILT = [round(-P.TILT, 5), 0, 0]
 parts, screws, links, overlaps, wires = [], [], [], [], []
 
 
-def r4(v):
-    return [round(float(a), 4) for a in v]
-
-
 def tilted(x, y):
     """`rot` of a bought part whose local x and y axes point along these slope-frame directions."""
     x, y = (Vector(*v).rotate(Axis.X, -P.TILT) for v in (x, y))
     z = x.cross(y)
-    return r4([degrees(a) for a in (atan2(y.Z, z.Z), asin(-x.Z), atan2(x.Y, x.X))])          # robot.xform turns X, then Y, then Z
+    return rounded([degrees(a) for a in (atan2(y.Z, z.Z), asin(-x.Z), atan2(x.Y, x.X))])          # robot.xform turns X, then Y, then Z
 
 
-def made(pid, kind, color, label, orient="+z", at=(0, 0, 0), rot=(0, 0, 0), **kw):
-    p = {"id": pid, "kind": kind, **PRINT, "color": color, "label": label,
-         "shape": {"type": "model", "file": "src/build_smart_ant.py", "params": {"part": pid, "rev": REV}},
-         "at": r4(at), "rot": r4(rot), **kw}
-    if p["process"] == "fdm":
-        p["print_orientation"] = orient
-    parts.append(p)
-
-
-def bought(pid, kind, cat, at, rot=(0, 0, 0), **kw):
-    parts.append({"id": pid, "kind": kind, "catalog": cat, "at": r4(at), "rot": r4(rot), **kw})
-
-
-def join(a, b, method, reason, **kw):
-    links.append({"a": a, "b": b, "method": method, "reason": reason, **kw})
-
-
-def overlap(a, b, depth, reason):
-    overlaps.append({"a": a, "b": b, "max_depth_mm": depth, "reason": reason})
+made = maker("src/build_smart_ant.py", "color", "label", "orient", "at", "rot",
+             order="id kind material process solid_fraction color label shape at rot * print_orientation", into=parts,
+             params={"rev": REV}, orient="+z", **PRINT)
+bought = buyer("at", "rot", into=parts)
+join = connector(into=links)
+overlap = overlapper(into=overlaps)
 
 
 def flush_screw(sid, length, at, d, through, host, grip, ins_at, ins_rot=(0, 0, 0), **on):
@@ -56,7 +40,7 @@ def flush_screw(sid, length, at, d, through, host, grip, ins_at, ins_rot=(0, 0, 
     bought(f"ins_{sid}", "insert", "heatset_m2", ins_at, ins_rot, retained="press_fit", **on)
     join(f"ins_{sid}", host, "press_fit", "M2 brass heat-set insert melted into its printed bore; the knurl carries the pull-out", interference_mm=0.15)
     overlap(f"ins_{sid}", host, 0.2, "knurled insert melted into a smaller bore")
-    screws.append({"id": f"s_{sid}", "designation": f"M2x{length}", "at": r4(at), "dir": r4(d), "through": through, "threads_into": f"ins_{sid}",
+    screws.append({"id": f"s_{sid}", "designation": f"M2x{length}", "at": rounded(at), "dir": rounded(d), "through": through, "threads_into": f"ins_{sid}",
                    "head": "countersunk", "tool": "hex1.3", "removable": True, "material": "steel",
                    "hole": {"d": 2.0, "clearance_d": 2 * P.SCREW["clear"], "into": "insert", "side": "head", "length": float(length), "head": "csk",
                             "head_std": "ISO 10642", "head_dk": 2 * P.SCREW["csk_r"], "head_k": P.SCREW["csk_h"], "grip": round(grip, 3),
@@ -64,14 +48,14 @@ def flush_screw(sid, length, at, d, through, host, grip, ins_at, ins_rot=(0, 0, 
 
 
 def hinge(pivot, lo, hi):
-    return {"kind": "revolute", "axis": [1, 0, 0], "pivot": r4([0, *pivot]), "min": round(lo, 3), "max": round(hi, 3), "default": 0}
+    return revolute([0, *pivot], low=round(lo, 3), high=round(hi, 3))
 
 
 DOWN = -(Vector(*P.slope(0, 1)) - Vector(*P.slope(0, 0)))                 # square into the slope
 
 # rest.weapon_drag turns a weapon a whole turn about its own Z. The door stops at 0 degrees, its lowest place, so give it the world's Z
 # like every lifter whose frame is not tilted.
-UP = r4(Vector(0, 0, 1).rotate(Axis.X, P.TILT))
+UP = rounded(Vector(0, 0, 1).rotate(Axis.X, P.TILT))
 # ---- printed body and door
 made("body", "structure", ORANGE, "orange body: leaning sides with the raised name, shoulders, wheel cut-outs, shelf and tray inside", orient="-z")
 made("door", "weapon", ORANGE, "orange grille door with fins, the lifter; hinged on the 2 mm pin at the rear", at=P.slope(0), rot=TILT,
@@ -142,7 +126,7 @@ for k, s in (("a", 1), ("b", -1)):
     bought(f"ins_sw_{k}", "insert", "heatset_m2", (x, sy, P.SWITCH_SEAT - 0.05 - P.INSERT_L / 2), retained="press_fit")
     join(f"ins_sw_{k}", "base", "press_fit", "M2 brass heat-set insert melted into its printed bore", interference_mm=0.15)
     overlap(f"ins_sw_{k}", "base", 0.2, "knurled insert melted into a smaller bore")
-    screws.append({"id": f"s_sw_{k}", "designation": "M2x4", "at": r4((x, sy, P.SWITCH_SEAT + 0.5)), "dir": [0, 0, -1], "through": ["switch"],
+    screws.append({"id": f"s_sw_{k}", "designation": "M2x4", "at": rounded((x, sy, P.SWITCH_SEAT + 0.5)), "dir": [0, 0, -1], "through": ["switch"],
                    "threads_into": f"ins_sw_{k}", "head": "button", "tool": "hex1.3", "removable": True, "material": "steel", "access_before": ["body", "battery"],
                    "hole": {"d": 2.0, "clearance_d": 2.2, "into": "insert", "side": "head", "length": 4.0, "head": "button", "grip": 0.5,
                             "insert_d": 2 * P.INSERT_R, "insert_len": P.INSERT_L}})
@@ -163,7 +147,7 @@ for k, s in SIDES:
     bought(m, "motor", P.MOTOR, (s * P.MOTOR_CX, 0, P.AXLE_Z), (0, 0, 0 if s > 0 else 180), retained="clamp",
            retained_reason="between two ribs, the wall and an end stop; ribs of the screwed base press on it from below")
     made(h, "pulley", BLUE, "blue five-spoke hub", orient="+x" if s > 0 else "-x", at=axle, rotates_with=h,
-         joint={"kind": "revolute", "axis": [1, 0, 0], "pivot": r4(axle), "min": 0, "max": 360, "default": 0})
+         joint=revolute(axle))
     made(w, "wheel", WHITE, "white ribbed tyre", at=(0, 0, 0), material="rubber", process="molded", tyre_of=h, parent=h, rotates_with=h)
     join(m, "body", "interlock", "gearbox sits between the wheel wall, two ribs and an end stop, so the body takes the drive torque", mechanical_key=True)
     join(m, "base", "interlock", "two ribs of the screwed base sit 0.1 mm under the motor, so it cannot drop out", mechanical_key=True)
@@ -176,7 +160,7 @@ for wid, a, b, awg, kind in (("w_bat", "battery.xt30", "switch.in", 24, "power")
                              ("w_mr", "esc.m1", "motor_r.terminals", 28, "motor"), ("w_ml", "esc.m2", "motor_l.terminals", 28, "motor"),
                              ("w_servo", "esc.wpn", "servo.signal", 28, "signal")):
     via = P.VIA.get(wid)
-    wires.append({"id": wid, "from": a, "to": b, "awg": awg, "kind": kind, "slack_mm": 5} | ({"via": [r4(v) for v in via]} if via else {}))
+    wires.append({"id": wid, "from": a, "to": b, "awg": awg, "kind": kind, "slack_mm": 5} | ({"via": [rounded(v) for v in via]} if via else {}))
 
 # ---- lettering
 for word, text, color in (("name", P.TEXT, "#c9560f"), ("number", P.NUMBER, "#2a2622")):
@@ -196,11 +180,11 @@ spec = {
     "can_run_inverted": False,
     "claims": [{"id": "c_mass", "text": "150 g or less", "metric": "mass_total_g", "op": "<=", "value": 150},
                {"id": "c_size", "text": "fits the 150 mm square", "metric": "footprint_mm", "op": "<=", "value": 150}],
-    "teardown": [{"parts": ["servo", "horn", "horn_pin"], "dir": r4(-DOWN),
+    "teardown": [{"parts": ["servo", "horn", "horn_pin"], "dir": rounded(-DOWN),
                   "reason": "with the door off and the strap undone the servo lifts out of its slotted posts with the horn still on it"}],
     "parts": parts, "fasteners": screws, "connections": links, "allow_overlap": overlaps, "wires": wires,
     "reference": [{"image": f"reference/smart_ant_5_.aws{n}.webp", "mask": f"reference/smart_ant_5_.aws{n}_mask.png", "view": "iso", "approximate": True}
                   for n in (61, 63)],
 }
-(HERE / "spec.json").write_text(json.dumps(spec, indent=1) + "\n")
+write_spec(HERE, spec, end="\n")
 print(f"{len(parts)} parts, {len(screws)} screws, {len(wires)} wires, rev {REV}")

@@ -7,6 +7,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, "src"), os.path.abspath(os.path.join(HERE, "..", ".."))]
 from io_bot import params as P  # noqa: E402
+from robot.specgen import buyer, connector, inserter, maker, overlapper, revolute, rounded, wirer, write_spec  # noqa: E402
 
 PRINT = {"material": "petg", "process": "fdm", "solid_fraction": 1.0}
 CHUNKY = {**PRINT, "solid_fraction": 0.8}                 # thick bumper: solid skin, 40 % infill core
@@ -14,21 +15,12 @@ UP, DOWN = [0, 0, 1], [0, 0, -1]
 SIDES = (("r", 1), ("l", -1))
 
 
-def r3(v):
-    return [round(float(x), 4) for x in v]
-
-
-def made(pid, kind, model=None, at=(0, 0, 0), **kw):
-    return {"id": pid, "kind": kind, "at": r3(at), "rot": [0.0, 0.0, 0.0], **kw,
-            "shape": {"type": "model", "file": "src/build_io.py", "params": {"part": model or pid}}}
-
-
-def cots(pid, kind, cid, at, rot, **kw):
-    return {"id": pid, "kind": kind, "catalog": cid, "at": r3(at), "rot": [float(a) for a in rot], **kw}
+made = maker("src/build_io.py", "model", "at")
+cots = buyer("at", "rot")
 
 
 def joint(y, z, top):
-    return {"kind": "revolute", "axis": [1.0, 0.0, 0.0], "pivot": r3([0, y, z]), "min": 0.0, "max": top, "default": 0.0}
+    return revolute([0, y, z], [1.0, 0.0, 0.0], low=0.0, high=top, default=0.0)
 
 
 FLIP = {"parent": "arm", "rotates_with": "arm"}
@@ -49,12 +41,8 @@ parts = [
 fasteners, connections, wires, overlaps = [], [], [], []
 
 
-def link(a, b, method, reason, **kw):
-    connections.append({"a": a, "b": b, "method": method, "reason": reason, **kw})
-
-
-def overlap(a, b, depth, reason):
-    overlaps.append({"a": a, "b": b, "max_depth_mm": depth, "reason": reason})
+link = connector(into=connections)
+overlap = overlapper(into=overlaps)
 
 
 def screw(sid, size, length, at, direction, through, into, grip, pilot=None, kind="through"):
@@ -62,7 +50,7 @@ def screw(sid, size, length, at, direction, through, into, grip, pilot=None, kin
     dk, k, tool, clear = {"M2": (3.5, 1.3, "hex1.3", P.M2_CLEAR), "M3": (5.7, 1.65, "hex2", P.M3_CLEAR)}[size]
     hole = {"d": d, "clearance_d": clear, "into": kind, "side": "head", "length": float(length), "head": "button",
             "head_std": "ISO 7380-1", "head_dk": dk, "head_k": k, "grip": round(grip, 3)}
-    f = {"id": sid, "designation": f"{size}x{length:g}", "material": "steel", "at": r3(at), "dir": r3(direction), "through": through,
+    f = {"id": sid, "designation": f"{size}x{length:g}", "material": "steel", "at": rounded(at), "dir": rounded(direction), "through": through,
          "threads_into": into, "tool": tool, "removable": True, "head": "button", "hole": hole}
     if pilot:
         hole["pilot_d"] = pilot
@@ -74,10 +62,7 @@ def screw(sid, size, length, at, direction, through, into, grip, pilot=None, kin
     fasteners.append(f)
 
 
-def insert(pid, host, at):
-    parts.append(cots(pid, "insert", "heatset_m2", at, [0, 0, 0], retained="press_fit"))
-    link(pid, host, "press_fit", "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out", interference_mm=0.15)
-    overlap(pid, host, 0.2, "3.2 mm insert melted into its 2.9 mm bore")
+insert = inserter(cots, link, overlap, into=parts)
 
 
 def cap_screws(host, spots):
@@ -114,7 +99,7 @@ for s, sx in SIDES:
         cap = "front_cap" if e == "f" else "rear_cap"
         at = [sx * P.WHEEL_X, y, P.AXLE_Z]
         parts.append(made(h, "pulley", f"hub_{s}", at, **PRINT, print_orientation="+x", color=P.RED, rotates_with=h,
-                          joint={"kind": "revolute", "axis": [1.0, 0.0, 0.0], "pivot": r3(at), "min": 0, "max": 360, "default": 0},
+                          joint=revolute(at, [1.0, 0.0, 0.0]),
                           label="red flanged hub, D bore"))
         parts.append(made(w, "wheel", "tyre", material="rubber", process="molded", color=P.BLACK, tyre_of=h, parent=h, rotates_with=h,
                           label="black foam rubber tyre"))
@@ -157,8 +142,7 @@ for box, lid in (("battery", "lid_right"), ("rx_esc", "lid_left")):
 overlap("horn", "arm", 16.0, "the horn pushes the arm: it only turns while it lifts the arm, but the sweep turns the horn with the arm held shut")
 
 
-def wire(wid, a, b, kind, awg, via=()):
-    wires.append({"id": wid, "from": a, "to": b, "kind": kind, "awg": awg, "slack_mm": 8.0, **({"via": [r3(v) for v in via]} if via else {})})
+wire = wirer(into=wires)
 
 
 LOW = P.DECK_Z + 1.2                                                    # under the horn's sweep
@@ -228,13 +212,12 @@ def raised(angle):
         if "arm" in f["through"]:
             for k, (oy, oz) in (("at", (P.HINGE_Y, P.HINGE_Z)), ("dir", (0, 0))):
                 x, y, z = f[k][0], f[k][1] - oy, f[k][2] - oz
-                f[k] = r3([x, oy + y * math.cos(turn) - z * math.sin(turn), oz + y * math.sin(turn) + z * math.cos(turn)])
+                f[k] = rounded([x, oy + y * math.cos(turn) - z * math.sin(turn), oz + y * math.sin(turn) + z * math.cos(turn)])
     return out
 
 
 if __name__ == "__main__":
-    with open(os.path.join(HERE, "spec.json"), "w", encoding="utf-8") as f:
-        json.dump(spec, f, indent=1)
+    write_spec(HERE, spec)
     if len(sys.argv) > 1:
         with open(sys.argv[1], "w", encoding="utf-8") as f:
             json.dump(raised(P.PHOTO_ANGLE), f, indent=1)

@@ -1,5 +1,4 @@
 """Emit robots/beater_griffin/spec.json from src/griffin/params.py. Run from the repo root: python robots/beater_griffin/make_spec.py"""
-import json
 import math
 import os
 import sys
@@ -12,6 +11,7 @@ for _p in (os.path.abspath(os.path.join(HERE, "..", "..")), os.path.join(HERE, "
 from griffin import params as P  # noqa: E402
 from griffin.parts import host  # noqa: E402
 from griffin.screws import SIDES, table, tool  # noqa: E402
+from robot.specgen import buyer, connector, maker, overlapper, revolute, rounded, tidy, write_spec  # noqa: E402
 
 WHITE, FROST, ORANGE, BLACK, STEEL, PURPLE, RED = "#ece6ee", "#f4f4ee", "#f58220", "#1c1d20", "#a9b0b2", "#b0309c", "#c22536"
 EXPIRES = " [expires 2027-12-23]"
@@ -19,30 +19,16 @@ SEEN = "replica: the real Beater Griffin's weapon motor sits open between the ch
 parts, conns, overlaps = [], [], []
 
 
-def r4(v):
-    return [round(float(x), 4) for x in v]
-
-
-def made(id, kind, material, process, color, label, **kw):
-    parts.append({"id": id, "kind": kind, "material": material, "process": process, "color": color, "label": label,
-                  "shape": {"type": "model", "file": "src/build_griffin.py", "params": {"part": id}},
-                  "at": [0, 0, 0], "rot": [0, 0, 0], "rotates_with": "fixed", **kw})
-
-
-def cots(id, kind, catalog, at, rot=(0, 0, 0), **kw):
-    parts.append({"id": id, "kind": kind, "catalog": catalog, "at": r4(at), "rot": r4(rot), "rotates_with": "fixed", **kw})
-
-
-def connect(a, b, method, reason, **kw):
-    conns.append({"a": a, "b": b, "method": method, "reason": reason, **kw})
-
-
-def overlap(a, b, depth, reason):
-    overlaps.append({"a": a, "b": b, "max_depth_mm": depth, "reason": reason + EXPIRES})
+made = maker("src/build_griffin.py", "material", "process", "color", "label",
+             order="id kind material process color label shape at rot rotates_with *", into=parts, at_as=tidy, rot_as=tidy,
+             rotates_with="fixed")
+cots = buyer("at", "rot", into=parts, rotates_with="fixed")
+connect = connector(into=conns)
+overlap = overlapper(into=overlaps, note=EXPIRES)
 
 
 def spin(id, at):
-    return {"kind": "revolute", "axis": [1, 0, 0], "pivot": r4(at), "min": 0, "max": 360, "default": 0}
+    return revolute(at)
 
 
 AXLE = (0, P.AXIS_Y, P.AXIS_Z)
@@ -60,7 +46,7 @@ for s, n in SIDES:
 
 # ---- weapon
 made("beater", "weapon", "steel", "cnc", STEEL, "two-bar beater milled from one steel block: two striking bars, two cross webs, one window",
-     at=r4(AXLE), rot=[P.BEATER_POSE, 0, 0], rotates_with="beater",
+     at=rounded(AXLE), rot=[P.BEATER_POSE, 0, 0], rotates_with="beater",
      weapon={"kind": "drum", "spin_axis": [1, 0, 0], "teeth": 2, "cells": 2, "reduction": 1.0, "motor": "wmotor_stator",
              "supported_both_ends": True},
      joint=spin("beater", AXLE))
@@ -131,7 +117,7 @@ wires = [
     ("w_m_r", "rx.m1", "drive_r.terminals", 28, "motor", {}),
     ("w_m_l", "rx.m2", "drive_l.terminals", 28, "motor", {}),
     ("w_phase", "wesc.motor", "wmotor_stator.phases", 24, "motor",
-     {"count": 3, "rotor_ok": PHASE_OK, "via": [r4((P.CHEEK_IN - 2, yw, zl)), r4((xo, yw, zl)), r4((xo, yb - P.LEAD_H / 2, zl))]}),
+     {"count": 3, "rotor_ok": PHASE_OK, "via": [rounded((P.CHEEK_IN - 2, yw, zl)), rounded((xo, yw, zl)), rounded((xo, yb - P.LEAD_H / 2, zl))]}),
 ]
 wires = [{"id": i, "from": a, "to": b, "awg": g, "kind": k, "slack_mm": 10, **kw} for i, a, b, g, k, kw in wires]
 
@@ -151,7 +137,5 @@ spec = {
                {"id": "c_fit", "text": "fits the 150 mm square", "metric": "footprint_mm", "op": "<=", "value": 150}],
     "parts": parts, "fasteners": fasteners, "wires": wires, "connections": conns, "allow_overlap": overlaps,
 }
-with open(os.path.join(HERE, "spec.json"), "w") as f:
-    json.dump(spec, f, indent=1)
-    f.write("\n")
+write_spec(HERE, spec, end="\n")
 print(len(parts), "parts", len(fasteners), "screws")

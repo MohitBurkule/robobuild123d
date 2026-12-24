@@ -6,14 +6,13 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parents[1])]
 import queen as Q  # noqa: E402
+from robot.specgen import buyer, revolute, shifted, write_spec  # noqa: E402
 
 RED, CLEAR = "#c8322a", "#b9cfc6"
 EYE_COLOUR = {"white": "#f4f4f2", "black": "#16181a", "sclera": "#c9ced2", "iris": "#35c26b", "pupil": "#101214", "glint": "#ffffff"}
 
 
-def w(x, y, z):
-    """Design frame to spec frame."""
-    return [round(a + b, 4) for a, b in zip((x, y, z), Q.SHIFT)]
+w = shifted(Q.SHIFT)                         # design frame to spec frame
 
 
 def made(pid, kind, material, process, color, label, **kw):
@@ -23,12 +22,10 @@ def made(pid, kind, material, process, color, label, **kw):
         d["print_orientation"] = kw.pop("up", "+z")
     return d | kw
 
-
-def bought(pid, kind, cat, at, rot, retained, why, **kw):
-    return {"id": pid, "kind": kind, "catalog": cat, "at": w(*at), "rot": rot, "retained": retained, "retained_reason": why} | kw
+bought = buyer("at", "rot", "retained", "retained_reason", at_as=w, rot_as=list)
 
 
-flip_joint = {"kind": "revolute", "axis": [1, 0, 0], "pivot": w(0, Q.HINGE_Y, Q.HINGE_Z), "min": 0, "max": Q.FLIP_RANGE, "default": 0}
+flip_joint = revolute((0, Q.HINGE_Y, Q.HINGE_Z), high=Q.FLIP_RANGE, pivot_as=w)
 parts = [
     made("tub", "structure", "petg", "fdm", RED, "printed tub: floor, walls, bulkheads, wheel bays, scoop ramp"),
     made("flipper", "weapon", "petg", "fdm", RED, "printed flipper strip, hinged at the rear, driven at its hinge by the servo",
@@ -102,5 +99,5 @@ spec = {"name": "queen sarah denning", "profile": "aws2025", "robot_type": "flip
              "reason": "rim of the eye inlay pocket: the colour inlay fills it in the same print, so there is no open notch"}
             for k, n in ((1, "r"), (-1, "l")) for x, y, z in Q.eye_rim()],
         "reference": old["reference"], "electronics": old["electronics"]}
-(HERE / "spec.json").write_text(json.dumps(spec, indent=1) + "\n")
+write_spec(HERE, spec, end="\n")
 print("parts", len(parts), "screws", len(fasteners))

@@ -5,13 +5,14 @@ Everything but the weapon, the forks and the direction of the fork bolts comes f
 
 from __future__ import annotations
 
-import json
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import vbs72  # noqa: E402
+sys.path.append(str(HERE.parents[1]))
+from robot.specgen import write_spec  # noqa: E402
 
 sys.modules["vbs"] = vbs72.B            # the shared spec writer reads this build's masters
 S = vbs72.private("vbs72_shared_spec", vbs72.SHARED / "make_spec.py")
@@ -40,5 +41,4 @@ def build():
 
 
 if __name__ == "__main__":
-    (HERE / "spec.json").write_text(json.dumps(build(), indent=1) + "\n")
-    print("wrote", HERE / "spec.json")
+    write_spec(HERE, build(), end="\n")

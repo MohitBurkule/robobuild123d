@@ -6,8 +6,10 @@ All poses are computed from the params relations; edit params.py, then re-run th
 """
 import json, math, sys
 sys.path.insert(0, 'robots/scythe/src')
+sys.path.append('.')
 import scythe.params as P
 import scythe.tub as tubm
+from robot.specgen import modeller  # noqa: E402
 
 AY = P.WPN_AXIS_Y
 WY = P.wheel_y()
@@ -25,8 +27,7 @@ SW_Z = 25.7
 GRIP_S = P.TOP_PANEL_T + P.BOSS_T
 BZ = P.bearing_cz()    # MR83ZZ centre z: on the stator flange face, inside the boss bore
 
-def model(part):
-    return {"type": "model", "file": "src/build_scythe.py", "params": {"part": part}}
+model = modeller("src/build_scythe.py")
 
 def holes_s():
     wa = {"arch.edge_distance": "the bl_1806's own base-flange taps on its 16 mm circle (robot.catalog bl_1806_stator): "

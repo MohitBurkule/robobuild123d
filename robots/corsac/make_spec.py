@@ -2,7 +2,6 @@
 
 Made parts are built in the body frame (deck level); every one is placed nose down by the pitch of the real robot.
 """
-import json
 import math
 import os
 import sys
@@ -14,6 +13,7 @@ for _p in (os.path.abspath(os.path.join(HERE, "..", "..")), os.path.join(HERE, "
 
 from corsac import params as P  # noqa: E402
 from corsac import parts as G  # noqa: E402
+from robot.specgen import connector, revolute, rounded, write_spec  # noqa: E402
 
 BLACK, WHITE, CLEAR, SILVER, GREY, BRASS = "#1b1c20", "#f2efe4", "#8fd6a4", "#c9cdd3", "#8d9096", "#c9a24b"
 PLASTIC = "abs"
@@ -22,24 +22,20 @@ BODY_AT, BODY_ROT = P.world((0.0, 0.0, 0.0)), [-P.PITCH_DEG, 0.0, 0.0]
 W, D = P.world, P.turn
 
 
-def r4(p):
-    return [round(float(v), 4) for v in p]
-
-
 def euler(x_axis, z_axis):
     """rot [rx, ry, rz] (R = Rz Ry Rx) that sends local X and Z onto the given world axes."""
     x, z = x_axis, z_axis
     y = (z[1] * x[2] - z[2] * x[1], z[2] * x[0] - z[0] * x[2], z[0] * x[1] - z[1] * x[0])
     ry = -math.asin(max(-1.0, min(1.0, x[2])))
     if abs(x[2]) > 0.9999:
-        return r4([math.degrees(math.atan2(-z[1], y[1])), math.degrees(ry), 0.0])
-    return r4([math.degrees(math.atan2(y[2], z[2])), math.degrees(ry), math.degrees(math.atan2(x[1], x[0]))])
+        return rounded([math.degrees(math.atan2(-z[1], y[1])), math.degrees(ry), 0.0])
+    return rounded([math.degrees(math.atan2(y[2], z[2])), math.degrees(ry), math.degrees(math.atan2(x[1], x[0]))])
 
 
 def made(pid, kind, label, orient, color, material=PLASTIC, process="fdm", part=None, at=None, rot=None, **kw):
     p = {"id": pid, "kind": kind, "material": material, "process": process,
          "shape": {"type": "model", "file": "src/build_corsac.py", "params": {"part": part or pid}},
-         "at": r4(BODY_AT if at is None else at), "rot": r4(BODY_ROT if rot is None else rot), "color": color, "label": label, **kw}
+         "at": rounded(BODY_AT if at is None else at), "rot": rounded(BODY_ROT if rot is None else rot), "color": color, "label": label, **kw}
     if process == "fdm":
         p["print_orientation"] = orient
     parts.append(p)
@@ -47,11 +43,10 @@ def made(pid, kind, label, orient, color, material=PLASTIC, process="fdm", part=
 
 def bought(pid, kind, cid, at, x_axis, z_axis, label, **kw):
     """Bought part at a body frame point, its local X and Z along body frame directions."""
-    parts.append({"id": pid, "kind": kind, "catalog": cid, "at": r4(W(at)), "rot": euler(D(x_axis), D(z_axis)), "label": label, **kw})
+    parts.append({"id": pid, "kind": kind, "catalog": cid, "at": rounded(W(at)), "rot": euler(D(x_axis), D(z_axis)), "label": label, **kw})
 
 
-def connect(a, b, method, reason, **kw):
-    connections.append({"a": a, "b": b, "method": method, "reason": reason, **kw})
+connect = connector(into=connections)
 
 
 HEADS = {"button": ("button", "button", "ISO 7380-1", P.BTN_D, P.BTN_H), "csk": ("countersunk", "csk", "ISO 14581", P.CSK_D, P.CSK_H)}
@@ -63,7 +58,7 @@ def screw(fid, at, direction, through, into, length, grip, head="button", **kw):
             "head_std": std, "head_dk": dk, "head_k": k, "grip": round(grip, 3)}
     if head == "csk":
         hole.update(csk_angle=90.0, csk_d=P.CSK_SEAT_D, csk_depth=P.CSK_H, sink=0.0)
-    fasteners.append({"id": fid, "designation": f"M2x{length}", "material": "steel", "at": r4(at), "dir": r4(direction),
+    fasteners.append({"id": fid, "designation": f"M2x{length}", "material": "steel", "at": rounded(at), "dir": rounded(direction),
                       "through": through, "threads_into": into, "tool": "hex1.3", "removable": True, "head": spec_head,
                       "hole": hole, **kw})
 
@@ -73,7 +68,7 @@ def insert(pid, top, direction, host, **kw):
     at = [top[i] + direction[i] * P.INSERT_L / 2 for i in range(3)]
     d = direction
     rot = euler((0.0, 1.0, 0.0), d) if abs(d[0]) > 0.5 else euler((1.0, 0.0, 0.0), d)
-    parts.append({"id": pid, "kind": "insert", "catalog": "heatset_m2", "at": r4(at), "rot": rot, "label": f"M2 heat-set insert in {host}",
+    parts.append({"id": pid, "kind": "insert", "catalog": "heatset_m2", "at": rounded(at), "rot": rot, "label": f"M2 heat-set insert in {host}",
                   "retained": "press_fit", **kw})
     connect(pid, host, "press_fit", "M2 brass heat-set insert melted into its printed boss; the knurl keys it against pull-out", interference_mm=0.1)
     overlaps.append({"a": pid, "b": host, "max_depth_mm": 0.15, "reason": "heat-set OD 3.2 melted into the 3.0 mm printed bore [expires 2028-12-31]"})
@@ -108,7 +103,7 @@ def build(plain):
     made("lid", "armor", "black deck lid, its tongue holds the servo down", "-z", BLACK)
     made("arm", "weapon", "lifter arm: two legs, rails and the notched cross plate", "-z", BLACK, at=arm_at, rot=(drop, 0, 0),
          actuated_by="servo", weapon={"kind": "lifter", "motor": "servo"},
-         joint={"kind": "revolute", "axis": [1.0, 0.0, 0.0], "pivot": r4(pivot), "min": 0.0, "max": P.LIFT_MAX_DEG, "default": 0.0})
+         joint=revolute(pivot, [1.0, 0.0, 0.0], low=0.0, high=P.LIFT_MAX_DEG, default=0.0))
     on_arm = {"parent": "arm", "rotates_with": "arm"}
     face_label = "plain fox face plate (AWS 72)" if plain else "fox face plate with saw teeth along the chin (AWS 74, AWS 76)"
     made("face", "armor", face_label, "-z", GREY, "pc", part="face_plain" if plain else "face", at=W(P.face_pt(0, 0)), rot=[-P.PITCH_DEG - P.FACE_DEG, 0.0, 0.0], **on_arm)
@@ -127,8 +122,7 @@ def build(plain):
                "N10 1000 rpm gearmotor, clamped between bracket and white cap", exposed=True,
                exposed_reason="all three photos show the motor bay open behind the deck: the brass gearbox pins stand bare beside the white block")
         made(f"wheel_{tag}", "wheel", "printed TPU wheel with ribbed tread", "+x" if side < 0 else "-x", BLACK, "tpu",
-             joint={"kind": "revolute", "axis": [1.0, 0.0, 0.0], "pivot": r4(W((side * P.WHEEL_X, P.WHEEL_Y, P.WHEEL_Z))),
-                    "min": 0.0, "max": 360.0, "default": 0.0})
+             joint=revolute(W((side * P.WHEEL_X, P.WHEEL_Y, P.WHEEL_Z)), [1.0, 0.0, 0.0], low=0.0, high=360.0, default=0.0))
         connect(f"motor_{tag}", f"wheel_{tag}", "press_fit", "D-bore in the TPU hub grips the flat of the 3 mm motor shaft and carries the "
                 "drive torque", interference_mm=0.1, mechanical_key=True)
         overlaps.append({"a": f"motor_{tag}", "b": f"wheel_{tag}", "max_depth_mm": 0.6, "reason": "D-shaft pressed into the TPU D-bore [expires 2028-12-31]"})
@@ -196,22 +190,21 @@ def build(plain):
             {"id": "c_fit", "text": "fits the 150 mm square", "metric": "footprint_mm", "op": "<=", "value": 150.0}],
         "reference": [{"image": f"reference/corsac.{n}.webp", "mask": f"reference/corsac.{n}_mask.png", "view": v, "approximate": True} for n, v in photos],
         "parts": parts, "fasteners": fasteners, "wires": wires, "connections": connections, "allow_overlap": overlaps,
-        "teardown": [{"parts": [f"motor_{t}", f"wheel_{t}"], "dir": r4(D(Z)),
+        "teardown": [{"parts": [f"motor_{t}", f"wheel_{t}"], "dir": rounded(D(Z)),
                       "reason": "wheel is pressed on the shaft on the bench, then the pair drops into the open cradle"} for t in "rl"]
-        + [{"parts": ["servo", "arm", "hinge_pin", "face", "side_rod"], "dir": r4(D(Z)),
+        + [{"parts": ["servo", "arm", "hinge_pin", "face", "side_rod"], "dir": rounded(D(Z)),
             "reason": "arm and pin go on the servo on the bench, then the three drop into the open bay"}]
-        + [{"parts": ["lid"], "path": [r4(v * P.LID_UP for v in D(Z)), r4(D((0.0, 1.0, 0.0)))],
+        + [{"parts": ["lid"], "path": [rounded(v * P.LID_UP for v in D(Z)), rounded(D((0.0, 1.0, 0.0)))],
             "reason": "with the arm up the lid rises off the servo and slides out to the front"}]
-        + [{"parts": [pid], "dir": r4(D(Z)), "reason": "goes in square to the deck, which stands nose down"}
+        + [{"parts": [pid], "dir": rounded(D(Z)), "reason": "goes in square to the deck, which stands nose down"}
            for pid in ("cap_r", "cap_l", "battery", "esc", "switch", "insert_lid_r0", "insert_lid_l0", "insert_tail")],
         "service_pose": [{"parts": ["arm", "face", "side_rod", "hinge_pin", *(p["id"] for p in parts if p["id"].startswith("insert_face")),
                                     *(f["id"] for f in fasteners if f["id"].startswith("bolt_face"))],
-                          "axis_at": r4(pivot), "axis_dir": [1.0, 0.0, 0.0], "deg": P.SERVICE_DEG,
+                          "axis_at": rounded(pivot), "axis_dir": [1.0, 0.0, 0.0], "deg": P.SERVICE_DEG,
                           "reason": "the arm is lifted by hand so that the lid comes out from under it"}],
         "notes": "Generated by robots/corsac/make_spec.py from src/corsac/params.py.",
     }
-    with open(os.path.join(HERE, "spec_plain.json" if plain else "spec.json"), "w") as f:
-        json.dump(spec, f, indent=1)
+    write_spec(HERE, spec, "spec_plain.json" if plain else "spec.json")
     print(spec["name"], len(parts), "parts,", len(fasteners), "fasteners,", len(connections), "connections; arm", round(drop, 2), "deg")
 
 

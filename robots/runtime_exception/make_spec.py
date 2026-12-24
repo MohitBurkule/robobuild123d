@@ -8,16 +8,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, "src"), os.path.abspath(os.path.join(HERE, "..", ".."))]
 from runtime_exception import params as P  # noqa: E402
 from runtime_exception.parts import slope_point  # noqa: E402
+from robot.specgen import buyer, connector, inserter, maker, overlapper, revolute, rounded, wirer  # noqa: E402
 
 PRINT = {"material": "petg", "process": "fdm", "solid_fraction": 1.0}
 PC = {"material": "pc"}
-O = [0.0, 0.0, 0.0]
 UP, DOWN = [0, 0, 1], [0, 0, -1]
 INTO_SLOPE = [0.0, -P.NY, -P.NZ]
-
-
-def r3(v):
-    return [round(float(x), 4) for x in v]
 
 
 def build(setup):
@@ -25,27 +21,16 @@ def build(setup):
     parts, fasteners, connections, wires, overlaps = [], [], [], [], []
     later = {} if forks else {"access_before": ["top_sheet"]}      # the sheet goes on last: six screws from outside
 
-    def made(pid, kind, model=None, at=O, **kw):
-        parts.append({"id": pid, "kind": kind, "at": r3(at), "rot": [0.0, 0.0, 0.0], **kw,
-                      "shape": {"type": "model", "file": "src/build_runtime_exception.py", "params": {"part": model or pid}}})
-
-    def cots(pid, kind, cid, at, rot, **kw):
-        parts.append({"id": pid, "kind": kind, "catalog": cid, "at": r3(at), "rot": [round(float(a), 4) for a in rot], **kw})
-
-    def join(a, b, method, reason, **kw):
-        connections.append({"a": a, "b": b, "method": method, "reason": reason, **kw})
+    made = maker("src/build_runtime_exception.py", "model", "at", into=parts)
+    cots = buyer("at", "rot", into=parts)
+    join = connector(into=connections)
+    insert = inserter(cots, join, overlapper(into=overlaps), catalog=P.INSERT_ID)
 
     def screw(sid, length, at, direction, through, into, grip, **kw):
-        fasteners.append({"id": sid, "designation": f"M2x{length:g}", "material": "steel", "at": r3(at), "dir": r3(direction),
+        fasteners.append({"id": sid, "designation": f"M2x{length:g}", "material": "steel", "at": rounded(at), "dir": rounded(direction),
                           "through": through, "threads_into": into, "tool": "hex1.3", "removable": True, "head": "button",
                           "hole": {"d": 2.0, "clearance_d": P.M2_CLEAR, "into": "through", "side": "head", "length": float(length),
                                    "head": "button", "head_std": "ISO 7380-1", "head_dk": P.M2_HEAD, "head_k": 1.3, "grip": round(grip, 3)}, **kw})
-
-    def insert(pid, host, at, rot=(0, 0, 0), **kw):
-        cots(pid, "insert", P.INSERT_ID, at, rot, retained="press_fit", **kw)
-        join(pid, host, "press_fit", "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
-             interference_mm=0.15)
-        overlaps.append({"a": pid, "b": host, "max_depth_mm": 0.2, "reason": "3.2 mm insert melted into its 2.9 mm bore"})
 
     # -------------------------------------------------------------------------------------------- body
     made("tub", "structure", **PRINT, print_orientation="+z", color=P.BLACK, label="printed tub, one piece")
@@ -73,7 +58,7 @@ def build(setup):
         at = [sx * P.WHEEL_X, P.AXLE_Y, P.AXLE_Z]
         h, w, m = f"hub_{s}", f"wheel_{s}", f"motor_{s}"
         made(h, "pulley", h, at, **PRINT, print_orientation="+x" if sx > 0 else "-x", color=P.BLACK, rotates_with=h,
-             joint={"kind": "revolute", "axis": [1.0, 0.0, 0.0], "pivot": r3(at), "min": 0, "max": 360, "default": 0},
+             joint=revolute(at, [1.0, 0.0, 0.0]),
              label="printed ring hub, D bore")
         made(w, "wheel", "tyre", material="rubber", process="molded", color=P.FOAM, tyre_of=h, parent=h, rotates_with=h,
              label="foam rubber tyre")
@@ -99,8 +84,7 @@ def build(setup):
     join("arm", "hinge_pin", "shaft", "full-width barrel of the arm turns on the pin between the two lugs")
     made("horn", "other", **PRINT, print_orientation="+x", color=P.BLACK, rotates_with="horn",
          label="servo horn, its round end slides under the lever fin of the arm",
-         joint={"kind": "revolute", "axis": [-1.0, 0.0, 0.0], "pivot": r3([P.HORN_X0, P.SHAFT_Y, P.SERVO_Z]), "min": 0.0,
-                "max": float(P.HORN_TRAVEL), "default": 0.0})
+         joint=revolute([P.HORN_X0, P.SHAFT_Y, P.SERVO_Z], [-1.0, 0.0, 0.0], low=0.0, high=float(P.HORN_TRAVEL), default=0.0))
     join("horn", "servo", "shaft", "horn hub on the servo's splined output with its centre screw; the spline carries the torque",
          mechanical_key=True)
     overlaps.append({"a": "horn", "b": "arm", "max_depth_mm": 14.0,
@@ -157,9 +141,7 @@ def build(setup):
 
     LANE, LANE_X = P.BAT_Z, P.BAT_X - P.BAT_L / 2 - 4.5            # lane between the battery wall and the horn
 
-    def wire(wid, a, b, kind, awg, via=()):
-        wires.append({"id": wid, "from": a, "to": b, "kind": kind, "awg": awg, "slack_mm": 8.0, **({"via": [r3(v) for v in via]} if via else {})})
-
+    wire = wirer(into=wires)
     wire("w_bat_sw", "battery.xt30", "switch.in", "power", 22, [[P.BAT_X - P.BAT_L / 2 - 4, P.BAT_Y + P.BAT_W / 2 + 2, LANE], [LANE_X, P.BAT_Y, LANE], [LANE_X, P.SW_Y + 2, LANE]])
     wire("w_sw_esc", "switch.out", "rx_esc.bat", "power", 22)
     wire("w_m_r", "rx_esc.m1", "motor_r.terminals", "motor", 26)

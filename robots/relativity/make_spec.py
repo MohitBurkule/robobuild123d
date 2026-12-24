@@ -1,5 +1,4 @@
 """Write spec.json for Relativity from src/relativity/params.py: `python3 robots/relativity/make_spec.py`."""
-import json
 import math
 import os
 import sys
@@ -10,18 +9,14 @@ sys.path.insert(0, os.path.abspath(os.path.join(HERE, "..", "..")))
 
 from relativity import lid as L, params as P  # noqa: E402
 from robot.cad.holes import hole_tool  # noqa: E402
+from robot.specgen import connector, modeller, rounded, write_spec  # noqa: E402
 
 BLACK, DARK, STEEL, WHITE = "#2a2c30", "#3a3d43", "#8d9196", "#f2f2f0"
 SIDES = (("r", 1), ("l", -1))
 ROTOR = "blade"
 
 
-def r3(v):
-    return [round(float(c), 4) for c in v]
-
-
-def model(part):
-    return {"type": "model", "file": "src/build_relativity.py", "params": {"part": part}}
+model = modeller("src/build_relativity.py")
 
 
 def printed(pid, kind, material="nylon", color=BLACK, orient="+z", **kw):
@@ -83,7 +78,7 @@ def motor_rot():
 def drive_parts():
     out = []
     for s, sd in SIDES:
-        out.append({"id": f"drive_{s}", "kind": "motor", "catalog": P.DRIVE_MOTOR, "at": r3((sd * P.MOTOR_X, P.CAM_Y, P.CAM_Z)),
+        out.append({"id": f"drive_{s}", "kind": "motor", "catalog": P.DRIVE_MOTOR, "at": rounded((sd * P.MOTOR_X, P.CAM_Y, P.CAM_Z)),
                     "rot": [0, 0, 0 if sd > 0 else 180], "exposed": True,
                     "exposed_reason": "gearbox nose and shaft stick through the bay wall into the open foot well behind the guard, as in the photos",
                     "label": "N10 gearmotor, drops into the wall slot, held by the lid"})
@@ -99,7 +94,7 @@ def drive_parts():
             x = P.foot_x(i) if sd > 0 else -P.foot_x(i) - P.FOOT_T
             out.append(printed(f"foot_{s}{i}", "other", part="foot", orient="+x", role="foot",
                                label="shuffle foot: ring on the eccentric, slot on the guide screw, rocker sole"))
-            out[-1].update(at=r3((x, P.CAM_Y + dy, P.CAM_Z + dz)), rot=r3((tilt, 0, 0)),
+            out[-1].update(at=rounded((x, P.CAM_Y + dy, P.CAM_Z + dz)), rot=rounded((tilt, 0, 0)),
                            joint={"kind": "prismatic", "axis": [0, 0, 1], "pivot": [0, 0, 0],
                                   "min": round(-P.ECC - dz, 3), "max": round(P.ECC - dz, 3), "default": 0})
     return out
@@ -113,7 +108,7 @@ def arm_parts():
                 label="self-righting arm, stowed over the lid"),
         printed("horn", "other", orient="-x", rotates_with="arm", color=WHITE,
                 label="servo horn, splined on the output; its square end drives the arm"),
-        {"id": "servo", "kind": "servo", "catalog": P.SERVO, "at": r3((P.SERVO_X, P.SERVO_Y, P.SERVO_Z)),
+        {"id": "servo", "kind": "servo", "catalog": P.SERVO, "at": rounded((P.SERVO_X, P.SERVO_Y, P.SERVO_Z)),
          "rot": servo_rot(), "label": "srimech servo, output through the left wall"},
     ]
 
@@ -125,14 +120,14 @@ def servo_rot():
 
 def electronics():
     return [
-        {"id": "battery", "kind": "battery", "catalog": P.BATTERY, "at": r3(P.BATTERY_AT), "rot": [0, 0, 0], "retained": "strap",
+        {"id": "battery", "kind": "battery", "catalog": P.BATTERY, "at": rounded(P.BATTERY_AT), "rot": [0, 0, 0], "retained": "strap",
          "retained_reason": "hook-and-loop patch between pack and floor, inside the printed rib frame"},
-        {"id": "weapon_esc", "kind": "esc", "catalog": P.WEAPON_ESC, "at": r3(P.ESC_AT), "rot": [0, 0, 0], "retained": "adhesive",
+        {"id": "weapon_esc", "kind": "esc", "catalog": P.WEAPON_ESC, "at": rounded(P.ESC_AT), "rot": [0, 0, 0], "retained": "adhesive",
          "retained_reason": "foam pad under the board, between the nose ring and the battery stop"},
-        {"id": "drive_rx", "kind": "esc", "catalog": P.DRIVE_RX, "at": r3(P.RX_AT), "rot": [0, 0, 90], "retained": "adhesive",
+        {"id": "drive_rx", "kind": "esc", "catalog": P.DRIVE_RX, "at": rounded(P.RX_AT), "rot": [0, 0, 90], "retained": "adhesive",
          "retained_reason": "foam pad under the 2.3 g board on the tub floor below the gearmotors"},
         {"id": "switch", "kind": "switch", "catalog": P.SWITCH, "tool_free": True, "marked": True, "off_dir": [-1, 0, 0],
-         "at": r3((0, P.SWITCH_Y, P.lid_top(P.SWITCH_Y) - 1.2)), "rot": r3((P.lid_slope(P.SWITCH_Y), 0, 0)),
+         "at": rounded((0, P.SWITCH_Y, P.lid_top(P.SWITCH_Y) - 1.2)), "rot": rounded((P.lid_slope(P.SWITCH_Y), 0, 0)),
          "retained": "press_fit", "retained_reason": "body pressed into the lid window and hot-glued behind"},
     ]
 
@@ -177,8 +172,7 @@ def fasteners():
 
 
 # ------------------------------------------------------------------ joints between parts
-def link(a, b, method, reason, **kw):
-    return {"a": a, "b": b, "method": method, "reason": reason, **kw}
+link = connector()
 
 
 def connections():
@@ -223,7 +217,7 @@ def wires():
         {"id": "w_sw_esc", "from": "switch.out", "to": "weapon_esc.bat", "awg": 20, "kind": "power", "slack_mm": 10},
         {"id": "w_sw_rx", "from": "switch.out", "to": "drive_rx.bat", "awg": 24, "kind": "power", "slack_mm": 10},
         {"id": "w_esc_wm", "from": "weapon_esc.motor", "to": "weapon_motor_stator.phases", "awg": 22, "kind": "motor", "slack_mm": 6, "rotor_ok": "leads leave the stator base sideways, 1.1 mm above the can skirt, and run in the slot through the nose ring",
-         "via": [r3((q, -q, P.NOSE_TOP - P.NOSE_T - 1.7)) for q in (11.0, 13.5)] + [r3((14.5, -19.0, 22.0))]},
+         "via": [rounded((q, -q, P.NOSE_TOP - P.NOSE_T - 1.7)) for q in (11.0, 13.5)] + [rounded((14.5, -19.0, 22.0))]},
         {"id": "w_rx_ml", "from": "drive_rx.m1", "to": "drive_l.terminals", "awg": 26, "kind": "motor", "slack_mm": 8, "connector": "1.5 mm bullet pair"},
         {"id": "w_rx_mr", "from": "drive_rx.m2", "to": "drive_r.terminals", "awg": 26, "kind": "motor", "slack_mm": 8, "connector": "1.5 mm bullet pair"},
         {"id": "w_rx_esc", "from": "drive_rx.wpn", "to": "weapon_esc.rx", "awg": 28, "kind": "signal", "slack_mm": 8},
@@ -270,15 +264,13 @@ def stopped_at(spec, photo, yaw):
         if ROTOR in (f.get("through") or []):
             for key in ("at", "dir"):
                 x, y, z = f[key]
-                f[key] = r3((c * x - k * y, k * x + c * y, z))
+                f[key] = rounded((c * x - k * y, k * x + c * y, z))
     spec["reference"] = [r for r in spec["reference"] if photo in r["image"]]
     return spec
 
 
 def write(name, spec):
-    with open(os.path.join(HERE, name), "w") as fh:
-        json.dump(spec, fh, indent=1)
-        fh.write("\n")
+    write_spec(HERE, spec, name, end="\n")
     print(name, "written")
 
 

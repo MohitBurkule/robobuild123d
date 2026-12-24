@@ -1,7 +1,6 @@
 """Writes spec.json from the masters in pyro.py: `python3 robots/pyro/make_spec.py`."""
 from __future__ import annotations
 
-import json
 import math
 import sys
 from pathlib import Path
@@ -9,6 +8,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import pyro as K  # noqa: E402
+sys.path.append(str(HERE.parents[1]))
+from robot.specgen import buyer, connector, maker, shifted, tidy, write_spec  # noqa: E402
 
 BLACK, DARK, SILVER, CLEAR, BLUE, CREAM = "#24262a", "#1b1d20", "#b9bcc0", "#9fc4bb", "#1f45b5", "#d9cfae"
 SOURCE = {"robot": "Pyro", "source": "https://aws.fandom.com/wiki/Pyro (AWS 71 event photo in reference/, sizes solved in reference/MEASURED.md)"}
@@ -17,18 +18,10 @@ PRINTED = {f"guard_{k}": {"photo": "pyro.aws71.webp", "shows": SHOWS.format(side
 MOTOR_URL = "https://palmbeachbots.com/products/repeat-2004-brushless-150g-fairyweight-motor"
 
 
-def at(x, y, z):
-    """Robot coordinates to spec coordinates (wheel centres at z = 0)."""
-    return [round(x, 4), round(y, 4), round(z - K.WHEEL_R, 4)]
-
-
-def made(pid, kind, part, material, process, color, **kw):
-    return {"id": pid, "kind": kind, "material": material, "process": process, "color": color, "at": at(*kw.pop("origin", (0, 0, 0))), "rot": kw.pop("rot", [0, 0, 0]),
-            "shape": {"type": "model", "file": "pyro.py", "params": {"part": part}}, **kw}
-
-
-def cots(pid, kind, cid, pos, rot=(0, 0, 0), **kw):
-    return {"id": pid, "kind": kind, "catalog": cid, "at": at(*pos), "rot": list(rot), **kw}
+at = shifted((0, 0, -K.WHEEL_R))      # robot coordinates to spec coordinates (wheel centres at z = 0)
+made = maker("pyro.py", "part", "material", "process", "color", order="id kind material process color at rot shape *", at_as=at,
+             rot_as=tidy)
+cots = buyer("at", "rot", at_as=at, rot_as=tidy)
 
 
 def parts():
@@ -113,8 +106,7 @@ def fasteners():
     return f
 
 
-def con(a, b, method, reason, **kw):
-    return {"a": a, "b": b, "method": method, "reason": reason, **kw}
+con = connector()
 
 
 def connections():
@@ -186,5 +178,4 @@ def spec():
 
 
 if __name__ == "__main__":
-    (HERE / "spec.json").write_text(json.dumps(spec(), indent=1) + "\n")
-    print("wrote", HERE / "spec.json")
+    write_spec(HERE, spec(), end="\n")

@@ -6,6 +6,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, "src"), os.path.abspath(os.path.join(HERE, "..", ".."))]
 from breakfast import params as P  # noqa: E402
+from robot.specgen import buyer, connector, inserter, maker, overlapper, revolute, rounded, wirer, write_spec  # noqa: E402
 
 ABS = {"material": "abs", "process": "fdm"}
 SOLID = {**ABS, "solid_fraction": 1.0}   # small parts, printed solid
@@ -15,26 +16,13 @@ O = [0.0, 0.0, 0.0]
 UP, DOWN = [0, 0, 1], [0, 0, -1]
 
 
-def r3(v):
-    return [round(float(x), 4) for x in v]
-
-
-def made(pid, kind, model=None, at=O, **kw):
-    return {"id": pid, "kind": kind, "at": r3(at), "rot": [0.0, 0.0, 0.0], **kw,
-            "shape": {"type": "model", "file": "src/build_breakfast.py", "params": {"part": model or pid}}}
-
-
-def cots(pid, kind, cid, at, rot=O, **kw):
-    return {"id": pid, "kind": kind, "catalog": cid, "at": r3(at), "rot": [float(a) for a in rot], **kw}
-
-
-def link(a, b, method, reason, **kw):
-    connections.append({"a": a, "b": b, "method": method, "reason": reason, **kw})
+made = maker("src/build_breakfast.py", "model", "at")
+cots = buyer("at", "rot")
 
 
 def screw(sid, length, at, direction, through, into, grip, head="button"):
     dk, k = {"button": (P.HEAD_D, P.HEAD_K), "countersunk": (P.CSK_D, P.CSK_K)}[head]
-    fasteners.append({"id": sid, "designation": f"M2x{length:g}", "material": "steel", "at": r3(at), "dir": direction,
+    fasteners.append({"id": sid, "designation": f"M2x{length:g}", "material": "steel", "at": rounded(at), "dir": direction,
                       "through": through, "threads_into": into, "tool": "hex1.3", "removable": True, "head": head,
                       "hole": {"d": 2.0, "clearance_d": P.M2_CLEAR, "into": "through", "side": "head", "length": float(length),
                                "head": head, "head_std": "ISO 7380-1" if head == "button" else "ISO 10642", "head_dk": dk, "head_k": k,
@@ -44,19 +32,15 @@ def screw(sid, length, at, direction, through, into, grip, head="button"):
         fasteners[-1]["reason"] = "proud pan head on the deck, as in aws74: the photo shows every deck screw standing on the surface"
 
 
-def insert(pid, host, at):
-    parts.append(cots(pid, "insert", "heatset_m2", at, retained="press_fit"))
-    link(pid, host, "press_fit", "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out", interference_mm=0.15)
-    overlaps.append({"a": pid, "b": host, "max_depth_mm": 0.2, "reason": "3.2 mm insert melted into its 2.9 mm bore"})
-
-
 fasteners, connections, wires, overlaps = [], [], [], []
+link = connector(into=connections)
 parts = [
     made("body", "structure", **ABS, print_orientation="-z", color=P.BLUE, label="body in one print: deck, walls, both end wedges"),
     made("base", "structure", **ABS, print_orientation="+z", color=P.BLUE, serviceable=True, label="belly plate, 6 x M2 countersunk"),
     made("ramp_skin", "other", material="pc", process="laser", color=P.CLEAR, retained="adhesive",
          label="clear polycarbonate skin on the front ramp"),
 ]
+insert = inserter(cots, link, overlapper(into=overlaps), into=parts)
 link("ramp_skin", "body", "tape", "double-sided tape over the whole ramp face (about 25 cm2), as on the real robot, where no screw is visible; "
      "a hit only peels off a 3 g wear strip, the printed ramp below carries the load")
 
@@ -67,7 +51,7 @@ for s, sx in (("r", 1), ("l", -1)):
         y = sy * P.AXLE_Y
         at = [sx * P.WHEEL_X, y, 0]
         parts.append(made(h, "pulley", f"hub_{s}", at, **SOLID, print_orientation="+x" if sx < 0 else "-x", color=P.RED, rotates_with=h,
-                          joint={"kind": "revolute", "axis": [1.0, 0.0, 0.0], "pivot": r3(at), "min": 0, "max": 360, "default": 0},
+                          joint=revolute(at, [1.0, 0.0, 0.0]),
                           label="red three-spoke hub, D bore"))
         parts.append(made(w, "wheel", "tyre", material="rubber", process="molded", color=P.BLACK, tyre_of=h, parent=h, rotates_with=h,
                           label="black rubber tyre"))
@@ -108,8 +92,7 @@ for i, s in enumerate((1, -1)):
     screw(f"scr_switch_{i}", P.SWITCH_SCREW_L, [x, P.SWITCH_Y, P.HALF_H], DOWN, ["body", "switch"], f"nut_switch_{i}", P.HALF_H - z)
 
 
-def wire(wid, a, b, kind, awg, via=()):
-    wires.append({"id": wid, "from": a, "to": b, "kind": kind, "awg": awg, "slack_mm": 8.0, **({"via": [r3(v) for v in via]} if via else {})})
+wire = wirer(into=wires)
 
 
 wire("w_bat_sw", "battery.xt30", "switch.in", "power", 22)
@@ -131,6 +114,4 @@ spec = {
                {"id": "c_fit", "text": "fits the 150 mm square", "metric": "footprint_mm", "op": "<=", "value": 150.0}],
     "parts": parts, "fasteners": fasteners, "wires": wires, "connections": connections, "allow_overlap": overlaps,
 }
-with open(os.path.join(HERE, "spec.json"), "w") as f:
-    json.dump(spec, f, indent=1)
-print(f"{len(parts)} parts, {len(fasteners)} fasteners, {len(connections)} connections, {len(wires)} wires")
+write_spec(HERE, spec)

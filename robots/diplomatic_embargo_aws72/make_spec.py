@@ -1,5 +1,4 @@
 """Writes spec.json (AWS 72 build). Run from the repo root: python3 robots/diplomatic_embargo_aws72/make_spec.py"""
-import json
 import sys
 from pathlib import Path
 
@@ -9,6 +8,8 @@ from embargo.screws import records  # noqa: E402
 from embargo.speckit import Kit, r  # noqa: E402
 from embargo72 import params as P  # noqa: E402
 from embargo72.fasteners import screws  # noqa: E402
+sys.path.append(str(HERE.parents[1]))
+from robot.specgen import write_spec  # noqa: E402
 
 K = Kit(P, "src/build_embargo72.py")
 SLOPED = {"at": r(0, 0, P.TOP), "rot": r(P.TILT, 0, 0)}
@@ -35,5 +36,5 @@ spec = K.spec("Diplomatic Embargo (AWS 72)", "diplomatic_embargo.aws72", parts, 
               "AWS wiki photo, AWS 72 build")
 
 if __name__ == "__main__":
-    (HERE / "spec.json").write_text(json.dumps(spec, indent=1) + "\n")
+    write_spec(HERE, spec, end="\n")
     print("wrote spec.json,", len(spec["parts"]), "parts")

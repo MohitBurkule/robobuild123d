@@ -1,5 +1,4 @@
 """Write robots/speed_demon/spec.json from src/speed_demon/params.py. Run from the repo root: python3 robots/speed_demon/make_spec.py"""
-import json
 import math
 import os
 import sys
@@ -8,6 +7,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, "src"), os.path.abspath(os.path.join(HERE, "..", ".."))]
 from speed_demon import params as P  # noqa: E402
 from speed_demon import parts as G  # noqa: E402
+from robot.specgen import buyer, connector, maker, revolute, rounded, wirer, write_spec  # noqa: E402
 
 O = [0.0, 0.0, 0.0]
 WHITE, CLEAR, GREEN, FOIL, OLIVE, BLACK, LIME, PALE = "#eceee8", "#bfe8cf", "#2f8f5b", "#cfd0da", "#5f8f3a", "#1c1d20", "#b7d94c", "#d5dfda"
@@ -16,23 +16,10 @@ SIDES = (("r", 1), ("l", -1))
 parts, fasteners, connections, overlaps, wires = [], [], [], [], []
 
 
-def r4(v):
-    return [round(float(x), 4) for x in v]
-
-
-def made(pid, kind, label, color, material=PLASTIC, process="fdm", model=None, at=O, rot=O, up=None, **kw):
-    if process == "fdm":
-        kw["print_orientation"] = up
-    parts.append({"id": pid, "kind": kind, "material": material, "process": process, "at": r4(at), "rot": r4(rot), "color": color, "label": label,
-                  "shape": {"type": "model", "file": "src/build_speed_demon.py", "params": {"part": model or pid}}, **kw})
-
-
-def bought(pid, kind, cid, at, rot=O, **kw):
-    parts.append({"id": pid, "kind": kind, "catalog": cid, "at": r4(at), "rot": r4(rot), **kw})
-
-
-def connect(a, b, method, reason, **kw):
-    connections.append({"a": a, "b": b, "method": method, "reason": reason, **kw})
+made = maker("src/build_speed_demon.py", "label", "color", "material", "process", "model", "at", "rot", "up",
+             order="id kind material process at rot color label shape *", into=parts, material=PLASTIC, process="fdm")
+bought = buyer("at", "rot", into=parts)
+connect = connector(into=connections)
 
 
 HEADS = {"button": ("button", "ISO 7380-1", P.BTN_D, P.BTN_H), "csk": ("countersunk", "ISO 14581", P.CSK_D, P.CSK_H)}
@@ -51,7 +38,7 @@ def screw(sid, at, d, through, host, grip, length=P.SCREW_L, head="button", **kw
             "head_std": std, "head_dk": dk, "head_k": k, "grip": round(grip, 3)}
     if head == "csk":
         hole.update(csk_angle=90.0, csk_d=P.CSK_SEAT_D, csk_depth=P.CSK_H, sink=0.0)
-    fasteners.append({"id": sid, "designation": f"M2x{length}", "material": "steel", "at": r4(at), "dir": r4(d), "through": through,
+    fasteners.append({"id": sid, "designation": f"M2x{length}", "material": "steel", "at": rounded(at), "dir": rounded(d), "through": through,
                       "threads_into": ins, "tool": "hex1.3", "removable": True, "head": name, "hole": hole, **kw})
 
 
@@ -85,7 +72,7 @@ for e, y in P.WHEEL_Y.items():
         connect(m, "tub", "screw", "two M1.6 screws through the box wall into the taps of the gearbox face, the usual face mount of a micro metal gearmotor")
         for i, v in enumerate((1, -1)):
             fasteners.append({
-                "id": f"scr_motor_{k}{i}", "designation": "M1.6x4", "material": "steel", "at": r4([sx * P.BODY_X, y + v * P.FACE_SCREW, P.AXLE_Z]),
+                "id": f"scr_motor_{k}{i}", "designation": "M1.6x4", "material": "steel", "at": rounded([sx * P.BODY_X, y + v * P.FACE_SCREW, P.AXLE_Z]),
                 "dir": [-float(sx), 0.0, 0.0], "through": ["tub"], "threads_into": m, "tool": "hex0.9", "removable": True, "head": "countersunk",
                 "access_before": [h, w, f"guard_{s}"], "reason": "face mount: the screws clamp the gearbox face to the box wall",
                 "hole": {"d": 1.6, "length": 4.0, "head": "csk", "head_std": "ISO 14581", "head_dk": 3.0, "head_k": 0.96, "clearance_d": P.M16_CLEAR,
@@ -93,7 +80,7 @@ for e, y in P.WHEEL_Y.items():
                          "grip": P.WALL, "tap_d": 1.25, "thread_depth": 2.9}})
         at = [sx * P.WHEEL_X, y, P.AXLE_Z]
         made(h, "pulley", "white printed hub, blind D bore", WHITE, "petg", model=f"hub_{s}", at=at, up="-x" if sx > 0 else "+x", solid_fraction=1.0,
-             rotates_with=h, joint={"kind": "revolute", "axis": [1.0, 0.0, 0.0], "pivot": r4(at), "min": 0, "max": 360, "default": 0})
+             rotates_with=h, joint=revolute(at, [1.0, 0.0, 0.0]))
         made(w, "wheel", "three olive O-rings bonded side by side", OLIVE, "rubber", "molded", "tyre", tyre_of=h, parent=h, rotates_with=h)
         connect(h, m, "press_fit", "hub's D bore pressed on the 3 mm D shaft; the flat carries the drive torque", interference_mm=0.1, mechanical_key=True)
         connect(w, h, "press_fit", "O-rings stretched over the hub rim and bonded with contact glue", interference_mm=0.2, mechanical_key=True)
@@ -115,8 +102,7 @@ bought("link", "switch", P.LINK_ID, [0, P.LINK_Y, P.LINK_BOTTOM + P.LINK_HALF], 
 connect("link", "cradle", "press_fit", "socket half pushed into the chimney and sealed with hot glue; only the plug half pulls out", interference_mm=0.05)
 
 
-def wire(wid, a, b, kind, awg, **kw):
-    wires.append({"id": wid, "from": a, "to": b, "kind": kind, "awg": awg, "slack_mm": 8.0, **kw})
+wire = wirer(into=wires)
 
 
 wire("w_bat_link", "battery.xt30", "link.in", "power", 22)
@@ -138,6 +124,4 @@ spec = {
                  for e in P.WHEEL_Y for s, sx in SIDES],
     "parts": parts, "fasteners": fasteners, "wires": wires, "connections": connections, "allow_overlap": overlaps,
 }
-with open(os.path.join(HERE, "spec.json"), "w") as f:
-    json.dump(spec, f, indent=1)
-print(f"{len(parts)} parts, {len(fasteners)} fasteners, {len(connections)} connections, {len(wires)} wires")
+write_spec(HERE, spec)

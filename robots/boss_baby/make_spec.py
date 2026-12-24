@@ -1,5 +1,4 @@
 """Regenerates spec.json from src/boss_baby/params.py. Run from the repo root: python3 robots/boss_baby/make_spec.py"""
-import json
 import math
 import os
 import sys
@@ -7,33 +6,18 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, "src"), os.path.abspath(os.path.join(HERE, "..", ".."))]
 from boss_baby import params as P  # noqa: E402
+from robot.specgen import buyer, connector, inserter, maker, overlapper, rounded, wirer, write_spec  # noqa: E402
 
-O = [0.0, 0.0, 0.0]
 NYLON = {"material": "nylon", "process": "fdm", "color": P.BLACK}
 SOLID = {**NYLON, "solid_fraction": 1.0}
 ROTOR = {"parent": "weapon", "rotates_with": "weapon"}
 parts, fasteners, connections, overlaps, wires = [], [], [], [], []
 
 
-def r3(v):
-    return [round(float(x), 4) for x in v]
-
-
-def made(pid, kind, model=None, at=O, **kw):
-    parts.append({"id": pid, "kind": kind, "at": r3(at), "rot": [0.0, 0.0, 0.0], **kw,
-                  "shape": {"type": "model", "file": "src/build_boss_baby.py", "params": {"part": model or pid}}})
-
-
-def cots(pid, kind, cid, at, rot=O, **kw):
-    parts.append({"id": pid, "kind": kind, "catalog": cid, "at": r3(at), "rot": [float(a) for a in rot], **kw})
-
-
-def join(a, b, method, reason, **kw):
-    connections.append({"a": a, "b": b, "method": method, "reason": reason, **kw})
-
-
-def allow(a, b, depth, reason):
-    overlaps.append({"a": a, "b": b, "max_depth_mm": depth, "reason": reason})
+made = maker("src/build_boss_baby.py", "model", "at", into=parts)
+cots = buyer("at", "rot", into=parts)
+join = connector(into=connections)
+allow = overlapper(into=overlaps)
 
 
 HEADS = {("M2", "socket"): ("cap", "ISO 4762", 3.8, 2.0, "hex1.5"), ("M2", "button"): ("button", "ISO 7380-1", 3.5, 1.3, "hex1.3"),
@@ -43,7 +27,7 @@ HEADS = {("M2", "socket"): ("cap", "ISO 4762", 3.8, 2.0, "hex1.5"), ("M2", "butt
 def screw(sid, size, length, head, at, direction, through, into, kind, grip, reason=None, **hole):
     style, std, dk, k, tool = HEADS[size, head]
     d = float(size[1:])
-    f = {"id": sid, "designation": f"{size}x{length:g}", "material": "steel", "at": r3(at), "dir": r3(direction), "through": through,
+    f = {"id": sid, "designation": f"{size}x{length:g}", "material": "steel", "at": rounded(at), "dir": rounded(direction), "through": through,
          "threads_into": into, "tool": tool, "removable": True, "head": head,
          "hole": {"d": d, "length": float(length), "head": style, "head_std": std, "head_dk": dk, "head_k": k, "side": "head",
                   "clearance_d": {"M2": P.M2_CLEAR, "M3": P.M3_CLEAR}[size], "into": kind, "grip": round(grip, 3), **hole}}
@@ -55,9 +39,7 @@ def screw(sid, size, length, head, at, direction, through, into, kind, grip, rea
 SELF_TAP = "thread-forming M2 straight into the print, as the real robot's lid screws; over 2.5 diameters of thread"
 
 
-def insert(pid, host, at, rot=O):
-    cots(pid, "insert", "heatset_m2", at, rot, retained="press_fit")
-    join(pid, host, "press_fit", "M2 heat-set insert melted into its bore; the knurl holds it against pull-out", interference_mm=0.15)
+insert = inserter(cots, join, hold="M2 heat-set insert melted into its bore; the knurl holds it against pull-out")
 
 
 # ------------------------------------------------------------------------------------------------ pods
@@ -108,7 +90,7 @@ cots("power_switch", "switch", "switch_slide_12x4", [P.SW_X, P.SW_Y, P.SW_Z], la
 VENDOR = "https://palmbeachbots.com/products/repeat-2004-brushless-150g-fairyweight-motor"
 AXIS = [P.AXIS_Y, P.AXIS_Z]
 roll, dy, dz = math.radians(P.STATOR_ROLL), P.PHASE_Y - P.AXIS_Y, P.PHASE_Z - P.AXIS_Z
-PHASES = r3([-6.9, dy * math.cos(roll) + dz * math.sin(roll), dy * math.sin(roll) - dz * math.cos(roll)])   # lead exit in the motor's own frame
+PHASES = rounded([-6.9, dy * math.cos(roll) + dz * math.sin(roll), dy * math.sin(roll) - dz * math.cos(roll)])   # lead exit in the motor's own frame
 made("upright_r", "structure", **SOLID, print_orientation="+x", label="stator plate on the right pod's inner wall")
 made("upright_l", "structure", **NYLON, solid_fraction=0.7, print_orientation="+x", label="bearing upright in the left pod's inner wall")
 cots("weapon_motor_stator", "weapon_motor", "repeat_2004_stator", [P.WMOTOR_X, *AXIS], [-P.STATOR_ROLL, 180, 0], scale_mass_g=8.1, mass_source=VENDOR, color=P.RED, rotates_with="fixed", stator_face="-x",
@@ -165,8 +147,7 @@ join("lead_sleeve", "lead_plug", "press_fit", "the same heat-shrink shrunk over 
 BEAM = [0.0, (P.BEAM_Y - P.POD_Y + P.WALL) / 2, -3.0]
 
 
-def wire(wid, a, b, awg, kind, slack, **kw):
-    wires.append({"id": wid, "from": a, "to": b, "awg": awg, "kind": kind, "slack_mm": slack, **kw})
+wire = wirer("awg", "kind", "slack", order="id from to awg kind slack_mm *", into=wires)
 
 
 wire("w_bat_sw", "battery.jst_rcy", "power_switch.in", 22, "power", 8.0, via=[[-25.0, -9.0, 4.0], [-24.0, BEAM[1], BEAM[2]], BEAM])
@@ -202,7 +183,5 @@ spec = {
                     "holes": ["upright_r", "weapon", "upright_l"], "note": "red 3 mm REMOVE-BEFORE-FIGHT pin through both uprights and the disc"},
     "reference": [{"image": "reference/boss_baby.aws72.webp", "mask": "reference/boss_baby.aws72_mask.png", "view": "iso", "approximate": True}],
 }
-with open(os.path.join(HERE, "spec.json"), "w") as f:
-    json.dump(spec, f, indent=1)
-    f.write("\n")
+write_spec(HERE, spec, end="\n")
 print("parts", len(parts), "fasteners", len(fasteners))

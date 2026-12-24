@@ -1,30 +1,23 @@
 """Writes spec.json from the masters in buzzkill.py: `python3 robots/buzzkill/make_spec.py`."""
 from __future__ import annotations
 
-import json
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import buzzkill as K  # noqa: E402
+sys.path.append(str(HERE.parents[1]))
+from robot.specgen import buyer, connector, maker, shifted, tidy, write_spec  # noqa: E402
 
 BLACK, DARK, SILVER, STEEL, CLEAR = "#34383c", "#26292c", "#b9bcc0", "#a9adb2", "#bfe3cf"
 SOURCE = {"robot": "Buzz Kill v2", "source": "AWS 77 event photo in reference/, shell sizes solved from six photos (reference/MEASURED.md)"}
 
 
-def at(x, y, z):
-    """Robot coordinates to spec coordinates (wheel centres at z = 0)."""
-    return [round(x, 4), round(y, 4), round(z - K.AXLE_Z, 4)]
-
-
-def made(pid, kind, part, material, process, color, **kw):
-    return {"id": pid, "kind": kind, "material": material, "process": process, "color": color, "at": at(*kw.pop("origin", (0, 0, 0))), "rot": kw.pop("rot", [0, 0, 0]),
-            "shape": {"type": "model", "file": "buzzkill.py", "params": {"part": part}}, **kw}
-
-
-def cots(pid, kind, cid, pos, rot=(0, 0, 0), **kw):
-    return {"id": pid, "kind": kind, "catalog": cid, "at": at(*pos), "rot": list(rot), **kw}
+at = shifted((0, 0, -K.AXLE_Z))      # robot coordinates to spec coordinates (wheel centres at z = 0)
+made = maker("buzzkill.py", "part", "material", "process", "color", order="id kind material process color at rot shape *",
+             at_as=at, rot_as=tidy)
+cots = buyer("at", "rot", at_as=at, rot_as=tidy)
 
 
 def parts():
@@ -93,8 +86,7 @@ def fasteners():
     return f
 
 
-def con(a, b, method, reason, **kw):
-    return {"a": a, "b": b, "method": method, "reason": reason, **kw}
+con = connector()
 
 
 def connections():
@@ -161,5 +153,4 @@ def spec():
 
 
 if __name__ == "__main__":
-    (HERE / "spec.json").write_text(json.dumps(spec(), indent=1) + "\n")
-    print("wrote", HERE / "spec.json")
+    write_spec(HERE, spec(), end="\n")

@@ -2,14 +2,14 @@
 
 from __future__ import annotations
 
-import json
-import math
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import vls as V  # noqa: E402
+sys.path.append(str(HERE.parents[1]))
+from robot.specgen import connector, maker, overlapper, shifted, tidy, write_spec  # noqa: E402
 
 BLACK, GREY, STEEL, RED = "#17191b", "#2b2e31", "#a9adb2", "#b3202a"
 
@@ -18,13 +18,9 @@ def Z(z):
     return round(z - V.AXLE_Z, 4)
 
 
-def at(x, y, z):
-    return [round(x, 4), round(y, 4), Z(z)]
-
-
-def made(pid, kind, part, material, process, color, pos=(0.0, 0.0, 0.0), rot=(0, 0, 0), **kw):
-    return {"id": pid, "kind": kind, "material": material, "process": process, "color": color,
-            "shape": {"type": "model", "file": "vls.py", "params": {"part": part}}, "at": at(*pos), "rot": list(rot), **kw}
+at = shifted((0, 0, -V.AXLE_Z))
+made = maker("vls.py", "part", "material", "process", "color", "at", "rot", order="id kind material process color shape at rot *",
+             at_as=at, rot_as=tidy, at=(0.0, 0.0, 0.0))
 
 
 def child(pid, kind, part, material, process, color, x, **kw):
@@ -149,8 +145,7 @@ def nuts():
 NUT_M3_T = 2.4
 
 
-def con(a, b, method, reason, **kw):
-    return {"a": a, "b": b, "method": method, "reason": reason, **kw}
+con = connector()
 
 
 def connections():
@@ -234,8 +229,7 @@ def build(tub, photos):
     }
 
 
-def overlap(a, b, depth, reason):
-    return {"a": a, "b": b, "max_depth_mm": depth, "reason": reason}
+overlap = overlapper()
 
 
 # The padded sweep grid cannot resolve fits under about 1 mm. The real gaps are measured by the exact interference group.
@@ -250,5 +244,4 @@ OVERLAP = [
 if __name__ == "__main__":
     # AWS 72 shows an earlier nose without wheel guards; both specs list all photos, REFERENCE.json says which build each shows
     for name, tub in (("spec.json", "tub"), ("spec_aws72.json", "tub_aws72")):
-        (HERE / name).write_text(json.dumps(build(tub, (72, 74, 76)), indent=1) + "\n")
-        print("wrote", HERE / name)
+        write_spec(HERE, build(tub, (72, 74, 76)), name, end="\n")

@@ -9,10 +9,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, "src"), os.path.abspath(os.path.join(HERE, "..", ".."))]
 from slipper import params as P  # noqa: E402
 from slipper import parts as G  # noqa: E402
+from robot.specgen import buyer, floats, maker, rounded, wirer, write_spec  # noqa: E402
 
 PRINT = {"material": "petg", "process": "fdm", "solid_fraction": 1.0}
 SHEET = {"material": "aluminium", "process": "laser", "secondary_ops": ["countersink"]}
-O = [0.0, 0.0, 0.0]
 AXIS_X = [1.0, 0.0, 0.0]
 FLAP_DOWN = [0.0, *(P.on_flap(0, -1)[i] - P.on_flap(0, 0)[i] for i in (0, 1))]
 # a corner of the nut points up the flap, so its flats stand beside the walls of its seat
@@ -20,21 +20,12 @@ NUT_ROT = Rotation.from_euler("zx", [30.0, -P.SLOPE], degrees=True).as_euler("xy
 FLAP = {"parent": "flap", "rotates_with": "flap"}
 
 
-def r3(v):
-    return [round(float(x), 4) for x in v]
-
-
-def made(pid, kind, model=None, at=O, **kw):
-    return {"id": pid, "kind": kind, "at": r3(at), "rot": [0.0, 0.0, 0.0], **kw,
-            "shape": {"type": "model", "file": "src/build_slipper.py", "params": {"part": model or pid}}}
-
-
-def cots(pid, kind, cid, at, rot, **kw):
-    return {"id": pid, "kind": kind, "catalog": cid, "at": r3(at), "rot": [float(a) for a in rot], **kw}
+made = maker("src/build_slipper.py", "model", "at")
+cots = buyer("at", "rot", rot_as=floats)
 
 
 def hinge(at, top, **kw):
-    return {"kind": "revolute", "axis": AXIS_X, "pivot": r3(at), "min": 0.0, "max": top, "default": 0.0, **kw}
+    return {"kind": "revolute", "axis": AXIS_X, "pivot": rounded(at), "min": 0.0, "max": top, "default": 0.0, **kw}
 
 
 parts, fasteners, connections, wires, overlaps = [], [], [], [], []
@@ -48,7 +39,7 @@ def screw(sid, size, length, at, direction, through, into, grip, head="csk", pil
     d = float(size[1:])
     std, dk, k = {("M2", "csk"): ("ISO 14582", 3.8, 1.2), ("M3", "csk"): ("DIN 7991", 6.0, 1.7),
                   ("M2", "button"): ("ISO 7380-1", 3.5, 1.3)}[size, head]
-    fasteners.append({"id": sid, "designation": f"{size}x{length:g}", "material": "steel", "at": r3(at), "dir": r3(direction),
+    fasteners.append({"id": sid, "designation": f"{size}x{length:g}", "material": "steel", "at": rounded(at), "dir": rounded(direction),
                       "through": through, "threads_into": into, "tool": tool, "removable": True, "head": HEAD[head],
                       "hole": {"d": d, "clearance_d": P.M3_CLEAR if size == "M3" else P.M2_CLEAR, "into": "through", "side": "head",
                                "length": float(length), "head": head, "head_std": std, "head_dk": dk, "head_k": k,
@@ -157,8 +148,7 @@ for b in ("flap",):
                      "reason": "the horn pushes the flap: it only turns while it lifts the flap, but the sweep turns the horn with the flap held shut"})
 
 
-def wire(wid, a, b, kind, awg, via=()):
-    wires.append({"id": wid, "from": a, "to": b, "kind": kind, "awg": awg, "slack_mm": 8.0, **({"via": [r3(v) for v in via]} if via else {})})
+wire = wirer(into=wires)
 
 
 OVER = P.BAT_TOP + 3.0                       # wire lane between the battery and the strap
@@ -184,6 +174,4 @@ spec = {
                {"id": "c_fit", "text": "fits the 150 mm square", "metric": "footprint_mm", "op": "<=", "value": 150.0}],
     "parts": parts, "fasteners": fasteners, "wires": wires, "connections": connections, "allow_overlap": overlaps,
 }
-with open(os.path.join(HERE, "spec.json"), "w") as f:
-    json.dump(spec, f, indent=1)
-print(f"{len(parts)} parts, {len(fasteners)} fasteners, {len(connections)} connections, {len(wires)} wires")
+write_spec(HERE, spec)

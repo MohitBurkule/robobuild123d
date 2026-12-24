@@ -1,37 +1,25 @@
 """Regenerates spec.json from src/baby_boomer/params.py. Run from the repo root: python3 robots/baby_boomer/make_spec.py"""
-import json
 import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, "src"), os.path.abspath(os.path.join(HERE, "..", ".."))]
 from baby_boomer import params as P  # noqa: E402
+from robot.specgen import buyer, maker, revolute, rounded, wirer, write_spec  # noqa: E402
 
 NEON = {"material": "petg", "process": "fdm", "solid_fraction": 1.0}   # small parts, printed solid
 INFILL = {**NEON, "solid_fraction": 0.6}                                 # chunky blocks, thick shell and 40 % infill
 STEEL = {"material": "steel"}
-O = [0.0, 0.0, 0.0]
 
 
-def r3(v):
-    return [round(float(x), 4) for x in v]
-
-
-def made(pid, kind, model=None, at=O, **kw):
-    return {"id": pid, "kind": kind, "at": r3(at), "rot": [0.0, 0.0, 0.0], **kw,
-            "shape": {"type": "model", "file": "src/build_baby_boomer.py", "params": {"part": model or pid}}}
-
-
-def cots(pid, kind, cid, at, rot, **kw):
-    return {"id": pid, "kind": kind, "catalog": cid, "at": r3(at), "rot": [float(a) for a in rot], **kw}
+made = maker("src/build_baby_boomer.py", "model", "at")
+cots = buyer("at", "rot")
 
 
 # ------------------------------------------------------------------------------------------------ parts
 FLAP = {"parent": "flap", "rotates_with": "flap"}
-flap_joint = {"kind": "revolute", "axis": [1.0, 0.0, 0.0], "pivot": r3([0, P.HINGE_Y, P.HINGE_Z]),
-              "min": 0.0, "max": P.FLAP_TRAVEL, "default": 0.0}
-horn_joint = {"kind": "revolute", "axis": [1.0, 0.0, 0.0], "pivot": r3([P.HORN_X0, P.SERVO_OUT_Y, P.SERVO_Z]),
-              "min": 0.0, "max": P.HORN_TRAVEL, "default": 0.0}
+flap_joint = revolute([0, P.HINGE_Y, P.HINGE_Z], [1.0, 0.0, 0.0], low=0.0, high=P.FLAP_TRAVEL, default=0.0)
+horn_joint = revolute([P.HORN_X0, P.SERVO_OUT_Y, P.SERVO_Z], [1.0, 0.0, 0.0], low=0.0, high=P.HORN_TRAVEL, default=0.0)
 parts = [
     made("tub", "structure", **NEON, print_orientation="+z", color=P.GREEN, label="printed tub, one piece"),
     made("lid", "structure", **NEON, print_orientation="-z", color=P.GREEN, serviceable=True,
@@ -56,7 +44,7 @@ def screw(sid, size, length, at, direction, through, into, grip, tool, pilot=Non
     d = float(size[1:])
     head = {"M2": (3.5, 1.3), "M2.5": (4.7, 1.5), "M3": (5.7, 1.65)}[size]
     clear = {"M2": P.M2_CLEAR, "M2.5": P.M25_CLEAR, "M3": P.M3_CLEAR}[size]
-    fasteners.append({"id": sid, "designation": f"{size}x{length:g}", "material": "steel", "at": r3(at), "dir": r3(direction),
+    fasteners.append({"id": sid, "designation": f"{size}x{length:g}", "material": "steel", "at": rounded(at), "dir": rounded(direction),
                       "through": through, "threads_into": into, "tool": tool, "removable": True, "head": "button",
                       "hole": {"d": d, "clearance_d": clear, "into": "through", "side": "head", "length": float(length),
                                "head": "button", "head_std": "ISO 7380-1", "head_dk": head[0], "head_k": head[1],
@@ -100,7 +88,7 @@ for s, sx in (("r", 1), ("l", -1)):
         w, h, m = f"wheel_{s}{e}", f"hub_{s}{e}", f"motor_{s}{e}"
         at = [sx * P.WHEEL_X, y, P.AXLE_Z]
         parts.append(made(h, "pulley", f"hub_{s}", at, **NEON, print_orientation="+x", color=P.YELLOW, rotates_with=h,
-                          joint={"kind": "revolute", "axis": [1.0, 0.0, 0.0], "pivot": r3(at), "min": 0, "max": 360, "default": 0},
+                          joint=revolute(at, [1.0, 0.0, 0.0]),
                           label="printed 3-spoke hub, D bore"))
         parts.append(made(w, "wheel", "tyre", material="rubber", process="molded", color=P.BLACK, tyre_of=h, parent=h,
                           rotates_with=h, label="ribbed rubber band tyre"))
@@ -162,8 +150,7 @@ for s in "rl":
                          "reason": "D bore pressed on the D shaft: the turning hub's flat passes the round side of the shaft in the sweep"})
 
 
-def wire(wid, a, b, kind, awg, via=()):
-    wires.append({"id": wid, "from": a, "to": b, "kind": kind, "awg": awg, "slack_mm": 8.0, **({"via": [r3(v) for v in via]} if via else {})})
+wire = wirer(into=wires)
 
 
 LOW, REAR_LANE = P.DECK_Z + 3.0, P.SERVO_Y - P.SERVO_L / 2 - 4.0       # wire lane on the floor, behind the servo
@@ -193,6 +180,4 @@ spec = {
                {"id": "c_fit", "text": "fits the 150 mm square", "metric": "footprint_mm", "op": "<=", "value": 150.0}],
     "parts": parts, "fasteners": fasteners, "wires": wires, "connections": connections, "allow_overlap": overlaps,
 }
-with open(os.path.join(HERE, "spec.json"), "w") as f:
-    json.dump(spec, f, indent=1)
-print(f"{len(parts)} parts, {len(fasteners)} fasteners, {len(connections)} connections, {len(wires)} wires")
+write_spec(HERE, spec)
