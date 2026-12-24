@@ -120,8 +120,8 @@
   {
    "id": "wedge_r",
    "kind": "wedge",
-   "material": "abs",
-   "process": "fdm",
+   "material": "pc",
+   "process": "cnc",
    "shape": {
     "type": "model",
     "file": "src/build_liftoff.py",
@@ -135,13 +135,12 @@
     0.0
    ],
    "rot": [
-    -20.2826,
+    -19.9531,
     0.0,
     0.0
    ],
    "color": "#dcdcd6",
-   "label": "translucent screwed wear plate, touches the floor",
-   "print_orientation": "-z"
+   "label": "clear screwed wear plate with a solid toe, touches the floor"
   },
   {
    "id": "lid_l",
@@ -173,8 +172,8 @@
   {
    "id": "wedge_l",
    "kind": "wedge",
-   "material": "abs",
-   "process": "fdm",
+   "material": "pc",
+   "process": "cnc",
    "shape": {
     "type": "model",
     "file": "src/build_liftoff.py",
@@ -188,13 +187,12 @@
     0.0
    ],
    "rot": [
-    -20.2826,
+    -19.9531,
     0.0,
     0.0
    ],
    "color": "#dcdcd6",
-   "label": "translucent screwed wear plate, touches the floor",
-   "print_orientation": "-z"
+   "label": "clear screwed wear plate with a solid toe, touches the floor"
   },
   {
    "id": "lifter",
@@ -472,11 +470,11 @@
    "catalog": "heatset_m2",
    "at": [
     26.9,
-    2.6174,
-    13.3881
+    2.6374,
+    13.4062
    ],
    "rot": [
-    -20.2826,
+    -19.9531,
     0.0,
     0.0
    ],
@@ -489,11 +487,11 @@
    "catalog": "heatset_m2",
    "at": [
     26.9,
-    15.0174,
-    8.8055
+    15.0374,
+    8.9045
    ],
    "rot": [
-    -20.2826,
+    -19.9531,
     0.0,
     0.0
    ],
@@ -506,11 +504,11 @@
    "catalog": "heatset_m2",
    "at": [
     54.2,
-    15.0174,
-    8.8055
+    15.0374,
+    8.9045
    ],
    "rot": [
-    -20.2826,
+    -19.9531,
     0.0,
     0.0
    ],
@@ -557,11 +555,11 @@
    "catalog": "heatset_m2",
    "at": [
     -26.9,
-    2.6174,
-    13.3881
+    2.6374,
+    13.4062
    ],
    "rot": [
-    -20.2826,
+    -19.9531,
     0.0,
     0.0
    ],
@@ -574,11 +572,11 @@
    "catalog": "heatset_m2",
    "at": [
     -26.9,
-    15.0174,
-    8.8055
+    15.0374,
+    8.9045
    ],
    "rot": [
-    -20.2826,
+    -19.9531,
     0.0,
     0.0
    ],
@@ -591,11 +589,11 @@
    "catalog": "heatset_m2",
    "at": [
     -54.2,
-    15.0174,
-    8.8055
+    15.0374,
+    8.9045
    ],
    "rot": [
-    -20.2826,
+    -19.9531,
     0.0,
     0.0
    ],
@@ -713,12 +711,12 @@
    "at": [
     26.9,
     3.9,
-    16.8587
+    16.8841
    ],
    "dir": [
     0.0,
-    -0.3467,
-    -0.938
+    -0.3413,
+    -0.94
    ],
    "through": [
     "wedge_r"
@@ -751,12 +749,12 @@
    "at": [
     26.9,
     16.3,
-    12.2761
+    12.3824
    ],
    "dir": [
     0.0,
-    -0.3467,
-    -0.938
+    -0.3413,
+    -0.94
    ],
    "through": [
     "wedge_r"
@@ -789,12 +787,12 @@
    "at": [
     54.2,
     16.3,
-    12.2761
+    12.3824
    ],
    "dir": [
     0.0,
-    -0.3467,
-    -0.938
+    -0.3413,
+    -0.94
    ],
    "through": [
     "wedge_r"
@@ -895,12 +893,12 @@
    "at": [
     -26.9,
     3.9,
-    16.8587
+    16.8841
    ],
    "dir": [
     0.0,
-    -0.3467,
-    -0.938
+    -0.3413,
+    -0.94
    ],
    "through": [
     "wedge_l"
@@ -933,12 +931,12 @@
    "at": [
     -26.9,
     16.3,
-    12.2761
+    12.3824
    ],
    "dir": [
     0.0,
-    -0.3467,
-    -0.938
+    -0.3413,
+    -0.94
    ],
    "through": [
     "wedge_l"
@@ -971,12 +969,12 @@
    "at": [
     -54.2,
     16.3,
-    12.2761
+    12.3824
    ],
    "dir": [
     0.0,
-    -0.3467,
-    -0.938
+    -0.3413,
+    -0.94
    ],
    "through": [
     "wedge_l"

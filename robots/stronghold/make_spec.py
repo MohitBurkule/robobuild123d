@@ -50,7 +50,7 @@ made("pinion", "other", "pinion", "steel", "wire_edm", "20 tooth 0.5 module pini
      joint={"kind": "revolute", "axis": [1, 0, 0], "pivot": r3([0, P.ARM_MOTOR_Y, P.ARM_MOTOR_Z]), "min": -P.ARM_OPEN * P.GEAR_N / P.PINION_N, "max": 0, "default": 0})
 for s, tag in ((1, "r"), (-1, "l")):
     made(f"fork_{tag}", "fork", "fork", "titanium", "laser", "3 mm titanium barbed fork through the plate slot", side=s, color="#c9ccd0", secondary_ops=["drilled"])
-    made(f"foot_{tag}", "wedge", "foot", "nylon", "fdm", "corner foot on the plate's lower corner", side=s, print_orientation="+x", color=BLACK)
+    made(f"foot_{tag}", "wedge", "foot", "pc", "fdm", "corner foot on the plate's lower corner", side=s, print_orientation="+x", color=BLACK)
     spin = dict(rotates_with=f"wheel_{tag}")
     made(f"wheel_{tag}", "wheel", "tyre", "tpu", "fdm", "TPU tyre", side=s, print_orientation="+x", color=GREY, tyre_of=f"hub_{tag}", **spin,
          joint={"kind": "revolute", "axis": [1, 0, 0], "pivot": r3([0, P.WHEEL_Y, P.AXLE_Z]), "min": 0, "max": 360, "default": 0})
@@ -103,9 +103,8 @@ for x, s in P.plate_holes():
     n = (f"foot{P.FOOT_SCREWS.index((abs(x), s))}_" if foot else "plate_") + tag
     heatset(f"ins_{n}", on_plate(x, s, -P.PLATE_T), IN, "chassis")
     if foot:
-        deep = abs(x) > P.FOOT_X0       # this one sits in a well through the wedge
         screw(f"scr_{n}", 8, on_plate(x, s, P.FOOT_PAD_T), IN, [f"foot_{tag}", "front_plate"], f"ins_{n}", P.FOOT_PAD_T + P.PLATE_T,
-              "countersunk" if deep else "button", P.foot_height(s) - P.FOOT_PAD_T if deep else 0.0)
+              "countersunk", P.foot_height(s) - P.FOOT_PAD_T)      # each head sits in a well through the wedge
     else:
         screw(f"scr_{n}", 6, on_plate(x, s), IN, ["front_plate"], f"ins_{n}", P.PLATE_T)
 for i, (x, y) in enumerate(P.base_screws()):
