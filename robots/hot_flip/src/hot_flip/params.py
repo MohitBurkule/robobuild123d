@@ -51,7 +51,7 @@ SEAT_L = 9.0                      # the dowel reaches this far into the knuckle
 
 # ------------------------------------------------------------------------------------------------ works
 LID_Z = 19.0
-CORE = Core(half_w=HALF_W - SHELL_T + 1.5, rear_y=FOOT_Y + 0.85, lid_z=LID_Z, servo=(5.0, 34.2, 10.0), battery=(-17.2, 24.0), esc=(-12.0, 4.6, LID_Z + 1.3), hinge=HINGE,
+CORE = Core(half_w=HALF_W - SHELL_T + 1.5, rear_y=FOOT_Y + 0.85, lid_z=LID_Z, servo=(5.0, 34.2, 10.0), battery=(-17.25, 24.0), esc=(-12.0, 4.6, LID_Z + 1.3), hinge=HINGE,
             shaft_front=True, horn_r=18.0, horn_rest=180.0, lift=24.0, wheel_d=24.0, wheel_w=7.0, esc_across=True, from_below=True,
             screws=((35.0, 17.6), (-35.0, 17.6), (31.0, -11.3), (-31.0, -11.3)),
             motor_id=MOTOR, servo_id=SERVO, battery_id=BATTERY, esc_id=ESC)
@@ -80,12 +80,12 @@ REAR_POST_Y = CORE.screws[2][1]
 POST_R = CORE.boss_r, ROOT - REAR_POST_Y - MOT.width / 2 - CORE.snug - WALL     # half width of the screw posts: front; rear, just into the saddles
 POST_GAP = 3.0                    # a post this near to a wall runs into it
 STOP_L, STOP_UP = 6.0, 3.0        # printed stops round the pack: length at its ends (twice that along its sides), height over its underside
-BAR_T = 1.6                       # bars under the pack's foam
-HOLD_L = 6.0                      # length of the lid's ribs over servo and pack
+BAR_T = 1.6                       # bars under the pack's foam and the servo
+HOLD_L = 12.0                     # length of the lid's ribs over servo and pack
 LID_FRONT = slope_y(LID_TOP, UNDER_V) - 0.6
 SLOT_X = (CORE.horn_x[0] - 1.0, LEVER_X[1] + 1.0)
 SLOT_Y = -2.5, CORE.servo[1] - CORE.horn_r - 1.3      # the lever's part of the slot, from where the horn joins it; no wire fits beside the lever
-WIRE_WAYS = (-4.0, 4.0, -12.5, -7.0), (7.0, 13.5, -5.0, 3.0), (-80.0, -27.0, 24.5, 32.0)      # through the lid: motor and servo leads, pack leads out of the left edge
+WIRE_WAYS = (-4.0, 4.0, -12.5, -7.0), (6.0, 12.5, -5.0, 3.0), (-80.0, -27.0, 24.5, 32.0)      # through the lid: motor and servo leads, pack leads out of the left edge
 
 # ------------------------------------------------------------------------------------------------ shell
 SKIRT_Z = 1.2                     # lower edge of the shell

@@ -6,12 +6,13 @@ import build123d as bd
 from robot.cad.bay import Box3
 from robot.cad.chassis import Chassis, Clamp, Lid, MotorSeat, Plan, Post, Press, Rails, ServoSeat, Shell, Stop
 from robot.cad.parts_lib import both, extrude_z, one, rect, rod_x, rod_z, side_profile, span
-from robot.cad.rounding import UPRIGHT_R, at_mid, chains, closed_mesh, combined, ease_many, fillet_at, fills, inside_edges
+from robot.cad.rounding import UPRIGHT_R, along, at_mid, chains, closed_mesh, combined, ease_many, fillet_at, fills, inside_edges
 from robot.cad.servo_lifter import FAR, EPS, INSERT_L, INSERT_R, M2_CLEAR, OVER, TOUCH, hanging_post
 
 from . import params as P
 
 C = P.CORE
+UPRIGHT = UPRIGHT_R * C.blend     # radius of the upright inside corners
 SIDE = bd.Vector(P.MID_HW, P.LIP_Y, P.LIP_Z), bd.Vector(P.MID_HW, P.TOP_Y, P.TOP_Z), bd.Vector(P.HALF_W, P.SIDE_Y, 0)
 ROOF = bd.Vector(P.MID_HW, P.TOP_Y, P.TOP_Z), bd.Vector(P.MID_HW, P.REAR_Y, P.TOP_Z), bd.Vector(P.HALF_W, P.REAR_Y, P.WAIST_Z)
 TAIL = bd.Vector(-P.HALF_W, P.FOOT_Y, 0), bd.Vector(P.HALF_W, P.FOOT_Y, 0), bd.Vector(P.HALF_W, P.REAR_Y, P.WAIST_Z)
@@ -62,7 +63,7 @@ def facet_y(x):
 
 def outline(front):
     """Plan inside the shell: beside the wheels, along the front facets, then between the rails to `front`."""
-    return Plan(((P.TUB_HW, C.rear_y, 0), (P.TUB_HW, facet_y(P.TUB_HW), 0), (facet_x(P.JOG_Y), P.JOG_Y, 0), (P.TOE_HW, P.JOG_Y, 0), (P.TOE_HW, front, 0)))
+    return Plan(((P.TUB_HW, C.rear_y, 0), (P.TUB_HW, facet_y(P.TUB_HW), 0), (facet_x(P.JOG_Y), P.JOG_Y, 0), (P.TOE_HW, P.JOG_Y, UPRIGHT), (P.TOE_HW, front, 0)))
 
 
 def motor_seat():
@@ -74,15 +75,14 @@ def motor_seat():
 
 def chassis():
     """The bought parts in their places."""
-    upright = UPRIGHT_R * C.blend
     pack = P.PACK.at(*C.battery, C.deck + C.pad)
     ends, sides = (n * P.STOP_L / (size + 2 * C.snug) for n, size in zip((1, 2), pack.size))
     servo = ServoSeat("servo", P.LIFT_SERVO, C.servo_at, (P.WALL, P.WALL), P.LIFT_SERVO.body.size[2], C.snug, TOUCH, P.WALL)
     return Chassis(
-        Shell(outline(P.TOE_Y), P.WALL, C.belly, C.deck, P.LID_Z, tuple(Post(x, y, P.POST_R[y < 0], square=True, min_gap=P.POST_GAP) for x, y in C.screws), corner_r=upright, notch_r=upright),
+        Shell(outline(P.TOE_Y), P.WALL, C.belly, C.deck, P.LID_Z, tuple(Post(x, y, P.POST_R[y < 0], square=True, min_gap=P.POST_GAP) for x, y in C.screws), corner_r=UPRIGHT, notch_r=UPRIGHT),
         Lid(outline(P.LID_FRONT), P.LID_Z, P.LID_TOP), (motor_seat(),),
         bays=(Rails("battery", pack, C.rib, C.pad + P.STOP_UP, C.snug, (ends, sides)), servo),
-        presses=tuple(Press(name, body, C.rib, P.HOLD_L, P.FIT) for name, body in (("battery", pack), ("servo", servo.body))),
+        presses=tuple(Press(name, body, C.rib, P.HOLD_L, P.FIT, 0) for name, body in (("battery", pack), ("servo", servo.body))),
         clamp=Clamp(0, C.rib / 2))
 
 
@@ -101,17 +101,18 @@ def rounded(body):
     return C.rounded(body, at_mid(loaded))
 
 
-def pack_bars():
-    """Two bars that carry the foam under the pack."""
-    (x, y), (_, long, _) = C.battery, P.PACK.size
+def rests():
+    """Two bars that carry the foam under the pack, one under the middle of the servo."""
+    (x, y), (xs, ys, _), (_, long, _) = C.battery, C.servo_at, P.PACK.size
     half = P.PACK.size[0] / 4
-    return [span(x - half, x + half, cy - P.BAR_T / 2, cy + P.BAR_T / 2, C.belly, C.deck + C.pad - TOUCH) for cy in (y - long / 4, y + long / 4)]
+    return [span(x - half, x + half, cy - P.BAR_T / 2, cy + P.BAR_T / 2, C.belly, C.deck + C.pad - TOUCH) for cy in (y - long / 4, y + long / 4)] + [
+        span(xs - half, xs + half, ys - P.BAR_T / 2, ys + P.BAR_T / 2, C.belly, CHASSIS.boxes()["servo"].lo[2] - TOUCH)]
 
 
 def tub():
-    body = CHASSIS.tub(pack_bars(), [C.shank(x, y, FAR) for x, y in C.screws], finish=rounded)
+    body = CHASSIS.tub(rests(), [C.shank(x, y, FAR) for x, y in C.screws], finish=rounded)
     seat = [b.grown(TOUCH) for b in CHASSIS.bays[1].blocks(C.deck)]
-    return C.rounded(body, at_mid(lambda p: p.Z > C.deck and any(b.contains(Box3(tuple(p), tuple(p))) for b in seat)))      # the servo's way out cut them sharp
+    return C.rounded(body, along("Z", lambda p: any(b.contains(Box3(tuple(p), tuple(p))) for b in seat)))      # the servo's way out cut them sharp
 
 
 # ------------------------------------------------------------------------------------------------ lid
@@ -121,8 +122,8 @@ def lid():
         openings += rect(*way)
 
     def below(p):
-        """Corners under the plate, but the one along its edge, over the tabs that close the shaft slots."""
-        return p.Z < P.LID_TOP - C.fit and abs(p.X) < P.TUB_HW - C.fit
+        """Corners under the plate, but not those of the tabs that close the shaft slots: they fill them."""
+        return p.Z < P.LID_TOP - C.fit and abs(p.X) < C.well_x0
 
     def finish(body):
         body = C.rounded(one(body - extrude_z(openings, 0, FAR)), at_mid(below))
