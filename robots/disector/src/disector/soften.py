@@ -118,7 +118,7 @@ def soften(part, r, wanted=lambda edge: True):
     """Fillet every concave edge that is wanted, chain by chain; what cannot take r stays sharp.
     A fillet trims its neighbours, so edges it moved are picked up in another round."""
     solid = max(part.solids(), key=lambda s: s.volume)
-    if __import__('os').environ.get('SHARP'): return bd.Part([solid])  # TEMP
+    if __import__('os').path.exists('/tmp/w/SHARP'): return bd.Part([solid])  # TEMP
     import time; t0=time.time()  # TEMP
     upright_r, refused = r * UPRIGHT_R, set()
     for _ in range(ROUNDS):

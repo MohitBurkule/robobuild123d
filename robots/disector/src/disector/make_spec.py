@@ -78,7 +78,7 @@ def _electronics():
     return [
         _bought("servo", "servo", "servo_cs07_no_ears", P.SERVO_AT, [0, -90, 0], retained="pocket"),
         _bought("battery", "battery", "lipo_2s_180", P.BATTERY_AT, [90, 0, 0], retained="pocket"),
-        _bought("rx", "esc", "malenki_nano", P.RX_AT, [0, -90, 90], retained="pocket"),
+        _bought("rx", "esc", "malenki_nano", P.RX_AT, [90, 0, 0], retained="pocket"),
         _bought("wesc", "esc", "bbb_ant_esc", P.ESC_AT, [0, -90, 90], retained="pocket"),
         _bought("switch", "switch", "switch_bbb_ant_rvrn2", P.SWITCH_AT, [0, 0, 0], retained="screws", tool_free=True, marked=True, label="POWER ON/OFF",
                 off_dir=[1, 0, 0], exposed=True, exposed_reason="the lever stands on the deck under the driver's finger, as on the real robot"),
@@ -119,7 +119,7 @@ def _connections():
         ("saw", "clamp", "interlock", "10 mm bore sits on the clamp's spigot and the flange squeezes the saw against the motor bell"),
         ("saw_lock", "arm", "press_fit", "tongue in the arm head and fin in one slot of the saw, so the saw cannot turn"),
         ("battery", "tub", "interlock", "pack stands between the inner walls and a fence; two posts of the deck hold it down"),
-        ("rx", "tub", "interlock", "receiver stands on end between the servo wall and a fence; a post of the deck holds it down"),
+        ("rx", "tub", "interlock", "receiver stands on edge between the servo wall and a fence; a post of the deck holds it down"),
         ("wesc", "tub", "interlock", "speed controller lies between the side wall and a fence; a post of the deck holds it down"),
     ]
     for s in SIDE:

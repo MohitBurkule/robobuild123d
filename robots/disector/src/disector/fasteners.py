@@ -30,6 +30,7 @@ class Screw:
     grip: float
     thread: str = "tapped"
     reason: str = ""
+    sunk: float = 0.0  # head seat below the surface
 
     @property
     def length(self):
@@ -40,14 +41,14 @@ def _top_screws():
     z = P.Z_TOP + P.STRIP_T
     for v in SIDES:
         for i, x in enumerate(P.STRIP_SCREWS, 1):
-            yield Screw(f"f_strip_{SIDE_NAME[v]}{i}", "M2x10", (v * x, P.STRIP_SCREW_Y, z), DOWN, ("strip", "deck"), "tub", P.STRIP_T + P.SKIN)
+            yield Screw(f"f_strip_{SIDE_NAME[v]}{i}", "M2x8", (v * x, P.STRIP_SCREW_Y, z), DOWN, ("strip", "deck"), "tub", P.STRIP_T + P.SKIN)
         ear = z + P.SWITCH_TOP - P.SWITCH_UNDER + P.SWITCH_PLATE_T
         yield Screw(f"f_switch_{SIDE_NAME[v]}", "M2x10", (P.SWITCH_X + v * P.SWITCH_EAR, P.SWITCH_Y, ear), DOWN, ("switch_plate", "switch", "strip", "deck"), "tub",
                     ear - P.Z_DECK, reason="clamps the blue plate, the switch ear, the strip and the deck on one boss")
     for i, (x, y) in enumerate(P.COVER_SCREWS, 1):
         yield Screw(f"f_cover_{i}", "M2x8", (x, y, P.Z_TOP), DOWN, ("deck", "cover"), "tub", P.SKIN + P.COVER_FLANGE)
     for v in SIDES:
-        yield Screw(f"f_back_{SIDE_NAME[v]}", "M2x8", (v * P.BACK_SCREW_X, P.BACK_SCREW_Y, P.BACK_SCREW_Z), (0, 1, 0), ("back",), "tub", P.BACK_BLOCK_Y[0] - P.BACK_SCREW_Y)
+        yield Screw(f"f_back_{SIDE_NAME[v]}", "M2x8", (v * P.BACK_SCREW_X, P.BACK_SCREW_Y, P.BACK_SCREW_Z), (0, 1, 0), ("back",), "tub", P.BACK_BLOCK_Y[0] - P.BACK_SCREW_Y, sunk=P.BACK_SCREW_SUNK)
     for i, (x, z) in enumerate(P.BACK_LOW, 1):
         yield Screw(f"f_backlow_{i}", "M2x10", (x, P.BACK_LOW_Y, z), (0, 1, 0), ("back",), "tub", P.PILLAR_Y[0] - P.BACK_LOW_Y)
 
@@ -101,7 +102,7 @@ def cut(part, s):
         at = np.asarray(f.at, float) - off
         kw = {"axis": f.axis, "fastener": f.size, "head": "button"}
         if part in f.through:
-            s, _ = hole(s, at=tuple(at), into="through", side="head", grip=f.grip + (0 if part == f.into else P.OVER), **kw)
+            s, _ = hole(s, at=tuple(at - f.sunk * np.asarray(f.axis, float)), cbore=f.sunk, into="through", side="head", grip=f.sunk + f.grip + (0 if part == f.into else P.OVER), **kw)
         if part == f.into:
             s, _ = hole(s, at=tuple(at + f.grip * np.asarray(f.axis, float)), into=f.thread, side="thread", engage=f.length - f.grip, **kw)
     return s
@@ -110,7 +111,7 @@ def cut(part, s):
 def records():
     out = []
     for f in table():
-        _, rec = hole(bd.Solid.make_box(1, 1, 1), at=f.at, axis=f.axis, fastener=f.size, head="button", into=f.thread, grip=f.grip)
+        _, rec = hole(bd.Solid.make_box(1, 1, 1), at=tuple(np.asarray(f.at, float) - f.sunk * np.asarray(f.axis, float)), cbore=f.sunk, axis=f.axis, fastener=f.size, head="button", into=f.thread, grip=f.sunk + f.grip)
         why = {"reason": f.reason} if f.reason else {}
         out.append({**rec.to_spec(f.id, through=list(f.through), threads_into=f.into, tool="hex1.3", removable=True), **why})
     return out

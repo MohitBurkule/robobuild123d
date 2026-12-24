@@ -7,7 +7,7 @@ import build123d as bd
 from . import params as P
 from .fasteners import near_screw
 from .front import fin_key
-from .shapes import SIDES, mirrored, on_slope, rod, rod_x, slab_x, slab_z, solid, span
+from .shapes import SIDES, mirrored, on_slope, rod, rod_x, slab_x, slab_z, solid, span, window
 from .soften import soften
 
 
@@ -81,7 +81,8 @@ def _bosses():
         c = slab_x([(yy - b, top), (yy - b, top - P.BOSS_L), (P.slope_y(top - 2 * P.BOSS_L), top - 2 * P.BOSS_L), (P.slope_y(top), top)], x - b, x + b)
         out = c if out is None else out + c
     for x, yy in P.COVER_SCREWS:
-        out = out + span((P.SERVO_X0 + P.SERVO_H, x + b), (yy - b, yy + b), (P.Z_FLOOR - P.EMBED, top - P.COVER_FLANGE))
+        z = (P.Z_FLOOR - P.EMBED, top - P.COVER_FLANGE)
+        out = out + span((P.COLUMN_X, x + b), (yy - b, min(yy + b, P.COLUMN_Y1)), z) + span((P.SERVO_X0 + P.SERVO_H, x), (yy - b, P.PIVOT_Y + P.SERVO_HALF_T + P.SEAT + P.CRADLE_T), z)
     return out
 
 
@@ -93,6 +94,9 @@ def _slope_bosses():
         r, long = (P.SHEET_BOSS_R, P.SHEET_BOSS_L) if (abs(x), v) in P.SHEET_SCREWS else (P.BOSS_R, P.MOUNT_BOSS_L)
         c = rod(r, on_slope(x, v, -P.SHEET_T - P.EMBED), (0, -P.SL_Z, -P.SL_Y), long)
         out = c if out is None else out + c
+        _, y, z = on_slope(x, v, -P.SHEET_T - long)
+        if z < 2 * r + P.Z_FLOOR:               # a low boss grows out of the floor
+            out = out + span((x - r, x + r), (y, P.FAR), (P.Z_FLOOR - P.EMBED, z))
     return out
 
 
@@ -109,11 +113,16 @@ def _fences():
     """Low ribs that box in the battery, the receiver and the speed controller, all standing on edge."""
     low, t, g = P.Z_FLOOR - P.EMBED, P.FENCE_T, P.SEAT
     out = None
-    for (x, y, _), (hx, hy) in ((P.BATTERY_AT, (P.BATTERY_HALF[0], P.BATTERY_HALF[2])), (P.RX_AT, (P.RX_HALF[1], P.RX_HALF[2])),
-                                (P.ESC_AT, (P.ESC_HALF[1], P.ESC_HALF[2]))):
-        ring = span((x - hx - g - t, x + hx + g + t), (y - hy - g - t / 2, y + hy + g + t), (low, P.Z_FLOOR + P.FENCE_H))
-        ring = ring - span((x - hx - g, x + hx + g), (y - hy - g, y + hy + g), (0, P.FAR))
-        out = ring if out is None else out + ring
+    for (x, y, _), (hx, hy), lift in ((P.BATTERY_AT, (P.BATTERY_HALF[0], P.BATTERY_HALF[2]), 0), (P.RX_AT, (P.RX_HALF[0], P.RX_HALF[2]), P.RX_LIFT),
+                                      (P.ESC_AT, (P.ESC_HALF[1], P.ESC_HALF[2]), P.ESC_LIFT)):
+        base = P.Z_FLOOR + lift
+        fence = span((x - hx - g - t, x + hx + g + t), (y - hy - g - t / 2, y + hy + g + t), (low, base + P.FENCE_H))
+        fence = fence - span((x - hx - g, x + hx + g), (y - hy - g, y + hy + g), (base - P.TOUCH, P.FAR))
+        if lift:                                    # stands on two feet; the wires leave between them
+            fence = fence - span((x - hx + P.FOOT, x + hx - P.FOOT), (-P.FAR, P.FAR), (0, P.FAR))
+        else:
+            fence = fence - span((x - hx - g, x + hx + g), (y - hy - g, y + hy + g), (0, P.FAR))
+        out = fence if out is None else out + fence
     return out
 
 
@@ -173,7 +182,8 @@ def build_tub():
     inside = ((inside - arm_room + _servo_cradle() + _fences()) & clear) + (_bosses() & _wide(-P.BODY_X, P.BODY_X)) + ((_slope_bosses() + _fin_keys(P.SKIN)) & _wide(-P.BODY_X, P.BODY_X))
     a, b = P.SWITCH_BODY
     switch = span((P.SWITCH_X - a - P.FIT, P.SWITCH_X + a + P.FIT), (P.SWITCH_Y - b - P.FIT, P.SWITCH_Y + b + P.FIT), (P.Z_DECK - P.OVER, P.FAR))
-    inside = inside - servo - arm_room - switch
+    duct = span(P.DUCT_X, (P.PIVOT_Y - P.HUB_R - P.SERVO_HALF_T, 0), (P.Z_FLOOR, P.DUCT_Z))
+    inside = inside - servo - arm_room - switch - duct
     side = _side_bosses() & (clear + section(-P.BODY_X, -P.IN_X, P.EMBED, -P.SHEET_T) + section(P.IN_X, P.BODY_X, P.EMBED, -P.SHEET_T))
     tub = solid(skin + inside + side - _wheel_slots() - _shaft_slots() - _fin_keys(P.SLIP))
     tub = soften(tub, P.ROOT_R, near_screw("tub", P.LOAD_REACH)).solids()[0]
@@ -202,15 +212,27 @@ def build_back():
             r = slab_x([(-P.FAR, P.Z_FLOOR + P.FIT), (y, P.Z_FLOOR + P.FIT), (y, top), (P.AXLE_Y, top), (P.AXLE_Y, top + P.OVER), (y, P.Z_DECK), (-P.FAR, P.Z_DECK)],
                        *[s * v for v in x])
             ribs = r if ribs is None else ribs + r
-    back = back + ((ribs - span((-P.FAR, 0), (-P.FAR, P.FAR), (P.CHANNEL_Z - P.SLIP, P.FAR))) & room)
+    back = back + ((ribs - span((-P.FAR, 0), (-P.FAR, P.FAR), (top, P.FAR))) & room)
     for x, z in P.BACK_LOW:
         back = back + (rod(P.BOSS_R, (x, -P.FAR, z), (0, 1, 0), P.FAR + P.PILLAR_Y[0] - P.TOUCH) & room)
     for s in SIDES:
         back = back + (rod(P.BOSS_R + P.FIT, (s * P.BACK_SCREW_X, -P.FAR, P.BACK_SCREW_Z), (0, 1, 0), P.FAR + P.BACK_BLOCK_Y[0] - P.TOUCH) & room)
     back = soften(solid(back), P.ROOT_R).solids()[0]
     for s in SIDES:
-        back = back - span([s * v for v in P.WHEEL_SLOT_X], (-P.WHEEL_R + P.AXLE_Y - P.OVER, 0), (0, P.WHEEL_R))
+        slot = [s * v for v in P.WHEEL_SLOT_X]
+        back = back - span(slot, (-P.WHEEL_R + P.AXLE_Y - P.OVER, 0), (0, P.WHEEL_R)) - span(slot, (-P.FAR, 0), (0, P.REAR[2][1]))
     return solid(back - _arm_slot(P.ARM_X1 + P.HUB_ROOM))
+
+
+def _switch_window():
+    a, b = (v + P.FIT + P.TOUCH for v in P.SWITCH_BODY)
+    return window((P.SWITCH_X - a, P.SWITCH_X + a), (P.SWITCH_Y - b, P.SWITCH_Y + b), (0, P.FAR), P.ROOT_R)
+
+
+def _cover_plan(gap):
+    """Plan of the cover: round front corners."""
+    (c0, c1) = P.COVER_X
+    return window((c0 - gap, c1 + gap), (-P.FAR, P.COVER_SIDE[-1][0] + gap), (0, P.FAR), 0, {2: P.ROOT_R + gap, 3: P.ROOT_R + gap})
 
 
 def build_deck():
@@ -220,19 +242,17 @@ def build_deck():
     (rx, ry, rz), (bx, by, bz), (ex, ey, ez) = P.RX_AT, P.BATTERY_AT, P.ESC_AT
     d, t = P.BATTERY_HALF[0] / 2, P.FENCE_T
     # posts that hold the electronics down
-    for px, py, top in ((rx, ry, rz + P.RX_HALF[0]), (bx - d, by, bz + P.BATTERY_HALF[1]), (bx + d, by, bz + P.BATTERY_HALF[1]), (ex, ey, ez + P.ESC_HALF[0])):
+    for px, py, top in ((rx, ry, rz + P.RX_HALF[1]), (bx - d, by, bz + P.BATTERY_HALF[1]), (bx + d, by, bz + P.BATTERY_HALF[1]), (ex, ey, ez + P.ESC_HALF[0])):
         deck = deck + span((px - 2 * t, px + 2 * t), (py - t, py + t), (top + P.TOUCH, P.Z_TOP - P.EMBED))
     deck = soften(solid(deck), P.ROOT_R).solids()[0]
-    (c0, c1), g = P.COVER_X, P.SLIP
-    deck = deck - span((c0 - g, c1 + g), (-P.FAR, P.COVER_SIDE[-1][0] + g), (P.Z_DECK - P.OVER, P.FAR)) - _arm_slot(P.CHANNEL_X[1])
-    a, b = P.SWITCH_BODY
-    return solid(deck - span((P.SWITCH_X - a - P.FIT, P.SWITCH_X + a + P.FIT), (P.SWITCH_Y - b - P.FIT, P.SWITCH_Y + b + P.FIT), (0, P.FAR)))
+    deck = deck - _cover_plan(P.SLIP) - _arm_slot(P.CHANNEL_X[1])
+    return solid(deck - _switch_window())
 
 
 def build_cover():
     """Ridged cap over the servo, with a flange under the deck."""
     (x0, x1), t = P.COVER_X, P.COVER_WALL
-    cap = slab_x(P.COVER_SIDE, x0, x1)
+    cap = slab_x(P.COVER_SIDE, x0, x1) & _cover_plan(0)
     (y0, z0), (y1, z1), (y2, z2), (y3, z3), (y4, z4), (y5, z5) = P.COVER_SIDE
     room = slab_x([(y0 + t, z0 - P.OVER), (y1 + t, z1), (y2 + t / 2, z2 - t), (y3 - t / 2, z3 - t), (y4 - t, z4), (y5 - t, z5 - P.OVER)], x0 + t, x1 - t)
     r = P.HUB_R + P.HUB_ROOM                    # arch over the arm hub
@@ -242,15 +262,14 @@ def build_cover():
     f = P.COVER_FLANGE
     ys = [y for _, y in P.COVER_SCREWS]
     z = (P.Z_DECK - f, P.Z_DECK - P.TOUCH)
-    ear = span((x1 - t, P.COVER_EAR_X), (min(ys) - P.BOSS_R, max(ys) + P.BOSS_R), z)
-    joint = span((x1 - t, x1), (min(ys) - P.BOSS_R, P.COVER_SIDE[-1][0]), (P.Z_DECK - f, P.Z_TOP))
-    return solid(cap + rib + ear + joint)
+    ear = span((x1 - t, P.COVER_EAR_X), (min(ys) - P.BOSS_R, P.COLUMN_Y1), z)
+    joint = span((x1 - t, x1), (min(ys) - P.BOSS_R, P.COVER_SIDE[-1][0] - P.ROOT_R), (P.Z_DECK - f, P.Z_TOP))
+    return solid(soften(solid(cap + rib + ear + joint), P.ROOT_R, near_screw("cover", P.LOAD_REACH)))
 
 
 def build_strip():
     strip = slab_z(P.STRIP_FRONT + P.STRIP_REAR, P.Z_TOP + P.TOUCH, P.Z_TOP + P.STRIP_T, P.ROOT_R)
-    a, b = P.SWITCH_BODY
-    return solid(strip - span((P.SWITCH_X - a - P.FIT, P.SWITCH_X + a + P.FIT), (P.SWITCH_Y - b - P.FIT, P.SWITCH_Y + b + P.FIT), (0, P.FAR)))
+    return solid(strip - _switch_window())
 
 
 def build_switch_plate():
@@ -260,7 +279,7 @@ def build_switch_plate():
     c = [(x - a, y - b), (x + a, y - b), (x + a, y + b), (x - a, y + b)]
     p = slab_z(c, z + P.SWITCH_TOP, z + P.SWITCH_TOP + P.SWITCH_PLATE_T, 2 * P.OVER)
     w, h = P.SWITCH_LEVER
-    return solid(p - span((x - w, x + w), (y - h, y + h), (0, P.FAR)))
+    return solid(p - window((x - w, x + w), (y - h, y + h), (0, P.FAR), P.ROOT_R))
 
 
 def build_plate(side):

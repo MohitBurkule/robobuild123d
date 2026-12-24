@@ -156,7 +156,7 @@ STRIP_T = 1.5
 # param: organic bat-wing strip, traced from the photo in the plane z = 32
 STRIP_FRONT = [(46.4, -4.8), (46.4, 0.2), (41.5, 2.2), (37.0, 3.0), (30.0, 1.8), (22.0, 1.2), (13.6, 1.6), (13.0, 3.6), (9.6, 2.0), (3.0, 2.0), (-3.0, 3.4),
                (-9.0, 3.8), (-17.0, 3.8), (-24.0, 3.2), (-30.0, 1.6), (-38.5, 2.6), (-43.0, 1.6), (-46.4, 0.0)]
-STRIP_REAR = [(-46.4, -6.6), (-42.0, -7.6), (-37.0, -6.6), (-32.0, -7.7), (7.5, -7.7), (10.5, -6.8), (32.0, -6.8), (37.0, -6.6), (42.0, -7.4)]
+STRIP_REAR = [(-46.4, -6.6), (-42.0, -7.6), (-37.0, -6.6), (-32.0, -7.7), (7.5, -7.7), (10.5, -6.2), (32.0, -6.2), (37.0, -6.6), (42.0, -7.4)]
 # param: end
 STRIP_SCREWS = [41.6, 34.2]
 STRIP_SCREW_Y = -1.7
@@ -164,8 +164,10 @@ COVER_X = (-15.15, 10.6)
 COVER_SIDE = [(-24.4, Z_DECK), (-24.4, Z_TOP), (-17.8, 38.0), (-10.6, 38.0), (-7.8, Z_TOP), (-7.8, Z_DECK)]
 COVER_WALL = 1.2
 COVER_FLANGE = 1.4
-COVER_EAR_X = 16.6
-COVER_SCREWS = [(13.7, -19.4), (13.7, -9.0)]
+COVER_EAR_X = 18.4
+COVER_SCREWS = [(15.6, -19.4), (15.6, -8.4)]
+COLUMN_Y1 = -6.3                          # column and flange end behind the receiver's plugs
+COLUMN_X = 12.9                           # the front half of their column starts here, beside the receiver
 SWITCH_X, SWITCH_Y = -21.0, -3.4
 SWITCH_EAR, SWITCH_UNDER, SWITCH_TOP = 7.5, 1.75, 2.25       # catalog switch: ear hole pitch, ear underside and top above its origin
 SWITCH_AT = [SWITCH_X, SWITCH_Y, Z_TOP + STRIP_T - SWITCH_UNDER]
@@ -176,7 +178,7 @@ SWITCH_LEVER = (3.4, 1.9)                 # half window for the lever's travel
 
 # --- Curved back -----------------------------------------------------------------------------------------------------
 BACK_SCREW_X = 36.6                       # through the back into a block on each gearbox wall
-BACK_SCREW_Y, BACK_SCREW_Z = -32.4, 24.0
+BACK_SCREW_Y, BACK_SCREW_Z, BACK_SCREW_SUNK = -32.4, 24.0, 1.7
 BACK_BLOCK_Y, BACK_BLOCK_Z = (-30.7, -23.9), (20.8, 27.4)
 BACK_LOW_Y = -39.55                       # seat of the low screws, on the flat of the back
 BACK_LOW = [(4.6, 8.6), (-4.6, 8.6)]      # (x, z) screws into the pillar between the gearmotors
@@ -189,7 +191,7 @@ GUARD = [(-29.6, 23.2), (-29.6, 28.2), (-26.6, 29.4), (-14.0, 29.4), (-13.4, 23.
 GUARD_T = 1.6
 GUARD_FIN_Y = (-22.4, -20.2)
 GUARD_FIN = [(0.0, 4.6), (2.0, 4.6), (10.6, 22.0), (10.6, 29.4), (0.0, 27.4)]             # out of the plate, height
-GUARD_SCREWS = [(-26.6, 25.4), (-16.6, 26.0), (-19.0, 8.0)]
+GUARD_SCREWS = [(-26.6, 25.4), (-17.4, 26.0), (-19.0, 8.0)]
 SIDE_BOSS = 5.8
 
 # --- Screw bosses ----------------------------------------------------------------------------------------------------
@@ -200,11 +202,13 @@ MOUNT_BOSS_L = 6.4
 # --- Electronics -----------------------------------------------------------------------------------------------------
 BATTERY_HALF = (14.0, 9.0, 5.0)           # catalog lipo_2s_180, standing on its long edge
 BATTERY_AT = [32.6, -14.6 + BATTERY_HALF[2], Z_FLOOR + SEAT + BATTERY_HALF[1]]
-RX_HALF = (11.5, 8.0, 2.5)                # catalog malenki_nano, standing on end
-RX_AT = [0.0, -5.75, Z_FLOOR + SEAT + RX_HALF[0]]
+RX_HALF = (11.5, 8.0, 2.5)                # catalog malenki_nano, standing on its long edge, wires run under it
+RX_LIFT, ESC_LIFT = 3.6, 2.3
+RX_AT = [1.1, -5.75, Z_FLOOR + RX_LIFT + RX_HALF[1]]
 ESC_HALF = (11.0, 5.5, 2.0)               # catalog bbb_ant_esc, standing on end
-ESC_AT = [-37.5, -14.6 + ESC_HALF[2], Z_FLOOR + SEAT + ESC_HALF[0]]
-FENCE_T, FENCE_H = 1.2, 3.6
+ESC_AT = [-37.5, -14.6 + ESC_HALF[2], Z_FLOOR + ESC_LIFT + ESC_HALF[0]]
+FENCE_T, FENCE_H, FOOT = 1.2, 2.6, 1.2
+DUCT_X, DUCT_Z = (-6.0, 6.0), 7.2       # wire duct under the servo
 
 GREEN, DARK_GREEN, BLUE, BLACK, ORANGE = "#1c7a45", "#16603a", "#2b3a9e", "#17211d", "#f2561d"
 SHEET_COLOR, CLEAR, LOCK_BLUE, WHITE = "#c9b7b4", "#3c5a52", "#1a5fb4", "#f1f1ee"

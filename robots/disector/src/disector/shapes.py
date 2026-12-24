@@ -53,6 +53,12 @@ def slab_z(points, z0, z1, fillet=0.0, only=None):
     return _slab([bd.Vector(x, y, z0) for x, y in points], bd.Vector(0, 0, z1 - z0), fillet, only)
 
 
+def window(x, y, z, r, only=None):
+    """Box from (lo, hi) pairs with rounded upright corners."""
+    (x0, x1), (y0, y1) = sorted(x), sorted(y)
+    return slab_z([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], *z, r, only)
+
+
 def slab_n(points, n0, n1, fillet=0.0, only=None):
     """Closed (x, s) outline on the front slope, from height n0 to n1 above the sheet."""
     pts = [SLOPE_PLANE.from_local_coords(bd.Vector(x, s, n0)) for x, s in points]
