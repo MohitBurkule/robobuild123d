@@ -4,6 +4,17 @@ Outside proportions come from a camera solve on both photos (lid screws, lid cor
 fixes everything but the scale. Scale: the lid screw heads are M2 countersunk, which makes the wheels 29 mm."""
 import math
 
+from robot.cad.chassis import Gearmotor, Pack
+
+# ---- masters: change one line here and the tub, the lid and the spec follow (robot/cad/chassis)
+MOTOR = "bbb_n10_1000rpm"
+BATTERY = "lipo_2s_180"
+RECEIVER = "bbb_malenki_nano"
+SWITCH = "switch_slide_12x4"
+HALF_W = 36.0             # body half width; the wheels, motors, screws, switch and flap move with it
+HALF_H = 9.0              # body half height, well inside the wheels, so it drives either way up
+FRONT_Y = 28.8            # front face; the pack, the receiver, the front screws and the flap move with it
+
 EPS = 0.01
 FIT = 0.2                 # gap per side round a bought part in its printed seat
 SLIDE = 0.15              # gap under a lid rib that holds a part down
@@ -12,15 +23,12 @@ RUN = 1.0                 # air between turning and fixed parts
 # ---- outside, from the photos
 WHEEL_R = 14.6
 WHEEL_W = 8.0
-WHEEL_IN = 37.0           # inner face of a wheel
+WHEEL_IN = HALF_W + RUN   # inner face of a wheel
 FLOOR_Z = -WHEEL_R
-HALF_W = WHEEL_IN - RUN   # body half width
-HALF_H = 9.0              # body half height, well inside the wheels, so it drives either way up
-FRONT_Y = 28.8
 BARREL_R = 11.8           # round back of the body, on the wheel axle; it stands above the lid
 REAR_Y = -BARREL_R
-SCREW_X = 32.9
-SCREW_YF = 25.4
+SCREW_X = HALF_W - 3.1
+SCREW_YF = FRONT_Y - 3.4
 SCREW_YR = 1.6             # 0.8 mm ahead of the photo solve, so the countersink clears the rounded step
 STEP_Y = -1.9             # the flat lid ends here in a step up to the round back
 
@@ -37,17 +45,14 @@ LID_Z = HALF_H - LID_T     # underside of the lid = top of the tub walls
 SPLIT_Y = -4.6             # behind this line the lid wraps down over the back to the axle height
 LIP = 2.0                  # lid locating rib depth
 
-# ---- drive: N10 gearmotor, catalogue frame has the gearbox face at +FACE and the terminals at -BACK
-MOTOR_ID = "bbb_n10_1000rpm"
-MOTOR_FACE, MOTOR_BACK, MOTOR_SHAFT = 11.25, 12.75, 9.0
-MOTOR_HY, MOTOR_HZ = 6.0, 5.0
-SHAFT_R = 1.5
-FLAT_Z = 1.0               # flat of the D shaft
-MOTOR_GAP = 7.0            # between the two motors: one slides in by this, then lifts out with its shaft clear of the screw column
-MOTOR_X = MOTOR_BACK + MOTOR_GAP / 2
-PLATE_X = MOTOR_X + MOTOR_FACE       # inner face of the plate the gearbox bears on
+# ---- drive
+MOT = Gearmotor.of(MOTOR)
+SHAFT_OUT = 0.5            # the shaft's end stands this far out of the body, inside the hub
+MOTOR_X = HALF_W + SHAFT_OUT - MOT.tip
+PLATE_X = MOTOR_X + MOT.face         # inner face of the plate the gearbox bears on
+MOTOR_GAP = 2 * (MOTOR_X + MOT.back)  # between the two motors: one slides in by this, then lifts out with its shaft clear of the screw column
 PLATE_T = 1.5
-COLLAR_R = 2.35            # raised ring on the gearbox face
+COLLAR_ROOM = 0.35         # round the raised ring on the gearbox face
 PLATE_TOP = 4.8
 COLUMN_X = SCREW_X - 2.9   # inner face of the rear screw column
 
@@ -67,23 +72,26 @@ BORE_FIT = 0.0             # line to line: a printed bore comes out a little sma
 TYRE_FIT = 0.1             # tyre bore is this much smaller than the hub
 
 # ---- electronics
-BATTERY_ID = "lipo_2s_180"
-BAT_L, BAT_W, BAT_H = 28.0, 18.0, 10.0
-BAT_PORT = 11.0
-BAT_Y = 17.2               # 3 mm of wall and air to the flap in front, room for the switch leads behind
-BAT_Z = IN_BOT + BAT_H / 2 + 0.02
-ESC_ID = "bbb_malenki_nano"
-ESC_L, ESC_W, ESC_T = 32.0, 19.0, 2.5
-ESC_CORNER = (ESC_L - 29.5) / 2   # the board is notched at its corners
+SIT = 0.02                 # a part stands this far above the tub's floor
+BAT_PACK = Pack.of(BATTERY, 180)     # its lead leaves towards the motors
+BAT_L, BAT_W, BAT_H = BAT_PACK.size
+BAT_Y = IN_F - 1.0 - BAT_W / 2       # wall and air to the flap in front, room for the switch leads behind
+BOARD = Pack.of(RECEIVER)
+ESC_L, ESC_W, ESC_T = BOARD.size
 ESC_Y = IN_F - FIT - ESC_W / 2
-ESC_Z = BAT_Z + BAT_H / 2 + SLIDE + ESC_T / 2
-SWITCH_ID = "switch_slide_12x4"
-SW_L, SW_W, SW_H = 11.8, 3.8, 4.0
-SW_X, SW_Y = 24.0, 15.0    # beside the pack
+ESC_Z = IN_BOT + SIT + BAT_H + SLIDE + ESC_T / 2
+SLIDER = Pack.of(SWITCH, 90)
+SW_W, SW_L, SW_H = SLIDER.size
 SW_FIT = 0.1
-SW_Z = IN_BOT + SW_H / 2 + 0.02
+SW_X = PLATE_X - 0.3 - RIB - SW_FIT - SW_W / 2      # beside the pack, just inside the motor plate
+SW_Y = 15.0
+SW_LIP = 1.0               # the top of the switch stands this far out of its box
 SW_SLOT_L, SW_SLOT_W = 8.0, 2.6
 SW_SLOT_END = 1.0          # the slot widens to the case at its front end for a fingernail
+CORNER_LAP = 2.4           # the walls round the pack's corners reach this far along each side
+FINGER = 2.05              # half width of the lid's finger behind a motor, between its solder tabs
+RIB_L = 6.0                # length of a lid rib across a motor
+PRESS_OUT = 0.41           # these ribs stand over the saddles: this share of the motor's length from its middle
 
 # ---- fasteners
 M2_CLEAR = 2.4
@@ -104,14 +112,15 @@ EYE_RO = EYE_RI + SHEET
 HINGE_GAP = 0.6
 HINGE_Y = FRONT_Y + EYE_RO + HINGE_GAP
 HINGE_Z = -5.4
-FLAP_HW = 35.0
+FLAP_HW = HALF_W - 1.0
 FLAP_LEN = 28.8
 TIP_GAP = 0.2              # tip clear of the floor at rest, so the wheels stay the lowest point
 CURL = 175.0               # degrees the sheet wraps round the pin before the straight hem; the body front stops the hem sliding off
 HEM = 3.5                  # hem folded back under the sheet
 LUG_R = 2.4
 LUG_W = 6.0
-LUG_XS = (-29.0, 0.0, 29.0)
+LUG_X = HALF_W - 7.0
+LUG_XS = (-LUG_X, 0.0, LUG_X)
 LUG_GAP = 0.4
 FLAP_UP = 85.0             # joint travel; the flap reaches the floor inverted at about 70 degrees
 
@@ -167,9 +176,7 @@ PIN_PRESS, SHAFT_PRESS = 0.05, 0.08      # interference of the hinge pin and of 
 INSERT_PRESS, INSERT_BITE = 0.15, 0.2    # insert knurl in its bore, and the overlap that leaves in the model
 
 NOTCH_R = 1.05             # inside corners of the prints
-NOTCH_STEP = 0.2           # and this much more on each further try
-NOTCH_TRIES = 2
-MESH_TOL = 0.05
+NOTCH_STEP = 0.2           # and this much more where the kernel refuses that
 NOTCH_TURN = 30.0          # degrees; flatter corners stay as they are
 
 WHITE, WHEEL_WHITE, HUB_WHITE, INK, STEEL = "#ecebe6", "#dcd9d0", "#e9e7dc", "#1d1b26", "#8d8f92"
