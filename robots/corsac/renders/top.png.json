@@ -1,0 +1,108 @@
+{
+ "spec": "/home/user/robobuild123d/robots/corsac/spec.json",
+ "rendered_at": 1798079735.3296995,
+ "bodies": [
+  "tub",
+  "lid",
+  "arm",
+  "face",
+  "hinge_pin",
+  "side_rod",
+  "cap_r",
+  "guard_r",
+  "motor_r",
+  "wheel_r",
+  "cap_l",
+  "guard_l",
+  "motor_l",
+  "wheel_l",
+  "servo",
+  "battery",
+  "esc",
+  "switch",
+  "insert_lid_r0",
+  "insert_guard_r0",
+  "insert_guard_r1",
+  "insert_face_r0",
+  "insert_face_r1",
+  "insert_lid_l0",
+  "insert_guard_l0",
+  "insert_guard_l1",
+  "insert_face_l0",
+  "insert_face_l1",
+  "insert_tail",
+  "bolt_lid_r0",
+  "bolt_guard_r0",
+  "bolt_guard_r1",
+  "bolt_face_r0",
+  "bolt_face_r1",
+  "bolt_lid_l0",
+  "bolt_guard_l0",
+  "bolt_guard_l1",
+  "bolt_face_l0",
+  "bolt_face_l1",
+  "bolt_tail"
+ ],
+ "wires": {
+  "w_bat_sw": {
+   "from": [
+    -19.5,
+    31.156841276378536,
+    9.734643429740306
+   ],
+   "to": [
+    -4.0,
+    35.133740129604476,
+    9.210368471904212
+   ]
+  },
+  "w_sw_esc": {
+   "from": [
+    4.0,
+    35.133740129604476,
+    9.210368471904212
+   ],
+   "to": [
+    -2.5999999999999996,
+    15.41339566742989,
+    9.192676311050743
+   ]
+  },
+  "w_esc_mr": {
+   "from": [
+    -2.5999999999999996,
+    27.15980433257011,
+    6.738723688949258
+   ],
+   "to": [
+    11.620000000000001,
+    2.9366021662850548,
+    11.67151184447463
+   ]
+  },
+  "w_esc_ml": {
+   "from": [
+    29.4,
+    27.15980433257011,
+    6.738723688949258
+   ],
+   "to": [
+    -11.620000000000001,
+    -2.9366021662850565,
+    12.89848815552537
+   ]
+  },
+  "w_esc_servo": {
+   "from": [
+    29.4,
+    15.41339566742989,
+    9.192676311050743
+   ],
+   "to": [
+    -6.892909183011171e-16,
+    5.654774970759378,
+    12.45729540381941
+   ]
+  }
+ }
+}
