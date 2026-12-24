@@ -225,6 +225,7 @@ def code_hash() -> str:
     """Hash of every python source the verdicts depend on (the whole robot package incl. robot/cad and check
     subpackages, catalog data, rules) + library versions. Content only: the install path never enters the key."""
     files = [f for f in HERE.rglob("*.py") if "tests" not in f.relative_to(HERE).parts]
+    files += [f for f in HERE.rglob("*.json") if not {"tests", "templates", "evals"} & set(f.relative_to(HERE).parts)]  # profiles, modes, wiring and generator data
     files += list((HERE / "catalog_data").rglob("*")) if (HERE / "catalog_data").exists() else []
     files += list((HERE / "rules").rglob("*")) if (HERE / "rules").exists() else []
     files = sorted({f for f in files if f.is_file() and "__pycache__" not in f.parts})

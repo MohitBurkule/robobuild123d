@@ -91,9 +91,11 @@ def _runs_on_motor(spec) -> bool:
 
 def apply(spec, findings) -> list:
     """Downgrade combat-taste BLOCKERs to WARNING on a reference copy, in place; return what was relaxed."""
+    from .contain import documented
+
     d = declared(spec)
-    if d is None:
-        return []
+    if d is None or not documented(spec, d):
+        return []   # validity.copy_unsourced blocks it
     used = []
     on_motor = sourced(spec) and _runs_on_motor(spec)
     for fd in findings:

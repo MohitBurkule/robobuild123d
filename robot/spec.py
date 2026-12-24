@@ -24,6 +24,10 @@ KIND_ALIASES = {"drive_motor": "motor", "gearmotor": "motor", "brushless": "weap
                 "bar": "weapon", "disc": "weapon", "lipo": "battery", "rx": "receiver", "tire": "tyre", "ball": "caster",
                 "foot": "skid"}
 ROBOT_TYPES = {"wedge", "horizontal_spinner", "vertical_spinner", "drum", "lifter", "flipper", "other"}
+TYPE_ALIASES = {"hspin": "horizontal_spinner", "hspin_bar": "horizontal_spinner", "vspin": "vertical_spinner", "vspin_drisk": "vertical_spinner",
+                "drum_spinner": "drum", "pusher": "wedge", "grabber": "other"}
+LOCOMOTION = {"roller", "wheels", "wheeled", "wheel", "tracks", "tracked", "treads", "walker", "shuffler"}
+JOINT_KINDS = {"revolute", "prismatic", "fixed"}
 SPINNER_TYPES = {"horizontal_spinner", "vertical_spinner", "drum"}
 
 
@@ -125,7 +129,7 @@ class Spec:
         self.base_dir = Path(base_dir) if base_dir else Path.cwd()
         self.name = d.get("name") or ""
         self.profile = d.get("profile") or ""
-        self.robot_type = d.get("robot_type") or "wedge"
+        self.robot_type = TYPE_ALIASES.get(d.get("robot_type"), d.get("robot_type") or "wedge")
         self.locomotion = d.get("locomotion") or "roller"
         self.parts = [Part(p) for p in (d.get("parts") or [])]
         self.fasteners = [Fastener(f) for f in (d.get("fasteners") or [])]
@@ -155,7 +159,7 @@ class Spec:
         return self.robot_type in SPINNER_TYPES
 
     def to_dict(self) -> dict:
-        return {
+        known = {
             "name": self.name, "profile": self.profile, "robot_type": self.robot_type, "locomotion": self.locomotion,
             "parts": [p.to_dict() for p in self.parts], "fasteners": [f.to_dict() for f in self.fasteners],
             "wires": [w.to_dict() for w in self.wires], "electronics": self.electronics.to_dict(),
@@ -165,15 +169,23 @@ class Spec:
             **({"teardown": self.teardown} if self.teardown else {}),
             **({"sim": self.sim} if self.sim else {}),
         }
+        # checks also read keys of `raw` that have no field here (weapon_lock, reference_copy, cluster ...); expressions,
+        # overlays and mates are already worked into the parts, so their instructions must not run again
+        rest = {k: v for k, v in self.raw.items() if k not in known and k not in ("overlay", "params")}
+        return {**json.loads(json.dumps(rest)), **known}
 
     def copy(self) -> "Spec":
         return Spec(json.loads(json.dumps(self.to_dict())), self.base_dir)
 
 
+def _no_constant(name):
+    raise ValueError(f"{name} is not a number a spec may hold")
+
+
 def load(path: str | Path) -> Spec:
     path = Path(path)
     try:
-        data = json.loads(path.read_text())
+        data = json.loads(path.read_text(), parse_constant=_no_constant)
     except (OSError, ValueError) as e:
         raise ValueError(f"{path} is not a valid spec: {e}") from e
     if not isinstance(data, dict):

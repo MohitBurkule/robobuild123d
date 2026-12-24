@@ -33,9 +33,10 @@ def verify(a, print_report):
     rep.timings_s.update(t)
     rep.metrics = ctx.metrics
     rep.not_checked = ["Proxy run: a pass is a strong hint, not a verdict; run the full groups before merging"] + ctx.not_checked
+    rep.unjudged = ["every full group"]
     rep.finish()
     print_report(rep, a.full)
     print("proxy timings: " + ", ".join(f"{k} {v:.1f} s" for k, v in rep.timings_s.items()))
     if a.json:
         Path(a.json).write_text(json.dumps(rep.to_dict(), indent=2))
-    return 0 if rep.ok else 2
+    return rep.exit_code

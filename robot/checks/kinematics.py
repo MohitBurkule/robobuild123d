@@ -1798,7 +1798,7 @@ def rub_gap_waiver(k, g, bid, val, at, lr):
     w = (getattr(p, "_extra", None) or {}).get("rub_gap_ok") if p is not None else None
     if w is None:
         return None
-    if not isinstance(w, dict) or not valid(w.get("reason")):
+    if not isinstance(w, dict) or not valid(w.get("reason"), k.r.spec):
         return "needs {with, min_mm, at, reason} with a reason >= 20 chars citing RVRN / RVnn / FSn"
     m = w.get("with")
     if m not in g.members:

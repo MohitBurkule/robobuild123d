@@ -16,7 +16,9 @@ HERE = Path(__file__).parent
 
 def print_report(rep, full=False):
     s = rep.summary
-    print(f"{rep.name}: {s['blockers']} blockers, {s['warnings']} warnings, {s['passed']} checks passed. ok={rep.ok}")
+    print(f"{rep.name}: {s['blockers']} blockers, {s['warnings']} warnings, {s['passed']} checks passed. ok={rep.verdict}")
+    if rep.ok and rep.unjudged:
+        print(f"PARTIAL is no pass: {len(rep.unjudged)} design groups were not judged. Run `robot verify SPEC` without --only/--skip/--tier.")
     print(f"check set revision {rep.checks_revision} (engine {rep.engine})")
     combined = getattr(rep, "gate", "combined") == "combined"
     par = getattr(rep, "parity", None) or {}
@@ -77,10 +79,12 @@ def print_report(rep, full=False):
 
 
 LLM_ROOTS, LLM_CONTEXT = 12, 5
+LLM_WARN = ("craft.unknown_kind", "claim.", "electrical.ratings_override", "mass.declared_value")  # warnings that say the spec was misread
 
 
 OPT_OUTS = ("assembly_ok", "exposed", "waive", "sharp_corners_ok", "thin_wall_deviation", "volume_mm3", "min_web_reason",
-            "rotor_ok", "fit", "integrity", "allow_overlap")
+            "rotor_ok", "fit", "integrity", "allow_overlap", "loose_ok", "exempt", "gap_ok", "ratings", "scale_mass_g", "slicer_mass_g",
+            "calibration", "reference_copy", "proven_design")
 
 
 def opt_outs(spec) -> list:
@@ -107,10 +111,17 @@ def print_llm(rep, spec=None):
     """Root causes only: what is wrong, the measured numbers, the edit. A model reads this instead of 100+ findings."""
     s = rep.summary
     m = rep.metrics
-    head = f"{rep.name}: ok={rep.ok} {s['blockers']} blockers in {len(rep.roots)} root causes"
+    head = f"{rep.name}: ok={rep.verdict} {s['blockers']} blockers in {len(rep.roots)} root causes"
     if "mass_total_g" in m:
         head += f", mass {m['mass_total_g']:.1f}/{m.get('mass_limit_g', 150):.0f} g"
     print(head)
+    if rep.unjudged:
+        print(f"PARTIAL RUN{f', tier {rep.tier}' if rep.tier else ''}: {len(rep.unjudged)} design groups not judged ({', '.join(rep.unjudged[:8])}"
+              f"{' ...' if len(rep.unjudged) > 8 else ''}). Only a run with --tier full can pass.")
+    warn = [f for f in rep.findings if not f.passed and f.severity == "warning"]
+    if warn:
+        tell = [f for f in warn if f.id.startswith(LLM_WARN)]
+        print(f"{len(warn)} warnings (see --full)" + "".join(f"\n  ! [{f.id}] {f.message}" + (f" fix: {f.fix_hint}" if f.fix_hint else "") for f in tell[:LLM_ROOTS]))
     for k, c in enumerate(rep.roots[:LLM_ROOTS], 1):
         n = len(c["findings"]) - 1
         print(f"{k}. [{c['primary']}] {c['message']}" + (f" (+{n} consequences)" if n else ""))
@@ -151,19 +162,19 @@ def opts_from(a):
 def _last_path(spec_path):
     from .geom import cache_dir
 
+    from .cache import h
+
     p = Path(spec_path).resolve()
-    return cache_dir() / "last_groups" / (p.parent.name + "_" + p.stem + ".json")
+    return cache_dir() / "last_groups" / f"{p.stem}_{h(str(p))[:16]}.json"
 
 
 def _save_last(path, rep, partial=False):
-    """{group: blocker count} of the last run, for `verify --failing`. A partial run updates only its groups."""
+    """{registry group: blocker count} of the last run, for `verify --failing`. A partial run updates only its groups."""
     try:
         cur = json.loads(path.read_text()) if partial and path.exists() else {}
     except (OSError, ValueError):
         cur = {}
-    ran = {f.group for f in rep.findings}
-    for g in ran:
-        cur[g] = sum(1 for f in rep.findings if f.group == g and not f.passed and f.severity == "blocker")
+    cur.update({name: g["blockers"] for name, g in rep.groups.items()})
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(cur))
@@ -373,11 +384,11 @@ def main(argv=None):
                 print("no previous run of this spec: running the requested tier once (then --failing works)", file=sys.stderr)
             else:
                 grp = [g for g, n in prev.items() if n]
-                if not grp:
-                    print("last run had no blockers: run the full tier to confirm", file=sys.stderr)
-                    return 0
-                a.only = ",".join(["integrity", "mass"] + [g for g in grp if g not in ("integrity", "mass")])
-                print(f"--failing: groups {a.only}", file=sys.stderr)
+                if grp:
+                    a.only = ",".join(["integrity", "mass"] + [g for g in grp if g not in ("integrity", "mass")])
+                    print(f"--failing: groups {a.only}", file=sys.stderr)
+                else:
+                    print("the last run had no blockers: running the requested tier", file=sys.stderr)
         if getattr(a, "except_", None):
             skip = set(a.except_.split(","))
             a.only = ",".join(n for n in names if n not in skip)
@@ -400,7 +411,7 @@ def main(argv=None):
             Path(a.json).write_text(json.dumps(rep.to_dict(), indent=2))
             from .fix_hints import suggest_fixes  # UNTESTED: repair summary next to the report
             Path(a.json).with_suffix(".fixes.json").write_text(json.dumps(suggest_fixes(rep), indent=2, default=list))
-        return 0 if rep.ok else 2
+        return rep.exit_code
     elif hasattr(a, "func"):
         return a.func(a)
     return 0

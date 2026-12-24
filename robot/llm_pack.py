@@ -93,7 +93,7 @@ Units are mm and degrees; X lateral (left +x), Y forward, Z up; wheel centres at
 ## Workflow (the whole skill is this loop)
 
 1. Start from a template, never a blank file: `robot template wedge_2wd > spec.json` (templates: {", ".join(_templates())}).
-2. `robot verify spec.json --json report.json` - exit 0 means the design gate passed.
+2. `robot verify spec.json --json report.json` - exit 0 means the design gate passed, 2 blockers, 3 PARTIAL (no blocker, but groups were left out: no pass).
 3. Read the failures with `robot llm-report report.json` (compact, blockers first, each with `fixes`).
    Re-run it with `--prev last_report.json` to see the delta: `fixed` / `new` / `still` finding ids, and the mass move.
 4. Fix the ROOT CAUSE the finding names (wrong part, wrong size, wrong place) - do not nudge numbers until a check goes quiet.

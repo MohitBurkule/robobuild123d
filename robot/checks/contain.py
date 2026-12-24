@@ -51,7 +51,14 @@ PROVEN_KEYS = ("proven_design", "reference_copy", "reference_cad", "reference_do
 def proven(spec) -> bool:
     """A replica of a robot that already fights (its source declared): its as-built exposures are accepted as found."""
     raw = getattr(spec, "raw", {}) or {}
-    return any(raw.get(k) for k in PROVEN_KEYS)
+    return any(raw.get(k) for k in PROVEN_KEYS[2:]) or any(documented(spec, raw.get(k)) for k in PROVEN_KEYS[:2])
+
+
+def documented(spec, claim) -> bool:
+    """A claim to copy a real robot names its source and has photos to be compared with; the word alone proves nothing."""
+    from .likeness import active
+
+    return isinstance(claim, dict) and any(str(claim.get(k) or "").strip() for k in ("source", "evidence")) and active(spec)
 
 
 def _exposed_ok(spec, p) -> bool:

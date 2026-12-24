@@ -27,6 +27,7 @@ class Overlap:
     depth: float  # deepest penetration in mm (0 when touching or apart): radius of the largest ball inside both
     at: np.ndarray
     volume: float  # overlapping volume mm3
+    layer: float = 0.0  # mean thickness of the overlap: the squeeze of a press fit, the full wall where one part runs through another
 
 
 def aabb_overlap(a, b, margin=0.0) -> bool:
@@ -39,7 +40,7 @@ def overlap(a, b, shift=None, cap=None) -> Overlap | None:
     abox = a.aabb + shift
     if not aabb_overlap(abox, b.aabb):
         return None
-    return cache.memo("overlap", ("ov", _qv(), cache.body_sig(a), cache.body_sig(b), shift, cap),
+    return cache.memo("overlap", ("ov2", _qv(), cache.body_sig(a), cache.body_sig(b), shift, cap),
                       lambda: _overlap(a, b, shift, abox, cap))
 
 
@@ -79,7 +80,7 @@ def _overlap(a, b, shift, abox, cap):
     if vol < 1e-7:
         return Overlap(0.0, (lo + hi) / 2, max(vol, 0.0))
     depth, where = geom.inscribed_depth(inter, cap)
-    return Overlap(depth, where if where is not None else (lo + hi) / 2, vol)
+    return Overlap(depth, where if where is not None else (lo + hi) / 2, vol, 2 * vol / max(float(inter.surface_area()), 1e-9))
 
 
 def overlap_exceeds(a, b, thresh, shift=None) -> bool:

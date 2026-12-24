@@ -14,6 +14,7 @@ from ..finding import BLOCKER, WARNING, fail, ok
 
 G = "fastener_seat"
 LOOSE_INTO = ("through", "self_tap", "thread_forming")  # records that name no tapped hole, yet the screw threads in
+LOOSE_BITE = 0.2  # share of the engagement where the thread meets material; below it the screw holds nothing
 COTS_THREAD_KINDS = ("insert", "nut", "pin", "standoff", "motor", "weapon_motor", "servo", "bearing")
 
 
@@ -59,6 +60,8 @@ def run(ctx):
             sev = BLOCKER if rec else WARNING
             if cid in ("pilot_open", "thread_bite") and hole.get("into") in LOOSE_INTO:
                 sev = WARNING  # the record names no tapped hole, so the pilot and thread depth are our guess
+                if cid == "thread_bite" and m["thread_bite"] < LOOSE_BITE:
+                    sev = BLOCKER  # whatever the pilot was meant to be: this screw turns in air
             out.append(fail(f"fastener_seat.{cid}", G, sev, "Screw does not fit its hole", msg)
                        .on(f.id, *[x for x in [*(f.through or []), f.threads_into] if x]).here(f.at)
                        .fix("Cut the hole with robot.cad.holes.hole(...) and use its FastenerRecord for this fastener."))

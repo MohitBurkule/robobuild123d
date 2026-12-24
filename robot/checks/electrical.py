@@ -43,10 +43,41 @@ def awg_amps(awg):
     return AMPACITY[ks[0]]
 
 
+LOAD_WORDS = ("stall", "no_load", "typ_", "idle")  # a load: a smaller number is the friendlier claim. Everything else is a limit
+
+
 def ratings(rp):
+    """Catalogue ratings plus the part's own `ratings`, which may fill a gap or tighten a value. A friendlier number than
+    the catalogue's counts only with `ratings_source` (the datasheet's address)."""
     p = dict(rp.cat.props) if rp.cat is not None else {}
-    p.update(rp.part._extra.get("ratings") or {})
+    refused = {k for k, _, _, sourced in friendlier(rp) if not sourced}
+    p.update({k: v for k, v in (rp.part._extra.get("ratings") or {}).items() if k not in refused})
     return p
+
+
+def friendlier(rp) -> list:
+    """[(key, catalogue value, declared value, sourced)] of the `ratings` that make a catalogue part look better than it is."""
+    cat = dict(rp.cat.props) if rp.cat is not None else {}
+    sourced = str(rp.part._extra.get("ratings_source") or "").startswith("http")
+    out = []
+    for k, v in (rp.part._extra.get("ratings") or {}).items():
+        old = cat.get(k)
+        if isinstance(v, bool) or not isinstance(v, (int, float)) or not isinstance(old, (int, float)) or v == old:
+            continue
+        if v < old if any(w in k for w in LOAD_WORDS) else v > old:
+            out.append((k, old, v, sourced))
+    return out
+
+
+def rating_findings(ctx) -> list:
+    out = []
+    for rp in ctx.r.parts:
+        for k, old, new, sourced in friendlier(rp):
+            out.append(fail("electrical.ratings_override", G, WARNING, "Rating better than the catalogue's",
+                            f"`{rp.part.id}`: `ratings.{k}` {new:g} against {old:g} in the catalogue entry `{rp.part.catalog}`; "
+                            + ("taken from " + rp.part._extra["ratings_source"] if sourced else "ignored, there is no `ratings_source`") + ".")
+                       .on(rp.part.id).fix("Add `ratings_source` (the datasheet's address) or correct the catalogue entry."))
+    return out
 
 
 def _parse(cid, pat):
@@ -722,7 +753,7 @@ def _routes(ctx, F):
 
 def run(ctx):
     F = facts(ctx)
-    out = []
+    out = rating_findings(ctx)
     for rid, passed, msg in evaluate(F):
         sev, title, hint, _ = RULES[rid]
         fid = f"electrical.{rid}"

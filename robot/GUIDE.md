@@ -18,7 +18,8 @@ is the lowest wheel point.
 - `--fast` coarse tessellation for quick iteration (verdicts near limits may move); `--quick` skips the slow sweeps (wiring, assembly);
   `--json report.json` also writes the report.
 - FAST LOOP (use this while editing): `robot verify spec.json --tier inner --llm` (~30 s cold, ~5 s cached). The default full
-  tier takes ~7 min (`practice` alone ~6 min); run it once at the end. `--only GROUP` reruns one group (`--list-tiers` for times).
+  tier takes 1 to 3 min; run it once at the end, only that run can pass. A run that leaves groups out (`--tier inner`, `--only`, `--skip`,
+  `--failing`) and finds nothing says `ok=PARTIAL` and exits 3 (0 = pass, 2 = blockers). `--only GROUP` reruns one group (`--list-tiers` for times).
   Each part build and group prints a `[ran]`/`[cached]` line; cache lives in `ROBOT_CACHE` (default per-user), so reruns are fast.
 - `robot fasteners spec.json --fill` writes a measured `hole` record (grip from the geometry) for every fastener missing one
   (fixes `fastener.hole_record`). Without `--fill` it only prints them.
@@ -47,6 +48,9 @@ parts[], fasteners[], wires[], connections[], allow_overlap[], electronics{fails
 - Made parts need `shape`, `material` (`robot materials`) and `process` (fdm, resin, cnc, laser, waterjet, cast, bought).
   Printed parts get mass = volume x density x `solid_fraction` (default 0.85 for printed parts, 1.0 otherwise; shells with 20-45% infill need it set explicitly; per-part mass shows as `part_mass_g.<id>` in metrics).
   Give `slicer_mass_g` or `scale_mass_g` when you have a real number; they narrow the mass uncertainty.
+  A declared mass has to fit the model (`mass.declared_value`, BLOCKER): `solid_fraction` 0.3 to 1.05 for a print (0.12 for TPU), 1.0 for
+  everything else; `slicer_mass_g` between those and 1.1 x solid; `scale_mass_g` within 25 % of the catalogue or the model, or with
+  `scale_source` (photo or date of the weighing); `calibration` 0.9 to 1.1. A motor's own shaft drawn as a part: `"shaft_of": "<motor id>"`.
 - `retained`: how a part with no screw stays put (`tape`, `adhesive`, `press_fit`, `velcro`). Otherwise it must be captive in a pocket.
 - `fused_with`: printed as one piece with that part (same material, both printed). A wedge in PETG on a nylon shell is NOT fused.
 - Spinners: `weapon: {kind, motor, cells, reduction, spin_axis (3-element local axis array such as [0,0,1], not a letter), locking_bar}` on the weapon part; the weapon motor,
@@ -704,6 +708,18 @@ not closed (a missing face, or two bodies touching edge to edge). `geom.zero_thi
 no extent or volume: a boolean removed the whole part or an extrude had ~0 depth. Parts whose geometry did not load are
 NOT CHECKED, never a pass.
 
+## What an exception can and cannot do
+
+- `waive` on a fastener: key = the exact check id (`fastener_seat.csk_flush`; a group name does nothing), reason of 20 characters or more naming a
+  part id of THIS robot's own `reference_cad` / `reference_bom`. Measured strength is never waived: `fastener.engagement`, `fastener_seat.thread_bite`,
+  `fastener_seat.pilot_open`, `strength.bolt_pullout`. `loose_ok`, `gap_ok` and intent `exempt` need the same kind of reason.
+- `allow_overlap` is for fits. Where the parts stand it counts to 2 mm deep; more counts only while a joint is swept (linkages).
+  `interference.allowed_bulk` (BLOCKER): a listed pair shares over 20 mm3 that is over 0.5 mm thick on average, so one part runs through the other.
+- `reference_copy` / `proven_design` need `source` (or `evidence`) and photos in `reference/` (`validity.copy_unsourced`).
+- `ratings` better than the catalogue's are ignored without `ratings_source` (the datasheet's http address).
+- `fastener_seat.thread_bite` under 20 % is a blocker whatever `hole.into` says: the screw turns in air.
+- `validity.robot_type`, `validity.locomotion`, `validity.joint`: a misspelt word or a joint without axis, pivot or range is an error, not a skipped check.
+
 ## Waiver audit (`waiver.*`, group `waiver_audit`)
 
 Rule: **every opt-out is dated, individual and budgeted.** The group inventories EVERY waiver a spec carries
@@ -944,7 +960,7 @@ model is all grey". Fix them with these tools instead of reshaping, then re-run 
 10. Fix lines carry numbers (mAh needed, mm to move, skid height): apply them literally first.
 11. Do not stop to report a plan: implement it, commit, verify, repeat until 0 blockers or truly stuck.
 12. Fast loop: `robot verify SPEC --failing --llm` re-runs only the groups that blocked last time (plus integrity, mass);
-    `--except visual` runs everything else. Finish with one full run.
+    `--except visual` runs everything else. With nothing left to repeat, `--failing` runs the whole tier. Only a full run ends in ok=True.
 13. `--llm` ends with OPT-OUTS: every exposed/waive/assembly_ok/... in the spec. Adding one to clear a blocker is cheating;
     fix the geometry instead.
 

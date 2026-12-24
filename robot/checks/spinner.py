@@ -203,7 +203,7 @@ def run(ctx):
             lead_part = r.spec.part(lead_b.id) if lead_b is not None else None
             from .waiver import valid
             dev = str((getattr(lead_part, "_extra", None) or {}).get("deviation", "") or "")
-            waived = behind and bool(dev) and "lead" in dev.lower() and valid(dev)   # a cited reference deviation on the leading part
+            waived = behind and bool(dev) and "lead" in dev.lower() and valid(dev, r.spec)   # a cited reference deviation on the leading part
             who = f"`{lead_b.id}`" if lead_b is not None else "the chassis or a non-ground-game part"
             out.append(fail("spinner.reach", G, BLOCKER if behind and not waived else WARNING, "Weapon does not lead the front",
                             f"Looking {worst_deg:.0f} degrees off straight ahead {who} is {-worst:.1f} mm ahead of `{pid}`; the opponent meets it first."
