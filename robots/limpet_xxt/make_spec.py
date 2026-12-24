@@ -1,20 +1,21 @@
 """Regenerates robots/limpet_xxt/spec.json from src/limpet_xxt/params.py (run from the repo root):
 
-  LD_LIBRARY_PATH=/tmp/usrlib/usr/lib/x86_64-linux-gnu .venv/bin/python robots/limpet_xxt/make_spec.py
+  python robots/limpet_xxt/make_spec.py
 
 All poses are computed from the params relations; edit params.py, then re-run this.
 Frame: X forward (flipper end), Y left, Z up, floor Z = 0. Each model part is built in its own local frame by
 src/build_limpet_xxt.py (build(part=...)); the spec places it with at/rot and carries the motion in its joint.
 """
-import json
 import math
 import sys
+from pathlib import Path
 
-sys.path.insert(0, "robots/limpet_xxt/src")
-sys.path.append(".")
+HERE = Path(__file__).resolve().parent
+sys.path[:0] = [str(HERE.parents[1]), str(HERE / "src")]
 from limpet_xxt import params as P  # noqa: E402
 from limpet_xxt import parts as PP  # noqa: E402
-from robot.specgen import modeller, rounded  # noqa: E402
+from limpet_xxt.chassis import lid_at  # noqa: E402
+from robot.specgen import modeller, rounded, write_spec  # noqa: E402
 
 model = modeller("src/build_limpet_xxt.py")
 
@@ -37,7 +38,7 @@ parts = [
      "shape": model("tub"), "at": [0.0, 0.0, 0.0], "rot": [0.0, 0.0, 0.0], "rotates_with": "fixed",
      "label": "printed PLA tub: open top, servo tray with horn slot, snug closed-top motor pockets, standoff columns, lid pads with M2 heat-sets, hinge knuckles"},
     {"id": "lid", "kind": "armor", "material": "pc", "process": "laser",
-     "shape": model("lid"), "at": rounded(PP.lid_at()), "rot": [0.0, 0.0, 0.0], "rotates_with": "fixed",
+     "shape": model("lid"), "at": rounded(lid_at()), "rot": [0.0, 0.0, 0.0], "rotates_with": "fixed",
      "label": "1.5 mm PC lid in one piece: switch slot on the right, lever slot at the front"},
     {"id": "side_r", "kind": "armor", "material": "pc", "process": "laser",
      "shape": model("side_r"), "at": rounded(PP.side_at(-1)), "rot": [0.0, 0.0, 0.0], "rotates_with": "fixed",
@@ -84,7 +85,7 @@ for front in (True, False):
                                 "pivot": rounded([x, s * P.WHEEL_Y, P.AXLE_Z]), "min": 0.0, "max": 360.0, "default": 0.0},
                       "label": "printed hub + TPU tyre, D-bore on the N10 shaft"})
         parts.append({"id": f"motor_{nm[6:]}", "kind": "motor", "catalog": P.DRIVE_MOTOR_ID, "retained": "press_fit",
-                      "at": rounded([x, s * (P.MOTOR_ROOT_Y - P.MOTOR_SHAFT["at"][0]), P.AXLE_Z]),
+                      "at": rounded([x, s * (P.MOTOR_ROOT_Y - P.MOTOR.face), P.AXLE_Z]),
                       "rot": [0.0, 0.0, 90.0 * s], "rotates_with": "fixed", "exposed": True,
                       "exposed_reason":
                       "the N10's gearbox can sits in the wheel hub (the printed hub cups the can over its whole "
@@ -103,18 +104,18 @@ parts += [
      "cover can shield it without being struck by the weapon; its ends and underside are boxed by the tray and decks",
      "label": "SG90-class servo lying on its side in the tray, output axis along +Y"},
     {"id": "battery", "kind": "battery", "catalog": P.BATTERY_ID, "retained": "tape",
-     "at": rounded([P.BAT_X, 0.0, P.TUB_Z0 + P.WALL + P.BAT_H / 2]), "rot": [0.0, 0.0, 0.0], "rotates_with": "fixed",
+     "at": rounded([P.BAT_X, 0.0, P.FLOOR_Z + P.BAT_H / 2]), "rot": [0.0, 0.0, 0.0], "rotates_with": "fixed",
      "label": "2S 180 mAh pack in the rear of the centre channel, taped down"},
     {"id": "esc", "kind": "esc", "catalog": P.ESC_ID, "retained": "tape",
-     "at": rounded([P.ESC_X, P.SIDE_ZONE_Y, P.TUB_Z0 + P.WALL + P.ESC_H / 2]), "rot": [0.0, 0.0, 0.0],
+     "at": rounded([P.ESC_X, P.SIDE_ZONE_Y, P.FLOOR_Z + P.ESC_H / 2]), "rot": [0.0, 0.0, 0.0],
      "rotates_with": "fixed", "label": "Malenki Nano dual brushed ESC + receiver in the left side zone"},
     {"id": "switch", "kind": "switch", "catalog": P.SWITCH_ID, "tool_free": True, "marked": True,
-     "at": rounded([P.SW_X, -P.SIDE_ZONE_Y, PP.switch_z()]), "rot": [0.0, 0.0, 0.0], "rotates_with": "fixed",
+     "at": rounded([P.SW_X, -P.SIDE_ZONE_Y, P.SW_Z]), "rot": [0.0, 0.0, 0.0], "rotates_with": "fixed",
      "label": "BBB ant switch on its tray, knob through the right lid slot, marked ON/OFF"},
 ]
 
 # ---- inserts -----------------------------------------------------------------------------------
-for s, xs, tag in ((1, P.LID_SCREWS_X_L, "l"), (-1, P.LID_SCREWS_X_R, "r")):
+for s, xs, tag in ((1, P.LID_SCREWS_X, "l"), (-1, P.LID_SCREWS_X, "r")):
     for i, x in enumerate(xs):
         parts.append({"id": f"insert_lid_{tag}{i}", "kind": "insert", "catalog": "heatset_m2",
                       "at": rounded([x, s * P.LID_PAD_Y, P.TUB_Z1 - 1.5]), "rot": [0.0, 0.0, 0.0],
@@ -137,7 +138,7 @@ for i, y in enumerate((-P.HINGE_BOLT_Y, P.HINGE_BOLT_Y)):
 # ---- fasteners ---------------------------------------------------------------------------------
 HOLE_M2 = {"d": 2.0, "clearance_d": P.SCREW_CLEAR_D, "into": "through", "side": "head"}
 fasteners = []
-for s, xs, tag in ((1, P.LID_SCREWS_X_L, "l"), (-1, P.LID_SCREWS_X_R, "r")):
+for s, xs, tag in ((1, P.LID_SCREWS_X, "l"), (-1, P.LID_SCREWS_X, "r")):
     for i, x in enumerate(xs):
         fasteners.append({"id": f"bolt_lid_{tag}{i}", "designation": "M2x6", "material": "steel",
                           "at": rounded([x, s * P.LID_PAD_Y, P.LID_Z1]), "dir": [0.0, 0.0, -1.0],
@@ -178,7 +179,7 @@ for front in (True, False):
                                       "it on five sides (walls, closed top, floor) with only the shaft hole open: the pocket "
                                       "keys the motor against rotation and hits",
                             "mechanical_key": True})
-for s, xs, tag in ((1, P.LID_SCREWS_X_L, "l"), (-1, P.LID_SCREWS_X_R, "r")):
+for s, xs, tag in ((1, P.LID_SCREWS_X, "l"), (-1, P.LID_SCREWS_X, "r")):
     for i in range(len(xs)):
         connections.append({"a": f"insert_lid_{tag}{i}", "b": "tub", "method": "press_fit",
                             "reason": "M2 brass heat-set pressed hot into the through-bored lid pad", "interference_mm": 0.15})
@@ -242,7 +243,7 @@ allow_overlap.append({"a": "hinge_pin", "b": "tub", "max_depth_mm": 0.15,
 for i in range(2):
     allow_overlap.append({"a": f"insert_hb{i}", "b": "hinge_block", "max_depth_mm": 0.15,
                           "reason": "heat-set OD 3.2 pressed into the 2.9 mm seat bore"})
-for s, xs, tag in ((1, P.LID_SCREWS_X_L, "l"), (-1, P.LID_SCREWS_X_R, "r")):
+for s, xs, tag in ((1, P.LID_SCREWS_X, "l"), (-1, P.LID_SCREWS_X, "r")):
     for i in range(len(xs)):
         allow_overlap.append({"a": f"insert_lid_{tag}{i}", "b": "tub", "max_depth_mm": 0.15,
                               "reason": "heat-set OD 3.2 pressed into the 2.9 mm pad bore"})
@@ -294,7 +295,7 @@ for other in ("tub", "lid", "hinge_block", "servo", "bolt_hb1"):
 CORR_X = -19.0
 wires = [
     {"id": "w_bat_sw", "from": "battery.xt30", "to": "switch.in", "awg": 22, "kind": "power", "slack_mm": 8.0,
-     "via": rounded([[P.BAT_X, 12.5, P.TUB_Z0 + P.WALL + P.BAT_H / 2], [CORR_X, 12.5, 9.0], [CORR_X, -12.0, 13.0],
+     "via": rounded([[P.BAT_X, 12.5, P.FLOOR_Z + P.BAT_H / 2], [CORR_X, 12.5, 9.0], [CORR_X, -12.0, 13.0],
                 [CORR_X, -17.0, 13.0], [-16.0, -17.0, 13.0], [-16.0, -21.25, 12.05]])},
     {"id": "w_sw_esc", "from": "switch.out", "to": "esc.bat", "awg": 26, "kind": "power", "slack_mm": 8.0,
      "via": rounded([[-16.0, -21.25, 13.0], [-16.0, -17.0, 13.0], [CORR_X, -17.0, 13.0], [CORR_X, 12.5, 9.0],
@@ -343,7 +344,5 @@ spec = {
              "The robot self-rights with the flipper, so it does not claim to drive inverted.",
 }
 
-with open("robots/limpet_xxt/spec.json", "w") as f:
-    json.dump(spec, f, indent=1)
-print(f"wrote robots/limpet_xxt/spec.json: {len(parts)} parts, {len(fasteners)} fasteners, "
-      f"{len(connections)} connections, {len(wires)} wires, {len(allow_overlap)} allow_overlap")
+if __name__ == "__main__":
+    write_spec(HERE, spec)

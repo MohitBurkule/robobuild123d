@@ -50,8 +50,9 @@ at 33° and hinged on the tub's top front edge; axles at X = +3.4 and −35.4; 1
 | COTS | – | catalogue | 4 N10 motors, SG90-class servo, 2S 180 mAh LiPo, Malenki Nano, BBB switch, M2 screws/inserts, M2 hinge pin |
 
 ## Reused repo code
-- `robots/revron/src/revron/hw.py`: catalogue part sizes. Loaded by path so the whole Revron rig isn't built.
-- `robot/cad/bay.py`: `derive_bay` for the battery and ESC cut solids, plus the `DEFAULT_WALL`, `PRINTED_FIT_CLEARANCE`,
+- `robot/cad/chassis/`: the tub and the lid (shell, lid screw blocks, servo ring, switch walls, motor windows), and the sizes of the
+  catalogue parts (`Gearmotor`, `Pack`).
+- `robot/cad/bay.py`: the `DEFAULT_WALL`, `PRINTED_FIT_CLEARANCE`,
   `RUNNING_CLEARANCE` and `CUT_OVERSHOOT` constants.
 - `robot/cad/fastener_catalog.py`: clearance, tap, insert and head sizes.
 - `robot/catalog.py`: part ids, masses and material densities.
@@ -62,6 +63,6 @@ at 33° and hinged on the tub's top front edge; axles at X = +3.4 and −35.4; 1
 - The servo position and flipper linkage are inferred, not seen. `horn_angle()` aims the pin at the slot, but the horn
   reach and the pin path have not been solved as a four-bar.
 - The ends of the side plates have no screws. The photos show end screws, but their seat is hidden by the wheels.
-- `tub()` cuts the motor pockets from the catalogue bounding box, not from a clamp. Check the motor retention.
-- The mass is an estimate from catalogue masses and part volumes (`assembly.mass_report`). It has not been weighed.
+- The motors are held only by the 1.6 mm side wall round the gearbox; nothing carries their inner end. Check the motor retention.
+- The mass is an estimate from catalogue masses and part volumes (`robot verify`). It has not been weighed.
 - Wire routing between the side zones and the centre channel is not modelled.

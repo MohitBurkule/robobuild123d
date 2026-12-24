@@ -4,7 +4,13 @@ top edge of the wedge plate.
 [photo]: from a camera solve on 25 landmarks of the AWS 69 photo (azimuth 124, elevation 36), scaled to the 101.6 mm cube of its day.
 The rest follows from bought parts, walls and clearances.
 """
+from robot.cad.chassis import Pack
 from robot.cad.four_wheel import Drive, Gearmotor, SlideSwitch, WedgePlate
+
+# ---- bought parts by catalogue id: swap one here and the tub, its cover and the spec follow (robot/cad/chassis)
+MOTOR = "bbb_n10_1000rpm"
+BATTERY = "lipo_2s_180"
+ESC = "malenki_nano"
 
 # ---- outside
 WHEEL_R = 10.8             # [photo]
@@ -33,13 +39,13 @@ COVER_TOP = LID_Z + COVER_T
 DECK = COVER_TOP + DECK_T  # [photo] 2 mm under the wheel tops: it also drives inverted
 
 # ---- drive
-MOTOR = Gearmotor()
+MOT = Gearmotor.of(MOTOR)       # stands on its narrow side
 SWITCH = SlideSwitch()
 BAY_X = BODY_X - WALL
 WHEEL_X = 37.8
 DRIVE = Drive(bay_x=BAY_X, wall=WALL, axles=AXLES, floor_z=FLOOR_Z, lid_z=LID_Z, wheel_x=WHEEL_X, wheel_r=WHEEL_R, wheel_w=WHEEL_W, hub_r=8.2,
-              motor=MOTOR, rib=RIB, snug=SNUG, gap=GAP)
-REAR_IN = AXLES[1] - MOTOR.half_y - SNUG
+              motor=MOT, rib=RIB, snug=SNUG, gap=GAP)
+REAR_IN = AXLES[1] - MOT.half_y - SNUG
 REAR = REAR_IN - WALL
 BRIDGE_Y = (-19.8, -38.2)  # web between the wheels that carries the rail
 BRIDGE_Z = -5.0
@@ -49,13 +55,14 @@ PLATE_T = 1.2
 WEDGE = WedgePlate(top=(0.0, DECK), foot=(17.8, -9.6), half=46.0, t=PLATE_T, bend_r=1.2, angle=60.0, wing=((6.5, 6.0), (6.5, 18.0)))     # [photo]
 TOE = 1.2                  # blunt front end of the printed nose
 FLOOR_R = 1.05              # round foot of the walls
-NOSE_IN_Y = AXLES[0] + MOTOR.half_y + SNUG
+NOSE_IN_Y = AXLES[0] + MOT.half_y + SNUG
 
 # ---- between the motor rows: switch ahead of the battery, radio beside them
-BATTERY, BAT, BAT_AT = "lipo_2s_180", (28.0, 18.0, 10.0), (-10.0, -32.6)
-ESC, ESC_SIZE, ESC_AT = "malenki_nano", (16.0, 23.0, 5.0), (15.0, -29.0)
-BAT_Z = FLOOR_Z + 0.1 + BAT[2] / 2
-ESC_Z = FLOOR_Z + 0.1 + ESC_SIZE[2] / 2
+LIFT = 0.1                 # play under what lies on the belly
+BAT_PACK, ESC_PACK = Pack.of(BATTERY, 180), Pack.of(ESC, 90)
+BAT_AT, ESC_AT = (-10.0, -32.6), (15.0, -29.0)
+BAT_BOX, ESC_BOX = BAT_PACK.at(*BAT_AT, FLOOR_Z + LIFT), ESC_PACK.at(*ESC_AT, FLOOR_Z + LIFT)
+BAT_LEADS, ESC_LEADS = 10.0, ESC_PACK.size[0]      # opening of the rear fence wall for the leads
 SW_X, SW_Y = -8.0, -18.75
 SW_PAD_H = 3.2
 ESC_STOP_X = 2.5           # half width of the cover's tongue behind the radio, whose fence is open there for the leads
