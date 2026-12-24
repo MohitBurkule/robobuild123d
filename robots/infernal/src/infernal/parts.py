@@ -142,7 +142,7 @@ CORNERS = tuple((min(s * P.GEAR_WALL[0], s * P.BODY_X), max(s * P.GEAR_WALL[0], 
 CHASSIS = Chassis(
     Shell(plan(), P.WALL, P.BELLY_Z, P.FLOOR_Z, P.DECK_Z0, keep=CORNERS, corner_r=0.0, notch_r=0.0),
     Lid(plan(), P.DECK_Z0, P.DECK_Z),
-    motors=(MotorSeat("motor", P.MOT, P.MOTOR_X, P.WHEEL_Y, P.AXLE_Z, P.SADDLES, P.RIB, P.FIT, P.FIT, Stop.behind(P.MOT, P.RIB, 0.0, P.FIT),
+    motors=(MotorSeat("motor", P.MOT, P.MOTOR_X, P.WHEEL_Y, P.AXLE_Z, P.SADDLES, P.RIB, P.FIT, P.FIT, Stop(-1, P.STOP_HALF, P.RIB, P.MOT.height / 2, P.FIT),
                       slot_gap=P.SHAFT_ROOM, grip=P.CAN_RIB_Z - P.AXLE_Z + P.MOT.height / 2, under=P.FIT / 2,
                       walls=(P.SERVO_LEN / 2 + P.MOTOR_RIB_GAP, P.GEAR_WALL[1])),),
     bays=(fence("battery", P.BATTERY.at(P.BAT_X, P.BAT_Y, P.FLOOR_Z), P.FENCE_BAT), fence("esc", P.BOARD.at(P.ESC_X, P.ESC_Y, P.FLOOR_Z), P.FENCE_ESC)),

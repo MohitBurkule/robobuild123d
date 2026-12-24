@@ -126,6 +126,7 @@ CAP_X1 = GEAR_WALL[0] - FIT
 CAP_EAR = (28.0, 31.5, 1.0)                             # its keys in the ribs: x, x, depth
 CAN_RIB_Z = MOTOR_TOP - 2.5
 SHAFT_ROOM = 0.35                                       # round the bushing, in the slot of the gearbox wall
+STOP_HALF = 1.0                                         # post behind the can: between any motor's tabs, clear of the idler's seat
 SADDLES = tuple((x, x + RIB) for x in (CAP_X0, GEAR_WALL[0] - 2 * RIB))     # ribs under the gearmotor
 
 # --- servo lies flat, output to the robot's left; its axis is the lifter pivot
