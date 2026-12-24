@@ -33,7 +33,7 @@ LID_REAR_Y = mm(-8.8)                   # PHOTO
 BEAM_X0, BEAM_Y0, BEAM_Y1, BEAM_Z = mm(22.4, -39.4, -33.9, -6.2)    # PHOTO: rear beam
 GUARD_X1 = mm(48.0)                     # PHOTO: outer face
 GUARD_OUTLINE = [mm(*p) for p in ((-37.9, -12.4), (-37.9, -7.0), (-36.7, -5.4), (-8.0, 7.6), (-1.6, 3.2), (-1.6, -9.6))]  # PHOTO: (y, z)
-GUARD_SCREWS = (mm(-37.4, -9.0), mm(-5.0, -5.4))       # PHOTO: (y, z) rear and lower front
+GUARD_SCREWS = (mm(-37.05, -9.0), mm(-5.0, -5.4))       # PHOTO: (y, z) rear and lower front
 GUARD_OPEN = mm(-5.0, 0.6)              # PHOTO: third hole, no screw in it
 # --- arm
 ARM_X0, ARM_X1 = mm(15.5, 21.5)         # PHOTO: rail and leg, |x|
@@ -132,7 +132,7 @@ PIN_D, PIN_NECK = 3.0, 2.8
 POST_X0, POST_X1 = -(ARM_X0 - 0.6), -(ARM_X0 - 0.6 - 3.0)       # idler seat beside the left leg
 # --- drive
 MOTOR_X = WHEEL_X0 - 2.6 - MOTOR_FACE   # shaft bracket stands between gearbox and wheel
-BRACKET_X0 = MOTOR_X + MOTOR_FACE + 0.15
+BRACKET_X0 = MOTOR_X + MOTOR_FACE + 0.5
 BRACKET_X1 = WHEEL_X0 - 0.75
 HUB_DEPTH = MOTOR_X + SHAFT_ROOT + SHAFT_L - WHEEL_X0 + 0.3
 WHEEL_X = (WHEEL_X0 + WHEEL_X1) / 2
@@ -164,18 +164,18 @@ CAP_X0, CAP_X1 = MOTOR_X + MOTOR_FACE - GEAR_L + 0.2, MOTOR_X + MOTOR_FACE      
 CAP_REAR_Y = mm(-18.6)                          # PHOTO
 CAP_Z = DECK_Z + 1.0                            # PHOTO: white block stands just above the lid
 FLANGE_T = 1.5
-FUSE, HOLD, POST_GAP, FENCE_T, FENCE_GAP = 0.5, 0.1, 0.15, 1.2, 0.2
+FUSE, HOLD, POST_GAP, FENCE_T, FENCE_GAP = 0.5, 0.1, 0.25, 1.2, 0.2
 FIL, BORE_FIL, LOAD_R = 1.1, 1.1, 6.5
 SHAFT_CLEAR, SHAFT_FIT, SHAFT_FLAT = 0.85, 0.05, 0.5
 SW_SLOT, SW_RELIEF = (8.0, 4.2), (2.4, 0.4)
 TEETH, TOOTH_GAP, TOOTH_D = 28, 1.1, 0.8        # PHOTO: ribbed tread
-DIVIDE_Y = MOTOR_BACK_Y + MOTOR_Y + GAP         # wall between motors and front bay
+DIVIDE_Y = MOTOR_BACK_Y + MOTOR_Y + 0.4         # wall between motors and front bay
 CRADLE_Z = WHEEL_Z + 2.0                        # motor walls end above the axle
 LEG_Y = HINGE_Y + 9.6                           # floor is open behind this under the legs: they swing down through it
 TAIL_Z = HINGE_Z                                # rear block is low: the photos show daylight there
 POST_Z = HINGE_Z + SERVO_W / 2                  # idler post
 EAR_RIB_Z = POST_Z - 1.0
-PASS_X, PASS_Z = 12.6, FLOOR_FRONT_Z + 1.0
+PASS_X, PASS_Z = TONGUE_HALF + FIL + GAP, FLOOR_FRONT_Z + 1.0
 CLAW_R, CLAW_TIP_R, SPIKE_H, PAW_LIFT = 2.2, 0.5, 4.0, 0.8
 SW_X = 0.0
 RAIL_FOOT_Z = DECK_Z + 1.2                      # rails deepen into a foot that takes the face screws
@@ -194,10 +194,12 @@ def swing(p, deg):
     a = math.radians(deg)
     dy, dz = y - HINGE_Y, z - HINGE_Z
     return (x, HINGE_Y + math.cos(a) * dy - math.sin(a) * dz, HINGE_Z + math.sin(a) * dy + math.cos(a) * dz)
-RAMP = 1.3                                      # floor steps down gently: no notch across the tub
+
+
+RAMP = (STEP_Y - DIVIDE_Y - WALL) / (BELLY_FRONT_Z - BELLY_REAR_Z)      # floor steps down gently, from the wheel step to the divider
 STOP_X = SERVO_H / 2 + GAP                      # rib between the servo and each motor's back
-STOP_T, STOP_Z = 1.3, HINGE_Z - 2.5
-HOLD_X = (-28.0, -12.0)                         # lid ribs over the battery
+STOP_T, STOP_HALF, STOP_Z = 1.1, MOTOR_Y / 4, HINGE_Z - 2.5
+HOLD_X = (-26.0, -12.0)                         # lid ribs over the battery
 HOLD_W = 1.6
 CAP_GAP, FLANGE_IN = 0.3, 2.2
 BAT_Z = FLOOR_FRONT_Z + BAT_H
@@ -210,3 +212,11 @@ def unworld(p):
     x, y, z = p
     dz, c, s = z - WHEEL_D / 2, math.cos(PITCH), math.sin(PITCH)
     return (x, WHEEL_Y + c * y - s * dz, WHEEL_Z + s * y + c * dz)
+
+PAD_Y = [SERVO_Y + k * SERVO_L / 4 for k in (-1, 1)]        # two pads under the servo
+PAD_HALF = 1.0
+CLAW_ROOT = [tuple(b + d for b, d in zip(PAW_FRONT, off)) for off in ((-3.0, 3.0, -0.5), (-1.0, 2.3, -0.5), (1.0, 1.7, -0.5), (3.0, 1.0, -0.5))]
+TIP_T = 1.4                                     # rail foot ends blunt under the face
+SIDE_TIP_X = min(p[0] for p in SIDE_TEETH[1::2]) - POINT_R      # side tooth points lie outside this
+RAIL_HORN = 2.0                                 # rail rises this much behind the face, round the upper screw
+FOOT_GAP = 0.75                                 # clears the rounded inside corner at a servo or motor edge

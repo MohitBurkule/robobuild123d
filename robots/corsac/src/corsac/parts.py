@@ -105,7 +105,7 @@ def chamber():
     t = P.FLOOR_T
     room = slab(full_plan(P.WALL, P.DIVIDE_Y + P.WALL), P.BELLY_REAR_Z, P.LID_Z + 1)
     room &= prism([(BIG, P.FLOOR_FRONT_Z), (low[1][0] + t / 2, P.FLOOR_FRONT_Z), (low[2][0] + t / 2, P.FLOOR_REAR_Z), (-BIG, P.FLOOR_REAR_Z), (-BIG, BIG), (BIG, BIG)], -BIG, BIG)
-    flange = both(box(P.CAP_X0 - P.CAP_GAP, P.CAP_X1 + P.CAP_GAP, P.DIVIDE_Y - 1, P.DIVIDE_Y + P.WALL + 1, P.LID_Z - P.FLANGE_T, BIG))
+    flange = both(box(P.CAP_X0 - P.FIL, P.CAP_X1 + P.FIL, P.DIVIDE_Y - 1, P.DIVIDE_Y + P.WALL + 1, P.LID_Z - P.FLANGE_T, BIG))
     return shell - room - flange
 
 
@@ -119,7 +119,7 @@ def rear():
     f += both(box(slot, P.GUARD_X1 - P.GUARD_T, P.BEAM_Y0, P.BEAM_Y1, z0, P.BEAM_Z))
     # shaft brackets between gearbox and wheel, one wall with the chamber
     f += both(box(P.BRACKET_X0, P.BRACKET_X1, P.MOTOR_BACK_Y - P.WALL, P.DIVIDE_Y + P.WALL, z0, P.CRADLE_Z))
-    f += both(box(P.CAP_X0, P.BRACKET_X1, P.MOTOR_BACK_Y - P.GAP - P.WALL, P.MOTOR_BACK_Y - P.GAP, z0, P.CRADLE_Z))
+    f += both(box(P.CAP_X0, P.BRACKET_X1, P.MOTOR_BACK_Y - P.GAP - P.HOLD - P.WALL, P.MOTOR_BACK_Y - P.GAP - P.HOLD, z0, P.CRADLE_Z))
     return f
 
 
@@ -132,17 +132,17 @@ def guard_blocks():
 
 def servo_bay():
     """(ribs, cut, pads) : the servo drops in from above, its ears between two pairs of ribs."""
-    g, w = P.POST_GAP + P.GAP, P.WALL
+    g, w = 2 * P.GAP, P.WALL
     ear0, ear1 = P.EAR_IN - P.POST_GAP, P.EAR_OUT + P.POST_GAP
     y0, y1 = P.SERVO_Y - P.SERVO_L / 2 - g, P.SERVO_Y + P.SERVO_L / 2 + g
     e0, e1 = P.SERVO_Y - P.EAR_L / 2 - g, P.SERVO_Y + P.EAR_L / 2 + g
     z0 = P.BELLY_REAR_Z
     ribs = box(-P.TAIL_HALF, P.TAIL_HALF, P.TAIL_Y, y0, z0, P.TAIL_Z)
-    ribs += both(box(P.STOP_X, P.STOP_X + P.STOP_T, P.WHEEL_Y - P.MOTOR_Y / 4, P.WHEEL_Y + P.MOTOR_Y / 4, z0, P.STOP_Z))        # behind each motor
+    ribs += both(box(P.STOP_X, P.STOP_X + P.STOP_T, P.WHEEL_Y - P.STOP_HALF, P.WHEEL_Y + P.STOP_HALF, z0, P.STOP_Z))        # behind each motor
     for a, b in ((y1, e1 + w),):
         ribs += box(ear0 - w, ear1 + w, a, b, z0, P.EAR_RIB_Z)
     cut = box(ear0, ear1, e0, e1, P.FLOOR_REAR_Z, BIG) + box(-P.STOP_X, P.STOP_X, y0, y1, P.FLOOR_REAR_Z, BIG)
-    pads = bd.Part() + [box(-P.TONGUE_HALF, 0, y - 1, y + 1, z0, P.FLOOR_REAR_Z + P.SERVO_LIFT) for y in (P.SERVO_Y - P.SERVO_L / 4, P.SERVO_Y + P.SERVO_L / 4)]
+    pads = bd.Part() + [box(-P.SERVO_FACE, 0, y - P.PAD_HALF, y + P.PAD_HALF, z0, P.FLOOR_REAR_Z + P.SERVO_LIFT) for y in P.PAD_Y]
     return ribs, cut, pads
 
 
@@ -158,9 +158,8 @@ def paws():
     """Domed paw on the flared side, four claws, and the single tooth on the front wall."""
     a, b = P.PAW_REAR, P.PAW_FRONT
     p = bd.Pos(*a) * bd.Sphere(P.PAW_REAR_R) + bd.Pos(*b) * bd.Sphere(P.PAW_FRONT_R) + spike(a, b, P.PAW_REAR_R, P.PAW_FRONT_R)
-    for i, tip in enumerate(P.CLAWS):
-        k = i / (len(P.CLAWS) - 1)
-        p += spike((b[0] - 3.0 + 6.0 * k, b[1] + 3.0 - 2.0 * k, b[2] - 0.5), tip, P.CLAW_R, P.CLAW_TIP_R)
+    for root, tip in zip(P.CLAW_ROOT, P.CLAWS):
+        p += spike(root, tip, P.CLAW_R, P.CLAW_TIP_R)
     x, y, z = P.SPIKE
     root = tile(((P.SPIKE_X0 + P.SPIKE_X1) / 2, P.NOSE_Y - P.WALL, P.BELLY_FRONT_Z + P.SPIKE_H / 2), P.SPIKE_X1 - P.SPIKE_X0, P.SPIKE_H)
     end = tile((x, y, z), 2 * P.CLAW_TIP_R, 2 * P.CLAW_TIP_R)
@@ -224,14 +223,14 @@ def lid():
     p = slab(full_plan(P.POST_GAP, P.DIVIDE_Y), P.LID_Z, P.DECK_Z)
     p -= both(box(P.CAP_X0 - P.CAP_GAP, BIG, -BIG, P.LID_REAR_Y, -BIG, BIG))
     top, t = P.HINGE_Z + P.SERVO_W / 2 + P.HOLD, P.LID_T
-    end, foot, h = P.SERVO_Y - P.SERVO_L / 2 - P.GAP, P.TAIL_Z, P.TONGUE_HALF
+    end, foot, h = P.SERVO_Y - P.SERVO_L / 2 - P.FOOT_GAP, P.TAIL_Z, P.TONGUE_HALF
     drop = P.LID_Z - top                                # the tongue steps down onto the servo at 45 degrees
     y1 = P.DIVIDE_Y + drop
     over = [(y1 + 1, P.DECK_Z), (y1, P.DECK_Z), (y1 - drop, top + t), (end - t, top + t), (end - t, foot + t), (P.TAIL_Y, foot + t), (P.TAIL_Y, foot),
             (end, foot), (end, top), (y1 - drop, top), (y1, P.LID_Z), (y1 + 1, P.LID_Z)]
     p += prism(over, -h, h)
     p = soften(p, P.FIL, loaded)
-    p -= box(P.EAR_IN - P.GAP, BIG, -BIG, end + P.GAP, -BIG, BIG)       # the servo's rear ear stands here
+    p -= box(P.EAR_IN - P.GAP, BIG, -BIG, end + P.FOOT_GAP, -BIG, BIG)       # the servo's rear ear stands here
     roof = P.BAT_Z + P.HOLD
     for x in P.HOLD_X:          # ribs down onto the battery
         p += box(x - P.HOLD_W / 2, x + P.HOLD_W / 2, P.BAT_Y - P.BAT_W / 3, P.BAT_Y + P.BAT_W / 3, roof, P.LID_Z + P.FUSE)
@@ -245,8 +244,9 @@ def cap(side):
     x0, x1 = P.CAP_X0, P.CAP_X1
     z0, z1 = P.MOTOR_TOP + P.HOLD, P.LID_Z
     p = box(x0, x1, P.CAP_REAR_Y, P.LID_REAR_Y - P.CAP_GAP, z0, P.CAP_Z)
+    p = bd.fillet(p.edges().filter_by(bd.Axis.Z), P.FIL)
     p -= box(-BIG, BIG, P.DIVIDE_Y - P.CAP_GAP, BIG, -BIG, z1 - P.FLANGE_T)
-    p += box(x0, x1, P.DIVIDE_Y, P.LID_REAR_Y + P.FLANGE_IN, z1 - P.FLANGE_T, z1)
+    p += box(x0 + P.FIL, x1 - P.FIL, P.DIVIDE_Y, P.LID_REAR_Y + P.FLANGE_IN, z1 - P.FLANGE_T, z1)
     return p if side > 0 else flip(p)
 
 
@@ -262,9 +262,10 @@ def arm():
     slope = math.tan(P.FT)
     hit = lambda z: (back - z) / slope                  # noqa: E731 - y where the back plane is at height z
     top_y = (back - rail_z(0)) / (slope + P.RAIL_SLOPE)
-    low = P.RAIL_FOOT_Z
+    low, horn = P.RAIL_FOOT_Z, rail_z(top_y) + P.RAIL_HORN
+    horn_y = hit(horn)
     ry, rz = P.RIDGE
-    rail = prism([(ry, rz), (P.RAIL_Y, P.RAIL_Z), (top_y, rail_z(top_y)), (hit(low), low), (hit(low) - 2 * t, low), (P.RAIL_FRONT_Y - t, rail_z(P.RAIL_FRONT_Y - t) - t),
+    rail = prism([(ry, rz), (P.RAIL_Y, P.RAIL_Z), (horn_y - 2 * P.RAIL_HORN, rail_z(horn_y - 2 * P.RAIL_HORN)), (horn_y, horn), (hit(low + P.TIP_T), low + P.TIP_T), (hit(low + P.TIP_T), low), (hit(low) - 2 * t, low), (P.RAIL_FRONT_Y - t, rail_z(P.RAIL_FRONT_Y - t) - t),
                   (P.RAIL_Y, P.RAIL_Z - t), (ry, rz - t)], x0, x1)
     leg = prism([P.RIDGE, *P.LEG, (P.RAIL_Y, P.RAIL_Z)], x0, x1) + x_rod(x0, x1, HINGE, P.HUB_R)
     a = both(rail + leg)
@@ -302,9 +303,9 @@ def face(teeth=True):
     right = [*top, *side, P.FACE_CHIN]
     outline = right + [(-x, y) for x, y in reversed(right)]
     p = slab(outline, -P.FACE_T, 0)
-    points = {(round(abs(x), 3), round(y, 3)) for x, y in side[1::2]}
-    if points:
-        p = bd.fillet([e for e in p.edges().filter_by(bd.Axis.Z) if (round(abs((e @ 0).X), 3), round((e @ 0).Y, 3)) in points], P.POINT_R)
+    if teeth:
+        tips = [e for e in p.edges().filter_by(bd.Axis.Z) if abs(e.center().X) > P.SIDE_TIP_X and any(abs(e.center().Y - y) < P.FUSE for _, y in side[1::2])]
+        p = bd.fillet(tips, P.POINT_R)
     if teeth:
         p += jaw()
     for x, s in P.FACE_SCREWS:
