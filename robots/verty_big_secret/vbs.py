@@ -52,7 +52,9 @@ V.BAY_Y1 = PACK_Y1 + LEAD_GAP + V.WALL
 V.PACK_STOP_Z = 1.7
 V.SKIRT_FRONT = ((54.1, 16.0), (53.4, 6.8), (49.8, V.SKIRT_Z0))           # leaves a full wall round the front skirt screw
 V.SKIRT_REAR = ((26.4, V.SKIRT_Z0), (V.BAY_Y1 + V.CLEAR, 8.0))
-V.LID_PLAN = ((V.SLOT_X, BAY_REAR), (BAY_X, BAY_REAR), (BAY_X, V.Y_REAR), *V.LID_PLAN[1:])
+LID_EDGE = V.WELL_X - V.WALL + 0.4       # the waist of the lid still rests on the thinner side wall
+V.LID_PLAN = ((V.SLOT_X, BAY_REAR), (BAY_X, BAY_REAR), (BAY_X, V.Y_REAR),
+              *((max(x, LID_EDGE) if 20 < y < 50 else x, y) for x, y in V.LID_PLAN[1:]))
 
 # battery cover: a shell between the uprights that follows the weapon's sweep; its lower part reaches under both lids
 COVER_X, COVER_END = V.SLOT_X - V.CLEAR, V.BATTERY[0] / 2 - 0.1
