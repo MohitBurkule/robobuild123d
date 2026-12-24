@@ -1,14 +1,53 @@
 # Verifier report: Reference 2WD wedge
 
-Profile `aws2025`. 0 blockers, 2 warnings, 38 checks passed. Check set revision 9 (engine build123d).
+Profile `aws2025`. 0 blockers, 107 warnings, 323 checks passed. Check set revision 57 (engine build123d).
 
-Mass 114.6 g (range 93.6 to 135.6 g, limit 150 g).
+Mass 133.3 g (range 108.6 to 158.1 g, limit 150 g).
 
 ## Findings
 
 - **pass** `validity.ok`: Spec is well formed 19 parts, 8 fasteners, 5 wires.
-- **pass** `wiring.route`: Every wire has a route 5 wires routed as real-thickness tubes through free space, 257 mm in total, no collisions.
-- **pass** `mass.ok`: Within the weight limit 114.6 g (range 93.6 to 135.6 g) against the 150 g limit; 6.1 g of the uncertainty is catalog estimates, weigh the real parts and set `scale_mass_g`.
+- **pass** `integrity.solids`: Part is one valid closed solid `chassis_bottom`: 1 closed solid(s)
+- **pass** `integrity.volume`: Part volume as expected `chassis_bottom` volume 24610 mm3 vs previous 24610 (+0%)
+- **pass** `integrity.solids`: Part is one valid closed solid `chassis_top`: 1 closed solid(s)
+- **pass** `integrity.volume`: Part volume as expected `chassis_top` volume 24232 mm3 vs previous 24232 (+0%)
+- **pass** `integrity.solids`: Part is one valid closed solid `wedge`: 1 closed solid(s)
+- **pass** `integrity.volume`: Part volume as expected `wedge` volume 29224 mm3 vs previous 29224 (+0%)
+- **pass** `integrity.solids`: Part is one valid closed solid `motor_l`: 1 closed solid(s)
+- **pass** `integrity.volume`: Part volume as expected `motor_l` volume 2398 mm3 vs previous 2398 (+0%)
+- **pass** `integrity.solids`: Part is one valid closed solid `motor_r`: 1 closed solid(s)
+- **pass** `integrity.volume`: Part volume as expected `motor_r` volume 2398 mm3 vs previous 2398 (+0%)
+- **pass** `integrity.solids`: Part is one valid closed solid `wheel_l`: 1 closed solid(s)
+- **pass** `integrity.volume`: Part volume as expected `wheel_l` volume 6095 mm3 vs previous 6095 (+0%)
+- **pass** `integrity.solids`: Part is one valid closed solid `wheel_r`: 1 closed solid(s)
+- **pass** `integrity.volume`: Part volume as expected `wheel_r` volume 6095 mm3 vs previous 6095 (+0%)
+- **pass** `integrity.solids`: Part is one valid closed solid `battery`: 1 closed solid(s)
+- **pass** `integrity.volume`: Part volume as expected `battery` volume 5040 mm3 vs previous 5040 (+0%)
+- **pass** `integrity.solids`: Part is one valid closed solid `esc`: 1 closed solid(s)
+- **pass** `integrity.volume`: Part volume as expected `esc` volume 750 mm3 vs previous 750 (+0%)
+- **pass** `integrity.solids`: Part is one valid closed solid `rx`: 1 closed solid(s)
+- **pass** `integrity.volume`: Part volume as expected `rx` volume 1120 mm3 vs previous 1120 (+0%)
+- **pass** `integrity.solids`: Part is one valid closed solid `power_switch`: 1 closed solid(s)
+- **pass** `integrity.volume`: Part volume as expected `power_switch` volume 179 mm3 vs previous 179 (+0%)
+- **pass** `integrity.solids`: Part is one valid closed solid `insert_wl`: 1 closed solid(s)
+- **pass** `integrity.volume`: Part volume as expected `insert_wl` volume 13 mm3 vs previous 13 (+0%)
+- **pass** `integrity.solids`: Part is one valid closed solid `insert_wr`: 1 closed solid(s)
+- **pass** `integrity.volume`: Part volume as expected `insert_wr` volume 13 mm3 vs previous 13 (+0%)
+- **pass** `integrity.solids`: Part is one valid closed solid `insert_wor`: 1 closed solid(s)
+- **pass** `integrity.volume`: Part volume as expected `insert_wor` volume 13 mm3 vs previous 13 (+0%)
+- **pass** `integrity.solids`: Part is one valid closed solid `insert_wol`: 1 closed solid(s)
+- **pass** `integrity.volume`: Part volume as expected `insert_wol` volume 13 mm3 vs previous 13 (+0%)
+- **pass** `integrity.solids`: Part is one valid closed solid `insert_fl`: 1 closed solid(s)
+- **pass** `integrity.volume`: Part volume as expected `insert_fl` volume 13 mm3 vs previous 13 (+0%)
+- **pass** `integrity.solids`: Part is one valid closed solid `insert_fr`: 1 closed solid(s)
+- **pass** `integrity.volume`: Part volume as expected `insert_fr` volume 13 mm3 vs previous 13 (+0%)
+- **pass** `integrity.solids`: Part is one valid closed solid `insert_rl`: 1 closed solid(s)
+- **pass** `integrity.volume`: Part volume as expected `insert_rl` volume 13 mm3 vs previous 13 (+0%)
+- **pass** `integrity.solids`: Part is one valid closed solid `insert_rr`: 1 closed solid(s)
+- **pass** `integrity.volume`: Part volume as expected `insert_rr` volume 13 mm3 vs previous 13 (+0%)
+- **pass** `wiring.route`: Every wire has a route 5 wires routed as real-thickness tubes through free space, 258 mm in total, no collisions.
+- **warning** `mass.may_be_over`: May be over the weight limit 133.3 g (range 108.6 to 158.1 g) against the 150 g limit; 6.1 g of the uncertainty is catalog estimates, weigh the real parts and set `scale_mass_g`.
+  - Fix: Weigh real parts and set `scale_mass_g`, or remove mass until the upper bound fits.
 - **pass** `interference.overlap`: No parts collide 44 touching or overlapping pairs checked; touching is allowed, overlap deeper than 0.08 mm is not.
 - **pass** `interference.sweep`: No joints to sweep No part has a joint.
 - **pass** `interference.wheel_clearance`: Wheels run clear 2 wheels and tyres keep at least 1.0 mm from every part that does not turn with them.
@@ -17,35 +56,504 @@ Mass 114.6 g (range 93.6 to 135.6 g, limit 150 g).
 - **pass** `retention.declared`: Held by declared method `rx` is held by tape.
 - **pass** `retention.declared`: Held by declared method `power_switch` is held by adhesive.
 - **pass** `retention.captive`: Every loose part is held 6 parts checked, 4 held by a declared method, the rest captive in their pockets.
+- **warning** `connection.press_fit_interference`: Press fit has no sensible interference `insert_wl`-`chassis_top`: give `interference_mm` between 0.05 and 0.4 for a unknown material press fit.
+- **warning** `connection.press_fit_interference`: Press fit has no sensible interference `insert_wr`-`chassis_top`: give `interference_mm` between 0.05 and 0.4 for a unknown material press fit.
+- **warning** `connection.press_fit_interference`: Press fit has no sensible interference `insert_wor`-`chassis_top`: give `interference_mm` between 0.05 and 0.4 for a unknown material press fit.
+- **warning** `connection.press_fit_interference`: Press fit has no sensible interference `insert_wol`-`chassis_top`: give `interference_mm` between 0.05 and 0.4 for a unknown material press fit.
 - **pass** `connection.joined`: Every part is attached All 19 parts lead back to the chassis through screws, shared prints, captive pockets, joints or declared connections.
+- **pass** `internal.solid_invalid`: Every part is a valid solid All bodies are closed, outward-facing manifolds.
+- **pass** `internal.no_contact`: Every part touches something 19 parts each touch at least one other solid.
+- **pass** `internal.fastener_void`: Screw shanks pass through parts 8 screws each run at least 40 % through drawn solids.
+- **pass** `internal.wire_in_solid`: Wires stay in free space 5 routed wires sampled every 0.5 mm stay out of every solid away from their ports.
 - **pass** `ground.wheels_touch`: Wheels touch the floor All 2 wheels reach the floor plane (z = -14.00 mm).
 - **pass** `ground.clearance`: Body clears the floor Lowest body part is 4.0 mm above the floor.
 - **pass** `ground.wedge_gap`: Wedge tip height is right `wedge` tip is 0.60 mm above the floor.
-- **pass** `ground.stance`: Stable on the floor Centre of mass is 18.8 mm inside the support polygon of wheels and wedge.
-- **warning** `ground.wheel_exposed`: Wheel sticks out of the body `wheel_l` reaches open air from 53% of its side and upward rays above the belly line (allowed 5%); a spinner or a wall hits the tyre first.
+- **pass** `ground.stance`: Stable on the floor Centre of mass is 26.2 mm inside the support polygon of wheels and wedge.
+- **warning** `ground.wedge_load`: Front rests on the wedge About 27% of the weight sits on the wedge tip because the centre of mass is ahead of the axle; the tip drags and wears and the drive loses traction.
+  - Fix: Move the battery and motors back, or add a front skid wheel, or put the axle forward.
+- **warning** `ground.wheel_exposed`: Wheel sticks out of the body `wheel_l` reaches open air from 39% of its side and upward rays above the belly line (allowed 5%); a spinner or a wall hits the tyre first.
   - Fix: Pull the wheel inside the outline, or add a side wall or guard over the exposed tread.
-- **warning** `ground.wheel_exposed`: Wheel sticks out of the body `wheel_r` reaches open air from 45% of its side and upward rays above the belly line (allowed 5%); a spinner or a wall hits the tyre first.
+- **warning** `ground.wheel_exposed`: Wheel sticks out of the body `wheel_r` reaches open air from 39% of its side and upward rays above the belly line (allowed 5%); a spinner or a wall hits the tyre first.
   - Fix: Pull the wheel inside the outline, or add a side wall or guard over the exposed tread.
 - **pass** `legal.switch`: Marked tool-free power switch `power_switch` is a marked, tool-free power switch.
 - **pass** `switch.recess`: Switch is recessed `power_switch` sits 1.2 mm below the surrounding surface and slides across the robot.
 - **pass** `legal.failsafe`: Failsafe declared The robot stops when the transmitter is switched off.
 - **pass** `legal.footprint`: Fits the square Fits a 122.5 mm square (limit 150 mm).
 - **pass** `fastener.ok`: Screws are reachable and bite 8 screws: driver path clear, thread engagement enough, heads seated.
+- **pass** `fastener.drive`: Screws have drives, nuts are hexagons 8 screw heads carry a hex socket, 0 nuts are chamfered hexagons with a bore.
 - **pass** `power.battery`: Battery covers peak current Peak 2.0 A within the 7.2 A rating.
+- **pass** `power.runtime`: Battery lasts the fight 180 mAh x 80% usable lasts about 11.5 min of fighting (per 3 min fight: drive 32 mAh, weapon spin-ups and hold 0 mAh, electronics 5 mAh = 38 mAh).
 - **pass** `mfg.walls`: Walls are thick enough to make 5 made parts checked for minimum wall and bed size.
+- **pass** `kin.motion_inferred`: Motion groups wheel_l about shaft of motor `motor_l`; wheel_r about shaft of motor `motor_r` (0 parts declare motion explicitly, the rest is inferred).
+- **pass** `kin.spin_joint`: Rotation implied by a motor shaft or axle wheel_l turns about shaft of motor `motor_l` (no explicit joint; declare one to enable sweeps).
+- **pass** `kin.spin_joint`: Rotation implied by a motor shaft or axle wheel_r turns about shaft of motor `motor_r` (no explicit joint; declare one to enable sweeps).
+- **pass** `kin.motor_mount`: Motor held by contact only `motor_l` has no declared stator mount but touches static `chassis_bottom`, `chassis_top`; declare a connection.
+- **pass** `kin.motor_mount`: Motor held by contact only `motor_r` has no declared stator mount but touches static `chassis_bottom`, `chassis_top`; declare a connection.
+- **pass** `kin.fastener_boundary`: No screw ties a rotating part to a static one Every screw stays inside one motion group, or runs on the spin axis as an axle.
+- **pass** `kin.fastener_undeclared`: Screws only pass through declared parts No screw's shank passes through a rotating part it does not list in `through`/`threads_into`.
+- **pass** `kin.motor_face`: Screws into motors land on the matching face Static parts screw to the stator face and rotating parts to the bell.
+- **pass** `kin.motion_declared`: Declared motion groups match the mechanism Every `rotates_with` / `fixed` declaration agrees with the joints and joins.
+- **pass** `kin.spin_joint`: Spinning parts are on revolute joints Every weapon, wheel and pulley turns about a declared joint, motor shaft or axle.
+- **pass** `kin.joint_kind`: Spinner joints are revolute Spinning parts use revolute joints.
+- **pass** `kin.joint_axis_zero`: Joint axes are defined Every joint has a non-zero axis.
+- **pass** `kin.joint_child_static`: Nothing static hangs off a spinning joint No structure or electronics is a child of a spinning joint.
+- **pass** `kin.parent_mismatch`: Rotating groups move with their joint Every part rigidly joined to a jointed group is also its child, so sweeps move it.
+- **pass** `kin.group_axes_conflict`: One axis per rotating group No rotating group has two different joint axes.
+- **pass** `kin.rigid_mix`: No rotating group is rigidly tied to the structure No chain of screws, press fits, glue or pins joins a spinning part to a static one.
+- **pass** `kin.rotating_electronics`: No electronics spin No battery, ESC, receiver or switch is in a rotating group.
+- **pass** `kin.bearing_races`: Bearings sit between a rotating and a static part Every bearing has one race on a rotating group and the other on the structure.
+- **pass** `kin.bearing_seat`: Bearings are seated Each bearing touches the parts its races are joined to.
+- **pass** `kin.joint_axis_bearing`: Bearing bores are on the spin axis Every bearing bore is within 0.1 mm / 0.5 deg of the axis it carries.
+- **pass** `kin.shaft_through_bearings`: Something runs in every bearing bore Each bearing's bore holds a shaft.
+- **pass** `kin.joint_axis_shaft`: Shafts lie on the spin axis Every shaft in a rotating group is within 0.1 mm / 0.5 deg of its axis.
+- **pass** `kin.bearing_count`: Weapons are carried by two supports Every weapon group rests on two bearings, or a motor bearing plus one bearing.
+- **pass** `kin.motor_mount`: Motor stators are fixed to the structure Every motor's stator is held by a static part.
+- **pass** `kin.joint_axis_motor`: Motor shafts are coaxial with what they drive Direct-drive motor axes match their rotating group within 0.1 mm / 0.5 deg.
+- **pass** `kin.shaft_through_stator`: No shaft passes through a motor No shaft or pin part intersects a motor body.
+- **pass** `kin.double_bearing`: One bearing system per axis No rotating group is carried both by its own bearings and by a rigidly coupled motor's bearings.
+- **pass** `kin.torque_path`: Every weapon is driven A motor rotor reaches every weapon group directly, through a belt or a declared gear pair.
+- **pass** `kin.torque_friction`: Weapon drive is keyed Torque reaches the weapon through keys, pins, screws or flats.
+- **pass** `drive.coverage`: Every wheel is driven Each wheel reaches a motor through shafts, rigid hubs or belts on rotating pulleys.
+- **pass** `kin.pulley_coaxial`: Pulleys are coaxial with their wheels Each pulley's axis matches its rotating group's axis.
+- **pass** `kin.bore_fit`: Bores fit their shafts Parts on a shaft have bores within 0.15 mm of the shaft (press/key fit) or run on bearings.
+- **pass** `kin.axial_retention`: Rotating parts are held axially both ways Every rotating group on bearings or an axle is located by a shoulder, clip, collar or nut both ways.
+- **pass** `kin.balance_static`: Rotating groups are balanced Mass centres sit on the spin axis.
+- **pass** `kin.balance_dynamic`: Weapon spins about a principal axis The weapon's principal axis matches its spin axis.
+- **pass** `kin.spin_stability`: Weapon spins about its major axis Disc/bar weapons have their largest inertia about the spin axis.
+- **pass** `kin.fastener_imbalance`: Screws on the weapon are balanced Screws carried by the weapon form a balanced pattern.
+- **pass** `kin.sweep_static`: Nothing static is in a swept volume No static part lies inside the volume a rotating group sweeps.
+- **pass** `kin.sweep_fastener`: No screw head or nut in a swept volume No static screw protrudes into a rotating group's sweep.
+- **pass** `kin.rub_gap`: Rotating parts clear the structure Every rotating group clears static parts by its class gap (weapon 1.0 mm, wheel 0.5 mm, pulley 0.3 mm, other 0.5 mm).
+- **pass** `kin.outrunner_bell_rub`: Outrunner bells run clear Nothing static touches a spinning outrunner bell.
+- **pass** `kin.lock_engages`: Locking bar stops the weapon The declared locking bar enters the weapon's swept volume.
+- **pass** `kin.sweep_rotating`: Rotating groups clear each other No rotating group reaches into another's swept volume.
+- **pass** `kin.wheel_axes_parallel`: Wheel axles are parallel All wheel axes within 0.5 deg.
+- **pass** `kin.wheel_camber`: Wheels stand upright Wheel axes are horizontal within 1 deg.
+- **pass** `kin.wheel_toe`: Wheels point forward Wheel axes are square to the direction of travel within 1 deg.
+- **pass** `kin.wheel_track`: Wheels on a side track together Same-side wheel mid-planes within 1 mm.
+- **pass** `kin.wheel_height`: Wheels reach the same floor Lowest wheel points within 0.5 mm.
+- **pass** `kin.wheel_motor_coaxial`: Wheels sit on their motor shafts Wheel axes on the motor shaft within 0.2 mm / 1 deg.
+- **pass** `kin.shaft_engagement`: Hubs grip enough shaft Each driven hub covers at least 3 mm of motor shaft.
+- **pass** `kin.wire_to_rotor`: No wire ends on a rotating part Every wire ends on static parts or motor terminals.
+- **warning** `fight.sim_block`: No fight-sim description no `sim` block: forward, drive, weapon/lifter and danger arcs are all guessed. Add a `sim` block (robot/docs/FIGHT.md).
+- **pass** `fight.welds`: Breakable parts and break forces wedge 880 N (from fasteners; calibrate with robot/fight/radioss.py)
 - **pass** `shape.tall`: Low profile Body height 28.0 mm over width 84.0 mm = 0.33.
 - **pass** `shape.aspect`: Length to width is reasonable L/W = 1.46.
 - **pass** `shape.weapon_leads`: The wedge edge leads Nothing reaches further forward than the wedge edge.
 - **pass** `shape.armour_coverage`: Internals are covered top 100%, front 100%, back 100%, left 100%, right 100% of the view is armour or structure.
-- **pass** `dynamics.tip_angle`: Stable against tipping Centre of mass 13.5 mm up; static tip angles back 62°, front 80°, left 71°, right 71°.
-- **pass** `dynamics.traction`: Weight is on the driven wheels About 81% of the weight is on the driven wheels (rest on `wedge`).
+- **pass** `dynamics.tip_angle`: Stable against tipping Centre of mass 12.7 mm up; static tip angles back 68°, front 80°, left 72°, right 72°.
+- **pass** `dynamics.traction`: Weight is on the driven wheels About 73% of the weight is on the driven wheels (rest on `wedge`).
 - **pass** `dynamics.invertible`: Drives upside down Every wheel stands proud of the top, so it drives inverted.
 - **pass** `strength.shaft`: No spinning weapon shaft No spinning weapon, so shaft and bearing loads are not computed.
-- **pass** `strength.bolt_pullout`: Bolts hold in the plastic 8 threaded joints each hold their share of the design impact 112 N (100 g on 115 g) with 1.5x margin.
+- **pass** `strength.bolt_pullout`: Bolts hold in the plastic 8 threaded joints each hold their share of the design impact 131 N (100 g on 133 g) with 1.5x margin.
 - **pass** `printability.ok`: Printable without support 5 printed part(s) print support-free in their best orientation.
 - **pass** `process.ok`: Geometry matches the process 5 part(s) are makeable as declared.
-- **pass** `shape.feature_direction`: Blade points forward `wedge` tip at [-41.0, 82.5, -11.5] points [-0.65, 0.71, -0.27] (forward = +y, dot 0.71); tip 2.5 mm above the floor; robot front is y = 82.5.
+- **pass** `shape.feature_direction`: Blade points forward `wedge` tip at [41.0, 82.5, -11.5] points [0.66, 0.71, -0.27] (forward = +y, dot 0.71); tip 2.5 mm above the floor; robot front is y = 82.5.
+- **pass** `arch.tpu_structural`: No structure in elastomer No structural part is TPU or rubber.
+- **pass** `arch.tpu_threaded`: No screws in elastomers No fastener threads into TPU or rubber.
+- **pass** `arch.fastener_spans_joint`: No screw locks a joint 0 fastener/joint pairs checked.
+- **pass** `arch.weapon_supports`: No spinning weapon No spinning weapon: fork and shaft checks do not apply.
+- **pass** `arch.motor_face_bolts`: No screws into motors No fastener threads into a motor.
+- **pass** `arch.motor_face_static`: No screws into motors No fastener threads into a weapon motor.
+- **pass** `arch.motor_mount`: Motor is screwed or clamped `motor_l`: 0 fasteners, 0 clamps, sandwiched between ['chassis_bottom', 'chassis_top'].
+- **pass** `arch.motor_clamp`: Motor is captured `motor_l`: structure on both sides along ['X', 'Y', 'Z']; 0 screws in its face.
+- **pass** `arch.motor_antirotation`: Motor cannot turn in its mount `motor_l`: 0 face screws, keyed False, flats held True.
+- **pass** `arch.motor_mount`: Motor is screwed or clamped `motor_r`: 0 fasteners, 0 clamps, sandwiched between ['chassis_bottom', 'chassis_top'].
+- **pass** `arch.motor_clamp`: Motor is captured `motor_r`: structure on both sides along ['X', 'Y', 'Z']; 0 screws in its face.
+- **pass** `arch.motor_antirotation`: Motor cannot turn in its mount `motor_r`: 0 face screws, keyed False, flats held True.
+- **pass** `arch.bolt_shear`: Bolt groups have shear margin 8 bolt groups have SF ≥ 2.0 in shear.
+- **pass** `arch.bolt_bearing`: Bolt holes bear their load No printed hole is crushed by its bolt.
+- **pass** `arch.bolt_bending`: No bolt bridges a gap No shank spans more than its diameter of air.
+- **pass** `arch.bolt_washer`: Screw heads have bearing area Every head on plastic has enough area.
+- **pass** `arch.insert_wall`: Insert bosses thick enough Insert walls ≥ 1.5 mm.
+- **pass** `arch.layer_tension`: No load-path screw pulls layers apart Load-path screws lie in the layer plane.
+- **pass** `arch.hole_spacing`: Hole spacing ok Parallel holes are ≥ 3d apart.
+- **warning** `arch.insert_host`: Insert sits in nothing `insert_wor` is not surrounded by any part.
+- **warning** `arch.insert_host`: Insert sits in nothing `insert_wol` is not surrounded by any part.
+- **pass** `arch.cantilever_fastener`: No part levered off its screws 1 lightly-bolted parts checked.
+- **pass** `arch.blade_bolts`: Blade bolted at ≥ 2 points `wedge`: 4 bolts.
+- **pass** `arch.blade_root_support`: Blade root seated `wedge` bears on 1747 mm² of structure.
+- **warning** `arch.blade_root_stress`: Blade root is marginal `wedge`: 300 N at the tip, 46.0 mm from its last support, root ~82.1 x 5.0 mm (Z 301 mm³) → 18 MPa (yield 28).
+- **pass** `arch.blade_orientation`: Blade points forward `wedge` tip vector from its mount points 0° off straight ahead.
+- **pass** `arch.holder_group`: Parts held by matching structure 0 parent/retainer links checked.
+- **pass** `arch.cut_breakout`: Holes keep their webs 20 cylindrical cuts leave ≥ max(1 mm, 1.5x wall).
+- **warning** `arch.armor_span`: Top armour span too long `chassis_top` (nylon, ~2.1 mm) has an unsupported span of 25 mm: 300 N in the middle deflects 2.9 mm.
+  - Fix: Add a rib/post under the middle, more bolts, or thicker sheet.
+- **pass** `arch.electronics_isolated`: Electronics off the load path `battery` touches no weapon support.
+- **pass** `arch.battery_restraint`: Battery is boxed in `battery`: walls on both sides along ['X', 'Y', 'Z'], 6/6 sides; strap/clamp: False.
+- **pass** `arch.electronics_isolated`: Electronics off the load path `esc` touches no weapon support.
+- **pass** `arch.electronics_isolated`: Electronics off the load path `rx` touches no weapon support.
+- **pass** `arch.electronics_isolated`: Electronics off the load path `power_switch` touches no weapon support.
+- **pass** `arch.symmetry`: Mirrored parts match 6 left/right pairs within 0.5 mm.
+- **pass** `arch.symmetry_fasteners`: Mirrored screws match 4 screw pairs mirror within 0.5 mm.
+- **pass** `arch.com_support`: Centre of mass over the footprint Centre of mass (-0.2, 10.2) is inside the floor contact polygon by 14.9 mm.
+- **pass** `arch.com_height`: Centre of mass low 12.7 mm up, 14.9 mm from the nearest tipping edge.
+- **pass** `electrical.drive_motor_voltage`: Drive motors suit the pack voltage Pack 7.4 V nominal is within 1.5x of every drive motor's rating (worst 1.23x).
+- **pass** `electrical.weapon_motor_voltage`: Weapon motor suits the pack voltage No weapon motor.
+- **warning** `electrical.esc_voltage`: Not checked: ESCs rated for the pack voltage Could not evaluate (no cell rating for esc).
+  - Fix: Add the rating to the catalog entry or a `ratings` table on the part.
+- **pass** `electrical.esc_drive_current`: Drive ESC covers motor stall `esc` burst 5.0 A vs stall 1.0 A per channel.
+- **pass** `electrical.esc_weapon_current`: Weapon ESC covers motor current No ESC drives a weapon motor.
+- **pass** `electrical.wire_ampacity`: Wire gauge carries the current All 5 wires within their gauge's continuous rating.
+- **pass** `electrical.connector_rating`: Battery connector rating Battery connector `xt30` rated 30 A; peak load 2.2 A.
+- **warning** `electrical.switch_rating`: Not checked: Switch rating Could not evaluate (switch `power_switch` has no current rating (add `ratings.current_a`)).
+  - Fix: Add the rating to the catalog entry or a `ratings` table on the part.
+- **pass** `electrical.receiver_supply`: Receiver is powered Receiver `rx` is powered (wired to an ESC/BEC or integrated).
+- **pass** `electrical.failsafe`: Failsafe covers every ESC Failsafe declared and every ESC takes its signal from the receiver.
+- **warning** `electrical.indicator`: Power light visible No power indicator LED (a part with `led` in its id/label or `electronics.indicator`).
+  - Fix: Add an LED that shows power, visible from outside.
+- **pass** `electrical.battery_weapon_gap`: Battery clear of the weapon No weapon.
+- **pass** `electrical.battery_shielded`: Wall between battery and weapon No weapon.
+- **pass** `electrical.battery_floor`: Battery protected from below Battery underside is 9.0 mm above the floor and is covered by structure below.
+- **pass** `electrical.battery_removable`: Battery comes out without the weapon Battery comes out up past nothing; no weapon part in the way.
+- **warning** `electrical.wire_bend_radius`: Wire bend radius Tight bends: `w_bat_sw` 2.5 mm radius (min 2.6).
+  - Fix: Give the wires room to bend (>= 2x diameter).
+- **pass** `electrical.wire_rotating_clearance`: Wires clear of rotating parts Every routed wire stays >= 2 mm from rotating parts.
+- **pass** `electrical.strain_relief`: Strain relief at ESC and battery Wires at the ESC/battery have slack and the parts are retained.
+- **pass** `electrical.cells_consistent`: Cell count consistent Cell counts: battery 2S, electronics.cells 2S.
+- **pass** `electrical.switch_in_series`: Switch cuts all power Every ESC is powered through the switch.
+- **pass** `electrical.power_path`: Power path complete Every ESC has battery power and every motor is wired to an ESC.
+- **pass** `electrical.battery_c_rating`: Battery continuous rating Continuous load 2.2 A against 7.2 A (capacity x C).
+- **pass** `electrical.runtime`: Runtime covers a match Estimated runtime 12.3 min at match duty (need >= 3 min).
+- **pass** `electrical.wire_gauge_declared`: Wire gauges declared Every power and motor wire declares its gauge.
+- **pass** `electrical.parts_retained`: Electronics retained Battery, ESCs and receiver declare how they are held.
+- **pass** `electrical.weapon_disable`: Weapon can be disabled remotely No active weapon.
+- **pass** `combat.R001`: Front edge sits on the floor Median edge gap across the front is 0.74 mm (limit 1 mm).
+- **pass** `combat.R002`: Front edge covered by a low skirt Share of the front edge with a skirt within 1.5 mm of the floor is 100% (needs 80%).
+- **warning** `combat.R003`: Left side has a low skirt Share of the left (+X) side edge within 3 mm of the floor is 0% (needs 60%).
+  - Fix: Add a side skirt or bring the side wall within 3 mm of the floor.
+- **warning** `combat.R004`: Right side has a low skirt Share of the right (-X) side edge within 3 mm of the floor is 0% (needs 60%).
+  - Fix: Add a side skirt or bring the side wall within 3 mm of the floor.
+- **warning** `combat.R005`: Rear edge is guarded Share of the rear edge within 3 mm of the floor is 0% (needs 50%).
+  - Fix: Add a rear skirt or lower the rear wall to within 3 mm.
+- **pass** `combat.R006`: Front-left corner closed Highest edge gap at the FL corner is 4.62 mm (limit 5 mm).
+- **pass** `combat.R007`: Front-right corner closed Highest edge gap at the FR corner is 4.74 mm (limit 5 mm).
+- **warning** `combat.R008`: Rear-right corner closed Highest edge gap at the RR corner is 99.00 mm (limit 5 mm).
+  - Fix: Wrap the skirt round the corner or chamfer it down to the floor.
+- **warning** `combat.R009`: Rear-left corner closed Highest edge gap at the RL corner is 99.00 mm (limit 5 mm).
+  - Fix: Wrap the skirt round the corner or chamfer it down to the floor.
+- **warning** `combat.R010`: Perimeter mostly skirted Share of the whole perimeter within 3 mm of the floor is 22% (needs 60%).
+  - Fix: Bring more of the outline down to within 3 mm of the floor.
+- **pass** `combat.R011`: No wide open arc Longest arc of the perimeter with nothing within 5 mm of the floor is 18.00 deg (limit 45 deg).
+- **warning** `combat.R012`: No open door anywhere Highest edge gap anywhere on the perimeter is 99.00 mm (limit 12 mm).
+  - Fix: Nothing on the outline should leave more than 12 mm under it.
+- **warning** `combat.R013`: Gets under a typical wedge Front lip gap (20th percentile) against a typical 0.5 mm opponent wedge is 0.65 mm (limit 0.6 mm).
+  - Fix: Lip at or below 0.5 mm wins the who-gets-under contest.
+- **warning** `combat.R014`: Sides resist a T-bone Median side edge gap (worse side) when T-boned by a wedge is 4.00 mm (limit 2 mm).
+  - Fix: Lower the side skirts so a wedge hitting the side cannot get under.
+- **pass** `combat.R015`: No fork-sized gap in the front edge Widest stretch of the front edge with no skirt within 1.5 mm of the floor is 0.00 mm (limit 8 mm).
+- **pass** `combat.R016`: Front edge level Spread of the edge gap across the front is 0.68 mm (limit 3 mm).
+- **pass** `combat.R020`: Lip clears the floor `wedge`: Lowest point above the floor is 0.60 mm (needs 0.2 mm).
+- **pass** `combat.R021`: Lip is low enough `wedge`: Lip height above the floor is 0.60 mm (limit 1 mm).
+- **pass** `combat.R022`: Ramp angle `wedge`: Ramp angle (median over the lower 70% of the face) is 15.13 deg (range 10 to 35 deg).
+- **warning** `combat.R023`: Shallow entry `wedge`: Entry angle over the first 10 mm is 37.18 deg (limit 25 deg).
+  - Fix: Make the first 10 mm of the wedge no steeper than 25 deg.
+- **warning** `combat.R024`: Sharp lip `wedge`: Lip thickness 1 mm behind the edge is 2.98 mm (limit 1.2 mm).
+  - Fix: Bevel the lip to <= 1.2 mm thick 1 mm back (or use 1 mm sheet).
+- **warning** `combat.R025`: Thin lip `wedge`: Lip thickness 3 mm behind the edge is 4.00 mm (limit 2.5 mm).
+  - Fix: Keep the lip <= 2.5 mm thick 3 mm behind the edge.
+- **warning** `combat.R026`: No blunt nose `wedge`: Height of the vertical front face at the lip is 1.94 mm (limit 0.6 mm).
+  - Fix: Remove the vertical face at the lip (> 0.6 mm stops it sliding under).
+- **warning** `combat.R027`: Hard lip Lip material: `wedge` petg_cf; a printed lip chips and rounds over.
+  - Fix: Make the lip from steel/titanium/aluminium/laminate, or face it with metal.
+- **pass** `combat.R028`: Skirt spans the front Front skirt width over body width is 99% (needs 85%).
+- **pass** `combat.R029`: Skirt is the front-most part Skirt lead over the rest of the body (spinning parts excluded) is 0.00 mm (needs -0.5 mm).
+- **pass** `combat.R030`: Tip does not dig in `wedge`: Underside 3-13 mm behind the tip relative to the tip is 0.63 mm (needs -0.05 mm).
+- **pass** `combat.R031`: Lip parallel to the floor `wedge`: Lip height variation across its width is 0.09 mm (limit 0.5 mm).
+- **pass** `combat.R032`: Skirt stiff under push `wedge`: Tip deflection under 50 N (cantilever) is 0.05 mm (limit 1 mm).
+- **pass** `combat.R033`: Skirt thick enough `wedge`: Skirt thickness at mid-overhang is 9.52 mm (needs 2 mm).
+- **warning** `combat.R034`: Skirt overhang short `wedge`: Unsupported overhang past the last support is 45.50 mm (limit 45 mm).
+  - Fix: Support the skirt within 45 mm of its tip.
+- **pass** `combat.R037`: Skirt clears the wheels `wedge`: Skirt clearance to the nearest wheel minus its load deflection is 37.99 mm (needs 1 mm).
+- **pass** `combat.R038`: Skirt bolted down `wedge`: Fasteners holding the skirt is 4.00  (needs 2 ).
+- **pass** `combat.R060`: Weight on the driven wheels Weight on the driven wheels is 73% (needs 70%).
+- **warning** `combat.R061`: Skirt is not carrying the robot Weight resting on the skirt or skids is 27% (limit 15%).
+  - Fix: Lift the skirt or move mass back (<= 15% on skirts/skids).
+- **pass** `combat.R062`: Low centre of mass (track) Centre-of-mass height over track is 0.18  (limit 0.5 ).
+- **pass** `combat.R063`: Low centre of mass (wheelbase) Centre-of-mass height over wheelbase is 0.13  (limit 0.6 ).
+- **warning** `combat.R064`: Not top-heavy Centre-of-mass height as a share of body height is 53% (limit 50%).
+  - Fix: Keep the centre of mass in the lower half of the body.
+- **pass** `combat.R065`: Centred sideways Sideways centre-of-mass offset over track is 0% (limit 5%).
+- **pass** `combat.R066`: Centre of mass inside the wheelbase Centre of mass inside the wheelbase (share of wheelbase from the nearer end) is 27% (needs 10%).
+- **warning** `combat.R067`: Grippy tyres Tyre materials: pla, pla.
+  - Fix: Use TPU, silicone, rubber or urethane tyres.
+- **pass** `combat.R068`: Wheels roll over seams Smallest wheel diameter (10x a 2 mm seam) is 28.00 mm (needs 20 mm).
+- **pass** `combat.R069`: Wide enough tyres Narrowest wheel width is 10.00 mm (needs 6 mm).
+- **pass** `combat.R070`: Wheels on both sides Sides of the robot with a wheel is 2.00  (needs 2 ).
+- **pass** `combat.R072`: Wide track Track over body width is 82% (needs 50%).
+- **pass** `combat.R073`: Drive can spin the wheels Motor stall thrust 12.6 N over traction limit 0.3 N is 37.81 x (needs 1 x).
+- **warning** `combat.R074`: Drive speed Top speed at nominal voltage is 0.44 m/s (range 1.5 to 8 m/s).
+  - Fix: Pick a gear/wheel size for 1.5-8 m/s (1.2 for spinners).
+- **pass** `combat.R080`: Only wheels touch the floor Only the wheels touch the floor.
+- **pass** `combat.R082`: Belly clears the floor Lowest point of the chassis (skirts and wheels excluded) is 4.00 mm (needs 1 mm).
+- **pass** `combat.R083`: No high-centring Underside clearance away from the edges (high-centring on a seam) is 4.00 mm (needs 1.5 mm).
+- **pass** `combat.R084`: No flat dragging belly Flat chassis underside within 0.5 mm of the floor is 0.00 mm2 (limit 50 mm2).
+- **pass** `combat.R085`: Screw heads off the floor Lowest screw head above the floor is 5.80 mm (needs 0.5 mm).
+- **pass** `combat.R086`: Switch off the floor Switch above the floor is 18.80 mm (needs 2 mm).
+- **pass** `combat.R090`: Invertible or self-righting Body above the wheel tops (upside down the wheels must still reach the floor) is 0.00 mm (limit 0.5 mm).
+- **warning** `combat.R091`: Ground game upside down Upside down, share of the front edge within 3 mm of the floor is 0% (needs 50%).
+  - Fix: Give the top side a skirt/wedge edge too (double-sided wedge).
+- **pass** `combat.R092`: No drag upside down Upside down, lowest non-wheel edge above the floor is 4.00 mm (needs 0.2 mm).
+- **pass** `combat.R094`: Body fits inside the wheels Body height for an invertible robot (wheel diameter - 1 mm) is 24.00 mm (limit 27 mm).
+- **pass** `combat.R100`: Low profile Body height without wheels and weapon is 24.00 mm (limit 45 mm).
+- **pass** `combat.R101`: Front armour sloped Vertical share of the front-facing outer surface is 36% (limit 50%).
+- **warning** `combat.R102`: Side armour angled Vertical share of the side-facing outer surface is 98% (limit 90%).
+  - Fix: Angle or round the side walls (<= 90% vertical).
+- **pass** `combat.R110`: No wheel at the front edge Share of front bearings where a wheel is the outermost part is 0% (limit 0%).
+- **pass** `combat.R111`: Wheels shielded at the sides Share of the worse side where a wheel is the outermost part is 17% (limit 25%).
+- **pass** `combat.R112`: Wheels shielded at the rear Share of rear bearings where a wheel is the outermost part is 0% (limit 25%).
+- **warning** `combat.R113`: Wheels not the spinner target Share of the whole perimeter where a wheel is the outermost part (horizontal spinner target) is 11% (limit 10%).
+  - Fix: Shield the wheels on the perimeter (<= 10% exposed).
+- **pass** `combat.R114`: Body ahead of the wheels Body ahead of the front-most wheel is 84.52 mm (needs 5 mm).
+- **pass** `combat.R115`: Side wall outboard of wheels Side wall outboard of the wheels is 2.60 mm (needs 0 mm).
+- **pass** `combat.R120`: Battery away from the front Battery behind the front outline is 65.48 mm (needs 10 mm).
+- **pass** `combat.R121`: Battery away from the sides Battery inside the side outline is 28.00 mm (needs 5 mm).
+- **pass** `physics.runtime`: Runtime judged by power.runtime duty-cycle model ~691 s (power.runtime); flat estimate ~741 s at ~0.7 A (35% of peak), not used for the verdict.
+- **pass** `physics.c_rating`: C rating ok 2.0 / 7.2 A.
+- **warning** `physics.drive_speed`: Drive speed out of range ~0.4 m/s top speed; want 1.5 to 6.0 m/s for control in a 1.2 m arena.
+- **pass** `physics.push`: Pushing traction-limited push 12.6 N >= traction 0.9 N.
+- **pass** `physics.invert`: Drives inverted or self-rights Robot can fight upside down or right itself.
+- **pass** `thermal.ok`: Pack voltage holds at peak current 7.2 V loaded (3.60 V/cell) at 2.0 A (power group metric).
+- **pass** `clearance.squash`: Body clears the floor with the tyres squashed Lowest body point keeps 3.72 mm with 0.28 mm of tyre squash (want >= 1.0 mm).
+- **pass** `clearance.wedge_deflection`: Wedge tip stays up under its rest load Worst tip keeps 0.55 mm above the floor with 0.05 mm of deflection under 27% of the weight.
+- **warning** `service.wheel_pull`: Wheel cannot be pulled out straight `wheel_l` has no straight extraction path: every direction is blocked by another part, so the swap needs other parts removed first.
+  - Fix: Give it an open hatch or slot on one face so it slides out without disassembly; between-fight swaps must be quick.
+- **warning** `service.battery_pull`: Battery cannot be pulled out straight `battery` has no straight extraction path: every direction is blocked by another part, so the swap needs other parts removed first.
+  - Fix: Give the battery an open hatch or slot on one face so it slides out without disassembly; a pack swap between fights must take seconds, not minutes.
 - **pass** `assembly.order`: Everything can be assembled Every part slides in along a clear straight path. Assembly order: insert_rr, insert_rl, insert_fr, insert_fl, rx, esc, battery, motor_r, motor_l, chassis_top, insert_wol, insert_wor, insert_wr, insert_wl, power_switch, wheel_r, wheel_l, wedge, bolt_rr, bolt_rl, bolt_fr, bolt_fl, bolt_wol, bolt_wor, bolt_wr, bolt_wl.
+- **warning** `joint.no_locator`: Joint has no locating feature `wedge` on `chassis_top` is held in place only by friction and the screws' shear (`bolt_wl`, `bolt_wr`, `bolt_wor`, `bolt_wol`); no lip, step, pin or spigot locates it.
+  - Fix: Add a lip, step or dowel so the parts register before the screws go in; screws clamp, features locate.
+- **warning** `joint.no_locator`: Joint has no locating feature `chassis_top` on `chassis_bottom` is held in place only by friction and the screws' shear (`bolt_fl`, `bolt_fr`, `bolt_rl`, `bolt_rr`); no lip, step, pin or spigot locates it.
+  - Fix: Add a lip, step or dowel so the parts register before the screws go in; screws clamp, features locate.
+- **warning** `joint.insert_boss`: Insert boss too thin Insert `insert_wl` (3.2 mm OD) sits in `chassis_top` with only 46% of a 6.4 mm boss around it; heat-set inserts need a boss OD >= 2x insert OD.
+  - Fix: Thicken `chassis_top` around the insert to a 6.4 mm boss.
+- **warning** `joint.head_proud`: Screw head proud on an outer surface The head of `bolt_wl` stands 2.0 mm proud of `wedge` on the outside; hits shear heads and opponents catch on them.
+  - Fix: Counterbore the head flush or use a countersunk (`head: countersunk`) screw.
+- **warning** `joint.insert_boss`: Insert boss too thin Insert `insert_wr` (3.2 mm OD) sits in `chassis_top` with only 46% of a 6.4 mm boss around it; heat-set inserts need a boss OD >= 2x insert OD.
+  - Fix: Thicken `chassis_top` around the insert to a 6.4 mm boss.
+- **warning** `joint.head_proud`: Screw head proud on an outer surface The head of `bolt_wr` stands 2.0 mm proud of `wedge` on the outside; hits shear heads and opponents catch on them.
+  - Fix: Counterbore the head flush or use a countersunk (`head: countersunk`) screw.
+- **warning** `joint.insert_boss`: Insert boss too thin Insert `insert_wor` (3.2 mm OD) sits in `chassis_top` with only 46% of a 6.4 mm boss around it; heat-set inserts need a boss OD >= 2x insert OD.
+  - Fix: Thicken `chassis_top` around the insert to a 6.4 mm boss.
+- **warning** `joint.head_proud`: Screw head proud on an outer surface The head of `bolt_wor` stands 2.0 mm proud of `wedge` on the outside; hits shear heads and opponents catch on them.
+  - Fix: Counterbore the head flush or use a countersunk (`head: countersunk`) screw.
+- **warning** `joint.insert_boss`: Insert boss too thin Insert `insert_wol` (3.2 mm OD) sits in `chassis_top` with only 46% of a 6.4 mm boss around it; heat-set inserts need a boss OD >= 2x insert OD.
+  - Fix: Thicken `chassis_top` around the insert to a 6.4 mm boss.
+- **warning** `joint.head_proud`: Screw head proud on an outer surface The head of `bolt_wol` stands 2.0 mm proud of `wedge` on the outside; hits shear heads and opponents catch on them.
+  - Fix: Counterbore the head flush or use a countersunk (`head: countersunk`) screw.
+- **pass** `material.saving`: Mass that could be pocketed `chassis_bottom`: about 1.20 g saveable by shelling to 2.0 mm walls outside the bosses (25% kept as ribs).
+- **pass** `material.saving`: Mass that could be pocketed `chassis_top`: about 1.63 g saveable by shelling to 2.0 mm walls outside the bosses (25% kept as ribs).
+- **warning** `material.thick_wall`: Wall much thicker than design wall `wheel_l`: away from fasteners the walls reach 10.2 mm (p99) against a 2.0 mm design wall.
+  - Fix: Thin non-load walls to the design wall; thicken only along load paths.
+- **pass** `material.saving`: Mass that could be pocketed `wheel_l`: about 2.12 g saveable by shelling to 2.0 mm walls outside the bosses (25% kept as ribs).
+- **warning** `material.thick_wall`: Wall much thicker than design wall `wheel_r`: away from fasteners the walls reach 10.2 mm (p99) against a 2.0 mm design wall.
+  - Fix: Thin non-load walls to the design wall; thicken only along load paths.
+- **pass** `material.saving`: Mass that could be pocketed `wheel_r`: about 2.12 g saveable by shelling to 2.0 mm walls outside the bosses (25% kept as ribs).
+- **pass** `material.exempt`: Intentionally solid parts Not judged for excess material: wedge (kind wedge).
+- **pass** `material.ok`: Material follows the loads 2 of 4 printed part(s) carry no chunky boss, solid core or load-free bulk.
+- **pass** `plausibility.density`: Mass fits the envelope `motor_l` (motor): 7.5 g in 2.40 cm3 = 3.13 g/cm3 (plausible 1.2-7.0).
+- **pass** `plausibility.density`: Mass fits the envelope `motor_r` (motor): 7.5 g in 2.40 cm3 = 3.13 g/cm3 (plausible 1.2-7.0).
+- **pass** `plausibility.density`: Mass fits the envelope `battery` (battery): 12.5 g in 5.04 cm3 = 2.48 g/cm3 (plausible 1.0-2.6).
+- **pass** `plausibility.density`: Mass fits the envelope `esc` (esc): 3.0 g in 0.75 cm3 = 4.00 g/cm3 (plausible 0.4-4.0).
+- **warning** `plausibility.density`: Mass does not fit the modelled envelope `rx` (receiver): 4.5 g in 1.12 cm3 = 4.02 g/cm3 (plausible 0.3-3.0).
+  - Fix: Check the datasheet: the envelope (fit, packaging) or the mass (budget) is wrong.
+- **pass** `plausibility.density`: Mass fits the envelope `power_switch` (switch): 0.5 g in 0.18 cm3 = 2.79 g/cm3 (plausible 0.3-4.0).
+- **pass** `cots.listed`: Bought-in parts are listed sizes 22 COTS parts and screws match catalog or standard sizes.
+- **warning** `fit.loose`: Component rattles in its pocket `esc` has 2.00 mm total play along z: 0.00 mm to `chassis_bottom`, 2.00 mm to `chassis_top`; the printed fit band is 0.1-0.5 mm per side.
+  - Fix: Close the pocket to the band, add a crush rib, or declare `retained` foam/tape with `fit: none`.
+- **warning** `fit.loose`: Component rattles in its pocket `rx` has 5.00 mm total play along z: 2.50 mm to `chassis_bottom`, 2.50 mm to `chassis_top`; the printed fit band is 0.1-0.5 mm per side.
+  - Fix: Close the pocket to the band, add a crush rib, or declare `retained` foam/tape with `fit: none`.
+- **pass** `contain.electronics`: Electronics are inside the armour Every battery, ESC, receiver and motor sits inside the chassis envelope.
+- **pass** `contain.wheels`: Wheels protrude as declared Wheels reach 0.6 mm below the body.
+- **pass** `contain.wires`: Wires stay inside the chassis 5 routes checked against the chassis envelope.
+- **pass** `contain.switch_access`: Switch reachable from outside `power_switch` has a clear 1.6 mm tool line out along +z.
+- **pass** `contain.line_of_sight`: Electronics and wires are shielded No battery, ESC, receiver or wire run is in straight view from outside.
+- **pass** `disasm.graph`: Disassembly graph is acyclic and serviceable 27 nodes; every screw is reachable; serviceable parts within 8 removals (wheel_l:0, wheel_r:0, battery:6).
+- **warning** `coverage.uncovered`: Parts or contacts no specific check covers 1 gap(s): pair `chassis_bottom`/`wedge` (0.00 mm): touching with no declared joint, connection or allowed contact
+  - Fix: Declare the relation (fastener, `connections`, `allow_overlap`, `retained`) or the material/process, so a check can verify it.
+- **pass** `spec.waiver_schema`: Waiver keys known Every waiver/deviation key is one a check reads.
+- **warning** `electrical.switch_direction`: Switch OFF direction not declared `power_switch` does not say which way is OFF; the build guide's rule (e.g. pulled outward = off) cannot be checked.
+  - Fix: Set `off_dir` (world vector the slider moves to switch off).
+- **pass** `support.loose`: Every unfastened part is captured 3 unfastened part group(s) move at most 0.2 mm in all six directions.
+- **warning** `threat.CF-VS01`: Bite-edge exposure to vertical spinner Weak point: Tallest exposed bite step is 20.0 mm at `chassis_bottom` (attack bearing 0 deg, elevation 0 deg); a 6 mm tooth bite catches steps >= 3.0 mm. WHY: A tooth needs a horizontal-ish edge or step to catch; any step >= tooth bite depth lets it transfer full energy instead of glancing. FIX: Remove vertical steps, chamfer edges >= bite depth, slope front faces back >= 35 deg, hide screw heads below surface. (extends R101,R102)
+  - Fix: Remove vertical steps, chamfer edges >= bite depth, slope front faces back >= 35 deg, hide screw heads below surface.
+- **warning** `threat.CF-VS02`: Front lip survives a vertical-spinner hit Weak point: `wedge` is petg_cf with no metal backing. WHY: Thin wedge/fork tips meet the teeth first; a printed or 0.8 mm lip shatters or bends up, leaving a gap the spinner then exploits. FIX: Use 0.8-1.5 mm hardened steel or Ti lip, or TPU-flex fork; shorten overhang. (extends R024,R025,R027)
+  - Fix: Use 0.8-1.5 mm hardened steel or Ti lip, or TPU-flex fork; shorten overhang.
+- **pass** `threat.CF-VS04`: Launch arm: CG height vs contact point Predicted launch apex 32 mm (contact 0.6 mm vs CG 12.7 mm above the floor, mass 133 g).
+- **warning** `threat.CF-VS05`: Top edge catch for drum Weak point: 52% of the front at drum height (15-45 mm) is a vertical catch face. WHY: Drums hit the top front edge of tall robots; vertical face above the lip is a catch. FIX: Make front a continuous slope from lip to top; reduce height. (extends R100,R101)
+  - Fix: Make front a continuous slope from lip to top; reduce height.
+- **warning** `threat.CF-HS01`: Side armour bite by horizontal spinner Weak point: 39% of the perimeter shows a vertical wall to a horizontal blade at 2-15 mm. WHY: Undercutters hit 0-15 mm high at the side; vertical side walls give full bite. FIX: Add angled side skirts or wedgelets, flexible acetate skirts. (extends R003,R004,R102)
+  - Fix: Add angled side skirts or wedgelets, flexible acetate skirts.
+- **warning** `threat.CF-HS02`: Wheel exposure to horizontal blade Weak point: A wheel is hit first at wheel-centre height from 50 bearings (e.g. 0, 5, 10, 15, 20, 25 deg; 90 = front). WHY: A wheel touched by an undercutter is torn off or stalls the drive. FIX: Recess wheels inside body walls; add guard plates outboard. (extends R111,R113)
+  - Fix: Recess wheels inside body walls; add guard plates outboard.
+- **pass** `threat.CF-HS03`: Overcutter top exposure No switch, receiver, belt, ESC or battery in the top 5 mm.
+- **pass** `threat.CF-HS04`: Being launched sideways (recoil spin-out) Predicted spin after a 25 J side hit: 49.7 rev/s (wider track and low CG reduce it).
+- **pass** `threat.CF-HS05`: Skirt edge lift into undercutter Skirt lips stay down under a 2 N lift.
+- **warning** `threat.CF-HA01`: Top plate penetration by axe Weak point: Weakest top cell over electronics/motors holds 0.8 J (`chassis_top`); a 5 J axe blow. WHY: Pointed axe tip punches printed top plates; damage lands on internals underneath. FIX: Thicker top over electronics, 0.5 mm Ti or polycarbonate lid, ribs to cut span.
+  - Fix: Thicker top over electronics, 0.5 mm Ti or polycarbonate lid, ribs to cut span.
+- **warning** `threat.CF-HA02`: Critical part directly under thin top Weak point: `esc` 2.2 mm under `chassis_top` (1.05 J); `esc` 2.2 mm under `chassis_top` (1.82 J); `esc` 2.2 mm under `chassis_top` (2.3 J); `esc` 2.2 mm under `chassis_top` (2.45 J). WHY: Damage path from top: what is within 10 mm below a thin region. FIX: Move electronics under ribs or add standoff.
+  - Fix: Move electronics under ribs or add standoff.
+- **warning** `threat.CF-HA03`: Hammer-saw / top saw abrasion of wires Weak point: Wire `w_bat_sw` passes 3.9 mm under the top surface. WHY: Saw dwells on top; any wire within top 3 mm cut. FIX: Route wires along floor, sleeve. (extends wiring.route)
+  - Fix: Route wires along floor, sleeve.
+- **warning** `threat.CF-WL01`: Get-under margin vs reference opponents Weak point: Front edge beats a 0.3 mm reference lip on 0% of bearings. WHY: Whoever is lower wins; compare edge gap distribution to reference opponents from taxonomy. FIX: Lower lip, metal edge, hinged skirt. (extends R001,R013)
+  - Fix: Lower lip, metal edge, hinged skirt.
+- **pass** `threat.CF-WL02`: Lift torque needed (resistance to being lifted) CG sits 59% of the length back from the front; lifting the nose 45 deg takes 0.04 J.
+- **warning** `threat.CF-WL03`: Grab points for grabbers/crushers Weak point: Deepest concave pocket in the top outline is 9.4 mm. WHY: Grabbers need a gripable section; overhangs and narrow waists help them. FIX: Smooth convex profile. (extends R104)
+  - Fix: Smooth convex profile.
+- **warning** `threat.CF-WL04`: Crusher clamp load on shell Weak point: `chassis_top` deflects 7.11 mm under 200 N; the battery is 0.2 mm below. WHY: Clamp crushes printed shell onto battery. FIX: Add internal pillars around battery. (extends R088)
+  - Fix: Add internal pillars around battery.
+- **warning** `threat.CF-WL05`: Flip landing recovery Weak point: No invertible drive or self-righting after a flip (see combat.R090). WHY: Once flipped you must work inverted. FIX: Make the robot drive inverted or add a self-righting mechanism. (extends R090)
+  - Fix: Make the robot drive inverted or add a self-righting mechanism.
+- **warning** `threat.CF-WL06`: Wedge-on-wedge stalemate push Weak point: Push 0.33 N = 0.25 N per 100 g. WHY: When both are equal, pushing force decides. FIX: Weight on driven wheels. (extends R060,R124)
+  - Fix: Weight on driven wheels.
+- **warning** `threat.CF-WL07`: Side approach / T-bone get-under Weak point: Side median edge gap 4.0 mm vs front 0.7 mm. WHY: Sides usually higher than front. FIX: Side skirts. (extends R014)
+  - Fix: Side skirts.
+- **pass** `threat.CF-AR01`: Wall pinning The body meets a wall before any wheel.
+- **pass** `threat.CF-AR02`: Pit/out-of-arena drift Top speed about 0.4 m/s: a fast robot drifts into pits; check combat.R122.
+- **warning** `threat.CF-AR03`: Stuck on the side Weak point: Stable rest pose(s) with no wheel on the floor and no self-right: left side, right side, tail. WHY: Robot resting on side cannot recover. FIX: Rounded sides, tall wheels, srimech. (extends R097)
+  - Fix: Rounded sides, tall wheels, srimech.
+- **warning** `threat.CF-LD01`: Landing impact on printed chassis Weak point: Weakest corner `wedge` (3.8 mm wall) absorbs 1.18 J. WHY: Drop energy m*g*h = 0.15*9.81*1 = 1.5 J concentrates on corners. FIX: Fillet corners, TPU bumpers.
+  - Fix: Fillet corners, TPU bumpers.
+- **pass** `threat.CF-LD02`: Landing on wheels/shaft `wheel_l` shaft (d 3.0 mm, overhang 0.0 mm) SF 70.93 at a 20 g landing.
+- **warning** `threat.CF-LD03`: Component ejection on landing Weak point: `esc` free toward +z; `rx` free toward +z/-z; `power_switch` free toward +z/-z. WHY: Loose battery/receiver moves and rips connectors. FIX: Add pockets, foam, zip-ties. (extends internal.no_contact)
+  - Fix: Add pockets, foam, zip-ties.
+- **warning** `threat.CF-DB01`: Wheel-to-guard gap jam band Weak point: Debris-trapping gaps: `wheel_l` 1.8 mm (sector 360 deg). WHY: Debris wedges between rotating tyre and static guard and stalls the wheel. FIX: Close gap to <1.5 mm with a scraper or open to >15 mm. (extends R037)
+  - Fix: Close gap to <1.5 mm with a scraper or open to >15 mm.
+- **pass** `threat.CF-DB03`: Belt/pulley pinch point exposure Belts and pulleys are enclosed.
+- **pass** `threat.CF-DB04`: Open vents/holes admitting debris Nothing electronic is open from above.
+- **pass** `threat.CF-DB05`: Exposed gearbox/motor shaft Motors and gearboxes are shrouded.
+- **pass** `threat.CF-DB06`: Tyre debris trap (treads) Smooth tyres.
+- **warning** `threat.CF-ST01`: Layer-direction weakness at hit points Weak point: `chassis_bottom` front/side wall SF 0.48 (layer knockdown 0.4). WHY: FDM inter-layer strength ~ 30-60% of in-plane; hits loading layers in tension delaminate. FIX: Re-orient print so layers run along impact face.
+  - Fix: Re-orient print so layers run along impact face.
+- **warning** `threat.CF-ST02`: Thin wall at hit point Weak point: Thin exposed walls (10th percentile): `chassis_top` 1.38 mm (needs 2.5); `chassis_bottom` 1.6 mm (needs 2.5); `wedge` 2.38 mm (needs 2.5). WHY: Wall thickness < 2 mm fails on any spinner hit. FIX: Thicken. (extends R105)
+  - Fix: Thicken.
+- **warning** `threat.CF-ST03`: Stress concentration at sharp internal corners Weak point: Sharp concave edges (dihedral < 120 deg, unfilleted): `chassis_top` 1626 mm; `chassis_bottom` 1589 mm. WHY: Sharp internal corners crack. FIX: Fillet.
+  - Fix: Fillet.
+- **pass** `threat.CF-ST04`: Bolt boss pull-out under hit Fastener `bolt_wl` pull-out SF 4.61 at dynamic factor 3.
+- **warning** `threat.CF-ST05`: Brittle material on impact face Weak point: Brittle material on the impact faces: wedge. WHY: PLA shatters; TPU/PETG/Nylon absorb. FIX: PETG/Nylon/TPU. (extends R105)
+  - Fix: PETG/Nylon/TPU.
+- **pass** `threat.CF-ST06`: Global frame torsion / split `chassis_bottom` weakest front-rear section at -14.5 mm: SF 1.72.
+- **pass** `threat.CF-GD01`: Chunk-removal survivability Drive survives 98% of 82 front/side hits.
+- **warning** `threat.CF-GD02`: Single-point-of-failure wire Weak point: Main lead `w_sw_esc` passes 2.4 mm from the outer skin. WHY: One wire supplying everything near the skin. FIX: Route main leads centrally. (extends wiring.route)
+  - Fix: Route main leads centrally.
+- **warning** `threat.CF-GD03`: Battery near impact face Weak point: `battery` sits 4.4 mm inside the outer skin. WHY: LiPo puncture -> fire / disqualification. FIX: Centre battery; cage. (extends R120,R121)
+  - Fix: Centre battery; cage.
+- **warning** `threat.CF-GD04`: Receiver/antenna exposure Weak point: Receiver `rx` is 4.5 mm inside the skin. WHY: Receiver damage = dead robot; antenna cut = failsafe. FIX: Move receiver; route antenna out of metal box.
+  - Fix: Move receiver; route antenna out of metal box.
+- **warning** `threat.CF-GD05`: Drive redundancy Weak point: Drive motors per side: 1 left, 1 right. WHY: 2WD with one wheel lost is crippled; 4WD survives. FIX: Consider 4WD. (extends R071)
+  - Fix: Consider 4WD.
+- **pass** `threat.CF-GD06`: Switch/link accessibility and protection Switch `power_switch` is recessed 1.2 mm.
+- **pass** `threat.CF-GD07`: Connector strain relief Every wire has >= 5 mm slack.
+- **warning** `threat.CF-GD09`: ESC thermal/mechanical isolation Weak point: ESC on hard frame without foam: esc. WHY: ESC boards crack under shock. FIX: Foam mount.
+  - Fix: Foam mount.
+- **pass** `threat.CF-AS01`: Splinter/gouge snag vs fork tip angle `wedge` 0 deg r 1.23
+- **pass** `threat.CF-AS02`: Floor-panel seam/step catch Front lips ride over 0.5 mm seams.
+- **pass** `threat.CF-AS03`: Lip stiffness vs dig-in Lip tips carry 0.35 N without digging in.
+- **warning** `threat.CF-AS06`: Pit-edge hang-up Weak point: Lip overhangs the front axle by 98 mm on a 24 mm wheelbase. WHY: Long overhanging forks bridge a pit edge and lever robot in, or hang it. Trade-off: long forks reach under further. FIX: Shorter forks. (extends R034,R122)
+  - Fix: Shorter forks.
+- **pass** `threat.CF-AS08`: Floor wear rounding over time Lips are metal or replaceable.
+- **pass** `threat.CF-OW05`: Power-on after inversion (battery shift) Battery held upward (stays put inverted).
+- **pass** `threat.CFX-SWITCH`: Switch flicked off or ripped by spinner, wedge or floor when inverted Switch is shielded from the side and from the floor when inverted.
+- **warning** `threat.CFX-FRICTION`: Friction-fit pins / tyres unseat under shock Weak point: Held only by friction/press fit: insert_wl/chassis_top, insert_wol/chassis_top, insert_wor/chassis_top, insert_wr/chassis_top. WHY: Shock loads of 50-200 g walk friction fits out; tyres roll off rims. FIX: Add a key, grub screw, glue, retaining lip or fastener.
+  - Fix: Add a key, grub screw, glue, retaining lip or fastener.
+- **pass** `threat.CFX-TAPE`: Taped electronics loosen No electronics held by tape alone.
+- **warning** `threat.CFX-STATE`: Degraded-state answers (state x threat) Weak point: No answer when: upside down (no invertible drive / ground game, no self-right); one drive side dead (fewer than 2 motors per side); on its side / against a wall (trapped rest pose). WHY: Fights are lost in degraded states (inverted, one side dead, weapon dead, failsafe, walled), not in the nominal one. FIX: Add invertibility/self-right, 4WD, a ground-game lip, failsafe and rounded sides as reported.
+  - Fix: Add invertibility/self-right, 4WD, a ground-game lip, failsafe and rounded sides as reported.
+- **pass** `fastener_seat.ok`: Screw heads and threads fit their holes 8 fasteners probed.
+- **warning** `cots.fidelity`: Bought part has no identifying features `motor_l` (n10_300rpm_6v) has no feature table, so its model is not checked against the real part.
+  - Fix: Add the catalog id to cots_fidelity.FEATURES or give the part `features`.
+- **warning** `cots.fidelity`: Bought part has no identifying features `motor_r` (n10_300rpm_6v) has no feature table, so its model is not checked against the real part.
+  - Fix: Add the catalog id to cots_fidelity.FEATURES or give the part `features`.
+- **pass** `wire.render_wires`: Every robot render shows the wiring 4 robot render(s) draw all 5 wires.
+- **pass** `wire.render_count`: Render wire count matches 4 render record(s) list all 5 spec wires.
+- **pass** `fastener.hole_record`: Fasteners recorded 8 fasteners have hole records and enough thread.
+- **pass** `fastener.drive_recess`: Screw heads carry a tool recess 8 screw head(s) have a drive pocket.
+- **pass** `print.orientation_declared`: Print orientations declared 5 printed parts declare an orientation that prints without support.
+- **pass** `retention.declared`: Axial holds taken on declaration (not checked geometrically) `wheel_l` (declared `press_fit` to `motor_l`: Printed hub with a D-bore matching the flat of the 3 mm N10 D-shaft: the flat carries drive torque, the 0.1 mm interference only stops the hub walking off axially); `wheel_r` (declared `press_fit` to `motor_r`: Printed hub with a D-bore matching the flat of the 3 mm N10 D-shaft: the flat carries drive torque, the 0.1 mm interference only stops the hub walking off axially)
+- **pass** `retention.axial`: Rotating parts held both ways 2 rotating parts each captured (head one way, thread/nut/hold the other).
+- **pass** `mfg.sharp_internal_corner`: Sharp corners accepted `chassis_bottom` opts out: the flagged concave corners (r 0) are the seam where the two printed halves butt and the roots of the M2 insert bosses and motor keyhole walls; the halves' joint bridges the seam corners and the bosses are short compression posts, so the square internal corner is the reference design as built (no fillet in the reference either)
+- **pass** `mfg.sharp_internal_corner`: Sharp corners accepted `chassis_top` opts out: the flagged concave corners (r 0) are the seam where the two printed halves butt and the roots of the M2 insert bosses and motor keyhole walls; the halves' joint bridges the seam corners and the bosses are short compression posts, so the square internal corner is the reference design as built (no fillet in the reference either)
+- **warning** `mfg.sharp_internal_corner`: Sharp internal corner `wedge` (fdm): 2 concave corner region(s) below r 0.5 mm: (39.5, 38.4, 0.1) r 0.00; (-39.5, 60.3, -8.0) r 0.00.
+  - Fix: Fillet the inside corner (PLA cracks from a sharp notch), or opt out with `sharp_ok: [{part, near, r_mm, reason}]` / part `sharp_corners_ok: "reason"`.
+- **pass** `mfg.sharp_internal_corner.ok`: No sharp internal corners 2 printed/moulded part(s) have no internal corner below r 0.5 mm (r 1 mm in load paths).
+- **pass** `visual.lead`: Every lead ends a wire 9 lead / terminal port(s) all end a declared wire whose route starts at the lead.
+- **pass** `visual.shaft_mate`: Shafts match their bores 2 shaft/bore pair(s) have the same profile.
+- **pass** `visual.ligament.scan`: Bore walls scanned 5 printed part(s) scanned for bore walls on all three axes.
+- **pass** `visual.terminal`: Terminals modelled 2 terminal / lead port(s) sit on their part's tab or lead.
+- **pass** `practice.symmetry`: Two-sided geometry comes from one code path No hand-built +/- pairs.
+- **pass** `practice.point_table`: No coordinate tables Build code has no untagged point tables.
+- **warning** `practice.blend_consistency`: Blends run the whole edge `chassis_bottom`: stops at [28.4, -22.97, -0.0]: sharp for 3 sample(s) inside an R0.65 run; stops at [28.4, -10.45, -0.0]: sharp for 2 sample(s) inside an R0.75 run; stops at [-11.55, 17.4, 0.0]: sharp for 2 sample(s) inside an R0.60 run; stops at [-28.4, -9.74, -0.0]: sharp for 2 sample(s) inside an R0.75 run; stops at [-28.4, -21.55, -0.0]: sharp for 3 sample(s) inside an R0.75 run; stops at [-25.71, -38.4, -8.5]: sharp for 1 sample(s) inside an R0.40 run; radius at [-25.6, -31.12, -8.5]: R0.21..R0.65 on one run
+  - Fix: Select the whole tangent edge chain for a blend (not edges by length) and give it one radius.
+- **warning** `practice.radius_palette`: Blend radii from a small palette `chassis_bottom`: R2.55 on 4 sample(s) (e.g. [-19.0, 28.8, -8.23]) next to the part's common R2.73 (44)
+  - Fix: Use the part's common radius, or name the odd one as its own param with the reason.
+- **warning** `practice.chamfer_corners`: Chamfers turn their corners `chassis_bottom`: square corner at [42.0, -35.31, -10.0] beside a chamfer ending at [42.0, -36.0, -9.29]; square corner at [38.5, -39.5, -10.0] beside a chamfer ending at [38.0, -40.0, -9.29]; square corner at [-37.25, -40.0, -10.0] beside a chamfer ending at [-38.0, -40.0, -9.29]; square corner at [-41.5, -36.5, -10.0] beside a chamfer ending at [-42.0, -36.0, -9.29]; square corner at [-29.11, -31.5, 0.0] beside a chamfer ending at [-28.4, -31.5, -0.71]; square corner at [-42.0, -35.31, 0.0] beside a chamfer ending at [-42.0, -36.0, -0.71]; square corner at [-37.25, -40.0, 0.0] beside a chamfer ending at [-38.0, -40.0, -0.71]; square corner at [37.25, -40.0, 0.0] beside a chamfer ending at [38.0, -40.0, -0.71]; square corner at [42.0, -35.31, 0.0] beside a chamfer ending at [42.0, -36.0, -0.71]; square corner at [29.11, -31.5, 0.0] beside a chamfer ending at [28.4, -31.5, -0.71] ... (17)
+  - Fix: Run the chamfer round the corner (chamfer the whole loop, or the corner edge too).
+- **warning** `practice.blend_consistency`: Blends run the whole edge `chassis_top`: stops at [-25.71, -38.4, 8.5]: sharp for 1 sample(s) inside an R0.40 run; radius at [-25.6, -31.84, 8.5]: R0.21..R0.65 on one run; stops at [-28.4, -22.97, 0.0]: sharp for 3 sample(s) inside an R0.75 run; stops at [-28.4, -10.45, 0.0]: sharp for 2 sample(s) inside an R0.75 run; stops at [-4.74, -23.4, 0.0]: sharp for 3 sample(s) inside an R0.70 run; stops at [28.4, -9.74, 0.0]: sharp for 2 sample(s) inside an R0.75 run; stops at [28.4, -21.55, 0.0]: sharp for 3 sample(s) inside an R0.65 run; stops at [-11.55, 17.4, 0.0]: sharp for 2 sample(s) inside an R0.60 run
+  - Fix: Select the whole tangent edge chain for a blend (not edges by length) and give it one radius.
+- **warning** `practice.radius_palette`: Blend radii from a small palette `chassis_top`: R2.0 on 7 sample(s) (e.g. [19.98, 31.6, 6.33]) next to the part's common R2.1 (51); R2.55 on 4 sample(s) (e.g. [19.0, 32.3, 8.23]) next to the part's common R2.73 (54)
+  - Fix: Use the part's common radius, or name the odd one as its own param with the reason.
+- **warning** `practice.chamfer_corners`: Chamfers turn their corners `chassis_top`: square corner at [26.9, -31.77, 8.5] beside a chamfer ending at [26.9, -32.47, 7.79]; square corner at [-24.88, -30.4, 8.5] beside a chamfer ending at [-25.6, -30.4, 7.79]; square corner at [-26.9, -30.38, 8.5] beside a chamfer ending at [-25.6, -30.4, 7.79]; square corner at [-26.9, -31.77, 0.0] beside a chamfer ending at [-26.9, -32.47, 0.71]; square corner at [26.9, -31.77, 0.0] beside a chamfer ending at [26.9, -32.47, 0.71]; square corner at [-38.5, -39.5, 0.0] beside a chamfer ending at [-38.0, -40.0, 0.71]; square corner at [37.25, -40.0, 0.0] beside a chamfer ending at [38.0, -40.0, 0.71]; square corner at [-40.4, -35.38, 8.5] beside a chamfer ending at [-40.4, -36.0, 7.79]; square corner at [-38.48, -37.92, 8.5] beside a chamfer ending at [-38.0, -38.4, 7.79]; square corner at [37.26, -38.4, 8.5] beside a chamfer ending at [38.0, -38.4, 7.79] ... (15)
+  - Fix: Run the chamfer round the corner (chamfer the whole loop, or the corner edge too).
+- **pass** `practice.symmetry`: Symmetric part is symmetric `wedge`: none.
+- **pass** `practice.mirror_consistency`: Mirrored copies carry the same blends `wedge`: none.
+- **pass** `practice.blend_consistency`: Blends run the whole edge `wedge`: none.
+- **pass** `practice.radius_palette`: Blend radii from a small palette `wedge`: none.
+- **pass** `practice.chamfer_corners`: Chamfers turn their corners `wedge`: none.
+- **warning** `practice.drawn_vs_catalog`: Pocket not drawn round its part `insert_wl` in `chassis_top`: no `pocket_clearance_mm` declared (wall gap 0.00..0.60 mm); `insert_wr` in `chassis_top`: no `pocket_clearance_mm` declared (wall gap 0.00..0.60 mm); `insert_wor` in `chassis_top`: no `pocket_clearance_mm` declared (wall gap 0.00..1.70 mm); `insert_wol` in `chassis_top`: no `pocket_clearance_mm` declared (wall gap 0.00..1.70 mm); `insert_fl` in `chassis_bottom`: no `pocket_clearance_mm` declared (wall gap 0.00..0.60 mm); `insert_fr` in `chassis_bottom`: no `pocket_clearance_mm` declared (wall gap 0.00..0.60 mm); `insert_rl` in `chassis_bottom`: no `pocket_clearance_mm` declared (wall gap 0.00..0.60 mm); `insert_rr` in `chassis_bottom`: no `pocket_clearance_mm` declared (wall gap 0.00..0.60 mm)
+  - Fix: Size the pocket from the part's outline plus a declared `pocket_clearance_mm`, closing on every side.
+- **pass** `asm.placement`: Every mapped part sits on its reference component transform 0/0 parts within 0.1 mm / 0.5 deg of the SolidWorks component transform.
+- **pass** `asm.mass`: Every mapped part matches the reference volume and mass centre 0/0 parts within 2% volume / 0.3 mm COM of the SolidWorks mass properties.
+- **pass** `asm.mate`: Every reference mate has a Rig mate 0/0 reference mates between mapped parts have a Rig mate; 112 involve unmapped components (not checked).
+- **pass** `asm.mate_unmapped`: Reference mates of components we do not model as parts Concentric2 (Micro slx v1.0-1/RV19 Hub Micro-1 / RV01 Chassis-1); Concentric3 (RV22 Scalextric F1 Front tyre-1 / RV21 Rear Wheel-1); Concentric5 (RV01 Chassis-1 / RV11 m3 25mm aluminium standoff-1); Concentric6 (RV01 Chassis-1 / RV11 m3 25mm aluminium standoff-2); Concentric20 (RV01 Chassis-1 / fork 5-1); Parallel2 (RV01 Chassis-1 / fork 5-1); Concentric24 (RV01 Chassis-1 / RV12 N10 2200 RPM-2); Parallel4 (RV01 Chassis-1 / RV12 N10 2200 RPM-2); Coincident17 (RV01 Chassis-1 / RV12 N10 2200 RPM-2); Concentric25 (RV01 Chassis-1 / RV12 N10 2200 RPM-1); Coincident18 (RV01 Chassis-1 / RV12 N10 2200 RPM-1); Parallel5 (RV01 Chassis-1 / RV12 N10 2200 RPM-1); Concentric26 (RV21 Rear Wheel-1 / RV12 N10 2200 RPM-1); Coincident19 (RV01 Chassis-1 / RV16 Turnabot 180mah 2s-1); Parallel6 (RV01 Chassis-1 / RV16 Turnabot 180mah 2s-1); Coincident20 (RV01 Chassis-1 / RV13 Malenki nano-1); Parallel7 (RV01 Chassis-1 / RV13 Malenki nano-1); Concentric28 (RV01 Chassis-1 / RV15 BBB Antweight Switch-1); Parallel8 (RV01 Chassis-1 / RV15 BBB Antweight Switch-1); Coincident21 (RV01 Chassis-1 / RV15 BBB Antweight Switch-1); Coincident22 (RV13 Malenki nano-1 / RV14 Brushless ESC#-1); Coincident23 (RV13 Malenki nano-1 / RV14 Brushless ESC#-1); Concentric38 (RV01 Chassis-1 / RV26 Base Panel-1); Concentric39 (RV01 Chassis-1 / RV26 Base Panel-1); Coincident35 (Micro slx v1.0-1/RV19 Hub Micro-1 / RV21 Rear Wheel-1); Tangent2 (Micro slx v1.0-1/RV20 11OD 7ID 6W Micro slx-1 / rvrn 2.0); Coincident40 (RV01 Chassis-1 / rvrn 2.0); Coincident42 (RV01 Chassis-1 / RV16 Turnabot 180mah 2s-1); Coincident43 (RV01 Chassis-1 / RV13 Malenki nano-1); Coincident44 (RV01 Chassis-1 / rvrn 2.0)
+- **pass** `param.budget`: Within the reference dimension budget 0 build functions checked
+- **pass** `waiver.inventory`: Waiver inventory total=9; allow_overlap=2; exposed_reason=5; sharp_corners_ok=2
+- **warning** `waiver.no_expiry`: Waiver has no expiry date path=parts[0].sharp_corners_ok kind=sharp_corners_ok owner=chassis_bottom key=sharp_corners_ok expires=missing
+  - Fix: At `parts[0].sharp_corners_ok` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add "expires": "YYYY-MM-DD"), a date by which the waiver is re-argued or removed.
+- **warning** `waiver.no_expiry`: Waiver has no expiry date path=parts[1].sharp_corners_ok kind=sharp_corners_ok owner=chassis_top key=sharp_corners_ok expires=missing
+  - Fix: At `parts[1].sharp_corners_ok` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add "expires": "YYYY-MM-DD"), a date by which the waiver is re-argued or removed.
+- **warning** `waiver.no_expiry`: Waiver has no expiry date path=wires[0].exposed_reason kind=exposed_reason owner=w_bat_sw key=exposed_reason expires=missing
+  - Fix: At `wires[0].exposed_reason` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add "expires": "YYYY-MM-DD"), a date by which the waiver is re-argued or removed.
+- **warning** `waiver.no_expiry`: Waiver has no expiry date path=wires[1].exposed_reason kind=exposed_reason owner=w_sw_esc key=exposed_reason expires=missing
+  - Fix: At `wires[1].exposed_reason` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add "expires": "YYYY-MM-DD"), a date by which the waiver is re-argued or removed.
+- **warning** `waiver.no_expiry`: Waiver has no expiry date path=wires[2].exposed_reason kind=exposed_reason owner=w_esc_ml key=exposed_reason expires=missing
+  - Fix: At `wires[2].exposed_reason` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add "expires": "YYYY-MM-DD"), a date by which the waiver is re-argued or removed.
+- **warning** `waiver.no_expiry`: Waiver has no expiry date path=wires[3].exposed_reason kind=exposed_reason owner=w_esc_mr key=exposed_reason expires=missing
+  - Fix: At `wires[3].exposed_reason` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add "expires": "YYYY-MM-DD"), a date by which the waiver is re-argued or removed.
+- **warning** `waiver.no_expiry`: Waiver has no expiry date path=wires[4].exposed_reason kind=exposed_reason owner=w_rx_esc key=exposed_reason expires=missing
+  - Fix: At `wires[4].exposed_reason` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add "expires": "YYYY-MM-DD"), a date by which the waiver is re-argued or removed.
+- **warning** `waiver.no_expiry`: Waiver has no expiry date path=allow_overlap[0].reason kind=allow_overlap owner=motor_l key=motor_l|wheel_l expires=missing
+  - Fix: At `allow_overlap[0].reason` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add "expires": "YYYY-MM-DD"), a date by which the waiver is re-argued or removed.
+- **warning** `waiver.no_expiry`: Waiver has no expiry date path=allow_overlap[1].reason kind=allow_overlap owner=motor_r key=motor_r|wheel_r expires=missing
+  - Fix: At `allow_overlap[1].reason` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add "expires": "YYYY-MM-DD"), a date by which the waiver is re-argued or removed.
+- **pass** `waiver.budget`: Waiver count within budget total=9; allow_overlap=2; exposed_reason=5; sharp_corners_ok=2; max=25; max_per_part=4
+- **pass** `waiver.blanket`: Every waiver names one check total=9
+- **pass** `waiver.duplicate_reason`: Waiver reasons are individual distinct_reasons=7
+- **pass** `geom.tiny_edge`: No tiny edges 5 made part(s) judged and clean.
+- **pass** `geom.sliver_face`: No sliver faces 5 made part(s) judged and clean.
+- **pass** `geom.near_coplanar_step`: No near-flush steps 5 made part(s) judged and clean.
+- **pass** `geom.near_miss_hole`: Coaxial holes are concentric 5 made part(s) judged and clean.
+- **pass** `geom.off_axis_face`: No slightly skewed faces 5 made part(s) judged and clean.
+- **pass** `geom.zero_thickness`: Parts have real thickness and volume 5 made part(s) judged and clean.
+- **pass** `dfm.bed_contact`: Enough flat area on the bed 5 of 5 judged item(s) pass.
+- **pass** `dfm.tall_thin`: Not tall and thin on the bed 5 of 5 judged item(s) pass.
+- **pass** `dfm.horizontal_hole`: No large round hole printed on its side 5 of 5 judged item(s) pass.
+- **pass** `wire.outside`: Every wire stays inside the robot 5 wire tubes (with insulation radius) stay inside the armour envelope and above the floor.
+- **warning** `wire.strain_relief`: Solder joint has no strain relief wire `w_esc_mr` leaves `esc` with nothing holding it (hole, channel, clip) within 15 mm; impacts flex the joint until it cracks.
+  - Fix: Route it through a slot / clip near the part, or declare `strain_relief: "hot glue|heatshrink|zip tie"`.
+- **warning** `wire.strain_relief`: Solder joint has no strain relief wire `w_esc_mr` leaves `motor_r` with nothing holding it (hole, channel, clip) within 15 mm; impacts flex the joint until it cracks.
+  - Fix: Route it through a slot / clip near the part, or declare `strain_relief: "hot glue|heatshrink|zip tie"`.
+- **warning** `wire.strain_relief`: Solder joint has no strain relief wire `w_rx_esc` leaves `esc` with nothing holding it (hole, channel, clip) within 15 mm; impacts flex the joint until it cracks.
+  - Fix: Route it through a slot / clip near the part, or declare `strain_relief: "hot glue|heatshrink|zip tie"`.
+- **warning** `led.visible`: No power light visible rx: no straight line out; nobody can see the robot is live.
+  - Fix: Add a `led` part behind a hole or clear window, or a slot over the receiver LED.
+- **pass** `harness.off`: Harness not judged The spec does not enable the wiring harness group.
+- **pass** `engagement.ok`: Screws span their stacks and bite enough 8 fasteners: every shank is longer than its clamped stack, minimum thread engagement 125% of one diameter.
+- **pass** `tool_access.ok`: Every fastener is reachable by its tool 8 fasteners: undeclared-tool screws have a clear driver path, every nut has wrench clearance.
+- **pass** `wire_care.ok`: Wires bend easy, cross walls protected, end anchored 5 wires: no bend under the floor, no bare hole crossings, every vibrating end anchored.
+- **pass** `rf.ok`: Receiver clear of noise with an open antenna exit `rx`, nearest noise source motor_l at 46.9 mm, nothing conductive within 15 mm above its top face.
+- **warning** `traction.com_outside_patch`: Centre of mass outside the drive contact patch The COM projects 20.1 mm outside the polygon of the driven wheels' floor contacts; the weight rests on the skid or wedge instead, so the driven wheels grip only with the load they have left and the robot pivots under a hard push.
+  - Fix: Move mass (battery, weapon) over the driven wheels, or lift the skid so only the wheels touch at rest.
+- **pass** `robust.sweep`: No parametric build sources The spec builds no part from a model file; nothing to perturb.
 - **pass** `claim.holds`: Claim matches the model "weighs 150 g or less" (mass_total_g <= 150)
 - **pass** `claim.holds`: Claim matches the model "fits the 150 mm square" (footprint_mm <= 150)
 
@@ -55,7 +563,7 @@ Mass 114.6 g (range 93.6 to 135.6 g, limit 150 g).
 |---|---|---|---|
 | chassis_bottom | 23.43 | 4.69 | computed |
 | chassis_top | 23.07 | 4.61 | computed |
-| wedge | 13.42 | 2.68 | computed |
+| wedge | 32.29 | 6.46 | computed |
 | motor_l | 7.50 | 1.12 | catalog |
 | motor_r | 7.50 | 1.12 | catalog |
 | wheel_l | 6.42 | 1.28 | computed |
@@ -72,14 +580,14 @@ Mass 114.6 g (range 93.6 to 135.6 g, limit 150 g).
 | insert_fr | 0.12 | 0.02 | catalog |
 | insert_rl | 0.12 | 0.02 | catalog |
 | insert_rr | 0.12 | 0.02 | catalog |
-| bolt_wl | 0.33 | 0.02 | fastener |
-| bolt_wr | 0.33 | 0.02 | fastener |
-| bolt_wor | 0.33 | 0.02 | fastener |
-| bolt_wol | 0.33 | 0.02 | fastener |
-| bolt_fl | 0.57 | 0.03 | fastener |
-| bolt_fr | 0.57 | 0.03 | fastener |
-| bolt_rl | 0.57 | 0.03 | fastener |
-| bolt_rr | 0.57 | 0.03 | fastener |
+| bolt_wl | 0.31 | 0.02 | fastener |
+| bolt_wr | 0.31 | 0.02 | fastener |
+| bolt_wor | 0.31 | 0.02 | fastener |
+| bolt_wol | 0.31 | 0.02 | fastener |
+| bolt_fl | 0.56 | 0.03 | fastener |
+| bolt_fr | 0.56 | 0.03 | fastener |
+| bolt_rl | 0.56 | 0.03 | fastener |
+| bolt_rr | 0.56 | 0.03 | fastener |
 | wires | 0.57 | 0.17 | wire |
 | allowance | 1.20 | 0.60 | declared |
 
@@ -89,7 +597,7 @@ Mass 114.6 g (range 93.6 to 135.6 g, limit 150 g).
 |---|---|---|---|
 | w_bat_sw | 26 | 1.3 | 101 |
 | w_sw_esc | 26 | 1.3 | 21 |
-| w_esc_ml | 26 | 1.3 | 25 |
+| w_esc_ml | 26 | 1.3 | 26 |
 | w_esc_mr | 26 | 1.3 | 27 |
 | w_rx_esc | 26 | 1.3 | 83 |
 
@@ -104,3 +612,46 @@ The verifier did not judge these. A clean report says nothing about them.
 - Gyro, spin-up time and ESC current limits of the weapon
 - Thermal limits and glue or tape strength (declared only)
 - Process: single-profile neck width (web inside one outline) and fdm overhangs per declared orientation are not checked here
+- Electrical `esc_voltage`: no cell rating for esc
+- Electrical `switch_rating`: switch `power_switch` has no current rating (add `ratings.current_a`)
+- combat.R017: Arena seam crossing at speed (dynamic bounce over a 1-2 mm step)
+- combat.R018: Skirt wear and lip rounding over a fight
+- combat.R039: Countersunk skirt screws flush with the ramp (head protrusion above the ramp face)
+- combat.R044: Fork tine stiffness under a 50 N side load
+- combat.R045: Fork tip shape (pointed vs square) against opponent wedge lips
+- combat.R055: Vertical weapon spin direction (checked by kin.spin_dir)
+- combat.R056: Weapon hit reaction: hop and recoil wheelie of the robot
+- combat.R057: Gyroscopic lift/walk of a vertical spinner while turning (see dynamics gyro)
+- combat.R058: Horizontal spinner recoil spin-out after a hit
+- combat.R059: Weapon spin-up time vs closing distance
+- combat.R075: Acceleration and closing time across the arena
+- combat.R076: Tyre hardness (Shore) and dust pickup
+- combat.R077: Tyre compression under load lowering the skirt
+- combat.R078: Drive current limit while pushing (ESC/BEC)
+- combat.R079: Driver control: steering response and drive mixing
+- combat.R087: Ground effect of wires and loose tape under the robot
+- combat.R088: Battery puncture risk from floor impacts
+- combat.R095: Self-righting mechanism actually rights the robot
+- combat.R096: Inverted controls (remote mixing flip)
+- combat.R097: Behaviour on its side (rolls back onto wheels)
+- combat.R103: Top armour protrusions that a lifter can hook
+- combat.R104: Overhangs on the outline that trap an opponent's wedge
+- combat.R105: Armour material per face vs the expected weapon
+- combat.R117: Wheel hubs survive a side hit (hub/axle strength)
+- combat.R118: Wheel guards stiff enough to stop a spinner
+- combat.R122: Pit and arena edge: rear overhang falling into the pit
+- combat.R123: Arena wall: skirt catching the wall bottom rail
+- combat.R124: Pushing match outcome vs a heavier opponent (mass + grip)
+- combat.R125: Lifter/flipper arm stays below the skirt line when lowered
+- physics weapon: power group gave no weapon_rpm / weapon_energy_j
+- physics.esc_margin `esc`: no ESC rating or load
+- Impact/gyro: no weapon energy + rpm + mass (run the power and mass groups first)
+- Rest pose: no weapon body with a spin axis, the dead-pose sweep is not judged
+- threat.CFX-ANTENNA Antenna shear: No antenna modelled: route it internally or model it as a part.
+- reference.unmapped_part: no reference parts index (reference_cad.dir)
+- wire.render_present: no `renders` dir declared, rendered wiring not checked
+- 112 reference mates of unmapped components (asm.mate)
+- connector.rating: battery connector not declared (`connector: "XT30"`)
+- harness.*: the wiring harness is not planned (set `harness.enabled` in the spec)
+- Requirements: the spec declares no requirements block
+- Builder: the spec declares no `builder` profile; machine fit, shelf materials, tools, budget and skill not judged
