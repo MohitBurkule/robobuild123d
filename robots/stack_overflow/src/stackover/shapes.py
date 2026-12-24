@@ -53,18 +53,45 @@ def one(shape):
     return s[0]
 
 
-def concave(solid, probe=0.03, flat=0.94):
+def pit(x0, x1, y0, y1, z0, z1, r=P.SOFT_R):
+    """Box-shaped hollow with all its edges rounded: what it leaves behind has round inside corners."""
+    box = span(x0, x1, y0, y1, z0, z1)
+    return bd.fillet(box.edges(), r)
+
+
+def hollow(outline, x0, x1, r=P.SOFT_R):
+    """Hollow with a (y, z) outline along X, all its edges rounded."""
+    face = bd.make_face(bd.Polyline(*outline, close=True)) if isinstance(outline, list) else outline
+    body = side_profile(one_face(bd.fillet(face.vertices(), r)), x0, x1)
+    ends = body.faces().filter_by(bd.Axis.X)
+    return bd.fillet(ends.edges(), 0.85 * r)
+
+
+def one_face(shape):
+    """The single face of a flat outline."""
+    f = shape.faces()
+    if len(f) != 1:
+        raise ValueError(f"outline came out as {len(f)} faces")
+    return f[0]
+
+
+PROBE = 0.03                         # how far off an edge the solid is tested
+FLAT = 0.94                          # cosine of the turn that still counts as smooth
+KEY_DIGITS = 3
+
+
+def concave(solid):
     """Straight inside edges: solid on both sides of the corner."""
     owner = {}
     for f in solid.faces():
         for e in f.edges():
-            owner.setdefault(tuple(round(c, 3) for c in (*(e @ 0.5), e.length)), (e, []))[1].append(f)
+            owner.setdefault(tuple(round(c, KEY_DIGITS) for c in (*(e @ 0.5), e.length)), (e, []))[1].append(f)
     out = []
     for e, faces in owner.values():
         if len(faces) == 2 and e.geom_type == bd.GeomType.LINE:
             p = e @ 0.5
             n1, n2 = (f.normal_at(p) for f in faces)
-            if n1.dot(n2) < flat and solid.is_inside(p + n1 * probe - n2 * probe / 3):
+            if n1.dot(n2) < FLAT and solid.is_inside(p + (n1 - n2 / 2) * PROBE):
                 out.append(e)
     return out
 

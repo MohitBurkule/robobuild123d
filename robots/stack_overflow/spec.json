@@ -538,7 +538,9 @@
     0.0,
     0.0
    ],
-   "rotates_with": "fixed"
+   "rotates_with": "fixed",
+   "exposed": true,
+   "exposed_reason": "aws66 shows the motor ends bare in the open middle of the real robot, between the two lid pieces"
   },
   {
    "id": "hub_r",
@@ -626,7 +628,9 @@
     0.0,
     180.0
    ],
-   "rotates_with": "fixed"
+   "rotates_with": "fixed",
+   "exposed": true,
+   "exposed_reason": "aws66 shows the motor ends bare in the open middle of the real robot, between the two lid pieces"
   },
   {
    "id": "hub_l",
@@ -793,12 +797,11 @@
     0.0
    ],
    "material": "tpu",
-   "process": "fdm",
-   "print_orientation": "-z",
+   "process": "molded",
    "color": "#1d1e20",
    "parent": "arm",
    "rotates_with": "arm",
-   "label": "black grip sleeve on the finger",
+   "label": "black shrink sleeve on the finger",
    "shape": {
     "type": "model",
     "file": "src/build_stack_overflow.py",
@@ -912,7 +915,7 @@
    "kind": "motor",
    "catalog": "n10_300rpm_6v",
    "at": [
-    -19.25,
+    -19.75,
     12.0,
     21.9675
    ],
@@ -922,6 +925,8 @@
     0.0
    ],
    "rotates_with": "fixed",
+   "exposed": true,
+   "exposed_reason": "aws66 shows the motor ends bare in the open middle of the real robot, between the two lid pieces",
    "retained": "glue",
    "label": "N10 300 rpm gearmotor in the left barrel"
   },
@@ -930,7 +935,7 @@
    "kind": "battery",
    "catalog": "lipo_2s_180",
    "at": [
-    33.1,
+    33.05,
     18.8,
     9.01
    ],
@@ -947,15 +952,17 @@
    "kind": "esc",
    "catalog": "bbb_malenki_nano",
    "at": [
-    0.0,
-    -11.8,
-    5.3
+    29.35,
+    18.3,
+    16.9
    ],
    "rot": [
     0.0,
     0.0,
-    0.0
+    90.0
    ],
+   "exposed": true,
+   "exposed_reason": "aws66 and aws67 show the board under the clear right lid with its leads running back into the open middle; the real robot has no wall between them, so the board's rear end is seen at a slant from there",
    "retained": "tape",
    "retained_reason": "VHB foam tape over its whole underside"
   },
@@ -1137,7 +1144,7 @@
    "material": "steel",
    "at": [
     42.7,
-    4.9,
+    4.4,
     25.2
    ],
    "dir": [
@@ -1172,8 +1179,8 @@
    "designation": "M2x6",
    "material": "steel",
    "at": [
-    41.0,
-    28.4,
+    41.6,
+    28.8,
     25.2
    ],
    "dir": [
@@ -1390,7 +1397,7 @@
    "at": [
     24.6,
     -23.0,
-    7.0
+    6.5
    ],
    "dir": [
     0.0,
@@ -1426,7 +1433,7 @@
    "at": [
     24.6,
     -23.0,
-    21.85
+    22.5
    ],
    "dir": [
     0.0,
@@ -1679,7 +1686,7 @@
    "material": "steel",
    "at": [
     -42.7,
-    4.9,
+    4.4,
     25.2
    ],
    "dir": [
@@ -1714,8 +1721,8 @@
    "designation": "M2x6",
    "material": "steel",
    "at": [
-    -41.0,
-    28.4,
+    -41.6,
+    28.8,
     25.2
    ],
    "dir": [
@@ -1932,7 +1939,7 @@
    "at": [
     -24.6,
     -23.0,
-    7.0
+    6.5
    ],
    "dir": [
     0.0,
@@ -1968,7 +1975,7 @@
    "at": [
     -24.6,
     -23.0,
-    21.85
+    22.5
    ],
    "dir": [
     0.0,
@@ -2076,12 +2083,12 @@
    "at": [
     10.6,
     54.8,
-    24.2054
+    24.3338
    ],
    "dir": [
     0.0,
-    -0.5545,
-    -0.8322
+    -0.55,
+    -0.8352
    ],
    "through": [
     "wedge"
@@ -2112,12 +2119,12 @@
    "at": [
     10.6,
     66.8,
-    16.2092
+    16.431
    ],
    "dir": [
     0.0,
-    -0.5545,
-    -0.8322
+    -0.55,
+    -0.8352
    ],
    "through": [
     "wedge"
@@ -2148,12 +2155,84 @@
    "at": [
     10.6,
     79.0,
-    8.0799
+    8.3966
    ],
    "dir": [
     0.0,
-    -0.5545,
-    -0.8322
+    -0.55,
+    -0.8352
+   ],
+   "through": [
+    "wedge"
+   ],
+   "threads_into": "frame",
+   "tool": "ph1",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 1.0,
+    "pilot_d": 1.6
+   },
+   "reason": "thread-forming screw into the print, over two diameters deep, as on the real robot"
+  },
+  {
+   "id": "scr_wedge_3",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    -10.6,
+    54.8,
+    24.3338
+   ],
+   "dir": [
+    0.0,
+    -0.55,
+    -0.8352
+   ],
+   "through": [
+    "wedge"
+   ],
+   "threads_into": "frame",
+   "tool": "ph1",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 1.0,
+    "pilot_d": 1.6
+   },
+   "reason": "thread-forming screw into the print, over two diameters deep, as on the real robot"
+  },
+  {
+   "id": "scr_wedge_4",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    -10.6,
+    66.8,
+    16.431
+   ],
+   "dir": [
+    0.0,
+    -0.55,
+    -0.8352
    ],
    "through": [
     "wedge"
@@ -2535,15 +2614,17 @@
    "kind": "power",
    "awg": 22,
    "slack_mm": 8.0,
+   "external": true,
+   "exposed_reason": "the real robot has no lid between the two lid pieces: aws66 looks straight down on the floor behind the gears, with the motor ends and their yellow leads in view; the lead crosses that open middle low over the floor and the rest of it runs under the lids",
    "via": [
     [
      25.4,
-     0.6,
+     -0.2,
      7.0
     ],
     [
      -31.2,
-     0.6,
+     -0.2,
      7.0
     ]
    ]
@@ -2555,29 +2636,59 @@
    "kind": "power",
    "awg": 22,
    "slack_mm": 8.0,
+   "external": true,
+   "exposed_reason": "the real robot has no lid between the two lid pieces: aws66 looks straight down on the floor behind the gears, with the motor ends and their yellow leads in view; the lead crosses that open middle low over the floor and the rest of it runs under the lids",
    "via": [
     [
      -31.2,
-     0.6,
-     10.5
+     -0.2,
+     10.0
+    ],
+    [
+     25.4,
+     -0.2,
+     10.0
     ]
    ]
   },
   {
    "id": "w_m_r",
-   "from": "rx_esc.m1",
+   "from": "rx_esc.m2",
    "to": "motor_r.terminals",
    "kind": "motor",
    "awg": 26,
-   "slack_mm": 8.0
+   "slack_mm": 8.0,
+   "external": true,
+   "exposed_reason": "the real robot has no lid between the two lid pieces: aws66 looks straight down on the floor behind the gears, with the motor ends and their yellow leads in view; the lead crosses that open middle low over the floor and the rest of it runs under the lids",
+   "via": [
+    [
+     17.7,
+     -0.2,
+     16.0
+    ]
+   ]
   },
   {
    "id": "w_m_l",
-   "from": "rx_esc.m2",
+   "from": "rx_esc.m1",
    "to": "motor_l.terminals",
    "kind": "motor",
    "awg": 26,
-   "slack_mm": 8.0
+   "slack_mm": 8.0,
+   "external": true,
+   "exposed_reason": "the real robot has no lid between the two lid pieces: aws66 looks straight down on the floor behind the gears, with the motor ends and their yellow leads in view; the lead crosses that open middle low over the floor and the rest of it runs under the lids",
+   "via": [
+    [
+     29.35,
+     -0.2,
+     21.0
+    ],
+    [
+     0.0,
+     -0.2,
+     16.0
+    ]
+   ]
   },
   {
    "id": "w_lift",
@@ -2586,21 +2697,42 @@
    "kind": "motor",
    "awg": 26,
    "slack_mm": 8.0,
+   "external": true,
+   "exposed_reason": "the real robot has no lid between the two lid pieces: aws66 looks straight down on the floor behind the gears, with the motor ends and their yellow leads in view; the lead crosses that open middle low over the floor and the rest of it runs under the lids",
    "via": [
     [
-     14.7,
-     0.6,
-     14.0
+     30.85,
+     -0.2,
+     21.0
+    ],
+    [
+     0.0,
+     -0.2,
+     13.0
     ],
     [
      -31.2,
-     0.6,
-     14.0
+     -0.2,
+     13.0
     ]
    ]
   }
  ],
  "connections": [
+  {
+   "a": "side_r",
+   "b": "floor",
+   "method": "interlock",
+   "reason": "tab of the floor sheet in the notch of the side sheet: it takes the side loads, the screws only clamp",
+   "mechanical_key": true
+  },
+  {
+   "a": "side_l",
+   "b": "floor",
+   "method": "interlock",
+   "reason": "tab of the floor sheet in the notch of the side sheet: it takes the side loads, the screws only clamp",
+   "mechanical_key": true
+  },
   {
    "a": "motor_r",
    "b": "block_r",
@@ -2741,9 +2873,9 @@
   },
   {
    "a": "rx_esc",
-   "b": "floor",
+   "b": "frame",
    "method": "tape",
-   "reason": "2.3 g board flat on foam tape on the floor, between the two motor blocks and behind the towers"
+   "reason": "2.3 g board on foam tape on the ledge of the right tower, above the pack and under the lid, where aws66 and aws67 show it"
   }
  ],
  "allow_overlap": [

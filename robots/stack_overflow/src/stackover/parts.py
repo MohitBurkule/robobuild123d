@@ -6,7 +6,7 @@ import build123d as bd
 from robot.cad import gears
 
 from . import params as P
-from .shapes import Sheet, both, left, one, plan, rod_along, rod_x, rod_z, side_profile, soften, span
+from .shapes import Sheet, both, hollow, left, one, pit, plan, rod_along, rod_x, rod_z, side_profile, soften, span
 
 
 # ================================================================================================= clear box
@@ -22,7 +22,10 @@ def _side_sheet(x0, x1):
 
 
 def side():
-    return _side_sheet(P.IN_X, P.HALF_W)
+    """Clear side, notched at the bottom for the floor's tab."""
+    half, top = P.TAB_L / 2 + P.CUT_R + P.GAP, P.FLOOR_Z + P.FIT
+    notch = bd.Pos(P.TAB_Y, 0) * bd.RectangleRounded(2 * half, 2 * top, P.CUT_R)
+    return one(_side_sheet(P.IN_X, P.HALF_W) - side_profile(notch, 0, P.FAR))
 
 
 def green():
@@ -32,7 +35,8 @@ def green():
 def floor():
     front = P.front_y(P.FLOOR_Z, P.FRONT_T) - P.FIT
     x, wheel_x, y = P.IN_X - P.FIT, P.BLOCK_X1, P.LID_WHEEL_Y
-    right = [(x, front), (x, y), (wheel_x, y), (wheel_x, P.REAR_Y)]
+    ta, tb = P.TAB_Y + P.TAB_L / 2, P.TAB_Y - P.TAB_L / 2
+    right = [(x, front), (x, ta), (P.HALF_W, ta), (P.HALF_W, tb), (x, tb), (x, y), (wheel_x, y), (wheel_x, P.REAR_Y)]
     p = plan(right + [(-a, b) for a, b in reversed(right)], P.SIDE_Z0, P.FLOOR_Z, P.CUT_R)
     for a, b in P.POST_FLOOR_SCREWS + P.BLOCK_FLOOR_SCREWS + P.FRAME_SCREWS:
         p -= both(rod_z(P.M2_CLEAR / 2, 0, P.FLOOR_Z + 1, a, b))
@@ -55,9 +59,9 @@ def front_screws(sx=1):
     return [((sx * P.FRONT_SCREW_X, P.front_y(z), z), (0.0, -P.F_N[0], -P.F_N[1])) for z in P.FRONT_SCREW_Z]
 
 
-def lid_r():
+def lid_r(notch=P.STUB_NOTCH[0]):
     x, front_edge = P.IN_X - P.FIT, P.front_y(P.SIDE_TOP, P.FRONT_T) - P.FIT
-    nx, y0, y1 = P.STUB_NOTCH
+    nx, (_, y0, y1) = notch, P.STUB_NOTCH
     pts = [(P.LID_X1, front_edge), (x, front_edge), (x, P.LID_WHEEL_Y), (P.LID_WHEEL_X, P.LID_WHEEL_Y), (P.LID_WHEEL_X, P.LID_REAR),
            (P.LID_X0, P.LID_REAR), (P.LID_X0, y0), (nx, y0), (nx, y1), (P.LID_X1, y1)]
     p = plan(pts, P.POST_TOP, P.SIDE_TOP, P.CUT_R)
@@ -71,7 +75,7 @@ SWITCH_YS = (P.SW_Y - P.SW_HOLE, P.SW_Y + P.SW_HOLE)
 
 def lid_l():
     """Left lid: the right one mirrored, with the switch screws and lever slot."""
-    p = lid_r()
+    p = lid_r(P.LIFT_NOTCH)
     for y in SWITCH_YS:
         p -= rod_z(P.M2_CLEAR / 2, P.POST_TOP - 1, P.SIDE_TOP + 1, P.SW_X, y)
     slot = bd.Pos(P.SW_X, P.SW_Y + P.SW_LEVER_AT, P.POST_TOP - 1) * bd.extrude(bd.RectangleRounded(P.SW_LEVER[1], P.SW_LEVER[0], P.CUT_R), P.LID_T + 2)
@@ -99,28 +103,31 @@ def _pilot(at, d, length, grip):
 def _switch_seat(p, y):
     """Top of a left post (drawn on the right): lowered under the switch's ear, with the pilot of its screw."""
     ear = P.SW_FLANGE + P.EPS
-    p -= span(P.SW_X - P.SW_W / 2 - P.GAP, P.FAR, P.SW_Y - 2 * P.SW_BODY / 2, P.SW_Y + 2 * P.SW_BODY / 2, P.POST_TOP - ear, P.FAR)
+    lo, hi, r, z = P.SW_Y - P.SEAT_HALF, P.SW_Y + P.SEAT_HALF, P.SEAT_RAMP, P.POST_TOP
+    p -= side_profile([(lo, z - ear), (hi, z - ear), (hi + r, z), (hi + r, z + 1), (lo - r, z + 1), (lo - r, z)], 0, P.FAR)
     return p - _pilot((P.SW_X, y, P.SIDE_TOP), (0, 0, -1), P.SIDE_SCREW_L, P.LID_T + P.SW_FLANGE)
 
 
 def post_corner_l():
-    return one(bd.mirror(_switch_seat(post_corner(P.SW_Y + P.SW_BODY / 2 + P.GAP), SWITCH_YS[1]), bd.Plane.YZ))
+    return one(bd.mirror(_switch_seat(post_corner(P.SW_Y + P.SW_BODY / 2 + P.GAP, P.FLOOR_Z + P.PAD_L), SWITCH_YS[1]), bd.Plane.YZ))
 
 
 def post_mid_l():
     return one(bd.mirror(_switch_seat(post_mid(P.SW_Y - P.SW_BODY / 2 - P.GAP), SWITCH_YS[0]), bd.Plane.YZ))
 
 
-def post_corner(reach=P.CORNER_BACK):
+LEDGE_Z = P.FLOOR_Z + P.BAT[2] + P.LEDGE_GAP
+
+
+def post_corner(reach=P.CORNER_BACK, ledge=LEDGE_Z):
     f = P.front_y
     lo, hi = P.FLOOR_Z, P.POST_TOP
-    ledge = P.FLOOR_Z + P.BAT[2] + P.GAP
     in_y = lambda z: f(z, P.FRONT_T) - P.EPS  # noqa: E731
     back, over = P.CORNER_Y0, P.CORNER_Y0 - P.LEDGE
     rise = over - reach
     pts = [(back, lo), (in_y(lo), lo), (in_y(hi), hi), (reach, hi), (reach, ledge + rise), (over, ledge), (back, ledge)]
     p = side_profile(pts, P.POST_X0, P.IN_X - P.EPS)
-    p = soften(p, P.CUT_R)
+    p = soften(p, P.POST_R)
     p -= _pilot((*P.LID_SCREWS[1], P.SIDE_TOP), (0, 0, -1), P.SCREW_L, P.LID_T)
     p -= _pilot((*P.POST_FLOOR_SCREWS[1], P.SIDE_Z0), (0, 0, 1), P.SCREW_L, P.FLOOR_T)
     for at, d in front_screws():
@@ -131,10 +138,10 @@ def post_corner(reach=P.CORNER_BACK):
 
 
 def post_mid(reach=P.MID_Y1 + P.LEDGE):
-    ledge = P.FLOOR_Z + P.BAT[2] + P.GAP
+    ledge = LEDGE_Z
     y1 = P.MID_Y1
     pts = [(P.MID_Y0 + P.EPS, P.FLOOR_Z), (y1, P.FLOOR_Z), (y1, ledge), (y1 + P.LEDGE, ledge), (reach, ledge + max(reach - y1 - P.LEDGE, P.EPS)), (reach, P.POST_TOP), (P.MID_Y0 + P.EPS, P.POST_TOP)]
-    p = soften(side_profile(pts, P.POST_X0 + P.LEDGE, P.IN_X - P.EPS), P.CUT_R)
+    p = soften(side_profile(pts, P.MID_X0, P.IN_X - P.EPS), P.POST_R)
     p -= _pilot((*P.LID_SCREWS[0], P.SIDE_TOP), (0, 0, -1), P.SCREW_L, P.LID_T)
     p -= _pilot((*P.POST_FLOOR_SCREWS[0], P.SIDE_Z0), (0, 0, 1), P.SCREW_L, P.FLOOR_T)
     y, z = P.SIDE_SCREWS[0]
@@ -150,7 +157,7 @@ def block():
     p = span(x0, x1, y0, cave + P.BLOCK_FRONT, P.FLOOR_Z, P.POST_TOP)
     p += span(x0, P.LUG_X1, y0, P.LUG_Y1, P.FLOOR_Z, P.POST_TOP)
     p -= span(x0 - 1, P.MOTOR_FACE_X + P.EPS, y0 - 1, cave, P.AXLE_Z - half_h, P.AXLE_Z + half_h)
-    p = soften(soften(p, want=lambda e: (e @ 0.5).X < P.MOTOR_FACE_X), P.CUT_R)
+    p = soften(p, P.POST_R)
     p -= rod_x(P.BUSH_R + P.GAP, P.MOTOR_FACE_X - 1, x1 + 1, P.AXLE_Y, P.AXLE_Z)
     for s in (1, -1):
         p -= rod_x(P.M16_CLEAR / 2, P.MOTOR_FACE_X - 1, x1 + 1, P.AXLE_Y + s * P.FACE_SCREW, P.AXLE_Z)
@@ -177,73 +184,103 @@ def _tower_face():
     return body + bd.Pos(P.PIVOT_Y, P.PIVOT_Z) * bd.Circle(P.BOSS_R)
 
 
-def _towers():
-    x0, x1, w = P.TOWER_X0, P.TOWER_X1, P.WALL
-    deck, base = P.TOWER_TOP - w, P.FLOOR_Z + P.BASE_T
-    pad_y, back = P.FRAME_SCREWS[0][1] + P.PAD_L / 2, P.PIVOT_Y + P.BOSS_R
-    t = side_profile(_tower_face(), x0, x1)
-    rear, pad_top, roof, lean = P.TOWER_REAR + 1.5 * w, P.FLOOR_Z + P.PAD_H, P.TOWER_ROOF, P.TOWER_ROOF - P.TOWER_KNEE_Z
-    room = [(pad_y, base), (P.FRONT_LOW_Y, base), (P.FRONT_LOW_Y, deck), (back, deck), (back - (roof - deck), roof),
-            (rear + lean, roof), (rear, P.TOWER_KNEE_Z), (rear, pad_top), (pad_y, pad_top)]
-    t -= side_profile(room, x0 + w, x1 - w)
-    front_pad = P.FRAME_SCREWS[1][1]
-    t += span(x0, x1, front_pad - P.PAD_L / 2, front_pad + P.PAD_L / 2, P.FLOOR_Z, P.FLOOR_Z + P.PAD_H)
-    return both(t)
+def _tower_rooms():
+    """Hollows of the right tower: the main room follows the outline, a pit reaches down between the two screw pads."""
+    x0, x1, w = P.TOWER_X0 + P.CHEEK, P.TOWER_X1 - P.WALL, P.WALL
+    base, pad_top = P.FLOOR_Z + P.BASE_T, P.FLOOR_Z + P.PAD_H
+    room = bd.offset(_tower_face(), -w, kind=bd.Kind.INTERSECTION) & bd.Pos(0, pad_top + P.FAR / 2) * bd.Rectangle(P.FAR, P.FAR)
+    (_, ya), (_, yb) = P.FRAME_SCREWS
+    return [hollow(room, x0, x1), pit(x0, x1, ya + P.PAD_L / 2, yb - P.PAD_L / 2, base, pad_top + 2 * P.SOFT_R)]
 
 
 def _barrel_face(low):
     r = P.BARREL_R
     box = bd.Pos(P.BARREL_Y, (low + P.BARREL_Z) / 2) * bd.Rectangle(2 * r, P.BARREL_Z - low)
-    return box + bd.Pos(P.BARREL_Y, P.BARREL_Z) * bd.Circle(r)
+    return (box + bd.Pos(P.BARREL_Y, P.BARREL_Z) * bd.Circle(r)) & bd.Pos(P.BARREL_Y, low + 2 * r) * bd.Rectangle(4 * r, 4 * r)
+
+
+def _grown(face, by):
+    return bd.offset(face, by, kind=bd.Kind.INTERSECTION) if by > P.EPS else face
+
+
+def _flare(low):
+    """Collar where a barrel grows out of the right tower's wall: a fillet in FLARE_N flats."""
+    f = P.FLARE
+    turns = [math.pi / 2 * i / P.FLARE_N for i in range(P.FLARE_N + 1)]
+    rings = [bd.Pos(P.TOWER_X1 + f - f * math.cos(a), 0, 0) * (bd.Plane.YZ * _grown(_barrel_face(low), f - f * math.sin(a))) for a in turns]
+    collar = bd.loft(rings, ruled=True)
+    return collar & side_profile(_tower_face(), P.TOWER_X1, P.BARREL_X1)
 
 
 def _nose():
-    """Two ribs, cross walls and a sole under the wedge's centre face, ahead of the box."""
-    depth, y0, y1 = P.WEDGE_T + P.EPS, P.FRONT_LOW_Y + P.GAP, P.NOSE_END
-    root = P.PIVOT_Y + 2 * P.BOSS_R
-    x, w = P.NOSE_X, P.WALL
+    """Block under the wedge's centre face, from the towers' front to the tip."""
+    depth, y0, y1, top = P.WEDGE_T + P.EPS, P.FRONT_LOW_Y + P.GAP, P.NOSE_END, P.TOWER_TOP
+    crest = P.WEDGE_TOP[0] + (P.wedge_z(P.WEDGE_TOP[0], depth) - top) * P.W_D[0] / -P.W_D[1]
+    back = P.TOWER_FRONT - P.WALL / 2
+    return side_profile([(back, P.FLOOR_Z), (y0, P.FLOOR_Z), (y0, P.NOSE_Z0), (y1, P.NOSE_Z0), (y1, P.wedge_z(y1, depth)), (crest, top), (back, top)], -P.NOSE_X, P.NOSE_X)
 
-    def under(ya, yb, z0, x0, x1, top=P.FAR):
-        """Wall from x0 to x1 below the wedge."""
-        pts = [(ya, z0), (yb, z0), (yb, P.wedge_z(yb, depth)), (ya, P.wedge_z(ya, depth))]
-        return side_profile(pts, x0, x1) & span(-P.FAR, P.FAR, -P.FAR, P.FAR, 0, top)
 
-    out = span(-x, x, y0, y1, P.NOSE_Z0, P.NOSE_Z0 + P.BASE_T) & under(y0, y1, 0, -x, x)
-    top = P.TOWER_TOP
-    out += both(under(y0, y1, P.NOSE_Z0, x - w, x) + under(root, y0 + 1, P.FLOOR_Z, x - w, x, top))
-    out += under(y0, y0 + w, P.NOSE_Z0, -x, x, P.FLOOR_Z + 2 * P.PAD_H)
-    out += under(y1 - 2 * w, y1, P.NOSE_Z0, -x, x)
-    half = P.NOSE_SCREW_W / 2
-    for y in P.WEDGE_SCREW_Y:
-        back = y - P.W_N[0] * P.PAD_H
-        out += under(back - half, min(y + half, y1), P.NOSE_Z0, P.WEDGE_SCREW_X - half, x)
+def _nose_cells():
+    """Hollows of the nose, open towards the wedge sheet. What stays: two ribs, the sole, a cross wall and a pad under every screw."""
+    depth, w = P.WEDGE_T + P.EPS, P.WALL
+    y0, x = P.FRONT_LOW_Y + P.GAP, P.NOSE_X - w
+    sole, half, inner = P.NOSE_Z0 + P.BASE_T, P.NOSE_SCREW_W / 2, P.WEDGE_SCREW_X - P.NOSE_SCREW_W / 2
+    n = bd.Vector(*P.W_N)
+
+    def square(y):
+        """Line square to the wedge through its underside at y: its points over the sheet and on the sole."""
+        q = bd.Vector(y, P.wedge_z(y, depth))
+        up, down = q + n * P.PAD_H, q - n * ((q.Y - sole) / n.Y)
+        return (up.X, up.Y), (down.X, down.Y)
+
+    def cell(ya, yb, x0, x1):
+        """Hollow between two of those lines; from the cross wall on when ya is None."""
+        up, down = square(yb)
+        if ya is not None:
+            return hollow([square(ya)[1], square(ya)[0], up, down], x0, x1)
+        wall = y0 + w
+        meet = up[1] + (wall - up[0]) * n.Y / n.X          # where the pad's back runs into the cross wall
+        foot = [(wall, meet)] if meet > sole else [down, (wall, sole)]
+        return hollow([(wall, P.FAR), (up[0], P.FAR), up] + foot, x0, x1)
+
+    end = P.NOSE_END - 2 * w
+    out = [cell(None, end, -inner, inner)]
+    for sx, row in ((1, P.WEDGE_SCREW_Y), (-1, P.WEDGE_SCREW_Y[:P.WEDGE_LEFT_N])):
+        starts, stops = [None] + [y + half for y in row], [y - half for y in row] + [end]
+        out += [cell(a, b, 0, sx * x) for a, b in zip(starts, stops) if a is None or b - a > 2 * P.SOFT_R]
+    out.append(pit(-x, x, P.TOWER_FRONT, y0, P.FLOOR_Z + P.BASE_T, P.FAR))
+    out.append(pit(-x, x, P.TOWER_FRONT + P.PAD_L / 2, y0 + 2 * P.PAD_L, P.FLOOR_Z + 2 * P.PAD_H, P.FAR))
     return out
 
 
 def wedge_screws():
     d = (0.0, -P.W_N[0], -P.W_N[1])
-    return [((P.WEDGE_SCREW_X, y, P.wedge_z(y)), d) for y in P.WEDGE_SCREW_Y]
+    ys = P.WEDGE_SCREW_Y
+    return [((x, y, P.wedge_z(y)), d) for x, row in ((P.WEDGE_SCREW_X, ys), (-P.WEDGE_SCREW_X, ys[:P.WEDGE_LEFT_N])) for y in row]
 
 
 def frame():
-    """Grey-blue frame: pivot towers, lift motor barrel, bearing barrel and the wedge support in one print."""
+    """Grey-blue frame: pivot towers, lift motor barrel, bearing barrel and the wedge support in one print.
+    Solid outline first, then hollows that are rounded before they are cut."""
     x1, bx, w = P.TOWER_X1, P.BARREL_X1, P.WALL
-    base = P.FLOOR_Z + P.BASE_T
-    p = _towers()
-    foot = x1 + P.KERB
-    p += span(-foot, foot, P.TOWER_REAR, P.FRONT_LOW_Y - 2 * w, P.FLOOR_Z, base)
-    p += span(-P.NOSE_X, P.NOSE_X, P.TOWER_FRONT - 1, P.FRONT_LOW_Y + 1, P.FLOOR_Z, base) + _nose()
-    # left: the motor's barrel stands on the floor; right: a short barrel for the pinion's bearing pin
-    p += side_profile(_barrel_face(P.FLOOR_Z), -bx, -x1 + 1)
+    base, r = P.FLOOR_Z + P.BASE_T, P.SOFT_R
     y0, y1 = P.BARREL_Y - P.BARREL_R, P.BARREL_Y + P.BARREL_R
-    p -= span(-bx - 1, -x1, y0 + w, y1 - w, base, P.LIFT_Z - P.GB_H / 2 - w)
+    p = side_profile(_tower_face(), -x1, x1) + _nose()
+    edge, (ya, yb) = x1 + P.SHELF_W, P.SHELF_Y
+    p += plan([(x1 - 1, P.TOWER_REAR), (edge, P.TOWER_REAR), (edge, ya), (x1, yb), (x1 - 1, yb)], P.SHELF_Z, P.SHELF_Z + P.SHELF_T)
+    # left: the motor's barrel stands on the floor; right: a short barrel for the pinion's bearing pin
+    p += side_profile(_barrel_face(P.FLOOR_Z), -bx, -x1 + 1) + bd.mirror(_flare(P.FLOOR_Z), bd.Plane.YZ)
     stub = side_profile(_barrel_face(P.BARREL_LOW), x1 - 1, bx)
-    lift = bx - x1
-    slope = bd.make_face(bd.Polyline((x1, P.BARREL_LOW), (bx + 1, P.BARREL_LOW + lift + 1), (bx + 1, 0), (x1, 0), close=True))
-    p += stub - bd.Pos(0, y1 + 1, 0) * bd.extrude(bd.Plane.XZ * slope, y1 - y0 + 2, dir=(0, -1, 0))
-    p -= rod_x(P.STUB_BORE, x1 + w, bx + 1, P.BARREL_Y, P.BARREL_Z)
+    p += stub
+    p += _flare(P.BARREL_LOW)
     p = soften(p)
-    p -= _lift_pocket()
+    gap = pit(-P.TOWER_X0, P.TOWER_X0, -P.FAR, P.TOWER_FRONT + 2 * r, base, P.FAR)
+    under = pit(-P.FAR, -x1, y0 + w, y1 - w, base, P.LIFT_Z - P.GB_H / 2 - w)
+    bore = rod_x(P.STUB_BORE, x1 + w, P.FAR, P.BARREL_Y, P.STUB_BORE_Z)
+    bore = bd.fillet(bore.edges().sort_by(bd.Axis.X)[0], r)
+    rooms = _tower_rooms()
+    for tool in [gap, under, bore, *rooms, *(bd.mirror(q, bd.Plane.YZ) for q in rooms), *_nose_cells(), _lift_pocket()]:
+        p -= tool
     p -= rod_x(P.PIN_R, -x1 - 1, x1 + 1, P.PIVOT_Y, P.PIVOT_Z)
     p -= rod_x(P.PIN_R, 0, x1 + 2 * w, P.BARREL_Y, P.LIFT_Z)
     for a, b in P.FRAME_SCREWS:
@@ -254,9 +291,9 @@ def frame():
 
 
 def _lift_pocket():
-    half_y, half_z = P.GB_W / 2 + P.FIT, P.GB_H / 2 + P.FIT
-    y, z, face = P.BARREL_Y, P.LIFT_Z, P.LIFT_FACE_X
-    return span(-P.FAR, face, y - half_y, y + half_y, z - half_z, z + half_z) + rod_x(P.PIN_R + P.GAP, face - 1, 0, y, z)
+    half_y, half_z = P.GB_W / 2 + P.LIFT_AIR, P.GB_H / 2 + P.LIFT_AIR
+    y, z, face = P.BARREL_Y, P.LIFT_Z, P.LIFT_FACE_X + P.LIFT_SEAT
+    return pit(-P.FAR, face, y - half_y, y + half_y, z - half_z, z + half_z, P.POST_R) + rod_x(P.BUSH_R + P.GAP, face - 1, 0, y, z)
 
 
 # ================================================================================================= wedge sheet
@@ -288,7 +325,8 @@ def wedge():
     (au, av), (bu, bv) = ear.uv(P.EAR_A), ear.uv(P.EAR_B)
     out += bend + ear.flat([(m, 0), (max(au, m), av), (min(bu, length - m), min(bv, av + 2 * t)), (length - m, 0)])
     out = both(out)
-    out -= span(-P.ARM_SLOT_X, P.ARM_SLOT_X, 0, P.ARM_SLOT_Y, 0, P.FAR)
+    slot = (P.ARM_SLOT_Y - y0) / P.W_D[0]
+    out -= bd.extrude(bd.make_face(bd.Polyline(*[centre.at(u, v, -1) for u, v in ((-P.FAR, -P.ARM_SLOT_X), (slot, -P.ARM_SLOT_X), (slot, P.ARM_SLOT_X), (-P.FAR, P.ARM_SLOT_X))], close=True)), P.PAD_H, dir=-centre.n)
     for at, d in wedge_screws():
         out -= rod_along(P.M2_CLEAR / 2, bd.Vector(*at) - bd.Vector(*d), d, 2 * t + 1)
     return one(out)
@@ -372,10 +410,10 @@ def arm_gear():
     t0, t1 = P.ARM_T, P.ARM_T + P.TONGUE_T
     seat = y0 - P.FIT
     top = drop(seat, t0)
-    tongue = side_profile([(P.PIVOT_Y, top[1]), top, drop(P.TONGUE_END, t0), drop(P.TONGUE_END, t1), drop(P.PIVOT_Y, t1)], -P.ARM_W / 2, P.ARM_W / 2)
+    tongue = side_profile([(P.PIVOT_Y, top[1]), top, drop(P.TONGUE_END, t0), drop(P.TONGUE_END, t1), drop(P.ARM_SCREWS[0], t1), (P.PIVOT_Y, P.PIVOT_Z - P.GEAR_HUB_R + P.FIT)], -P.GEAR_X, P.GEAR_X)
     p -= _yaw(side_profile([drop(seat, t0), drop(P.TONGUE_END, t0), drop(P.TONGUE_END, -P.FAR), drop(seat, -P.FAR)], -P.FAR, P.FAR))
-    p += _yaw(tongue)
-    p = soften(p, P.CUT_R, lambda e: (e @ 0.5).Y > P.PIVOT_Y)
+    p += tongue
+    p = soften(p, P.POST_R, lambda e: (e @ 0.5).Y > P.PIVOT_Y - P.PIN_R)
     p -= rod_x(P.PIN_R + P.PIN_RUN, -P.FAR, P.FAR, P.PIVOT_Y, P.PIVOT_Z)
     for at, d in arm_screws():
         p -= _pilot(at, d, P.ARM_SCREW_L, P.ARM_T)
