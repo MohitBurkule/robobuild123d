@@ -10,7 +10,7 @@ from robot.cad.rounding import at_mid
 
 from . import params as P
 
-soften = partial(rounding.soften, retry=(0.95, 1.35, 1.0))
+soften = partial(rounding.soften, retry=(0.95, 1.35, 1.0), checks=(rounding.closed_mesh(poles_ok=True),))
 
 BIG = 200.0
 C, LOW = bd.Align.CENTER, bd.Align.MIN

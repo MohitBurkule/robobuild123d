@@ -26,4 +26,4 @@ def rounded_box(size, radius):
 def build(radius, shape=None, box=None, axis="Z"):
     if box is not None:
         return Pos(-box[0] / 2, -box[1] / 2, -box[2] / 2) * rounded_box(box, radius)
-    return soften_closed(shapes.to_solid(shape, Path(__file__).resolve().parent), radius, axis)
+    return soften_closed(shapes.to_solid(shape, Path(__file__).resolve().parent), radius, axis, passes=3)

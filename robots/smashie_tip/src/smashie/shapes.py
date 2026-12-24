@@ -6,7 +6,7 @@ import build123d as bd
 from robot.cad import rounding
 from robot.cad.rounding import round_notches  # noqa: F401 - used by the part modules
 
-ease = partial(rounding.ease, together=True, min_turn=rounding.NOTCH_TURN)     # corners that meet each other only round together
+ease = partial(rounding.ease, together=True, min_turn=40)     # corners that meet each other only round together
 
 
 def box(x0, x1, y0, y1, z0, z1):
