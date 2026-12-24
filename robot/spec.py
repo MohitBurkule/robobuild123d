@@ -1,13 +1,15 @@
 """The robot description an LLM (or a person) writes: parts, fasteners, wires, connections and claims.
 
 The JSON schema is the same as the Rust `cadcraft-robot` crate, so specs move between the two tools unchanged.
-Everything is read into light attribute objects with defaults; unknown keys are kept but ignored.
+Everything is read into light attribute objects with defaults. A value of the wrong JSON type is an error that names its
+part and field (`_typed`); a key no check knows is kept and reported (`validity.unknown_key`).
 """
 
 from __future__ import annotations
 
 import json
 import math
+import numbers
 from pathlib import Path
 
 ELECTRONIC = {"motor", "weapon_motor", "battery", "esc", "receiver", "servo", "switch"}
@@ -152,6 +154,61 @@ def _shaped(d):
             raise ValueError(f"`{k}` must be an object")
 
 
+# {what the value must be: the fields that hold it}, per section. Not listed: the fields `validity` itself judges
+# (at, rot, dir, joint) and free ones (shape, params, ports).
+_TYPES = {
+    "spec": {"text": "name profile robot_type locomotion", "true or false": "can_run_inverted", "a number": "ground_z"},
+    "parts": {"text": "id kind catalog material process model parent color label retained fused_with tyre_of cover no_tyre_reason actuated_by rotates_with",
+              "a number": "mass_g slicer_mass_g scale_mass_g solid_fraction", "true or false": "marked tool_free sharp tethered fixed",
+              "an object": "weapon belt tensioner", "three numbers": "actuation"},
+    "weapon": {"text": "kind motor locking_bar", "a number": "cells reduction", "true or false": "supported_both_ends", "three numbers": "spin_axis"},
+    "belt": {"text": "kind", "a number": "length_mm width_mm thickness_mm", "a list of texts": "pulleys"},
+    "tensioner": {"text": "kind", "true or false": "adjustable"},
+    "fasteners": {"text": "id designation threads_into tool head", "true or false": "removable", "a list of texts": "through", "three numbers": "at",
+                  "an object": "waive"},
+    "wires": {"text": "id from to kind", "a number": "awg slack_mm"},
+    "electronics": {"true or false": "failsafe weapon_remote_disable", "text": "radio", "a number": "cells"},
+    "connections": {"text": "a b method reason", "a number": "interference_mm", "true or false": "mechanical_key"},
+    "allow_overlap": {"text": "a b reason", "a number": "max_depth_mm"},
+    "claims": {"text": "id text metric op", "a number": "value"},
+}
+
+
+def _number(v) -> bool:
+    return isinstance(v, numbers.Real) and not _bool(v)
+
+
+def _bool(v) -> bool:
+    return type(v).__name__ in ("bool", "bool_")  # numpy's too
+
+
+_IS = {
+    "text": lambda v: isinstance(v, str), "a number": _number, "true or false": _bool, "an object": lambda v: isinstance(v, (dict, Obj)),
+    "three numbers": lambda v: not isinstance(v, (str, dict)) and hasattr(v, "__len__") and len(v) == 3 and all(_number(x) for x in v),
+    "a list of texts": lambda v: isinstance(v, (list, tuple)) and all(isinstance(x, str) for x in v),
+}
+
+
+def _typed(d):
+    """Every field has the type it is read as. A wrong one used to crash a check, or to count as true: `"failsafe": "false"`."""
+    def look(x, section, where):
+        for want, names in _TYPES[section].items():
+            for k in names.split():
+                v = x.get(k)
+                if v is not None and not _IS[want](v):
+                    raise ValueError(f"{where}`{k}` must be {want}, not {v!r}")
+
+    look(d, "spec", "")
+    look(d.get("electronics") or {}, "electronics", "electronics: ")
+    for section in ("parts", "fasteners", "wires", "connections", "allow_overlap", "claims"):
+        for i, x in enumerate(d.get(section) or []):
+            where = f"{section}[{i}]" + (f" (`{x['id']}`)" if isinstance(x.get("id"), str) else "")
+            look(x, section, f"{where}: ")
+            for sub in ("weapon", "belt", "tensioner") if section == "parts" else ():
+                if isinstance(x.get(sub), dict):
+                    look(x[sub], sub, f"{where} {sub}: ")
+
+
 class Spec:
     def __init__(self, d: dict, base_dir: str | Path | None = None):
         d = d if d is not None else {}
@@ -167,6 +224,7 @@ class Spec:
             from .cad import mates  # parts placed by constraints (robot/cad/mates.py)
 
             d = mates.apply(d)
+        _typed(d)
         self.raw = d
         self.base_dir = Path(base_dir) if base_dir else Path.cwd()
         self.name = d.get("name") or ""
@@ -233,7 +291,10 @@ def load(path: str | Path) -> Spec:
         raise ValueError(f"{path} is not a valid spec: {e}") from e
     if not isinstance(data, dict):
         raise ValueError(f"{path} is not a JSON object")
+    from . import profile
+
     s = Spec(data, path.parent)
+    profile.named(s.profile)  # an unknown rules profile is an error of the file, said before any work is done
     s.path = path
     return s
 
