@@ -45,6 +45,16 @@ def tower():
     return ear, span(x0 - more, C.well_x1, rear, y + ahead + P.EAR_R + P.TOWER_STEP, 0, P.LID_Z)
 
 
+def link_clips():
+    """Two forks in the gap between the lids that grip the red plug pair, the robot's power switch."""
+    (x0, x1), top = P.CLIP_X, P.LINK_Z
+    seat = top - P.LINK[2]
+    slot = span(P.LINK_X0 + P.CLIP_PRESS, P.LINK_X0 + P.LINK[1] - P.CLIP_PRESS, -FAR, FAR, seat, FAR)
+    clips = [span(x0, x1, *ys, 0, seat + P.CLIP_GRIP) - slot for ys in P.CLIP_Y]
+    motor, servo = P.BAFFLE
+    return [*clips, span(motor[0] - EPS, *motor[1:], 0, seat), span(*servo, 0, C.servo_top)]
+
+
 def bosses():
     """The right side's two lid bosses with the webs that tie them to the walls."""
     (x, y), _, (xr, yr), _ = C.screws
@@ -59,6 +69,13 @@ def backing(x0, x1, y0):
     return side_profile([(y0 - P.TAN * z, 0), (y0 + P.TAN * z, 2 * z), (FAR, 2 * z), (FAR, 0)], x0, x1)
 
 
+def notch():
+    """Round notch in the middle of the rear wall."""
+    r, z = P.REAR_NOTCH
+    y0, y1 = P.REAR_Y - OVER, P.REAR_Y + C.wall + OVER
+    return one(bd.extrude(bd.Plane.XZ.offset(-y1) * bd.Pos(0, z) * bd.Circle(r), y1 - y0) + span(-r, r, y0, y1, z, FAR))
+
+
 @lru_cache(1)
 def whole_tub():
     x, y0 = P.NOSE_RIB
@@ -69,8 +86,8 @@ def whole_tub():
     left, side, y = P.LANE_WALL
     lane = span(-left, side, y, y + C.wall, 0, P.plate_under(y + C.wall) - P.PLATE_GAP)
     pins = rod_x(P.PIN_D / 2 - P.PRESS, P.TOWER_X[0] - OVER, P.HALF_W + OVER, *P.HINGE)
-    return C.tub(outline, extra=[both(right), lane], above=sky(),
-                 below=[both(slopes) & C.room(outline), toe & C.room(outline)], cuts=[both(pins)])
+    return C.tub(outline, extra=[both(right), lane, *link_clips()], above=sky(),
+                 below=[both(slopes) & C.room(outline), toe & C.room(outline)], cuts=[both(pins), notch()])
 
 
 def skin(root=0.0):
@@ -87,36 +104,45 @@ def side_r():
 
 
 # ------------------------------------------------------------------------------------------------ lid
-def lid_plan():
-    f = P.FIT
-    inner, (tx, ty) = C.well_x1 - f, P.TONGUE
-    left, right, rear, wide = P.SLOT
-    face = bd.make_face(bd.Polyline(*C.mirrored_plan([(P.HALF_W, P.REAR_Y), (P.HALF_W, P.POD_REAR), (inner, P.POD_REAR), (inner, C.well_r), (P.HALF_W, C.well_r), (P.HALF_W, P.LID_FRONT),
-                                                      (tx, P.LID_FRONT), (tx, ty)]), close=True))
-    face -= rect(-left, right, wide, FAR) + rect(-right, right, rear, wide + OVER)
-    face += [rect(s * P.TAB[0], s * P.TAB[1], P.LID_FRONT - OVER, P.TAB[2]) for s in (1, -1)]
-    y = P.HINGE[0] + P.NOTCH
-    for s in (1, -1):
-        face -= rect(s * (P.TOWER_X[0] - P.EAR_ROOT + P.EAR_GAP), s * (P.TOWER_X[1] + P.EAR_ROOT), y, P.REAR_Y + P.REAR_STRIP)
-    return soften_plan(face, P.BLEND)
+def gap(s, more=0.0, front=None):
+    """Half of the open gap beside the right (s = 1) or left lid, where plug pair, leads and bar lie open; `more` widens it, `front` is its front end."""
+    (x0, y0), (x1, y1), end = P.GAP[s]
+    x0, x1, y0, end = x0 + more, x1 + more, y0 - more * 0.4, front or end
+    face = bd.make_face(bd.Polyline((0, -FAR), (x0, -FAR), (x0, y0), (x1, y1), (x1, end), (0, end), close=True))
+    return face if s > 0 else bd.mirror(face, bd.Plane.YZ)
 
 
-def lid():
-    body = extrude_z(lid_plan(), P.LID_Z, P.LID_TOP)
+def lid_plan(s):
+    """Plan of the right (s = 1) or left lid."""
+    inner, (tx, ty) = C.well_x1 - P.FIT, P.TONGUE
+    slot = P.SLOT[1] if s > 0 else P.SLOT[0]
+    (xr, yr), (xc, yc) = P.LID_REAR
+    pts = [(slot, yr), (xr, yr), (xc, yc), (inner, yc), (inner, C.well_r), (P.HALF_W, C.well_r), (P.HALF_W, P.LID_FRONT), (P.TAB[1], P.LID_FRONT), (P.TAB[1], P.TAB[2]),
+           (P.TAB[0], P.TAB[2]), (P.TAB[0], P.LID_FRONT), (tx, P.LID_FRONT), (tx, ty), (slot, ty)]
+    face = bd.make_face(bd.Polyline(*pts, close=True)) - rect(P.TOWER_X[0] - P.EAR_ROOT + P.EAR_GAP, FAR, -FAR, P.HINGE[0] + P.NOTCH)
+    return soften_plan((face if s > 0 else bd.mirror(face, bd.Plane.YZ)) - gap(s), P.BLEND)
+
+
+def lid(s):
+    body = extrude_z(lid_plan(s), P.LID_Z, P.LID_TOP)
+    under = extrude_z(rect(0, s * FAR, -FAR, FAR) - gap(s), 0, P.LID_Z + EPS)
     for rib in C.holders(P.LID_Z + EPS):
-        body += rib
-    (y0, z0), slot = P.SHIELD, P.SLOT[1]
-    body += span(slot, slot + C.rib, y0, P.TONGUE[1], z0, P.LID_Z + EPS)
-    x, y = P.SWITCH
-    for s in (1, -1):
-        body += rod_z(P.SW_POST, P.LID_TOP - P.SW_POST_L, P.LID_Z + EPS, x + s * P.SW_HOLE, y)
+        if s * rib.center().X > 0:
+            body += rib & under
+    left, right = P.SCREEN_FRONT
+    y0, y1, z0 = (P.GAP[1][1][1], right, P.SCREEN_Z[1]) if s > 0 else (P.SCREEN_REAR, left, P.SCREEN_Z[0])
+    body += extrude_z((gap(s, P.SCREEN_T, y1) - gap(s, 0, y1)) & rect(0, s * FAR, y0, y1), z0, P.LID_Z + EPS)
+    x0, *ys = P.SHELF[s]
+    body += extrude_z(gap(s, P.SCREEN_T) & rect(s * x0, s * FAR, *ys), z0, z0 + P.SCREEN_T)
+    front, slot = P.GAP[s][2], P.SLOT[1] if s > 0 else P.SLOT[0]
+    body += span(*sorted((s * slot, s * (P.GAP[s][1][0] + P.SCREEN_T))), front, front + P.SCREEN_T, z0, P.LID_Z + EPS)
+    if s > 0:
+        y0, z0 = P.SHIELD
+        body += span(slot, slot + C.rib, y0, P.TONGUE[1], z0, P.LID_TOP)
     body = C.lid_rounded(body, P.LID_TOP)
-    window = bd.Pos(x, y, 0) * bd.Box(*P.SW_WINDOW, FAR)
-    body -= bd.fillet(window.edges().filter_by(bd.Axis.Z), P.BLEND)
-    for s in (1, -1):
-        body -= rod_z(P.TAP_R, 0, FAR, x + s * P.SW_HOLE, y)
     for sx, sy in C.screws:
-        body -= rod_z(M2_CLEAR / 2, 0, FAR, sx, sy)
+        if s * sx > 0:
+            body -= rod_z(M2_CLEAR / 2, 0, FAR, sx, sy)
     return one(body)
 
 
@@ -127,7 +153,7 @@ def arm():
     low, bend = P.LID_TOP + P.ARM_LIFT, P.LID_FRONT - P.ARM_BEND
     top, tip = P.on_plate(0, -TOUCH), P.on_plate(P.BLOCK_L, -TOUCH)
     root, end = P.on_plate(P.BLOCK_ROOT, -P.BLOCK_T), P.on_plate(P.BLOCK_L, -P.BLOCK_T)
-    beam = hull_yz([(y, z, P.EAR_R), (bend, low + P.ARM_R, P.ARM_R)], x0, x1)
+    beam = hull_yz([(y, z, P.EAR_R), (y, z + P.ARM_UP, P.EAR_R), (bend, low + P.ARM_R, P.ARM_R)], x0, x1)
     return beam + side_profile([(bend, low), (root[0], low), end, tip, top, (bend, low + 2 * P.ARM_R)], x0, P.BLOCK_X)
 
 
@@ -136,7 +162,8 @@ def frame():
     (y, z), x0, c = P.HINGE, P.ARM_X[0], P.CROSS
     lug_x = P.BAR_X[1] + P.LUG_GAP
     lug = hull_yz([(*P.BOLT, P.LUG_R), (y, z, P.LUG_R)], lug_x, lug_x + P.LUG_T)
-    body = both(arm() + lug) + span(-x0 - EPS, x0 + EPS, y - c, y + c, z - c, z + c)
+    knee = bd.extrude(bd.Plane.XZ.offset(-(y - c)) * bd.make_face(bd.Polyline((P.KNEE_X, z + c), (x0 + EPS, z + P.ARM_UP + P.EAR_R - EPS), (x0 + EPS, z - c), (P.KNEE_X, z - c), close=True)), -2 * c)
+    body = both(arm() + lug + knee) + span(-x0 - EPS, x0 + EPS, y - c, y + c, z - c, z + c)
     body = ease_many(one(body), (P.BLEND, C.blend_min), checks=(closed_mesh(),))
     body -= both(rod_x(P.PIN_D / 2 + P.PLAY, x0 - P.SEAT_L, FAR, *P.HINGE))
     body -= rod_x(M2_CLEAR / 2, 0, FAR, *P.BOLT) + rod_x(INSERT_R, -FAR, 0, *P.BOLT)
@@ -171,20 +198,49 @@ def on_face(sketch, lift, thick):
     return plane * bd.extrude(sketch, thick)
 
 
+def sheet():
+    """Side view of the front plate: the straight slope and its flatter lower strip, with a bend as in a press brake."""
+    t, r = P.PLATE_T, P.BEND_R
+    path = bd.Polyline(P.PLATE_TOP, P.BEND, P.LIP)
+    path = bd.fillet(path.vertices().sort_by(bd.Axis.X)[1], r + t)
+    return bd.make_face(bd.offset(path, t, side=bd.Side.LEFT))
+
+
 def plate():
-    long = (P.LIP_Y - P.PLATE_TOP[0]) / P.COS
-    hw, cut = P.PLATE_HW, P.PLATE_CORNER
-    face = bd.make_face(bd.Polyline(*C.mirrored_plan([(hw, long), (hw, cut), (hw - cut, 0)]), close=True))
+    hw, (across, down) = P.PLATE_HW, P.PLATE_CORNER
+    face = bd.extrude(bd.Plane.YZ.offset(-hw) * sheet(), 2 * hw)
+    corner = bd.make_face(bd.Polyline((hw - across, 0), (hw, down), (FAR, down), (FAR, -down), (hw - across, -down), close=True))
+    body = face - both(on_face(corner, -P.PLATE_T, 3 * P.PLATE_T))
     x, s = P.PLATE_SCREW
-    face -= [bd.Pos(sx * x, s) * bd.Circle(M2_CLEAR / 2) for sx in (1, -1)]
-    return one(on_face(face, 0, P.PLATE_T))
+    for sx in (1, -1):
+        body -= rod_along((sx * x, *P.on_plate(s, 2 * P.PLATE_T)), (0, -P.SIN, -P.COS), M2_CLEAR / 2, 3 * P.PLATE_T)
+    return one(body)
+
+
+def sticker(sketch):
+    return one(on_face(sketch, P.PLATE_T, P.STICKER_T))
 
 
 def eye_r():
-    """One green eye of the dragon."""
-    return one(on_face(bd.make_face(bd.Spline(*P.EYE, periodic=True)), P.PLATE_T, P.STICKER_T))
+    """Green ring of one dragon eye; the plate shows through as its pupil."""
+    return sticker(bd.make_face(bd.Spline(*P.EYE, periodic=True)))
 
 
-PARTS = {f.__name__: f for f in (tub, side_r, lid, frame, bar, horn, pin_r, plate, eye_r)}
-PARTS |= {f"{name}_l": (lambda make=make: one(bd.mirror(make(), bd.Plane.YZ))) for name, make in (("side", side_r), ("pin", pin_r), ("eye", eye_r))}
+def glint_r():
+    x, y, side = P.GLINT
+    return sticker(bd.Pos(x, y) * bd.RectangleRounded(side, side, side / 4))
+
+
+def nostril_r():
+    *points, width = P.NOSTRIL
+    dots = [bd.Pos(*p) * bd.Circle(width / 2) for p in points]
+    strokes = [bd.make_hull(a.edges() + b.edges()) for a, b in zip(dots, dots[1:])]
+    return sticker(strokes[0] + strokes[1])
+
+
+MIRRORED = {"side": side_r, "pin": pin_r, "eye": eye_r, "glint": glint_r, "nostril": nostril_r}
+PARTS = {f.__name__: f for f in (tub, frame, bar, horn, plate)}
+PARTS |= {"lid_r": lambda: lid(1), "lid_l": lambda: lid(-1)}
+PARTS |= {f"{name}_r": make for name, make in MIRRORED.items()}
+PARTS |= {f"{name}_l": (lambda make=make: one(bd.mirror(make(), bd.Plane.YZ))) for name, make in MIRRORED.items()}
 PARTS |= C.wheel_parts()
