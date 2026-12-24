@@ -6,13 +6,17 @@ Everything else is a clearance, a wall or a relation.
 """
 import math
 
-from robot import shapes
 from robot.catalog import find
+from robot.cad.chassis import Gearmotor, Pack
 from robot.cad.parts_lib import catalog_size as size
 
-# ------------------------------------------------------------------------------------------------ catalogue picks
-MOTOR_ID, SERVO_ID, BATTERY_ID = "bbb_n10_1000rpm", "servo_sb2272mg", "tattu_2s_300_75c_hv"
-ESC_ID, SWITCH_ID = "malenki_nano", "switch_bbb_ant_rvrn2"
+# ------------------------------------------------------------------------------------------------ catalogue picks: swap one here and the tub, its lid and the spec follow (robot/cad/chassis)
+MOTOR_ID = "bbb_n10_1000rpm"
+BATTERY_ID = "tattu_2s_300_75c_hv"
+ESC_ID = "malenki_nano"
+SERVO_ID, SWITCH_ID = "servo_sb2272mg", "switch_bbb_ant_rvrn2"
+MOT = Gearmotor.of(MOTOR_ID)
+BAT_PACK, ESC_PACK = Pack.of(BATTERY_ID, 180), Pack.of(ESC_ID)
 
 
 # ------------------------------------------------------------------------------------------------ photo masters
@@ -50,13 +54,12 @@ BELLY_Z = 2.7
 DECK_Z = BELLY_Z + FLOOR_T
 WHEEL_D, WHEEL_W = 20.0, 7.0
 AXLE_Y, AXLE_Z = -34.0, WHEEL_D / 2
-MOTOR_L, MOTOR_W, MOTOR_H = size(MOTOR_ID)
+MOTOR_W, MOTOR_H = MOT.width, MOT.height
 MOTOR_TOP = AXLE_Z + MOTOR_H / 2
 SERVO_L, SERVO_W, SERVO_H = size(SERVO_ID)            # case length, thickness (stands on this face), height over the spline
 SPLINE_L = find(SERVO_ID).shaft["len"]
-_BAT_BOX = shapes.to_solid(find(BATTERY_ID).shape).bounding_box()
-BAT_L, BAT_W, BAT_H = _BAT_BOX.size.X, -2 * _BAT_BOX.min.Y, _BAT_BOX.size.Z    # pouch alone; its lead and plug leave the +Y side
-PLUG_HW, PLUG_Z0 = 4.4, DECK_Z                          # opening for the battery's plug, which points to the rear under the servo
+BAT_L, BAT_W, BAT_H = BAT_PACK.size                    # pouch alone; its lead and plug leave the +Y side
+PLUG_HW = 4.4                                         # half width of the way for the battery's plug, which points to the rear under the servo
 SERVO_Z0 = DECK_Z + BAT_H + 2 * FIT                   # the servo lies over the battery's rear half and the drive motors
 SERVO_Z = SERVO_Z0 + SERVO_W / 2
 SERVO_TOP = SERVO_Z0 + SERVO_W
@@ -130,10 +133,9 @@ FRONT_Y = PIVOT_Y + math.sqrt((SCOOP_R - RUN) ** 2 - (PIVOT_Z - TOP_Z) ** 2)   #
 SLOT_X0, SLOT_X1, SLOT_Y0 = HORN_X0 - 1.6, ARM_R_X1 + 2.4, SERVO_Y0 - RIB - 3 * FIT     # opening of the lid
 WINDOW_Z = 14.0                                       # front wall height between the arms
 MOTOR_FACE_X = 34.0
-MOTOR_X = MOTOR_FACE_X - find(MOTOR_ID).shaft["at"][0]
-MOTOR_BACK = 2 * MOTOR_X - MOTOR_FACE_X                # end of the can; the solder tabs stand out each side of the stop
-SHAFT_R = find(MOTOR_ID).shaft["dia"] / 2
-SHAFT_TIP = MOTOR_FACE_X + find(MOTOR_ID).shaft["len"]
+MOTOR_X = MOTOR_FACE_X - MOT.face
+MOTOR_BACK = MOTOR_X + MOT.tail                # end of the can; the solder tabs stand out each side of the stop
+SHAFT_R = MOT.shaft_r
 SEAT = 0.08                                           # end play of the motors, at the wall and at the stop between them
 SPACER_W = 3.0
 SHAFT_SLOT = 4.8
@@ -142,7 +144,7 @@ WHEEL_X = WELL_X0 + RUN + WHEEL_W / 2
 WELL_X1 = WHEEL_X + WHEEL_W / 2 + RUN
 WELL_HY = WHEEL_D / 2 + RUN
 HUB_R, TYRE_T = 7.0, WHEEL_D / 2 - 7.0
-FLAT_Z, BORE_FIT = 1.0, -0.02                         # CAT: D flat height over the shaft axis; press fit
+FLAT_Z, BORE_FIT = MOT.flat, -0.02                    # CAT: D flat height over the shaft axis; press fit
 
 # ------------------------------------------------------------------------------------------------ servo bracket (front clamp and pivot wall in one print)
 LIP, LIP_REACH = 0.8, 1.6                             # lips over the servo's top edge
@@ -154,11 +156,14 @@ REAR_WALL = (-12.0, 7.0)                              # tub wall behind the serv
 LEAD_X1, LEAD_GAP = 11.6, 2.6                         # hood round the servo lead: right end, room behind the case
 
 # ------------------------------------------------------------------------------------------------ packing
+GUARD_T = BLEND - FIT + TINY                          # low walls round the corners of battery and board; the battery's front pair just reaches the front wall
+GUARD_LAP = 2 * RIB
 BAT_X, BAT_Y = 0.0, FRONT_Y - WALL - BLEND - BAT_W / 2   # clear of the round corner at the floor
 BAT_Z = DECK_Z + BAT_H / 2
-ESC_L, ESC_W, ESC_H = size(ESC_ID)
-ESC_X, ESC_Y = 0.0, BAT_Y - BAT_W / 2 - RUN - ESC_W / 2
+ESC_L, ESC_W, ESC_H = ESC_PACK.size
+ESC_X, ESC_Y = 0.0, BAT_Y - BAT_W / 2 - GUARD_T - 2 * FIT - ESC_W / 2     # one guard between them
 ESC_Z = SERVO_Z0 - FIT - ESC_H / 2
+BAT_BOX, ESC_BOX = BAT_PACK.at(BAT_X, BAT_Y, DECK_Z), ESC_PACK.at(ESC_X, ESC_Y, ESC_Z - ESC_H / 2)
 SW_L, SW_W, _ = size(SWITCH_ID)
 SW_LEVER, SW_FLANGE_Z, SW_FLANGE_T, SW_HOLE, SW_BODY_L = 5.45, 1.75, 0.5, 7.5, 10.6    # CAT, switch frame
 SW_Z = TOP_Z - 0.6 - SW_LEVER                         # lever recessed under the lid's top
