@@ -587,6 +587,7 @@
     0.0,
     90.0
    ],
+   "color": "#a83232",
    "retained": "pocket",
    "exposed": true,
    "exposed_reason": "stands in the open rear bay, in view from above, as in AWS 65 and AWS 68",
@@ -606,6 +607,7 @@
     0.0,
     -90.0
    ],
+   "color": "#2f6b45",
    "retained": "pocket",
    "exposed": true,
    "exposed_reason": "stands in the open rear bay, in view from above, as in AWS 65 and AWS 68",

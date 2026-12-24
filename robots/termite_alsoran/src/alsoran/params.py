@@ -37,9 +37,10 @@ BELLY_Z, FLOOR_T = 1.3, 1.0
 DECK_Z = BELLY_Z + FLOOR_T
 BACK_X, BACK_WALL = 35.2, 1.5     # half width of the back
 BACK_IN = BACK_X - BACK_WALL
-BACK_Y0 = -MOTOR_HY - FIT - BACK_WALL
+BACK_GAP = 0.3                    # behind the gearboxes, room for the corner radius
+BACK_Y0 = -MOTOR_HY - BACK_GAP - BACK_WALL
 BACK_Y1 = 24.0                    # the back's walls run this far into the wedge
-BACK_R = 1.5                      # rear corners
+BACK_R, BACK_IN_R = 1.5, 0.5      # rear corners, outside and inside
 TOP_Z = 19.2                      # level top edge of back and wedge
 SIDE_WALL, STEP_WALL = 1.8, 1.6
 SPLAY = 0.33                      # side walls lean in by this much per mm of height
@@ -73,7 +74,7 @@ LABEL_T, LABEL_R = 0.1, 2.0
 NAME = ("Termite Cluster", "Alsoran")
 NAME_H = 4.3                      # em size
 NAME_V = (0.27, 0.73)             # line centres, share of the label's height
-FONT, PEN_R = "Liberation Sans", 0.08
+FONT, PEN_R = "Liberation Sans", 0.05
 
 # ------------------------------------------------------------------ beams that carry the plate
 BEAM_X0, BEAM_X1, BEAM_WEB = 27.7, 32.2, 1.8
@@ -123,6 +124,7 @@ SW_X, SW_Y = -14.0, 51.0
 SW_Z = DECK_Z + 0.02 + SW_H / 2
 SW_FIT = 0.1
 SW_SLOT_L, SW_SLOT_W = 8.0, 2.6
+SW_SLOT_END = 1.0                 # the slot widens to the case at its front end for a fingernail
 SW_POST = 3.0
 
 # ------------------------------------------------------------------ lip: clear sheet in a slot of the nose, two cross pins

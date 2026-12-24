@@ -79,9 +79,9 @@ for s, sx in SIDES:
 
 # ------------------------------------------------------------------------------------------------ electronics
 OPEN_BAY = "stands in the open rear bay, in view from above, as in AWS 65 and AWS 68"
-cots("battery", "battery", P.BATTERY_ID, [P.BAT_X, P.BAT_Y0 + P.BAT_L / 2, P.BAT_Z], [0, 0, 90], retained="pocket", exposed=True, exposed_reason=OPEN_BAY,
+cots("battery", "battery", P.BATTERY_ID, color="#a83232", at=[P.BAT_X, P.BAT_Y0 + P.BAT_L / 2, P.BAT_Z], rot=[0, 0, 90], retained="pocket", exposed=True, exposed_reason=OPEN_BAY,
      retained_reason="hook over its rear end, beam and fence at its sides, two feet of the screwed plate over and before its front end")
-cots("rx_esc", "esc", P.ESC_ID, [P.ESC_X, P.ESC_Y0 + P.ESC_L / 2, P.ESC_Z], [0, 0, -90], retained="pocket", exposed=True, exposed_reason=OPEN_BAY,
+cots("rx_esc", "esc", P.ESC_ID, color="#2f6b45", at=[P.ESC_X, P.ESC_Y0 + P.ESC_L / 2, P.ESC_Z], rot=[0, 0, -90], retained="pocket", exposed=True, exposed_reason=OPEN_BAY,
      retained_reason="hook over its rear end, beam and fence at its sides, two feet of the screwed plate over and before its front end")
 cots("switch", "switch", P.SWITCH_ID, [P.SW_X, P.SW_Y, P.SW_Z], [180, 0, 90], tool_free=True, marked=True, label="POWER ON/OFF", off_dir=[0, -1, 0],
      retained="pocket", retained_reason="boxed on the floor under the plate, a foot of the plate holds it down")

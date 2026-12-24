@@ -1,6 +1,7 @@
 """Solids of Alsoran, all in world coordinates at rest except the wheel parts (own axle at the origin)."""
-from build123d import (Align, Axis, Box, Circle, Cylinder, FontStyle, Location, Plane, Polygon, Pos, PolarLocations, RectangleRounded, Rot, Sketch, Text,
-                       extrude, fillet, loft)
+from build123d import (Align, Axis, Box, Cylinder, FontStyle, Location, Plane, Polygon, Pos, PolarLocations, RectangleRounded, Rot, Sketch,
+                       Spline, Text, extrude, fillet, loft, make_face)
+from shapely.geometry import Polygon as ShapelyPolygon
 
 from robot.shapes import both, box, mirror_x, one, prism_x, prism_y, rod_x, rod_z
 
@@ -50,7 +51,7 @@ def wall_line():
 def back_block(inset, z0):
     x = P.BACK_X - inset
     block = box(-x, x, P.BACK_Y0 + inset, P.BACK_Y1, z0, P.TOP_Z if not inset else P.FAR)
-    return upright(block, P.BACK_R if not inset else P.IN_R, lambda e: e.center().Y < 0)
+    return upright(block, P.BACK_R if not inset else P.BACK_IN_R, lambda e: e.center().Y < 0)
 
 
 def shell():
@@ -147,8 +148,9 @@ def switch_box():
 
 
 def switch_slot():
-    slot = Pos(P.SW_X, P.SW_Y, P.BELLY_Z) * Box(P.SW_SLOT_W, P.SW_SLOT_L, 4 * P.FLOOR_T)
-    return upright(slot, P.IN_R)
+    x, y, half = P.SW_W / 2 + P.SW_FIT, P.SW_L / 2 + P.SW_FIT, P.SW_SLOT_W / 2
+    z0, z1 = P.BELLY_Z - 1, P.DECK_Z + P.BITE
+    return Pos(P.SW_X, P.SW_Y, 0) * (box(-half, half, -P.SW_SLOT_L / 2, y, z0, z1) + box(-x, x, P.SW_L / 2 - P.SW_SLOT_END, y, z0, z1))
 
 
 def motor_holes():
@@ -248,11 +250,28 @@ def label_h():
     return down_slope(P.LABEL_Y1) - down_slope(P.LABEL_Y0)
 
 
+def inked(letter):
+    """The letter as ink leaves it: every corner rounded, each contour one smooth closed curve."""
+    ring = lambda wire: [tuple(wire @ (k / SAMPLES))[:2] for k in range(SAMPLES)]  # noqa: E731
+    soft = ShapelyPolygon(ring(letter.outer_wire()), [ring(w) for w in letter.inner_wires()])
+    for grow in (P.PEN_R, -2 * P.PEN_R, P.PEN_R):
+        soft = soft.buffer(grow)
+    smooth = lambda line: make_face(Spline(*[line.interpolate(k / KNOTS, normalized=True).coords[0] for k in range(KNOTS)], periodic=True))  # noqa: E731
+    face = smooth(soft.exterior)
+    for hole in soft.interiors:
+        face -= smooth(hole)
+    return face
+
+
 def lettering():
     lines = Sketch()
     for text, v in zip(P.NAME, P.NAME_V):
-        lines += Pos(0, (0.5 - v) * label_h()) * Text(text, P.NAME_H, font=P.FONT, font_style=FontStyle.REGULAR)
+        letters = Text(text, P.NAME_H, font=P.FONT, font_style=FontStyle.REGULAR).faces()
+        lines += [Pos(0, (1 / 2 - v) * label_h()) * inked(f) for f in letters]
     return lines
+
+
+SAMPLES, KNOTS = 400, 64          # points per contour: read from the font, and kept on the smooth curve
 
 
 def label():
@@ -264,14 +283,12 @@ def name():
 
 
 def tape():
-    """Grey tape over the nose, wall to wall."""
-    fall = (P.SEAT_Z - P.NOSE_Z) / (P.NOSE_Y - P.SEAT_Y)
-    on = lambda y: P.SEAT_Z - fall * (y - P.SEAT_Y)  # noqa: E731
-    y0, y1 = P.SEAT_Y + P.TAPE_EDGE, P.NOSE_Y - P.TAPE_EDGE
-    half = [(P.side_x(y, on(y)) - P.TAPE_EDGE, y) for y in (y0, y1)]
-    outline = Polygon(*half, *[(-x, y) for x, y in reversed(half)], align=None)
-    band = extrude(outline, P.FAR)
-    return one(band & prism_x([(y0, on(y0)), (y1, on(y1)), (y1, on(y1) + P.TAPE_T), (y0, on(y0) + P.TAPE_T)], -P.FAR, P.FAR))
+    """Grey tape over the nose, wall to wall, one flat strip."""
+    dy, dz = P.NOSE_Y - P.SEAT_Y, P.NOSE_Z - P.SEAT_Z
+    run = (dy ** 2 + dz ** 2) ** (1 / 2)
+    face = Plane(origin=(0, P.SEAT_Y, P.SEAT_Z), x_dir=(1, 0, 0), z_dir=(0, -dz, dy))
+    half = [(P.side_x(P.SEAT_Y + dy * v / run, P.SEAT_Z + dz * v / run) - P.TAPE_EDGE, v) for v in (P.TAPE_EDGE, run - P.TAPE_EDGE)]
+    return extrude(face * Polygon(*half, *[(-x, y) for x, y in reversed(half)], align=None), P.TAPE_T)
 
 
 # ---------------------------------------------------------------- lip
