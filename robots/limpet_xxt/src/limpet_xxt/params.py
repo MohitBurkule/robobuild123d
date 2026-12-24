@@ -10,21 +10,12 @@ Only the MASTERS block holds typed numbers. Every one of them is tagged:
   GUESS  - not visible in any source; an engineering guess
 Everything below the MASTERS block is a relation.
 """
-import importlib.util
 import math
-import os
 
-from robot import catalog
+from robot import catalog, shapes
 from robot.cad import bay as bay_lib
 from robot.cad import fastener_catalog as fc
-
-# ------------------------------------------------------------------------------------------------ reuse: revron hw
-# robots/revron/src/revron/hw.py reads part sizes off the catalogue shapes. It has no package-relative imports, so it is
-# loaded by path (importing the revron package would build the whole Revron rig).
-_HW_PATH = os.path.join(os.path.dirname(__file__), "..", "..", "..", "revron", "src", "revron", "hw.py")
-_spec = importlib.util.spec_from_file_location("revron_hw", os.path.abspath(_HW_PATH))
-hw = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(hw)
+from robot.cad.chassis import Gearmotor, Pack
 
 # =================================================================================================== MASTERS
 RULE_ERA = "aws_2025"         # RULE: "aws_2025" = 150 mm floor square, no overhang at any height, no height limit
@@ -60,41 +51,31 @@ FLIP_OPEN_DEG = 42.0          # GUESS: usable flipper travel; the tail would gra
 FLIP_TIP_LIFT = 2.6           # GUESS: flipper tip height above the floor at rest (stays above the wheel contacts)
 
 SCREW_D = 2.0                 # STD: M2 throughout (photos show small button / torx heads)
-SCREW_HEAD = "button"         # PHOTO: domed heads on side plates and lids
-
-PRINT_MAT = "pla"             # PHOTO: dark green / white printed tub (V3.x onward)
-SHEET_MAT = "pc"              # PHOTO: clear sheet with zebra decals
 
 # ================================================================================================= RELATIONS
-# --- catalogue sizes (never retyped)
-MOTOR_SHAFT = catalog.find(DRIVE_MOTOR_ID).shaft          # {"at", "dir", "len", "dia"}
-_, MOTOR_W, MOTOR_H = hw.size(DRIVE_MOTOR_ID)               # catalogue frame: x along the shaft
-MOTOR_L = MOTOR_SHAFT["at"][0] - hw.reach(DRIVE_MOTOR_ID)["x0"]   # body only: back face to shaft root
-MOTOR_ENV_X = 5.0             # CAT: motor envelope half-width in robot X (= catalogue Y half)
-MOTOR_ENV_Z = 6.0             # CAT: motor envelope half-height in robot Z (= catalogue Z half)
-MOTOR_FIT = 0.05              # GUESS: snug printed pocket per side (captures the motor; slides in axially)
-SERVO_L, SERVO_W, SERVO_H = hw.size(SERVO_ID)
-BAT_L, BAT_W, BAT_H = hw.size(BATTERY_ID)
-ESC_L, ESC_W, ESC_H = hw.size(ESC_ID)
-SERVO_HOLES = catalog.find(SERVO_ID).props["mount_holes_mm"]
+def catalog_low(part_id):
+    """Underside of a catalogue part below its own origin."""
+    return shapes.to_solid(catalog.find(part_id).shape).bounding_box().min.Z
 
-# real servo solid extent (mount tabs stand proud of the nominal frame sizes)
-SERVO_BB = hw._solid(SERVO_ID).bounding_box()
-SERVO_LEN = SERVO_BB.max.X - SERVO_BB.min.X
-SERVO_X_OFF = (SERVO_BB.min.X + SERVO_BB.max.X) / 2
-SERVO_FACE_Y = SERVO_BB.max.Z                               # world +Y face of the lying servo (catalog +Z)
-SERVO_DROP = max(0.0, SERVO_BB.max.Y - SERVO_W / 2)         # solid hangs below the nominal centre line
-SERVO_RISE = max(0.0, -SERVO_BB.min.Y - SERVO_W / 2)        # ... and stands above it
+
+# --- catalogue sizes (never retyped), each as the part lies in the robot
+MOTOR = Gearmotor.of(DRIVE_MOTOR_ID, upright=True)          # on its narrow side, shaft across the robot
+BATTERY, ESC, SWITCH = (Pack.of(i, 90) for i in (BATTERY_ID, ESC_ID, SWITCH_ID))    # long side along the robot
+BAT_W, BAT_L, BAT_H = BATTERY.size
+ESC_W, ESC_L, ESC_H = ESC.size
+SW_W, SW_L, SW_H = SWITCH.size
+SERVO_L, SERVO_W, SERVO_H = Pack.of(SERVO_ID).size          # with its mount tabs; it lies on its side, SERVO_H across the robot
+SERVO_FACE_Y = SERVO_H / 2                                  # output side of the lying servo
+MOTOR_FIT = 0.05              # GUESS: play of the motor in its hole through the side wall, per side
 
 SCREW_CLEAR_D = fc.clearance(SCREW_D)
-SCREW_TAP_D = fc.tap_drill(SCREW_D)
-INSERT_OD, INSERT_L = fc.insert(SCREW_D)
-HEAD_D, HEAD_H = fc.head(SCREW_D, SCREW_HEAD)
+INSERT_OD = fc.insert(SCREW_D)[0]
 
 # --- heights: the tub sits inside the tyre envelope, proud of neither face -> runs inverted
 AXLE_Z = WHEEL_D / 2
 TUB_Z0 = WHEEL_PROUD
 TUB_H = WHEEL_D - 2 * WHEEL_PROUD - LID_T                  # lid top flush with TUB_Z0 + (WHEEL_D - 2 * WHEEL_PROUD)
+FLOOR_Z = TUB_Z0 + WALL
 TUB_Z1 = TUB_Z0 + TUB_H
 LID_Z1 = TUB_Z1 + LID_T
 
@@ -107,9 +88,8 @@ SPACER_L = SIDE_Y - SHEET_T / 2 - TUB_W / 2                # standoff boss from 
 # --- lengths: flipper run is a photo share of the overall length; the rest is body
 FLIP_RUN = OVERALL_L * FLIPPER_SHARE
 BODY_L = OVERALL_L - FLIP_RUN                              # side plate length
-TUB_L = BODY_L                                             # tub front wall carries the hinge, flush with the plates
 BODY_X0 = -OVERALL_L / 2                                   # rear face
-BODY_X1 = BODY_X0 + BODY_L                                 # front face
+BODY_X1 = BODY_X0 + BODY_L                                 # front face: the tub's front wall carries the hinge, flush with the plates
 TUB_XC = (BODY_X0 + BODY_X1) / 2
 AXLE_DX = BODY_L / 2 - WHEEL_D / 2 - RUN_CLEAR - WALL     # wheel just inside the end bulkhead
 AXLES_X = (TUB_XC + AXLE_DX, TUB_XC - AXLE_DX)            # front, rear
@@ -138,7 +118,7 @@ TUB_KNUCKLE_Y = BLOCK_KNUCKLE_W / 2 + 4.0 + TUB_KNUCKLE_W / 2   # centre of each
 
 # --- inside the tub: four motor pockets at the axles, centre channel = servo (front) + battery (rear)
 MOTOR_ROOT_Y = TUB_W / 2                                  # gearbox face flush with the outer wall face (pocket runs through)
-MOTOR_INNER_Y = MOTOR_ROOT_Y - MOTOR_L                      # inboard end of the motor body
+MOTOR_INNER_Y = MOTOR_ROOT_Y - MOTOR.length                      # inboard end of the motor body
 CHANNEL_HALF_W = MOTOR_INNER_Y - WALL                       # centre channel between the two motors of an axle
 SERVO_X = BODY_X1 - WALL - CLEAR - SERVO_L / 2             # servo on its side against the front wall, output axis along Y
 BAT_X = BODY_X0 + WALL + CLEAR + BAT_L / 2                  # battery against the rear wall (long black block, V3.1)
@@ -146,43 +126,48 @@ ESC_X = -16.0                                               # ESC in the left si
 SW_X = -16.0                                                # switch in the right side zone (clear of the motor pockets)
 SIDE_ZONE_Y = (CHANNEL_HALF_W + TUB_W / 2 - WALL / 2) / 2
 
-# --- servo tray: printed U-channel around the servo (open top so the servo drops in / lifts out), horn slot in +Y wall
-TRAY_WALL = WALL                                            # tray wall thickness round the servo cavity
-TRAY_LIP = 1.05                                             # tray wall height above the servo top face
-TRAY_TOP_Z = TUB_Z0 + WALL + SERVO_W + SERVO_DROP + SERVO_RISE + TRAY_LIP   # tray top (tail clears it over the whole flip range)
-TRAY_HALF_Y = CHANNEL_HALF_W - 0.3
-CAV_FIT = MOTOR_FIT                                         # switch tray cavity clearance per side
+# --- servo tray: a ring of wall round the servo, open at the top, with a window for the horn in its left wall
 SERVO_CAV_FIT = 0.2                                         # servo cavity clearance per side (catalog tabs stand proud)
-HORN_SLOT_X0, HORN_SLOT_X1 = 2.0, 16.0                     # horn swing window in the tray's +Y wall
+SERVO_LIFT = 0.05                                           # play under the servo
+TRAY_LIP = 1.0                                              # tray wall above the servo (tail clears it over the whole flip range)
+TRAY_TOP_Z = FLOOR_Z + SERVO_LIFT + SERVO_W + TRAY_LIP
+TRAY_WALL = CHANNEL_HALF_W - CLEAR - SERVO_FACE_Y - SERVO_CAV_FIT   # what the channel between the motors leaves
+HORN_SLOT_X0, HORN_SLOT_X1 = 2.0, 16.0                     # horn swing window in the tray's left wall
 HORN_SLOT_Z0 = 5.0                                          # clears the horn hub bottom
-HORN_SLOT_MARGIN = 0.35                                     # slot overshoot past the tray wall in Y
-LEAD_SLOT_HALF_Y = 4.0                                      # servo lead slot in the tray's -X wall
+LEAD_SLOT_HALF_Y = 4.0                                      # servo lead slot in the tray's rear wall
 LEAD_SLOT_Z0, LEAD_SLOT_Z1 = 7.5, 11.0
 
-# --- motor pockets: snug (MOTOR_FIT per side), closed top, through the outer wall
-POCKET_OUT = 0.1                                            # pocket overshoot past the wall outer face
-SHAFT_HOLE_IN = 0.75                                        # shaft hole reach into the cavity
-SHAFT_HOLE_OUT = 1.5                                        # shaft hole reach past the wall face into the wheel well
-SHAFT_HOLE_FIT = 0.05
+# --- inside corners of the tub
+ROOM_R = 1.2                                                # upright ones
+FIL = 1.0                                                   # all others that carry load
+
+# --- switch: stands on two walls, its knob through the lid
+SW_PROUD = 0.5                                              # knob above the lid
+SW_Z0 = LID_Z1 + SW_PROUD - SW_H                            # top of the walls
+SW_WALL = 1.5 * WALL                                        # each of them
+SW_Z = SW_Z0 - catalog_low(SWITCH_ID)                       # its own origin
+
+# --- wheel bore
 BORE_FLAT_Z = 1.0                                           # CAT: N10 D-flat chord height (shaft box z <= +1.0)
 BORE_FLAT_W = 3.6                                           # wheel D-bore flat width
-BORE_R = MOTOR_SHAFT["dia"] / 2 + CLEAR / 3                 # wheel bore radius (slides on the shaft)
+BORE_R = MOTOR.shaft_r + CLEAR / 3                 # wheel bore radius (slides on the shaft)
+
+# --- hinge gusset: carries each outer knuckle, which hardly meets the wall, down onto it at 45 degrees
+GUSSET_Z = HINGE_Z - HINGE_BOSS_D / 2
 
 # --- hinge relief: the front wall's top corner is notched away over the whole hinge-block swing envelope
 # (the tail's lower edge sweeps down to z ~19 mm over the wall band at full lift; the notch bottom clears the
 # servo tray top by a full printable wall)
-RELIEF_X0 = TUB_XC + TUB_L / 2 - WALL - 0.7                 # notch starts inboard of the wall inner face
-RELIEF_X1 = TUB_XC + TUB_L / 2 + 0.7                         # notch ends outboard of the wall outer face
+RELIEF_X0 = BODY_X1 - WALL - 0.7                            # notch starts inboard of the wall inner face
 RELIEF_HALF_Y = (BLOCK_KNUCKLE_W - 2 * CLEAR) / 2 + 2.3      # clears the block knuckle (±10.7) with margin
 RELIEF_Z0 = TRAY_TOP_Z + 0.95                                # notch bottom: >= 0.9 mm of wall above the tray top
-LOAD_DIST = 3.5                                             # sharp_corner load zone is 3 mm around fasteners; + margin
 
 # --- flipper drive: the hinge block's tail lever runs back along the centre channel; the servo horn's drive pin
 # bears on the tail's end face. The pin sits radially beyond the tail end, in the tail's angular shadow, so the
 # swept tail band never reaches it.
-SERVO_OUT_DX = (SERVO_LEN - SERVO_W) / 2                    # GUESS relation: output one half-width in from the front end
+SERVO_OUT_DX = (SERVO_L - SERVO_W) / 2                    # GUESS relation: output one half-width in from the front end
 SERVO_OUT_X = SERVO_X + SERVO_OUT_DX
-SERVO_OUT_Z = TUB_Z0 + WALL + SERVO_W / 2 + SERVO_DROP + 0.05   # lying on its side: catalogue y (width) is now Z
+SERVO_OUT_Z = FLOOR_Z + SERVO_W / 2 + SERVO_LIFT   # lying on its side: catalogue y (width) is now Z
 HORN_HALF_Y = 0.7                                           # horn plate half-thickness in Y
 HORN_Y = SERVO_FACE_Y + 0.2 + HORN_HALF_Y                   # horn mid-plane, outboard of the servo face, in the channel
 TAIL_L = 14.0                                               # tail length; at full lift its bottom edge clears the servo top
@@ -220,18 +205,15 @@ STANDOFF_D = min(WHEEL_GAP_X / 2 - RUN_CLEAR, INSERT_OD + 2 * WALL)
 STANDOFF_XS = (TUB_XC - WHEEL_GAP_X / 4, TUB_XC + WHEEL_GAP_X / 4)  # two columns inside the clear span
 PLATE_SCREWS_Z = (AXLE_Z - PLATE_H / 4, AXLE_Z + PLATE_H / 4)
 
-# --- lid fixing: wall-thickening pads with M2 heat-sets (no separate bosses); the pad bottom seam stays
-# >= 3 mm below the bolt tip so the sharp corner sits outside the fastener load zone
-# pad X positions sit in the free zones: rear of the rear motor pocket, and between the front pocket and the hinge
-LID_SCREW_INSET = 4.0                                       # screw centre inset from the tub outer wall face
-LID_PAD_Y = 32.0                                            # pad centre |y| (inside the wall, clear of the ESC / switch)
-LID_PAD_D = 7.0                                             # pad size along Y
-LID_PAD_H = 8.0                                             # pad hangs this far down from the wall top (bottom seam >= 3 mm below the M2x6 bolt tip)
-LID_PAD_BORE_FLOOR = 2.2                                    # blind insert bore leaves this floor under the pad (mouth fillet eats 1 mm)
-LID_PADS = ((-45.5, 7.5), (13.9, 8.0))                      # (screw X, pad width X): rear pad merges into the rear wall corner; front pad +x face buries 0.2 past the cavity front face so the seam fillet can't collide with the cavity corner fillet
-LID_SCREWS_X_L = tuple(x for x, _w in LID_PADS)             # left lid: clear of the ESC footprint (ESC slides out +z)
-LID_SCREWS_X_R = tuple(x for x, _w in LID_PADS)             # right lid: clear of the switch tray and the lid slot
-LID_SLOT_R = 0.5                                            # corner radius on the switch slot in the right lid (>= laser kerf)
+# --- lid fixing: screw blocks under the tub's rim with M2 heat-sets, grown into the walls beside them
+LID_PAD_R = INSERT_OD / 2 + WALL + CLEAR                    # half width round the screw
+LID_SCREW_INSET = 4.0                                       # screw to the outside of the tub, at the sides and at the rear
+LID_SCREW_FRONT = 5.4                                       # and at the front, where the lid ends short of the knuckles
+LID_PAD_Y = TUB_W / 2 - LID_SCREW_INSET                     # clear of the ESC / switch
+LID_PAD_H = 8.0                                             # its lower edge stays >= 3 mm below the M2x6 bolt tip
+LID_BORE = LID_PAD_H - 2.2                                  # blind, leaves this floor
+LID_SCREWS_X = (BODY_X0 + LID_SCREW_INSET, BODY_X1 - LID_SCREW_FRONT)             # behind the rear motors, and ahead of the front ones
+LID_SLOT_R = 0.5                                            # inside corners of the lid's cut-outs (>= laser kerf)
 LID_DECK_SLOT_Y0 = 11.3                                     # left deck edge on the horn side (horn sweep face y 11.55, 0.25 gap)
 LID_DECK_X1 = 7.0                                           # deck ends clear of the tail-lever sweep (x 7.57 at the lid plane)
 LID_DECK_NOTCH_X0 = 1.8                                     # horn corridor start: horn crosses the lid plane from x 2.31 at max lift
@@ -253,9 +235,6 @@ SEAM_DZ = 0.9                                               # seam-edge filter: 
 SEAM_DZ_TOP = 0.1                                           # seam-edge filter: z window above the seat top rim
 KNUCKLE_RIM_FILLET_R = 0.6                                  # knuckle OUTER rim fillet (never the bore rim)
 RIM_TOL = 0.05                                              # edge-plane match tolerance for rim filters
-SELECT_TOL = 0.1                                            # edge-selector box slack around a feature's nominal extent
-DECK_CORNER_R = 1.0                                         # deck-corner match radius for the lid slot fillet selector
-SLOT_EDGE_TOL = 0.6                                         # switch-slot corner window slack around the slot extent
 BORE_GUARD = 0.2                                            # rim filter keeps only edges this far outside the bore radius
 KNUCKLE_BORE_R = HINGE_PIN_D / 2 + 0.3                       # block knuckle bore (running fit on the pin)
 PIN_TUB_BORE_R = HINGE_PIN_D / 2 - 0.15                      # tub knuckle bore (press fit on the pin)
@@ -277,7 +256,7 @@ def check():
         problems.append("start pose leaves the 101.6 mm cube")
     if 2 * CHANNEL_HALF_W < max(SERVO_H, BAT_W) + 2 * CLEAR:
         problems.append("centre channel narrower than servo/battery")
-    if MOTOR_SHAFT["len"] < RUN_CLEAR + WHEEL_W:
+    if MOTOR.tip - MOTOR.face < RUN_CLEAR + WHEEL_W:
         problems.append("motor shaft too short to reach across the gap and through the wheel")
     if BAT_X + BAT_L / 2 + CLEAR > SERVO_X - SERVO_L / 2 - CLEAR:
         problems.append("battery and servo overlap in the centre channel")
@@ -287,7 +266,7 @@ def check():
         problems.append("no room for side-plate standoffs")
     if LID_X1 >= HINGE_X - HINGE_BOSS_D / 2:
         problems.append("lids reach the hinge knuckles")
-    servo_top = SERVO_OUT_Z - SERVO_BB.min.Y
+    servo_top = SERVO_OUT_Z + SERVO_W / 2
     for f in (0.0, FLIP_OPEN_DEG):
         _, tip_z = hinge_point(-TAIL_L, -TAIL_H / 2, f)
         if tip_z < servo_top + RUN_CLEAR:
