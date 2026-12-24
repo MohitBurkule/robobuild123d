@@ -103,6 +103,18 @@ def bolted_shafts(ctx, pid, sid, origin, axis):
     return out
 
 
+def least(ctx, name, pid, value):
+    """Metric per weapon (`name.pid`) and, under the plain name, the smallest of all weapons."""
+    ctx.metrics[f"{name}.{pid}"] = value
+    ctx.metrics[name] = min(v for k, v in ctx.metrics.items() if k.startswith(name + "."))
+
+
+def most(ctx, name, pid, value):
+    """Like `least`, with the largest of all weapons under the plain name."""
+    ctx.metrics[f"{name}.{pid}"] = value
+    ctx.metrics[name] = max(v for k, v in ctx.metrics.items() if k.startswith(name + "."))
+
+
 def run(ctx):
     r, w = ctx.r, ctx.world
     out = []
@@ -126,7 +138,8 @@ def run(ctx):
         # per-side faces: the weapon need not be centred on its origin (a spider hub sits wholly to one side), so each
         # side's hold starts at that side's own face, not at the farther face mirrored across the origin
         face = {1.0: float(ta.max()), -1.0: float(-ta.min())}
-        energy = ctx.metrics.get(f"weapon_energy_j.{pid}", ctx.metrics.get("weapon_energy_j"))
+        energy = rotor.own(ctx, "weapon_energy_j", pid)
+        rot = rotor.of(ctx, rp)
 
         # Bearing support: one shaft through the weapon centre, gripped by structure on both sides.
         best = (0.0, 0.0, "")
@@ -158,7 +171,7 @@ def run(ctx):
                 if hold_mm(w, jb, i, origin, axis, face[sg], sg, (), rg, bearing_only=True) >= MIN_BEARING_HOLD_MM:
                     need[k] = min(need[k], MIN_BEARING_HOLD_MM)
         if best[0] >= need[0] and best[1] >= need[1]:
-            ctx.metrics["weapon_shaft_hold_mm"] = min(best[0], best[1])
+            least(ctx, "weapon_shaft_hold_mm", pid, min(best[0], best[1]))
             out.append(ok("spinner.bearing", G, "Weapon on a shaft gripped on both sides",
                           f"`{pid}` turns on `{best[2]}`, which sits {best[0]:.1f} mm and {best[1]:.1f} mm in structure or bearings either side (need {MIN_HOLD_MM:.0f})."))
         else:
@@ -198,7 +211,7 @@ def run(ctx):
             if wr - orr < worst:
                 worst, worst_deg = wr - orr, float(deg)
         if np.isfinite(worst):
-            ctx.metrics["weapon_reach_lead_mm"] = worst
+            least(ctx, "weapon_reach_lead_mm", pid, float(worst))
         if worst < 3.0:
             behind = worst < 0.0
             dv = np.array([np.sin(np.radians(worst_deg)), np.cos(np.radians(worst_deg)), 0.0])
@@ -228,7 +241,7 @@ def run(ctx):
         az = abs(float(axis[2]))
         swept_low = float(origin[2]) - rmax_w * float(np.sqrt(max(0.0, 1.0 - az * az))) - half * az
         high = swept_low - floor
-        ctx.metrics["weapon_sweep_floor_gap_mm"] = high
+        most(ctx, "weapon_sweep_floor_gap_mm", pid, high)
         lim = MAX_SWEEP_HEIGHT_VERTICAL_MM if vertical else MAX_SWEEP_HEIGHT_HORIZONTAL_MM
         if high > lim:
             out.append(fail("spinner.reach", G, BLOCKER, "Weapon sits too high",
@@ -245,14 +258,14 @@ def run(ctx):
         rm = ph.rotor_mass(ctx, pid)  # the whole rotating stack (discs, spacer, hub, bell share), not just the named weapon part
         if rm is not None:
             wm = rm[0]
-        ctx.metrics["weapon_mass_g"] = wm
-        ctx.metrics["weapon_mass_fraction"] = wm / total
+        most(ctx, "weapon_mass_g", pid, wm)
+        most(ctx, "weapon_mass_fraction", pid, wm / total)
         if wm / total < 0.20:
             out.append(fail("spinner.mass_share", G, WARNING, "Weapon is a small share of the robot",
                             f"`{pid}`'s rotor is {wm:.1f} g, {100 * wm / total:.0f}% of {total:.0f} g; spinners that win put 25-40% of the mass into the weapon (warns below 20%).").on(pid))
         if energy is not None:
             per_g = energy / total
-            ctx.metrics["weapon_energy_per_robot_g"] = per_g
+            most(ctx, "weapon_energy_per_robot_g", pid, per_g)
             if per_g < 0.10:
                 out.append(fail("spinner.energy_low", G, WARNING, "Weapon stores little energy",
                                 f"`{pid}` stores {energy:.1f} J at 85% speed ({per_g:.2f} J per gram of robot; warns below 0.10, i.e. 15 J at 150 g).")
@@ -264,14 +277,14 @@ def run(ctx):
 
         # Invertibility.
         if vertical:
-            rest = [b for j, b in enumerate(w.bodies) if j != i and not b.fastener and not b.is_wire and b.kind != "wheel"]
+            rest = [b for b in w.bodies if b.id not in rot.ids and not b.fastener and not b.is_wire and b.kind != "wheel"]
             bot = min(b.aabb[0][2] for b in w.bodies if not b.fastener)
             tops = [b.aabb[1][2] for b in rest] + [b.aabb[1][2] for b in w.bodies if b.kind == "wheel"]
             top = max(tops) if tops else bot
-            wlo, whi = float(pts[:, 2].min()), float(pts[:, 2].max())
+            wlo, whi = rot.low(), rot.high()
             upright, flipped = wlo - bot, top - whi
-            ctx.metrics["weapon_floor_gap_upright_mm"] = upright
-            ctx.metrics["weapon_floor_gap_inverted_mm"] = flipped
+            most(ctx, "weapon_floor_gap_upright_mm", pid, upright)
+            most(ctx, "weapon_floor_gap_inverted_mm", pid, flipped)
             if upright > 2.0 or (r.spec.can_run_inverted and flipped > 2.0):
                 out.append(fail("spinner.invert", G, WARNING, "Weapon does not reach the floor both ways up",
                                 f"`{pid}` is {upright:.1f} mm above the floor upright and {flipped:.1f} mm below the floor plane when inverted; it must be within 2 mm either way.")
@@ -279,7 +292,7 @@ def run(ctx):
             if not r.spec.can_run_inverted:
                 out.append(fail("spinner.invert", G, WARNING, "Robot cannot run upside down",
                                 "A vertical spinner gets flipped often; if it cannot drive inverted it is out of the fight the first time that happens."))
-        out += sweep_near(ctx, rotor.of(ctx, rp))
+        out += sweep_near(ctx, rot)
     out += exposure(ctx)
     return out
 
