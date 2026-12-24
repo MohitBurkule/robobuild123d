@@ -1,5 +1,6 @@
 """[tub2] Deck lightening pockets (cut from below, SKIN left): the diagonal ribs from the centre through the column centres bound the two
 X pockets and two side pockets (R = wall at every rib corner); rear boxes sit between the stop walls. Right-hand pockets are mirrored."""
+from math import hypot, sqrt
 from build123d import Align, BuildSketch, Circle, Cylinder, Locations, Mode, Pos, Polygon, Rectangle, fillet
 from .tub2_params import (INS_AXIS, POCKET_X, SIDE_X, CENTRE_Y, DIAG_K, RIB_OFF, FRONT_RIB, STOP_GAP, POCKET_SKIN, CENTRE_Y0, REAR_R, SKIN,
                           CH_WALL, CH_IN_X, COL_R, DECK, PAD_Z0, OVER, WALL_IN_FRONT, WALL_IN_REAR, STOP_BACK_Y, STOP_FRONT_Y, SA_X0, BOSS_AT_REAR, LAYOUT)
@@ -33,6 +34,28 @@ def _front_ribbed(up, x, top):
     return cutter & box_xy(-x - 1, x + 1, top - 100, top, DECK - 1, DECK + SKIN + 1)
 
 
+def _rear_ribbed(lo, x, k, face):
+    """The rear X pocket with its corners as the reference draws them: R = skin at the two stop-wall corners, then R = wall tangent to the rib edge
+    and ending where the skin round starts (its full tangent length does not fit the short side edge). None where even the skin round does not fit."""
+    corner_y, end_y = lo[1][1], face + SKIN                  # rib edge meets the side; the skin round starts
+    if corner_y - end_y < OVER:
+        return None
+    n = hypot(1, k)
+    h = (corner_y - end_y) / n                               # the end point lies this far under the rib edge
+    if h >= CH_WALL:
+        return None
+    s = sqrt(CH_WALL ** 2 - (CH_WALL - h) ** 2)              # and the round starts this far back along it
+    ux, uy = 1 / n, -k / n                                   # along the rib edge, outward; (uy, -ux) points into the pocket
+    qx, qy = x - h * uy, end_y + h * ux                      # foot of the end point on the rib edge
+    tx, ty = qx - s * ux, qy - s * uy
+    with BuildSketch() as nib:
+        Polygon((tx, ty), (x, corner_y), (x, end_y), align=None)
+        with Locations((tx + CH_WALL * uy, ty - CH_WALL * ux)):
+            Circle(CH_WALL, mode=Mode.SUBTRACT)
+    bottom = [(x, face), (-x, face)]
+    return _cut(_rounded(lo, [lo[0], *bottom], bottom), 0) - mirrored(_cut(nib, 0))
+
+
 def x_pockets():
     """Front pocket above the front rib, rear pocket below the rear rib; both pointed on the axis."""
     x, k, top = POCKET_X, DIAG_K, WALL_IN_FRONT - FRONT_RIB
@@ -46,7 +69,8 @@ def x_pockets():
     tips = lambda p: [p[0], p[1], p[-1]]
     if face >= a_lo - k * x:                    # the stop wall stands forward of the rib's lower edge at the pocket's side (drive axle moved forward): no room for the rear X pocket
         return [_front_ribbed(up, x, top)]
-    return [_front_ribbed(up, x, top), _cut(_rounded(lo, tips(lo)), 0)]
+    rear = _rear_ribbed(lo, x, k, face) if "motor" in LAYOUT else None
+    return [_front_ribbed(up, x, top), rear or _cut(_rounded(lo, tips(lo)), 0)]
 
 
 def side_pocket():

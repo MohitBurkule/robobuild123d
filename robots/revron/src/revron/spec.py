@@ -4,7 +4,6 @@ from .params import *  # noqa: F401,F403
 from .common import *  # noqa: F401,F403
 from . import panel_base, panel_top, tub2_tab
 from .variants import variant
-from .tub2_body import APEX_SHY   # the shell chamfer's hair under the wall
 from .tub2_params import OVER, TOP_NECK, TOP_PILOT_R, BORE_R, INSERT_OD, BORE_CH, COL_R, TOP_SCREW_WEB   # the squared rear corner overshoots the wall by the tub2 over-cut
 from .drisk import service_turn_deg   # [fix-B-robust] drisk service turn: a relation of SA and the disc outline
 
@@ -385,17 +384,6 @@ def _top_screw_sharp_ok():
 
 
 
-def _sliver_dev():
-    """Hair-thin faces the reference lacks: all sit where a 2.0 mm deck chamfer (the weapon-mount keepout, flange wedge, lug) meets the shell's chamfer, which stays APEX_SHY under CH_WALL so the corner cone does not collapse to a point."""
-    why = (f"{{where}}: RV01 Chamfer is {CH_WALL:g} mm; the tub shell chamfer is {CH_WALL:g} less APEX_SHY {APEX_SHY:g} (equal to the corner R it collapses the corner cone: open mesh), "
-           f"so where the {CH_WALL:g} mm mount keepout / flange wedge / lug meets it a {APEX_SHY:g} mm step face remains")
-    out = []
-    for sx in (1, -1):
-        out += [dict(near=[sx * 15.4, 14.0, 18.5], r=2.5, reason=why.format(where="mount keepout slab edges x 13.4 / 17.4 on the front wall chamfer")),
-                dict(near=[sx * 28.4, 13.1, 18.3], r=2.0, reason=why.format(where="flange top at the side wall chamfer start"))]
-    return out
-
-
 def _wire_slot_dev():
     """visual.faceting seam at the weapon-wire slot: its wall plane (Sketch16 / Cut-Extrude7) cuts the R2 tab blend, a real 12 deg dihedral edge, not a polygonised curve."""
     from .tub2_front import WIRE_X, WIRE_W
@@ -458,7 +446,7 @@ def reference_cad():
              for yy in SW_SCREW_Y]
           + [dict(near=[sx * LOBE_DEV[0], LOBE_DEV[1], LOBE_DEV[2]], r=LOBE_DEV_R, reason="lobe tail below Y -11.7 trimmed to the side-panel inner face: the STEP lobe and side panel overlap by 31 mm3, the tub does not duplicate it")
              for sx in (1, -1)]
-          + _top_screw_dev() + _sliver_dev() + _wire_slot_dev() + _fillet14_dev()),
+          + _top_screw_dev() + _wire_slot_dev() + _fillet14_dev()),
         R("base_panel", "RV26_Base_Panel_1.stl", tol_mm=TOL["tight"], note="RV26 1 mm panel",
           deviations=[dict(near=[x, y, BASE_DEV_Z], r=PANEL_DEV_R, reason="[variant base_csk_fit] R2.6 edge ears + 4.5 countersink on a 3.4 hole: an ISO 10642 M2 head (4.4 x 1.2) needs 1.6 mm of seat; the STEP's 3.2 x 0.5 seat leaves it proud")
                       for x, y in (INS if variant("base_csk_fit") else ())]),   # [variant base_csk_fit] the default seat is the RV26 one

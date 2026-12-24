@@ -1,9 +1,10 @@
 """[tub2] Weapon-mount tab on the front wall (Boss-Extrude4/5, Fillet21 R2, Cut-Extrude key hole): the tab wall (profile under the lug's top
 line, clear of the weapon rotor circle), the key tab keyed into the mount's notch, the R2 blend into the front wall, the rabbet under the
 tab and the square key hole. Built for +X and mirrored."""
+from math import sqrt
 from build123d import Align, BuildSketch, Locations, Mode, Plane, Polygon, Rectangle, chamfer, extrude, fillet
 from .params_chassis import SA_X0, SB_X0
-from .tub2_iface import TAB, HAS_TAB, MOUNT_IN as MNT_IN, SPIDER_OUT, SPIDER_GAP
+from .tub2_iface import TAB, HAS_TAB, MOUNT_IN as MNT_IN, SPIDER_OUT, SPIDER_GAP, SPIDER_RIM, IFACE
 from .tub2_params import CH_Y1, CH_Z0, CH_Z1, CH_WALL, SKIN, OVER, WALL_IN_FRONT, DECK, SEAT_Z
 from .tub2_lug import top_line_slope
 from .tub2_util import box_xy, concave_filler, fit_radius, prism
@@ -105,10 +106,13 @@ def rabbet():
 
 
 def rub_point():
-    """Where the spider sweeps closest to the -X tab wall: its inner face (x = -WALL_X[0]) at the point the 45 deg bevel leaves the top line. None without a tab."""
+    """Where the spider's flat outer face runs closest to the -X tab wall. The wall's inner face is parallel to it, so the gap is the same over the
+    small patch the spider's rim circle covers: front edge, bevel, rim. This is the mean of the patch's three corners. None without a tab."""
     if not HAS_TAB:
         return None
-    s = top_line_slope()
-    zf = BEVEL_Z - BEVEL_DELTA['-x'][0]
-    y = (zf + TAB_FRONT - CH_Z1 + s * CH_Y1) / (1 + s)
-    return (-WALL_X[0], y, CH_Z1 + s * (y - CH_Y1))
+    y_ax, z_ax = IFACE["axis"]
+    zf = BEVEL_Z - BEVEL_DELTA['-x'][0]                                      # front edge meets the 45 deg bevel
+    z_rim = z_ax - sqrt(SPIDER_RIM ** 2 - (y_ax - TAB_FRONT) ** 2)           # rim on the front edge
+    u, v = y_ax - TAB_FRONT, z_ax - zf                                       # rim on the bevel (TAB_FRONT - t, zf + t): (u + t)^2 + (v - t)^2 = rim^2
+    t = ((v - u) + sqrt((v - u) ** 2 - 2 * (u * u + v * v - SPIDER_RIM ** 2))) / 2
+    return (-WALL_X[0], TAB_FRONT - t / 3, (2 * zf + t + z_rim) / 3)

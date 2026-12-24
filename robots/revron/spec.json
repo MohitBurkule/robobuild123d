@@ -986,42 +986,6 @@
      },
      {
       "near": [
-       15.4,
-       14.0,
-       18.5
-      ],
-      "r": 2.5,
-      "reason": "mount keepout slab edges x 13.4 / 17.4 on the front wall chamfer: RV01 Chamfer is 2 mm; the tub shell chamfer is 2 less APEX_SHY 0.005 (equal to the corner R it collapses the corner cone: open mesh), so where the 2 mm mount keepout / flange wedge / lug meets it a 0.005 mm step face remains"
-     },
-     {
-      "near": [
-       28.4,
-       13.1,
-       18.3
-      ],
-      "r": 2.0,
-      "reason": "flange top at the side wall chamfer start: RV01 Chamfer is 2 mm; the tub shell chamfer is 2 less APEX_SHY 0.005 (equal to the corner R it collapses the corner cone: open mesh), so where the 2 mm mount keepout / flange wedge / lug meets it a 0.005 mm step face remains"
-     },
-     {
-      "near": [
-       -15.4,
-       14.0,
-       18.5
-      ],
-      "r": 2.5,
-      "reason": "mount keepout slab edges x 13.4 / 17.4 on the front wall chamfer: RV01 Chamfer is 2 mm; the tub shell chamfer is 2 less APEX_SHY 0.005 (equal to the corner R it collapses the corner cone: open mesh), so where the 2 mm mount keepout / flange wedge / lug meets it a 0.005 mm step face remains"
-     },
-     {
-      "near": [
-       -28.4,
-       13.1,
-       18.3
-      ],
-      "r": 2.0,
-      "reason": "flange top at the side wall chamfer start: RV01 Chamfer is 2 mm; the tub shell chamfer is 2 less APEX_SHY 0.005 (equal to the corner R it collapses the corner cone: open mesh), so where the 2 mm mount keepout / flange wedge / lug meets it a 0.005 mm step face remains"
-     },
-     {
-      "near": [
        10.25,
        16.5,
        11.0
@@ -1763,8 +1727,8 @@
     "min_mm": 0.6,
     "at": [
      -10.3,
-     24.703156739166182,
-     15.146843260833819
+     25.74430665238131,
+     13.81192033069356
     ],
     "reason": "matches original RVRN 2.0: the STEP spider_1 sweeps 0.600 mm from the RV01_Chassis_1 tab wall bevel on its inner face (swept distance, STEP meshes; the point is where the spider is closest)"
    }

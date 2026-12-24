@@ -5,6 +5,7 @@ from .params_chassis import (CH_HALF_W, CH_Y0, CH_Y1, CH_Z0, CH_Z1, CH_WALL, CH_
                              KEY_SPAN, SA_X0, SIZE_DW, MOT_X, KEY_CLR, MOTOR_SLIDE_MAX, INSERT_OD, BORE_CH, BORE_R, KEEP_R, KNURL, BOSS_AT_REAR, BOSS_Y, WALL_IN_FRONT, WALL_IN_REAR, BASE_Z0, BASE_T, BASE_OUT, PRELOAD_PAD, TOP_XY, TOP_SCREW_WEB, LAYOUT)
 
 SKIN = CH_WALL / 2                      # master: skin left under pockets; also every small fillet / rib in the tub
+ROUND_R = SKIN + SKIN / 40              # R1 rounds in a load path, drawn a hair over: the flats of the printed mesh make a true R1 read 0.98, under the 1 mm a printed corner needs
 DECK = CH_Z1 - CH_WALL                  # deck underside
 SEAT_Z = BASE_Z0 + BASE_T               # base panel top = rabbet floor
 CAVITY_R = 3 * SKIN / 2                 # inner cavity corner R

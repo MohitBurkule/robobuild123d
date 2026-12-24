@@ -2,7 +2,7 @@
 from build123d import Align, Axis, BuildPart, BuildSketch, Locations, Plane, Rectangle, chamfer, extrude, fillet
 from .tub2_params import CH_HALF_W, CH_Y0, CH_Y1, CH_Z0, CH_Z1, CH_IN_X, WALL_IN_REAR, WALL_IN_FRONT, DECK, CH_WALL, CAVITY_R
 
-APEX_SHY = 0.005   # chamfer a hair under the plan R: equal sizes collapse the corner cone to a point (open sliver in the mesh)
+APEX_R = CH_WALL / 50   # the plan R stands this over the chamfer: equal sizes collapse the corner cone to a point (open sliver in the mesh); any less leaves an arc under 0.05 mm
 
 
 def _plan(x_half, y0, y1, r):
@@ -20,9 +20,9 @@ def shell():
         with BuildSketch(Plane.XY.offset(CH_Z0)) as sk:
             with Locations((0, CH_Y0)):
                 Rectangle(2 * CH_HALF_W, CH_Y1 - CH_Y0, align=(Align.CENTER, Align.MIN))
-            fillet(sk.vertices(), CH_WALL)  # plan R = wall
+            fillet(sk.vertices(), CH_WALL + APEX_R)  # plan R = wall
         extrude(amount=CH_Z1 - CH_Z0)
-        chamfer(p.faces().sort_by(Axis.Z)[-1].edges(), CH_WALL - APEX_SHY)   # chamfer = wall thickness
+        chamfer(p.faces().sort_by(Axis.Z)[-1].edges(), CH_WALL)   # chamfer = wall thickness, flush with the mount keepout, flange and blend chamfers that meet it
     outer = p.part
     cav = _plan(CH_IN_X, WALL_IN_REAR, WALL_IN_FRONT, CAVITY_R)
     return outer - (Plane.XY.offset(CH_Z0 - CH_WALL) * extrude(cav.sketch, DECK - CH_Z0 + CH_WALL))
