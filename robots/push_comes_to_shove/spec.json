@@ -1,0 +1,2627 @@
+{
+ "name": "Push Comes to Shove",
+ "profile": "aws2025",
+ "robot_type": "wedge",
+ "locomotion": "roller",
+ "generator": "make_spec.py",
+ "reference_copy": {
+  "robot": "Push Comes to Shove",
+  "source": "AWS fan wiki photos Push Mk 1 and Push Mk 2"
+ },
+ "proven_design": {
+  "robot": "Push Comes to Shove",
+  "source": "https://aws.fandom.com/wiki/Push_Comes_to_Shove"
+ },
+ "electronics": {
+  "failsafe": true,
+  "weapon_remote_disable": true,
+  "radio": "2.4 GHz",
+  "cells": 2
+ },
+ "can_run_inverted": true,
+ "reference": [
+  {
+   "image": "reference/push_mk_1.webp",
+   "mask": "reference/push_mk_1_mask.png",
+   "view": "iso",
+   "approximate": true
+  },
+  {
+   "image": "reference/push_mk_2.webp",
+   "mask": "reference/push_mk_2_mask.png",
+   "view": "iso",
+   "approximate": true
+  }
+ ],
+ "claims": [
+  {
+   "id": "c_mass",
+   "text": "150 g or less",
+   "metric": "mass_total_g",
+   "op": "<=",
+   "value": 150.0
+  },
+  {
+   "id": "c_fit",
+   "text": "fits the 150 mm square",
+   "metric": "footprint_mm",
+   "op": "<=",
+   "value": 150.0
+  }
+ ],
+ "parts": [
+  {
+   "id": "floor",
+   "kind": "structure",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "pc",
+   "process": "sheet_bent",
+   "color": "#c9d6dc",
+   "label": "clear polycarbonate floor, a cross with a folded tab at each wing",
+   "shape": {
+    "type": "model",
+    "file": "src/build_pcts.py",
+    "params": {
+     "part": "floor"
+    }
+   }
+  },
+  {
+   "id": "top",
+   "kind": "armor",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "pc",
+   "process": "sheet_bent",
+   "color": "#c9d6dc",
+   "serviceable": true,
+   "label": "clear polycarbonate top, same cross, tabs folded down",
+   "shape": {
+    "type": "model",
+    "file": "src/build_pcts.py",
+    "params": {
+     "part": "top"
+    }
+   }
+  },
+  {
+   "id": "wedge",
+   "kind": "wedge",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "aluminium",
+   "process": "sheet_bent",
+   "color": "#b4b7ba",
+   "label": "1 mm aluminium front plate with two folded ears",
+   "shape": {
+    "type": "model",
+    "file": "src/build_pcts.py",
+    "params": {
+     "part": "wedge"
+    }
+   }
+  },
+  {
+   "id": "rear",
+   "kind": "armor",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "aluminium",
+   "process": "sheet_bent",
+   "color": "#b4b7ba",
+   "label": "the same aluminium plate turned over: the wedge when inverted",
+   "shape": {
+    "type": "model",
+    "file": "src/build_pcts.py",
+    "params": {
+     "part": "rear"
+    }
+   }
+  },
+  {
+   "id": "side_r",
+   "kind": "structure",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "pc",
+   "process": "laser",
+   "color": "#c9d6dc",
+   "label": "1.5 mm clear polycarbonate side plate",
+   "shape": {
+    "type": "model",
+    "file": "src/build_pcts.py",
+    "params": {
+     "part": "side_r"
+    }
+   }
+  },
+  {
+   "id": "nut_front0_r",
+   "kind": "nut",
+   "catalog": "nut_m2",
+   "at": [
+    46.6,
+    55.9488,
+    10.6677
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ]
+  },
+  {
+   "id": "nut_rear0_r",
+   "kind": "nut",
+   "catalog": "nut_m2",
+   "at": [
+    46.6,
+    -57.9488,
+    21.3323
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ]
+  },
+  {
+   "id": "nut_front1_r",
+   "kind": "nut",
+   "catalog": "nut_m2",
+   "at": [
+    46.6,
+    51.4732,
+    17.7761
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ]
+  },
+  {
+   "id": "nut_rear1_r",
+   "kind": "nut",
+   "catalog": "nut_m2",
+   "at": [
+    46.6,
+    -53.4732,
+    14.2239
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ]
+  },
+  {
+   "id": "nut_top_r",
+   "kind": "nut",
+   "catalog": "nut_m2",
+   "at": [
+    46.6,
+    3.0,
+    22.9
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ]
+  },
+  {
+   "id": "nut_floor_r",
+   "kind": "nut",
+   "catalog": "nut_m2",
+   "at": [
+    46.6,
+    -1.6,
+    9.1
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ]
+  },
+  {
+   "id": "side_l",
+   "kind": "structure",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "pc",
+   "process": "laser",
+   "color": "#c9d6dc",
+   "label": "1.5 mm clear polycarbonate side plate",
+   "shape": {
+    "type": "model",
+    "file": "src/build_pcts.py",
+    "params": {
+     "part": "side_l"
+    }
+   }
+  },
+  {
+   "id": "nut_front0_l",
+   "kind": "nut",
+   "catalog": "nut_m2",
+   "at": [
+    -46.6,
+    55.9488,
+    10.6677
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ]
+  },
+  {
+   "id": "nut_rear0_l",
+   "kind": "nut",
+   "catalog": "nut_m2",
+   "at": [
+    -46.6,
+    -57.9488,
+    21.3323
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ]
+  },
+  {
+   "id": "nut_front1_l",
+   "kind": "nut",
+   "catalog": "nut_m2",
+   "at": [
+    -46.6,
+    51.4732,
+    17.7761
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ]
+  },
+  {
+   "id": "nut_rear1_l",
+   "kind": "nut",
+   "catalog": "nut_m2",
+   "at": [
+    -46.6,
+    -53.4732,
+    14.2239
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ]
+  },
+  {
+   "id": "nut_top_l",
+   "kind": "nut",
+   "catalog": "nut_m2",
+   "at": [
+    -46.6,
+    3.0,
+    22.9
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ]
+  },
+  {
+   "id": "nut_floor_l",
+   "kind": "nut",
+   "catalog": "nut_m2",
+   "at": [
+    -46.6,
+    -1.6,
+    9.1
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ]
+  },
+  {
+   "id": "motor_fr",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    19.1,
+    33.0,
+    16.5
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "fixed"
+  },
+  {
+   "id": "block_fr",
+   "kind": "structure",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "nylon",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "-z",
+   "color": "#eef0f0",
+   "label": "white printed motor block",
+   "shape": {
+    "type": "model",
+    "file": "src/build_pcts.py",
+    "params": {
+     "part": "block_fr"
+    }
+   }
+  },
+  {
+   "id": "nut_block_fr0",
+   "kind": "nut",
+   "catalog": "nut_m2",
+   "at": [
+    15.0,
+    45.0594,
+    6.8
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "nut_block_fr1",
+   "kind": "nut",
+   "catalog": "nut_m2",
+   "at": [
+    15.0,
+    20.9406,
+    6.8
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "hub_fr",
+   "kind": "pulley",
+   "at": [
+    38.0,
+    33.0,
+    16.5
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "-x",
+   "color": "#17181a",
+   "rotates_with": "hub_fr",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     38.0,
+     33.0,
+     16.5
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   },
+   "label": "printed six-spoke hub, D bore",
+   "shape": {
+    "type": "model",
+    "file": "src/build_pcts.py",
+    "params": {
+     "part": "hub_r"
+    }
+   }
+  },
+  {
+   "id": "wheel_fr",
+   "kind": "wheel",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "rubber",
+   "process": "molded",
+   "color": "#232323",
+   "tyre_of": "hub_fr",
+   "parent": "hub_fr",
+   "rotates_with": "hub_fr",
+   "label": "ribbed rubber tyre",
+   "shape": {
+    "type": "model",
+    "file": "src/build_pcts.py",
+    "params": {
+     "part": "tyre"
+    }
+   }
+  },
+  {
+   "id": "motor_fl",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    -19.1,
+    33.0,
+    16.5
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    180.0
+   ],
+   "rotates_with": "fixed"
+  },
+  {
+   "id": "block_fl",
+   "kind": "structure",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "nylon",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "-z",
+   "color": "#eef0f0",
+   "label": "white printed motor block",
+   "shape": {
+    "type": "model",
+    "file": "src/build_pcts.py",
+    "params": {
+     "part": "block_fl"
+    }
+   }
+  },
+  {
+   "id": "nut_block_fl0",
+   "kind": "nut",
+   "catalog": "nut_m2",
+   "at": [
+    -15.0,
+    45.0594,
+    6.8
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "nut_block_fl1",
+   "kind": "nut",
+   "catalog": "nut_m2",
+   "at": [
+    -15.0,
+    20.9406,
+    6.8
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "hub_fl",
+   "kind": "pulley",
+   "at": [
+    -38.0,
+    33.0,
+    16.5
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "+x",
+   "color": "#17181a",
+   "rotates_with": "hub_fl",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     -38.0,
+     33.0,
+     16.5
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   },
+   "label": "printed six-spoke hub, D bore",
+   "shape": {
+    "type": "model",
+    "file": "src/build_pcts.py",
+    "params": {
+     "part": "hub_l"
+    }
+   }
+  },
+  {
+   "id": "wheel_fl",
+   "kind": "wheel",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "rubber",
+   "process": "molded",
+   "color": "#232323",
+   "tyre_of": "hub_fl",
+   "parent": "hub_fl",
+   "rotates_with": "hub_fl",
+   "label": "ribbed rubber tyre",
+   "shape": {
+    "type": "model",
+    "file": "src/build_pcts.py",
+    "params": {
+     "part": "tyre"
+    }
+   }
+  },
+  {
+   "id": "motor_br",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    19.1,
+    -28.5,
+    16.5
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotates_with": "fixed"
+  },
+  {
+   "id": "block_br",
+   "kind": "structure",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "nylon",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "-z",
+   "color": "#eef0f0",
+   "label": "white printed motor block",
+   "shape": {
+    "type": "model",
+    "file": "src/build_pcts.py",
+    "params": {
+     "part": "block_br"
+    }
+   }
+  },
+  {
+   "id": "nut_block_br0",
+   "kind": "nut",
+   "catalog": "nut_m2",
+   "at": [
+    15.0,
+    -16.4406,
+    6.8
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "nut_block_br1",
+   "kind": "nut",
+   "catalog": "nut_m2",
+   "at": [
+    15.0,
+    -40.5594,
+    6.8
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "hub_br",
+   "kind": "pulley",
+   "at": [
+    38.0,
+    -28.5,
+    16.5
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "-x",
+   "color": "#17181a",
+   "rotates_with": "hub_br",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     38.0,
+     -28.5,
+     16.5
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   },
+   "label": "printed six-spoke hub, D bore",
+   "shape": {
+    "type": "model",
+    "file": "src/build_pcts.py",
+    "params": {
+     "part": "hub_r"
+    }
+   }
+  },
+  {
+   "id": "wheel_br",
+   "kind": "wheel",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "rubber",
+   "process": "molded",
+   "color": "#232323",
+   "tyre_of": "hub_br",
+   "parent": "hub_br",
+   "rotates_with": "hub_br",
+   "label": "ribbed rubber tyre",
+   "shape": {
+    "type": "model",
+    "file": "src/build_pcts.py",
+    "params": {
+     "part": "tyre"
+    }
+   }
+  },
+  {
+   "id": "motor_bl",
+   "kind": "motor",
+   "catalog": "bbb_n10_1000rpm",
+   "at": [
+    -19.1,
+    -28.5,
+    16.5
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    180.0
+   ],
+   "rotates_with": "fixed"
+  },
+  {
+   "id": "block_bl",
+   "kind": "structure",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "nylon",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "-z",
+   "color": "#eef0f0",
+   "label": "white printed motor block",
+   "shape": {
+    "type": "model",
+    "file": "src/build_pcts.py",
+    "params": {
+     "part": "block_bl"
+    }
+   }
+  },
+  {
+   "id": "nut_block_bl0",
+   "kind": "nut",
+   "catalog": "nut_m2",
+   "at": [
+    -15.0,
+    -16.4406,
+    6.8
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "nut_block_bl1",
+   "kind": "nut",
+   "catalog": "nut_m2",
+   "at": [
+    -15.0,
+    -40.5594,
+    6.8
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "hub_bl",
+   "kind": "pulley",
+   "at": [
+    -38.0,
+    -28.5,
+    16.5
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "+x",
+   "color": "#17181a",
+   "rotates_with": "hub_bl",
+   "joint": {
+    "kind": "revolute",
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     -38.0,
+     -28.5,
+     16.5
+    ],
+    "min": 0,
+    "max": 360,
+    "default": 0
+   },
+   "label": "printed six-spoke hub, D bore",
+   "shape": {
+    "type": "model",
+    "file": "src/build_pcts.py",
+    "params": {
+     "part": "hub_l"
+    }
+   }
+  },
+  {
+   "id": "wheel_bl",
+   "kind": "wheel",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "rubber",
+   "process": "molded",
+   "color": "#232323",
+   "tyre_of": "hub_bl",
+   "parent": "hub_bl",
+   "rotates_with": "hub_bl",
+   "label": "ribbed rubber tyre",
+   "shape": {
+    "type": "model",
+    "file": "src/build_pcts.py",
+    "params": {
+     "part": "tyre"
+    }
+   }
+  },
+  {
+   "id": "cradle",
+   "kind": "structure",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "-z",
+   "color": "#2c3c74",
+   "label": "printed cover holding battery and receiver on the floor, with the pad under the switch",
+   "shape": {
+    "type": "model",
+    "file": "src/build_pcts.py",
+    "params": {
+     "part": "cradle"
+    }
+   }
+  },
+  {
+   "id": "nut_cradle",
+   "kind": "nut",
+   "catalog": "nut_m2",
+   "at": [
+    -35.35,
+    2.25,
+    6.85
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "battery",
+   "kind": "battery",
+   "catalog": "lipo_2s_180",
+   "at": [
+    -15.0,
+    2.25,
+    8.5
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "retained": "pocket",
+   "retained_reason": "cradle walls on four sides and its deck above, floor plate below"
+  },
+  {
+   "id": "rx_esc",
+   "kind": "esc",
+   "catalog": "malenki_nano",
+   "at": [
+    9.4,
+    2.25,
+    6.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    90.0
+   ],
+   "retained": "pocket",
+   "retained_reason": "cradle walls on four sides and its deck above, floor plate below"
+  },
+  {
+   "id": "switch",
+   "kind": "switch",
+   "catalog": "switch_bbb_ant_rvrn2",
+   "at": [
+    25.5,
+    2.25,
+    7.25
+   ],
+   "rot": [
+    180.0,
+    0.0,
+    -90.0
+   ],
+   "tool_free": true,
+   "marked": true,
+   "label": "POWER ON/OFF",
+   "off_dir": [
+    0,
+    -1,
+    0
+   ],
+   "retained": "screws"
+  },
+  {
+   "id": "nut_sw_0",
+   "kind": "nut",
+   "catalog": "nut_m2",
+   "at": [
+    25.5,
+    9.75,
+    6.3
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "nut_sw_1",
+   "kind": "nut",
+   "catalog": "nut_m2",
+   "at": [
+    25.5,
+    -5.25,
+    6.3
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ ],
+ "fasteners": [
+  {
+   "id": "scr_front0_r",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    50.0,
+    55.9488,
+    10.6677
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "side_r",
+    "wedge"
+   ],
+   "threads_into": "nut_front0_r",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.2,
+    "into": "through",
+    "side": "head",
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.8,
+    "head_k": 1.1,
+    "grip": 2.6,
+    "nut_fit": "surface"
+   }
+  },
+  {
+   "id": "scr_rear0_r",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    50.0,
+    -57.9488,
+    21.3323
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "side_r",
+    "rear"
+   ],
+   "threads_into": "nut_rear0_r",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.2,
+    "into": "through",
+    "side": "head",
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.8,
+    "head_k": 1.1,
+    "grip": 2.6,
+    "nut_fit": "surface"
+   }
+  },
+  {
+   "id": "scr_front1_r",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    50.0,
+    51.4732,
+    17.7761
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "side_r",
+    "wedge"
+   ],
+   "threads_into": "nut_front1_r",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.2,
+    "into": "through",
+    "side": "head",
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.8,
+    "head_k": 1.1,
+    "grip": 2.6,
+    "nut_fit": "surface"
+   }
+  },
+  {
+   "id": "scr_rear1_r",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    50.0,
+    -53.4732,
+    14.2239
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "side_r",
+    "rear"
+   ],
+   "threads_into": "nut_rear1_r",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.2,
+    "into": "through",
+    "side": "head",
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.8,
+    "head_k": 1.1,
+    "grip": 2.6,
+    "nut_fit": "surface"
+   }
+  },
+  {
+   "id": "scr_top_r",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    50.0,
+    3.0,
+    22.9
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "side_r",
+    "top"
+   ],
+   "threads_into": "nut_top_r",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.2,
+    "into": "through",
+    "side": "head",
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.8,
+    "head_k": 1.1,
+    "grip": 2.6,
+    "nut_fit": "surface"
+   }
+  },
+  {
+   "id": "scr_floor_r",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    50.0,
+    -1.6,
+    9.1
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "side_r",
+    "floor"
+   ],
+   "threads_into": "nut_floor_r",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.2,
+    "into": "through",
+    "side": "head",
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.8,
+    "head_k": 1.1,
+    "grip": 2.6,
+    "nut_fit": "surface"
+   }
+  },
+  {
+   "id": "scr_front0_l",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    -50.0,
+    55.9488,
+    10.6677
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "side_l",
+    "wedge"
+   ],
+   "threads_into": "nut_front0_l",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.2,
+    "into": "through",
+    "side": "head",
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.8,
+    "head_k": 1.1,
+    "grip": 2.6,
+    "nut_fit": "surface"
+   }
+  },
+  {
+   "id": "scr_rear0_l",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    -50.0,
+    -57.9488,
+    21.3323
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "side_l",
+    "rear"
+   ],
+   "threads_into": "nut_rear0_l",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.2,
+    "into": "through",
+    "side": "head",
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.8,
+    "head_k": 1.1,
+    "grip": 2.6,
+    "nut_fit": "surface"
+   }
+  },
+  {
+   "id": "scr_front1_l",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    -50.0,
+    51.4732,
+    17.7761
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "side_l",
+    "wedge"
+   ],
+   "threads_into": "nut_front1_l",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.2,
+    "into": "through",
+    "side": "head",
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.8,
+    "head_k": 1.1,
+    "grip": 2.6,
+    "nut_fit": "surface"
+   }
+  },
+  {
+   "id": "scr_rear1_l",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    -50.0,
+    -53.4732,
+    14.2239
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "side_l",
+    "rear"
+   ],
+   "threads_into": "nut_rear1_l",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.2,
+    "into": "through",
+    "side": "head",
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.8,
+    "head_k": 1.1,
+    "grip": 2.6,
+    "nut_fit": "surface"
+   }
+  },
+  {
+   "id": "scr_top_l",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    -50.0,
+    3.0,
+    22.9
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "side_l",
+    "top"
+   ],
+   "threads_into": "nut_top_l",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.2,
+    "into": "through",
+    "side": "head",
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.8,
+    "head_k": 1.1,
+    "grip": 2.6,
+    "nut_fit": "surface"
+   }
+  },
+  {
+   "id": "scr_floor_l",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    -50.0,
+    -1.6,
+    9.1
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "side_l",
+    "floor"
+   ],
+   "threads_into": "nut_floor_l",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.2,
+    "into": "through",
+    "side": "head",
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.8,
+    "head_k": 1.1,
+    "grip": 2.6,
+    "nut_fit": "surface"
+   }
+  },
+  {
+   "id": "scr_face_fr0",
+   "designation": "M1.6x4",
+   "material": "steel",
+   "at": [
+    32.0,
+    37.5,
+    16.5
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "block_fr"
+   ],
+   "threads_into": "motor_fr",
+   "tool": "hex0.9",
+   "removable": true,
+   "head": "countersunk",
+   "access_before": [
+    "hub_fr",
+    "wheel_fr",
+    "side_r"
+   ],
+   "hole": {
+    "d": 1.6,
+    "length": 4.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.0,
+    "head_k": 0.96,
+    "clearance_d": 1.8,
+    "into": "tapped",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 3.3,
+    "csk_depth": 0.75,
+    "sink": 0.0,
+    "grip": 1.6,
+    "tap_d": 1.25,
+    "thread_depth": 2.9
+   },
+   "reason": "face mount: the screws clamp the gearbox face to the cheek"
+  },
+  {
+   "id": "scr_face_fr1",
+   "designation": "M1.6x4",
+   "material": "steel",
+   "at": [
+    32.0,
+    28.5,
+    16.5
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "block_fr"
+   ],
+   "threads_into": "motor_fr",
+   "tool": "hex0.9",
+   "removable": true,
+   "head": "countersunk",
+   "access_before": [
+    "hub_fr",
+    "wheel_fr",
+    "side_r"
+   ],
+   "hole": {
+    "d": 1.6,
+    "length": 4.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.0,
+    "head_k": 0.96,
+    "clearance_d": 1.8,
+    "into": "tapped",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 3.3,
+    "csk_depth": 0.75,
+    "sink": 0.0,
+    "grip": 1.6,
+    "tap_d": 1.25,
+    "thread_depth": 2.9
+   },
+   "reason": "face mount: the screws clamp the gearbox face to the cheek"
+  },
+  {
+   "id": "scr_block_fr0",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    15.0,
+    45.0594,
+    2.5
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "floor",
+    "block_fr"
+   ],
+   "threads_into": "nut_block_fr0",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.2,
+    "into": "through",
+    "side": "head",
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.8,
+    "head_k": 1.1,
+    "grip": 3.5,
+    "nut_fit": "surface"
+   }
+  },
+  {
+   "id": "scr_block_fr1",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    15.0,
+    20.9406,
+    2.5
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "floor",
+    "block_fr"
+   ],
+   "threads_into": "nut_block_fr1",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.2,
+    "into": "through",
+    "side": "head",
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.8,
+    "head_k": 1.1,
+    "grip": 3.5,
+    "nut_fit": "surface"
+   }
+  },
+  {
+   "id": "scr_face_fl0",
+   "designation": "M1.6x4",
+   "material": "steel",
+   "at": [
+    -32.0,
+    37.5,
+    16.5
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "block_fl"
+   ],
+   "threads_into": "motor_fl",
+   "tool": "hex0.9",
+   "removable": true,
+   "head": "countersunk",
+   "access_before": [
+    "hub_fl",
+    "wheel_fl",
+    "side_l"
+   ],
+   "hole": {
+    "d": 1.6,
+    "length": 4.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.0,
+    "head_k": 0.96,
+    "clearance_d": 1.8,
+    "into": "tapped",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 3.3,
+    "csk_depth": 0.75,
+    "sink": 0.0,
+    "grip": 1.6,
+    "tap_d": 1.25,
+    "thread_depth": 2.9
+   },
+   "reason": "face mount: the screws clamp the gearbox face to the cheek"
+  },
+  {
+   "id": "scr_face_fl1",
+   "designation": "M1.6x4",
+   "material": "steel",
+   "at": [
+    -32.0,
+    28.5,
+    16.5
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "block_fl"
+   ],
+   "threads_into": "motor_fl",
+   "tool": "hex0.9",
+   "removable": true,
+   "head": "countersunk",
+   "access_before": [
+    "hub_fl",
+    "wheel_fl",
+    "side_l"
+   ],
+   "hole": {
+    "d": 1.6,
+    "length": 4.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.0,
+    "head_k": 0.96,
+    "clearance_d": 1.8,
+    "into": "tapped",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 3.3,
+    "csk_depth": 0.75,
+    "sink": 0.0,
+    "grip": 1.6,
+    "tap_d": 1.25,
+    "thread_depth": 2.9
+   },
+   "reason": "face mount: the screws clamp the gearbox face to the cheek"
+  },
+  {
+   "id": "scr_block_fl0",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    -15.0,
+    45.0594,
+    2.5
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "floor",
+    "block_fl"
+   ],
+   "threads_into": "nut_block_fl0",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.2,
+    "into": "through",
+    "side": "head",
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.8,
+    "head_k": 1.1,
+    "grip": 3.5,
+    "nut_fit": "surface"
+   }
+  },
+  {
+   "id": "scr_block_fl1",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    -15.0,
+    20.9406,
+    2.5
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "floor",
+    "block_fl"
+   ],
+   "threads_into": "nut_block_fl1",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.2,
+    "into": "through",
+    "side": "head",
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.8,
+    "head_k": 1.1,
+    "grip": 3.5,
+    "nut_fit": "surface"
+   }
+  },
+  {
+   "id": "scr_face_br0",
+   "designation": "M1.6x4",
+   "material": "steel",
+   "at": [
+    32.0,
+    -24.0,
+    16.5
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "block_br"
+   ],
+   "threads_into": "motor_br",
+   "tool": "hex0.9",
+   "removable": true,
+   "head": "countersunk",
+   "access_before": [
+    "hub_br",
+    "wheel_br",
+    "side_r"
+   ],
+   "hole": {
+    "d": 1.6,
+    "length": 4.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.0,
+    "head_k": 0.96,
+    "clearance_d": 1.8,
+    "into": "tapped",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 3.3,
+    "csk_depth": 0.75,
+    "sink": 0.0,
+    "grip": 1.6,
+    "tap_d": 1.25,
+    "thread_depth": 2.9
+   },
+   "reason": "face mount: the screws clamp the gearbox face to the cheek"
+  },
+  {
+   "id": "scr_face_br1",
+   "designation": "M1.6x4",
+   "material": "steel",
+   "at": [
+    32.0,
+    -33.0,
+    16.5
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "block_br"
+   ],
+   "threads_into": "motor_br",
+   "tool": "hex0.9",
+   "removable": true,
+   "head": "countersunk",
+   "access_before": [
+    "hub_br",
+    "wheel_br",
+    "side_r"
+   ],
+   "hole": {
+    "d": 1.6,
+    "length": 4.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.0,
+    "head_k": 0.96,
+    "clearance_d": 1.8,
+    "into": "tapped",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 3.3,
+    "csk_depth": 0.75,
+    "sink": 0.0,
+    "grip": 1.6,
+    "tap_d": 1.25,
+    "thread_depth": 2.9
+   },
+   "reason": "face mount: the screws clamp the gearbox face to the cheek"
+  },
+  {
+   "id": "scr_block_br0",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    15.0,
+    -16.4406,
+    2.5
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "floor",
+    "block_br"
+   ],
+   "threads_into": "nut_block_br0",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.2,
+    "into": "through",
+    "side": "head",
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.8,
+    "head_k": 1.1,
+    "grip": 3.5,
+    "nut_fit": "surface"
+   }
+  },
+  {
+   "id": "scr_block_br1",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    15.0,
+    -40.5594,
+    2.5
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "floor",
+    "block_br"
+   ],
+   "threads_into": "nut_block_br1",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.2,
+    "into": "through",
+    "side": "head",
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.8,
+    "head_k": 1.1,
+    "grip": 3.5,
+    "nut_fit": "surface"
+   }
+  },
+  {
+   "id": "scr_face_bl0",
+   "designation": "M1.6x4",
+   "material": "steel",
+   "at": [
+    -32.0,
+    -24.0,
+    16.5
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "block_bl"
+   ],
+   "threads_into": "motor_bl",
+   "tool": "hex0.9",
+   "removable": true,
+   "head": "countersunk",
+   "access_before": [
+    "hub_bl",
+    "wheel_bl",
+    "side_l"
+   ],
+   "hole": {
+    "d": 1.6,
+    "length": 4.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.0,
+    "head_k": 0.96,
+    "clearance_d": 1.8,
+    "into": "tapped",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 3.3,
+    "csk_depth": 0.75,
+    "sink": 0.0,
+    "grip": 1.6,
+    "tap_d": 1.25,
+    "thread_depth": 2.9
+   },
+   "reason": "face mount: the screws clamp the gearbox face to the cheek"
+  },
+  {
+   "id": "scr_face_bl1",
+   "designation": "M1.6x4",
+   "material": "steel",
+   "at": [
+    -32.0,
+    -33.0,
+    16.5
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "block_bl"
+   ],
+   "threads_into": "motor_bl",
+   "tool": "hex0.9",
+   "removable": true,
+   "head": "countersunk",
+   "access_before": [
+    "hub_bl",
+    "wheel_bl",
+    "side_l"
+   ],
+   "hole": {
+    "d": 1.6,
+    "length": 4.0,
+    "head": "csk",
+    "head_std": "ISO 14581",
+    "head_dk": 3.0,
+    "head_k": 0.96,
+    "clearance_d": 1.8,
+    "into": "tapped",
+    "side": "both",
+    "csk_angle": 90.0,
+    "csk_d": 3.3,
+    "csk_depth": 0.75,
+    "sink": 0.0,
+    "grip": 1.6,
+    "tap_d": 1.25,
+    "thread_depth": 2.9
+   },
+   "reason": "face mount: the screws clamp the gearbox face to the cheek"
+  },
+  {
+   "id": "scr_block_bl0",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    -15.0,
+    -16.4406,
+    2.5
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "floor",
+    "block_bl"
+   ],
+   "threads_into": "nut_block_bl0",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.2,
+    "into": "through",
+    "side": "head",
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.8,
+    "head_k": 1.1,
+    "grip": 3.5,
+    "nut_fit": "surface"
+   }
+  },
+  {
+   "id": "scr_block_bl1",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    -15.0,
+    -40.5594,
+    2.5
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "floor",
+    "block_bl"
+   ],
+   "threads_into": "nut_block_bl1",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.2,
+    "into": "through",
+    "side": "head",
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.8,
+    "head_k": 1.1,
+    "grip": 3.5,
+    "nut_fit": "surface"
+   }
+  },
+  {
+   "id": "scr_cradle",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    -35.35,
+    2.25,
+    2.5
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "floor",
+    "cradle"
+   ],
+   "threads_into": "nut_cradle",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.2,
+    "into": "through",
+    "side": "head",
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.8,
+    "head_k": 1.1,
+    "grip": 3.55,
+    "nut_fit": "surface"
+   }
+  },
+  {
+   "id": "scr_sw_0",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    25.5,
+    9.75,
+    2.5
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "floor",
+    "cradle",
+    "switch"
+   ],
+   "threads_into": "nut_sw_0",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.2,
+    "into": "through",
+    "side": "head",
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.8,
+    "head_k": 1.1,
+    "grip": 3.0,
+    "nut_fit": "surface"
+   }
+  },
+  {
+   "id": "scr_sw_1",
+   "designation": "M2x5",
+   "material": "steel",
+   "at": [
+    25.5,
+    -5.25,
+    2.5
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "through": [
+    "floor",
+    "cradle",
+    "switch"
+   ],
+   "threads_into": "nut_sw_1",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.2,
+    "into": "through",
+    "side": "head",
+    "length": 5.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.8,
+    "head_k": 1.1,
+    "grip": 3.0,
+    "nut_fit": "surface"
+   }
+  }
+ ],
+ "wires": [
+  {
+   "id": "w_bat_sw",
+   "from": "battery.xt30",
+   "to": "switch.in",
+   "kind": "power",
+   "awg": 22,
+   "slack_mm": 8.0
+  },
+  {
+   "id": "w_sw_rx",
+   "from": "switch.out",
+   "to": "rx_esc.bat",
+   "kind": "power",
+   "awg": 22,
+   "slack_mm": 8.0
+  },
+  {
+   "id": "w_fr",
+   "from": "rx_esc.m1",
+   "to": "motor_fr.terminals",
+   "kind": "motor",
+   "awg": 26,
+   "slack_mm": 8.0
+  },
+  {
+   "id": "w_br",
+   "from": "rx_esc.m1",
+   "to": "motor_br.terminals",
+   "kind": "motor",
+   "awg": 26,
+   "slack_mm": 8.0
+  },
+  {
+   "id": "w_fl",
+   "from": "rx_esc.m2",
+   "to": "motor_fl.terminals",
+   "kind": "motor",
+   "awg": 26,
+   "slack_mm": 8.0
+  },
+  {
+   "id": "w_bl",
+   "from": "rx_esc.m2",
+   "to": "motor_bl.terminals",
+   "kind": "motor",
+   "awg": 26,
+   "slack_mm": 8.0
+  }
+ ],
+ "connections": [
+  {
+   "a": "nut_front0_r",
+   "b": "wedge",
+   "method": "screw",
+   "reason": "standard M2 nut tightened down on this face by its own screw, thread locker on the thread"
+  },
+  {
+   "a": "nut_rear0_r",
+   "b": "rear",
+   "method": "screw",
+   "reason": "standard M2 nut tightened down on this face by its own screw, thread locker on the thread"
+  },
+  {
+   "a": "nut_front1_r",
+   "b": "wedge",
+   "method": "screw",
+   "reason": "standard M2 nut tightened down on this face by its own screw, thread locker on the thread"
+  },
+  {
+   "a": "nut_rear1_r",
+   "b": "rear",
+   "method": "screw",
+   "reason": "standard M2 nut tightened down on this face by its own screw, thread locker on the thread"
+  },
+  {
+   "a": "nut_top_r",
+   "b": "top",
+   "method": "screw",
+   "reason": "standard M2 nut tightened down on this face by its own screw, thread locker on the thread"
+  },
+  {
+   "a": "nut_floor_r",
+   "b": "floor",
+   "method": "screw",
+   "reason": "standard M2 nut tightened down on this face by its own screw, thread locker on the thread"
+  },
+  {
+   "a": "nut_front0_l",
+   "b": "wedge",
+   "method": "screw",
+   "reason": "standard M2 nut tightened down on this face by its own screw, thread locker on the thread"
+  },
+  {
+   "a": "nut_rear0_l",
+   "b": "rear",
+   "method": "screw",
+   "reason": "standard M2 nut tightened down on this face by its own screw, thread locker on the thread"
+  },
+  {
+   "a": "nut_front1_l",
+   "b": "wedge",
+   "method": "screw",
+   "reason": "standard M2 nut tightened down on this face by its own screw, thread locker on the thread"
+  },
+  {
+   "a": "nut_rear1_l",
+   "b": "rear",
+   "method": "screw",
+   "reason": "standard M2 nut tightened down on this face by its own screw, thread locker on the thread"
+  },
+  {
+   "a": "nut_top_l",
+   "b": "top",
+   "method": "screw",
+   "reason": "standard M2 nut tightened down on this face by its own screw, thread locker on the thread"
+  },
+  {
+   "a": "nut_floor_l",
+   "b": "floor",
+   "method": "screw",
+   "reason": "standard M2 nut tightened down on this face by its own screw, thread locker on the thread"
+  },
+  {
+   "a": "motor_fr",
+   "b": "block_fr",
+   "method": "screw",
+   "reason": "two M1.6 screws through the block's cheek into the taps of the gearbox face, the usual face mount of a micro metal gearmotor"
+  },
+  {
+   "a": "nut_block_fr0",
+   "b": "block_fr",
+   "method": "screw",
+   "reason": "standard M2 nut tightened down on this face by its own screw, thread locker on the thread"
+  },
+  {
+   "a": "nut_block_fr1",
+   "b": "block_fr",
+   "method": "screw",
+   "reason": "standard M2 nut tightened down on this face by its own screw, thread locker on the thread"
+  },
+  {
+   "a": "hub_fr",
+   "b": "motor_fr",
+   "method": "press_fit",
+   "reason": "hub's D bore pressed on the 3 mm D shaft; the flat carries the drive torque",
+   "interference_mm": 0.1,
+   "mechanical_key": true
+  },
+  {
+   "a": "wheel_fr",
+   "b": "hub_fr",
+   "method": "press_fit",
+   "reason": "tyre stretched over the hub rim and bonded with contact glue",
+   "interference_mm": 0.2,
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_fl",
+   "b": "block_fl",
+   "method": "screw",
+   "reason": "two M1.6 screws through the block's cheek into the taps of the gearbox face, the usual face mount of a micro metal gearmotor"
+  },
+  {
+   "a": "nut_block_fl0",
+   "b": "block_fl",
+   "method": "screw",
+   "reason": "standard M2 nut tightened down on this face by its own screw, thread locker on the thread"
+  },
+  {
+   "a": "nut_block_fl1",
+   "b": "block_fl",
+   "method": "screw",
+   "reason": "standard M2 nut tightened down on this face by its own screw, thread locker on the thread"
+  },
+  {
+   "a": "hub_fl",
+   "b": "motor_fl",
+   "method": "press_fit",
+   "reason": "hub's D bore pressed on the 3 mm D shaft; the flat carries the drive torque",
+   "interference_mm": 0.1,
+   "mechanical_key": true
+  },
+  {
+   "a": "wheel_fl",
+   "b": "hub_fl",
+   "method": "press_fit",
+   "reason": "tyre stretched over the hub rim and bonded with contact glue",
+   "interference_mm": 0.2,
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_br",
+   "b": "block_br",
+   "method": "screw",
+   "reason": "two M1.6 screws through the block's cheek into the taps of the gearbox face, the usual face mount of a micro metal gearmotor"
+  },
+  {
+   "a": "nut_block_br0",
+   "b": "block_br",
+   "method": "screw",
+   "reason": "standard M2 nut tightened down on this face by its own screw, thread locker on the thread"
+  },
+  {
+   "a": "nut_block_br1",
+   "b": "block_br",
+   "method": "screw",
+   "reason": "standard M2 nut tightened down on this face by its own screw, thread locker on the thread"
+  },
+  {
+   "a": "hub_br",
+   "b": "motor_br",
+   "method": "press_fit",
+   "reason": "hub's D bore pressed on the 3 mm D shaft; the flat carries the drive torque",
+   "interference_mm": 0.1,
+   "mechanical_key": true
+  },
+  {
+   "a": "wheel_br",
+   "b": "hub_br",
+   "method": "press_fit",
+   "reason": "tyre stretched over the hub rim and bonded with contact glue",
+   "interference_mm": 0.2,
+   "mechanical_key": true
+  },
+  {
+   "a": "motor_bl",
+   "b": "block_bl",
+   "method": "screw",
+   "reason": "two M1.6 screws through the block's cheek into the taps of the gearbox face, the usual face mount of a micro metal gearmotor"
+  },
+  {
+   "a": "nut_block_bl0",
+   "b": "block_bl",
+   "method": "screw",
+   "reason": "standard M2 nut tightened down on this face by its own screw, thread locker on the thread"
+  },
+  {
+   "a": "nut_block_bl1",
+   "b": "block_bl",
+   "method": "screw",
+   "reason": "standard M2 nut tightened down on this face by its own screw, thread locker on the thread"
+  },
+  {
+   "a": "hub_bl",
+   "b": "motor_bl",
+   "method": "press_fit",
+   "reason": "hub's D bore pressed on the 3 mm D shaft; the flat carries the drive torque",
+   "interference_mm": 0.1,
+   "mechanical_key": true
+  },
+  {
+   "a": "wheel_bl",
+   "b": "hub_bl",
+   "method": "press_fit",
+   "reason": "tyre stretched over the hub rim and bonded with contact glue",
+   "interference_mm": 0.2,
+   "mechanical_key": true
+  },
+  {
+   "a": "nut_cradle",
+   "b": "cradle",
+   "method": "screw",
+   "reason": "standard M2 nut tightened down on this face by its own screw, thread locker on the thread"
+  },
+  {
+   "a": "battery",
+   "b": "cradle",
+   "method": "interlock",
+   "reason": "pocket walls locate it in X and Y, the deck 0.15 mm above stops it lifting",
+   "mechanical_key": true
+  },
+  {
+   "a": "battery",
+   "b": "floor",
+   "method": "interlock",
+   "reason": "lies flat on the floor plate, which carries its weight and every landing load",
+   "mechanical_key": true
+  },
+  {
+   "a": "rx_esc",
+   "b": "cradle",
+   "method": "interlock",
+   "reason": "pocket walls locate it in X and Y, the deck 0.15 mm above stops it lifting",
+   "mechanical_key": true
+  },
+  {
+   "a": "rx_esc",
+   "b": "floor",
+   "method": "interlock",
+   "reason": "lies flat on the floor plate, which carries its weight and every landing load",
+   "mechanical_key": true
+  },
+  {
+   "a": "nut_sw_0",
+   "b": "switch",
+   "method": "screw",
+   "reason": "standard M2 nut tightened down on this face by its own screw, thread locker on the thread"
+  },
+  {
+   "a": "nut_sw_1",
+   "b": "switch",
+   "method": "screw",
+   "reason": "standard M2 nut tightened down on this face by its own screw, thread locker on the thread"
+  }
+ ],
+ "allow_overlap": [
+  {
+   "a": "hub_fr",
+   "b": "motor_fr",
+   "max_depth_mm": 2.0,
+   "reason": "D bore pressed on the D shaft: the turning hub's flat passes the round side of the shaft in the sweep"
+  },
+  {
+   "a": "hub_fl",
+   "b": "motor_fl",
+   "max_depth_mm": 2.0,
+   "reason": "D bore pressed on the D shaft: the turning hub's flat passes the round side of the shaft in the sweep"
+  },
+  {
+   "a": "hub_br",
+   "b": "motor_br",
+   "max_depth_mm": 2.0,
+   "reason": "D bore pressed on the D shaft: the turning hub's flat passes the round side of the shaft in the sweep"
+  },
+  {
+   "a": "hub_bl",
+   "b": "motor_bl",
+   "max_depth_mm": 2.0,
+   "reason": "D bore pressed on the D shaft: the turning hub's flat passes the round side of the shaft in the sweep"
+  }
+ ]
+}

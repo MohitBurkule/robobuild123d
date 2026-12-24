@@ -296,9 +296,9 @@ def wire_cut(ctx):
 
 # ------------------------------------------------------------------------------------------------ switch direction
 def _slides(p):
-    """A slide switch of the catalogue: its lever moves along the body, never out of it."""
+    """A slide switch of the catalogue (named so, or with a lever travel): its lever moves along the body, never out."""
     e = catalog.find(p.catalog) if p.catalog else None
-    return e is not None and e.kind == "switch" and "slide" in f"{e.id} {e.name}".lower()
+    return e is not None and e.kind == "switch" and ("slide" in f"{e.id} {e.name}".lower() or bool((e.props or {}).get("lever_travel_mm")))
 
 
 def switch_direction(ctx):

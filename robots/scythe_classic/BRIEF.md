@@ -2,7 +2,7 @@
 
 > **Status:** the spec is generated from `make_spec.py` and verified (see README.md "Status" and STRUGGLES.md). Full
 > tier: 0 blockers (2026-12-23). Numbers below are the masters
-> (the verifier measures 143.9 g). The first-draft numbers in this file are kept where they still hold.
+> (the verifier measures 144.5 g). The first-draft numbers in this file are kept where they still hold.
 
 ## Size rule: one setting
 - **Default (`RULES = "aws2025"`):** read from `robot/profile.py`. A 150 mm floor square
