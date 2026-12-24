@@ -9,12 +9,14 @@ WMOTOR_ID, SWITCH_ID = "bbb_be1806_2300kv", "switch_bbb_ant_rvrn2"
 
 # ------------------------------------------------------------------------------------------------ walls and fits
 WALL = 1.4
-FLOOR_T = 1.4
-LID_T = 1.4
+FLOOR_T = 1.3
+LID_T = 1.25
 WEB_T = 3.0                       # upright above the deck
 FIT = 0.15
 GAP = 0.35
 SLIP = 0.75                       # side gap to the other half, which lies close on this one: its sharp corner clears the fillet
+RAMP = 37.0                       # side slope of a rest pad, degrees
+PAD_A, PAD_B, PAD_T = 8.0, 1.5, 0.9      # rest pads: long side, short side, height of the one that ends the ESC
 FOAM = 0.35                       # pad under a board: lifts its square edge out of the rounded floor corner
 PACK_SLIP = 0.6                   # same for the pack, which lies close on the floor
 END_PLAY = 0.1                   # a board may slide this much; the stops at its ends then get a full fillet at the foot
@@ -52,7 +54,7 @@ NUT_AF, NUT_H = 8.0, 5.0          # DIN 985 M5
 X0_R = BODY_HALF                  # inner face of the right half: the motor base sits on it
 X0_L = BODY_HALF + RUN + 0.1            # inner face of the left half
 HEAD_R = 9.0
-HEAD_Z0 = 24.0                    # the right upright is as thick as its head from here up
+HEAD_Z0 = 28.0                    # the right upright is as thick as its head from here up
 HEAD_R_T = 5.2                    # right head: motor mount plate
 BEAR_IN = BODY_HALF + SHOULDER_T      # inner end of the bearing
 BEAR_OUT = BEAR_IN + BEARING_W
@@ -69,7 +71,7 @@ EAR = (-12.9, 32.0)               # lock pin ear
 EAR_R, EAR_R_L, PIN_R = 3.0, 2.5, 1.1
 
 # ------------------------------------------------------------------------------------------------ pods
-BELLY_Z = 2.0
+BELLY_Z = 2.1
 DECK_Z = BELLY_Z + FLOOR_T
 LID_Z0 = 16.1                     # the lids sit flush on the fixed roof
 TOP_Z = LID_Z0 + LID_T
@@ -140,8 +142,11 @@ POST_X1 = ROOF_X1["r"]                           # skirt between the flange slot
 SW_END = 0.7                                      # room past the ends of the switch flange, keeps the corner grooves off its screws
 SW_DIP_Z = SW_SEAT - NOTCH_R - RUN / 3             # the walls beside the switch lever dip a corner radius below the switch seat
 ESC_X, ESC_Y, ESC_Z = POST_X1 + END_PLAY + ESC_L / 2, SW_FRONT + PACK_SLIP + ESC_H / 2, DECK_Z + FOAM + ESC_W / 2
+PAD_X0 = END_PLAY + (PAD_T - FOAM) / math.tan(math.radians(RAMP)) + PAD_T / 2     # its ramp meets the lower edge of the ESC
 PAD_X = 2.7                                       # motor pads, clear of the switch screws
 ESC_RIB_Z = 9.0
+LID_X0 = 19.0                                     # inboard edge of the lids, over the fixed roof
+ESC_RIB_DX, RX_RIB_DX, RX_RIB_DY = 4.0, 5.75, 2.7  # ribs under the lids
 STOP_RISE = 1.6                                   # low end stops, under the wire ends
 
 # ------------------------------------------------------------------------------------------------ left pod: receiver
@@ -176,6 +181,7 @@ RX_X = (BOSS_L_X1 + WHEEL_FACE - WALL) / 2                # between the boss and
 HEAD_ROOM_R = 2.1
 BASE_SINK = 2.2                   # cap heads sit flush in the motor mount
 LID_SCREW_L, FORK_SCREW_L, BASE_SCREW_L, SWITCH_SCREW_L = 5.0, 6.0, 6.0, 6.0
+LID_PIT = LID_SCREW_L - LID_T - INSERT_R * PIT_CAP / 2      # the screw tip ends in the domed end of its bore
 PHASE_HOLE = (3.5, 11.6)          # (y, z) where the weapon leads enter the right pod
 PHASE_R = 2.2
 

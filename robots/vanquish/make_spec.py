@@ -117,7 +117,7 @@ for i, (x, y) in enumerate(P.FLAP_SCREWS):
     insert(f"ins_top_{i}", "half_l", [-x, y, P.ROOF_Z0 - P.FIT / 3 - P.INSERT_L / 2])
     screw(f"scr_top_{i}", "M2", P.LID_SCREW_L, [-x, y, P.ROOF_Z1], DOWN, ["half_r"], f"ins_top_{i}", P.WALL, "hex1.3")
     insert(f"ins_low_{i}", "half_r", [x, y, P.BELLY_Z + P.FLAP_T + P.FIT / 3 + P.INSERT_L / 2])
-    screw(f"scr_low_{i}", "M2", P.LID_SCREW_L, [x, y, P.BELLY_Z], UP, ["half_l"], f"ins_low_{i}", P.FLAP_T, "hex1.3", "countersunk")
+    screw(f"scr_low_{i}", "M2", P.FORK_SCREW_L, [x, y, P.BELLY_Z], UP, ["half_l"], f"ins_low_{i}", P.FLAP_T, "hex1.3", "countersunk")
 join("half_r", "half_l", "interlock", "the halves lap over each other round the battery box and four M2 screws clamp the lap from above and below", mechanical_key=True)
 
 parts += [

@@ -53,6 +53,18 @@ def skin(*sections):
     return body
 
 
+def bump(centre, way, across, a, b, h):
+    """Low pad on a wall for a bought part to rest against: a by b on top, h high towards `way`, with sides sloping too gently
+    to count as inside corners."""
+    c, n, u = bd.Vector(*centre), bd.Vector(*way), bd.Vector(*across)
+    v = n.cross(u)
+    grow = (h + P.FIT) / math.tan(math.radians(P.RAMP))
+    pts = [c + n * z + u * (s * (a / 2 + k)) + v * (q * (b / 2 + k)) for z, k in ((h, 0.0), (-P.FIT, grow)) for s, q in ((1, 1), (1, -1), (-1, -1), (-1, 1))]
+    rings = [pts[3::-1], pts[4:]] + [[pts[i], pts[(i + 1) % 4], pts[(i + 1) % 4 + 4], pts[i + 4]] for i in range(4)]
+    body = bd.Solid(bd.Shell([bd.Face(bd.Wire.make_polygon(ring)) for ring in rings]))
+    return body if body.volume > 0 else bd.Solid(bd.Shell([bd.Face(bd.Wire.make_polygon(ring[::-1])) for ring in rings]))
+
+
 def pit(r, depth, at, axis):
     """Blind bore from `at` along `axis`, `depth` of full diameter with a shallow domed end."""
     cap = P.PIT_CAP * r
@@ -176,42 +188,6 @@ def dug(body, tools):
     return body
 
 
-def touching(a, b):
-    """Two edges share an end."""
-    return not a.is_same(b) and any((a.position_at(s) - b.position_at(t)).length < TINY for s in (0, 1) for t in (0, 1))
-
-
-def crowded(body, edge, r, tight):
-    """A fillet of radius r in this straight corner would bite into one of the `tight` neighbours."""
-    near = [s for s in tight if edge.distance_to(s) < r]
-    if not near:
-        return False
-    fill = filler(body, edge, r)
-    return any((bite := fill & s) and bite.volume > P.BITE_OK for s in near)
-
-
-def wedge(body, edge, leg):
-    """Prism in a straight inside corner, `leg` wide along both walls."""
-    out, half_angle = corner(edge, [f for f in body.faces() if any(edge.is_same(x) for x in f.edges())])
-    a, b = edge.position_at(0), edge.position_at(1)
-    across = (b - a).normalized().cross(out)
-    walls = [(out * math.cos(half_angle) + across * s * math.sin(half_angle)) * leg for s in (1, -1)]
-    return bd.Solid.extrude(bd.Face(bd.Wire.make_polygon([a, a + walls[0], a + walls[1]])), b - a), a + out / math.sin(half_angle), half_angle
-
-
-def filler(body, edge, r):
-    """What a fillet of radius r adds in a straight inside corner."""
-    _, unit, half_angle = wedge(body, edge, r)
-    a, b = edge.position_at(0), edge.position_at(1)
-    prism = wedge(body, edge, r / math.tan(half_angle))[0]
-    return prism - bd.Solid.make_cylinder(r, edge.length, bd.Plane(origin=a + (unit - a) * r, z_dir=b - a))
-
-
-def path_corners(body, loads):
-    """Inside corners in a load path."""
-    return [e for e in notches(body) if e.length >= P.EPS and any(e.distance_to(s) <= P.LOAD_REACH for s in loads)]
-
-
 def chains(edges):
     """The edges sorted into groups that touch end to end, longest group first."""
     groups = []
@@ -258,23 +234,6 @@ def filler(body, edge, r):
 def path_corners(body, loads):
     """Inside corners in a load path."""
     return [e for e in notches(body) if e.length >= P.EPS and any(e.distance_to(s) <= P.LOAD_REACH for s in loads)]
-
-
-@functools.lru_cache(maxsize=None)
-def blank(key):
-    """A blank with its outside corners bevelled where they would sit in a fillet of the other half."""
-    me, other = blank(key), flip(blank("l" if key == "r" else "r"))
-    r = P.NOTCH_R
-    for e in path_corners(other, [me]):
-        if e.geom_type == bd.GeomType.LINE and crowded(other, e, r, [me]):
-            tool = wedge(other, e, P.BEVEL * r)[0]
-            a, t = e.position_at(0), e.tangent_at(0)
-            along = [(p - a).dot(t) for x in me.edges().filter_by(bd.GeomType.LINE) if abs(x.tangent_at(0).dot(t)) > 1 - TINY / 100 and x.distance_to(tool) < TINY / 10
-                     for p in (x.position_at(0), x.position_at(1))]
-            lo, hi = min([0, *along]) - TINY, max([e.length, *along]) + TINY        # the whole outside corner, so the bevel has no blunt end
-            tool = bd.Pos(*(t * lo)) * bd.Solid.extrude(min(tool.faces(), key=lambda f: (f.center() - a).dot(t)), t * (hi - lo))
-            me = one(me - tool)      # one at a time: the kernel drops some of a batch
-    return me
 
 
 def wall_end(body, tip, way, out, half_angle):
@@ -536,6 +495,7 @@ def box_part(lower, inner):
     rib_z = (P.DECK_Z - P.EPS, P.DECK_Z + P.LANE_RIB_H) if lower else (P.ROOF_Z0 - P.LANE_RIB_H, P.ROOF_Z0 + P.EPS)
     for rib in lane_ribs(*rib_z):
         body += rib
+    body += tongue(lower, far, z0, z1) - box_room(r0, r1)
     f0, f1 = (P.BELLY_Z, P.BELLY_Z + P.FLAP_T) if lower else (P.ROOF_Z0, P.ROOF_Z1)
     body += span(side_gap - P.FLAP_X1, -P.FLAP_X0, P.BOX_Y1 - P.WALL / 2, P.FLAP_Y, f0, f1)
     for x, y in P.FLAP_SCREWS:
@@ -543,6 +503,18 @@ def box_part(lower, inner):
         if lower:
             body -= bd.Pos(-x, y, f0 + P.CSK_K / 2) * bd.Cone(P.CSK_R, P.CSK_R - P.CSK_K, P.CSK_K)
     return body - rod_x(P.SWEEP_R, -P.X0_L - P.EPS, P.X0_R, P.AXIS_Y, P.AXIS_Z)
+
+
+def tongue(lower, far, z0, z1):
+    """The rear corner of the far end reaches across the seam, bevelled where the other half has its rounded corner."""
+    reach = P.SLIP - P.LAP_GAP / 2 + (0 if lower else P.BOSS_L_X1 - P.FLAP_X1)
+    run = P.REAR_Y - P.WALL
+    back = run + reach / math.tan(math.radians(P.RAMP))
+    shape = plan([(far + P.EPS, P.BOX_Y0), (far - reach, P.BOX_Y0), (far - reach, run), (far, back), (far + P.EPS, back)], z0, z1)
+    lap, way, tip = z1 if lower else z0, -1 if lower else 1, far - reach - P.EPS
+    leg = P.WALL + 2 * P.EPS
+    bevel = bd.make_face(bd.Polyline((tip, lap - way * P.EPS), (tip + leg, lap - way * P.EPS), (tip, lap - way * P.EPS + way * leg), close=True))
+    return shape - bd.extrude(bd.Plane.XZ * bevel, 4 * abs(P.REAR_Y), both=True)
 
 
 def box_gap(lower):
@@ -598,7 +570,9 @@ def pod(key):
     shell += columns(key) + cradle(key) + fork_boss()
     shell += span(P.FORK_FACE - P.EPS, P.FIN_X, P.FIN_Y1, P.FIN_Y0, P.BELLY_Z, P.LID_Z0)
     strip = plan(roof_plan(key, P.X0_R, P.BOX_Y0 + P.WALL, -P.RAIL_T / 2), P.ROOF_Z0, P.ROOF_Z1)
-    if key == "l":
+    if key == "r":          # the motor's tabs lift out past a narrower stretch
+        strip -= span(P.FLAP_X1 - P.FIT, 2 * P.POST_X1, 2 * P.REAR_Y, P.AXLE_Y + P.MOTOR_HW + P.PACK_SLIP, P.ROOF_Z0 - P.EPS, P.ROOF_Z1 + P.EPS)
+    else:
         strip -= plan(lid_front(P.HEAD_L_OUT, 2 * P.ROOF_X1[key], P.FLAP_Y), P.LID_Z0, P.TOP_Z)
     shell += strip
     return shell
@@ -640,6 +614,20 @@ def contents(key):
             block(P.SW_X, P.SW_Y, P.SW_SEAT, P.SW_L, P.SW_W, P.SW_FLANGE_T)]
 
 
+def pads(key):
+    """Rest pads that take up the corner clearance of the pack and the boards."""
+    h, y, x = P.PACK_SLIP - P.FIT, (0, 1, 0), (1, 0, 0)
+    if key == "r":
+        end = P.ESC_X + P.ESC_L / 2
+        return [bump((P.SW_X0 + P.PAD_A / 2, P.SW_FRONT, P.ESC_Z), y, x, P.PAD_B, P.PAD_B, h),
+                bump((P.ESC_X, P.ESC_Y + P.ESC_H / 2 + P.PACK_SLIP, P.ESC_RIB_Z - P.PAD_A / 2), (0, -1, 0), x, P.PAD_B, P.PAD_B, h),
+                bump((end + P.PAD_X0, P.ESC_Y + P.PAD_T, P.DECK_Z), (0, 0, 1), x, P.PAD_T, P.PAD_B, P.PAD_T)]
+    face, front = P.RX_Y - P.RX_W / 2 - P.PACK_SLIP, P.FRONT_Y - P.WALL
+    return [bump((0, P.WEB_BACK, P.LAP_Z - 2 * P.PAD_B), (0, -1, 0), x, P.BAT_L / 3, P.PAD_B, h),
+            bump((P.RX_X, face, P.RX_Z), y, x, P.PAD_A, P.PAD_B, P.RX_Y - P.RX_W / 2 - face - P.FIT),
+            bump((P.WHEEL_X0 - P.PAD_A, front, P.RX_Z), (0, -1, 0), x, P.PAD_B, P.PAD_B, front - P.RX_Y - P.RX_W / 2 - P.FIT)]
+
+
 @functools.lru_cache(maxsize=None)
 def blank(key):
     """A half before drilling, inside corners still sharp."""
@@ -657,6 +645,8 @@ def blank(key):
         body += web_foot(0.0)
         body -= span(0, x0, -2 * P.FORK_TIP_Y, 2 * P.FORK_TIP_Y, 0, 2 * P.AXIS_Z)
     box = box_part(lower, P.BAT_HX)
+    for pad in pads(key):
+        body += pad
     return one(body + (box if lower else box - flip(web_foot(P.SLIP))))
 
 
@@ -684,7 +674,7 @@ def half(key, nudge=None):
     for y, z in P.FORK_SCREWS:
         body -= pit(P.INSERT_R, P.INSERT_L, (P.FORK_FACE, y, z), (-1, 0, 0))
     for x, y in lid_points(key):
-        body -= pit(P.INSERT_R, P.INSERT_L, (x, y, P.LID_Z0), (0, 0, -1))
+        body -= pit(P.INSERT_R, P.LID_PIT, (x, y, P.LID_Z0), (0, 0, -1))
     for x in P.LUG_X:
         body -= rod_x(P.LUG_HOLE, x - P.LUG_T, x + P.LUG_T, P.LUG_Y, P.LUG_Z)
     body -= rod_x(P.PIN_R, 0, 2 * P.STRIP_X, *P.EAR)
@@ -728,17 +718,18 @@ def esc_rack():
 def lid_ribs(key):
     """Two ribs under the lid that hold the board of this pod down."""
     if key == "r":
-        x, y, dx, dy, top = P.ESC_X + P.ESC_L / 8, P.ESC_Y, P.ESC_L / 6, P.ESC_H / 2, P.ESC_Z + P.ESC_W / 2
+        dx, dy, top = P.ESC_RIB_DX, P.ESC_H / 2, P.ESC_Z + P.ESC_W / 2
+        x, y = P.SW_X + P.WALL, P.ESC_Y          # clear of the boss beside the switch
     else:
-        dx, dy = P.RX_L / 4, P.RX_W / 6
-        x, y, top = P.RX_X, P.RX_Y - dy, P.RX_Z + P.RX_H / 2
+        dx, dy, top = P.RX_RIB_DX, P.RX_RIB_DY, P.RX_Z + P.RX_H / 2
+        x, y = P.RX_X, P.RX_Y - dy
     t = P.WALL
     return [span(x + s * dx - t, x + s * dx + t, y - dy, y + dy, top + P.FIT, P.LID_Z0 + P.EPS) for s in (1, -1)]
 
 
 def lid(key):
     x, y = P.CORNER
-    a, b = P.ROOF_X1[key] + P.FIT, P.GUSSET_X + P.FIT
+    a, b = P.LID_X0, P.GUSSET_X + P.FIT          # laps over the fixed roof
     bx, by = P.LANE_X1 + P.WALL + P.FIT, P.REAR_Y + P.WALL + P.FIT      # clears the roof of the wire lane
     r, slack = P.STRIP_R, P.STRIP_R / 3
     turn = [(bx + slack - r + r * math.cos(t), by + slack - r + r * math.sin(t)) for t in (k * math.pi / 8 for k in range(5))]
@@ -752,6 +743,7 @@ def lid(key):
     body += rod_z(P.BOSS, P.LID_Z0, P.TOP_Z, rx, ry) + span(rx - P.BOSS, rx + P.BOSS, ry, P.REAR_Y + P.EPS, P.LID_Z0, P.TOP_Z)
     for rib in lid_ribs(key):
         body += rib
+    body += bump(((P.MOTOR_BACK + P.WHEEL_FACE) / 2, P.AXLE_Y, P.LID_Z0), (0, 0, -1), (1, 0, 0), P.PAD_A, P.PAD_B, P.LID_Z0 - P.AXLE_Z - P.MOTOR_HH - P.FIT)
     body = one(body)
     body = soften(body, [blank(key)], [blank(key), *contents(key)])
     for sx, sy in lid_points(key):
