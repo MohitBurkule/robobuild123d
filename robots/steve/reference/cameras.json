@@ -1,0 +1,354 @@
+{
+ "method": "One-photo least squares: 27 hand-marked corners, left/right symmetry, lip and wing corner on the floor, wheel guards fixed at +-50 mm (sets the scale). Frame: +X robot right, +Y forward, +Z up, mm; view target (0, 0, 12). Pixels on the photo scaled to 1500 px width. Information only: no check reads this file.",
+ "camera": {
+  "azimuth_deg": 127.29,
+  "elevation_deg": 27.98,
+  "roll_deg": 0.07,
+  "px_per_mm": 9.41,
+  "perspective_per_m": 3.088,
+  "centre_px": [
+   927.5,
+   386.2
+  ],
+  "rms_px": 1.38
+ },
+ "points_mm": {
+  "pf": [
+   35.9,
+   47.5,
+   20.7
+  ],
+  "pr": [
+   36.0,
+   -21.3,
+   33.1
+  ],
+  "sf": [
+   30.1,
+   44.1,
+   22.2
+  ],
+  "sr": [
+   29.8,
+   -17.1,
+   34.2
+  ],
+  "slr": [
+   7.1,
+   -9.2,
+   34.4
+  ],
+  "slf": [
+   7.5,
+   44.8,
+   21.8
+  ],
+  "ar": [
+   6.5,
+   -1.1,
+   33.6
+  ],
+  "sh": [
+   38.2,
+   60.9,
+   14.7
+  ],
+  "st": [
+   5.7,
+   47.8,
+   21.7
+  ],
+  "lip": [
+   36.2,
+   86.3,
+   0.6
+  ],
+  "wg": [
+   47.1,
+   53.1,
+   1.0
+  ],
+  "bb": [
+   36.0,
+   49.5,
+   1.8
+  ],
+  "gfb": [
+   50.0,
+   17.5,
+   6.8
+  ],
+  "gft": [
+   49.7,
+   17.9,
+   19.5
+  ],
+  "grt": [
+   50.0,
+   -17.8,
+   27.6
+  ],
+  "mid": [
+   35.9,
+   14.1,
+   28.6
+  ],
+  "s1": [
+   50.6,
+   12.5,
+   16.2
+  ],
+  "s2": [
+   50.1,
+   12.6,
+   8.6
+  ],
+  "s3": [
+   50.4,
+   -19.0,
+   26.0
+  ]
+ },
+ "landmarks": [
+  {
+   "point": "pf",
+   "side": "right",
+   "px": [
+    355,
+    387
+   ]
+  },
+  {
+   "point": "pf",
+   "side": "left",
+   "px": [
+    925,
+    614
+   ]
+  },
+  {
+   "point": "pr",
+   "side": "right",
+   "px": [
+    790,
+    65
+   ]
+  },
+  {
+   "point": "pr",
+   "side": "left",
+   "px": [
+    1337,
+    225
+   ]
+  },
+  {
+   "point": "sf",
+   "side": "right",
+   "px": [
+    420,
+    372
+   ]
+  },
+  {
+   "point": "sf",
+   "side": "left",
+   "px": [
+    897,
+    568
+   ]
+  },
+  {
+   "point": "sr",
+   "side": "right",
+   "px": [
+    810,
+    80
+   ]
+  },
+  {
+   "point": "sr",
+   "side": "left",
+   "px": [
+    1262,
+    213
+   ]
+  },
+  {
+   "point": "slr",
+   "side": "right",
+   "px": [
+    930,
+    148
+   ]
+  },
+  {
+   "point": "slr",
+   "side": "left",
+   "px": [
+    1033,
+    182
+   ]
+  },
+  {
+   "point": "slf",
+   "side": "right",
+   "px": [
+    580,
+    445
+   ]
+  },
+  {
+   "point": "slf",
+   "side": "left",
+   "px": [
+    702,
+    498
+   ]
+  },
+  {
+   "point": "ar",
+   "side": "right",
+   "px": [
+    885,
+    182
+   ]
+  },
+  {
+   "point": "ar",
+   "side": "left",
+   "px": [
+    985,
+    213
+   ]
+  },
+  {
+   "point": "sh",
+   "side": "right",
+   "px": [
+    245,
+    480
+   ]
+  },
+  {
+   "point": "sh",
+   "side": "left",
+   "px": [
+    850,
+    755
+   ]
+  },
+  {
+   "point": "st",
+   "side": "right",
+   "px": [
+    575,
+    465
+   ]
+  },
+  {
+   "point": "st",
+   "side": "left",
+   "px": [
+    663,
+    505
+   ]
+  },
+  {
+   "point": "lip",
+   "side": "right",
+   "px": [
+    68,
+    725
+   ]
+  },
+  {
+   "point": "lip",
+   "side": "left",
+   "px": [
+    640,
+    1028
+   ]
+  },
+  {
+   "point": "wg",
+   "side": "left",
+   "px": [
+    988,
+    877
+   ]
+  },
+  {
+   "point": "bb",
+   "side": "left",
+   "px": [
+    912,
+    805
+   ]
+  },
+  {
+   "point": "gfb",
+   "side": "left",
+   "px": [
+    1240,
+    655
+   ]
+  },
+  {
+   "point": "gft",
+   "side": "left",
+   "px": [
+    1235,
+    540
+   ]
+  },
+  {
+   "point": "grt",
+   "side": "left",
+   "px": [
+    1437,
+    325
+   ]
+  },
+  {
+   "point": "grt",
+   "side": "right",
+   "px": [
+    680,
+    88
+   ]
+  },
+  {
+   "point": "mid",
+   "side": "left",
+   "px": [
+    1140,
+    395
+   ]
+  },
+  {
+   "point": "s1",
+   "side": "left",
+   "px": [
+    1277,
+    550
+   ]
+  },
+  {
+   "point": "s2",
+   "side": "left",
+   "px": [
+    1265,
+    617
+   ]
+  },
+  {
+   "point": "s3",
+   "side": "left",
+   "px": [
+    1445,
+    335
+   ]
+  }
+ ]
+}
