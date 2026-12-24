@@ -81,3 +81,13 @@ def test_wire_solid_sweep_volume():
     assert abs(sol.volume - exact) / exact < 0.03  # round corners shave a little off the straight-segment sum
     bb = sol.bounding_box()
     assert abs(bb.min.X) < 0.05 and abs(bb.max.X - 30) < 0.05 and abs(bb.max.Z - 11) < 0.05
+
+
+def test_inner_tier_renders_still_draw_the_wires(tmp_path):
+    """The inner tier leaves the wire planner out; its renders without wires blocked the next `robot build` of the design."""
+    s = spec_mod.load(TEMPLATE)
+    old = tmp_path / "w" / "renders" / "top.png.json"
+    old.parent.mkdir(parents=True)
+    old.write_text("{}")
+    export.write_all("w", s, tmp_path, checks.Options(fast=True, tier="inner"), step=False, width=200)
+    assert set(json.loads(old.read_text())["wires"]) == {x.id for x in s.wires}

@@ -96,6 +96,9 @@ def run(design_path, out_dir="robots", *, export=True, step=True, tier="inner", 
         spec = spec_mod.Spec(spec_d, root)
         opts = checks.Options(fast=True, deep=False)
         opts.tier = tier
+        if export:
+            from . import export as export_mod
+            export_mod.drop_renders(root)
         rep = checks.verify(spec, opts)
     except Exception as e:  # noqa: BLE001
         return done(result("verify", False, [{"code": "verify_crashed", "field": "", "message": f"{type(e).__name__}: {e}",

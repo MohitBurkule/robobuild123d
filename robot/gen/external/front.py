@@ -1,6 +1,6 @@
 """Front ground interface: full wedge, forks, wedgelets, skirt. Each bolts onto the front face of the chassis.
 
-A wedge is a printed sloped plate (lip 0.6 mm off the floor, a solid gusset underneath, a mounting web against the front wall)
+A wedge is a printed sloped plate (lip 0.6 mm off the floor, ribs underneath, a mounting web against the front wall)
 printed standing on its mounting face (+y up) so the layers run along the slope. Forks and wedgelets are laser-cut
 sheet tines (stock gauge) bolted through a printed fork bar.
 """
@@ -16,9 +16,10 @@ LIP_GAP = 0.6
 WEDGE_T = 2.0
 CHEEK_T = 1.2  # closed ramp ends (front-quarter bite)
 WEB_T = 2.4
+RIBS, RIB_T = 7, 4.8
 # the ramp is thickest where a hit on the lip bends it most: (fraction of the length, mm added above the straight ramp).
 # A 2 mm plate on thin ribs yields at the 300 N lip load the check applies; robots/wedge_2wd passes with this section
-CROWN = ((0.30, 3.4), (0.89, 2.8))
+CROWN = ((0.30, 3.8), (0.89, 3.2))
 
 
 def wedge_profile(y_root, z_root, y_tip, z_floor, t=WEDGE_T):
@@ -53,7 +54,9 @@ def add_wedge(plan, length=46.0, material="petg_cf", pid="wedge"):
     items = [sh.side_prism(crowned_ramp(prof), -width / 2, width / 2),
              sh.box(width, WEB_T, f.zt - f.zb - 0.35, (0, yf + WEB_T / 2, (f.zt + f.zb) / 2 - 0.175))]
     rib = rib_profile(yf, 0.13, y_tip, z_floor, f.zb)
-    items.append(sh.side_prism(rib, -width / 2, width / 2))  # one solid gusset: the root carries the whole lip load
+    for k in range(RIBS):  # evenly spread, the outer two flush with the ramp's ends
+        x = (width - RIB_T) * (k / (RIBS - 1) - 0.5)
+        items.append(sh.side_prism(rib, x - RIB_T / 2, x + RIB_T / 2))
     # closed ends: a 1.2 mm cheek under each end of the ramp, down to lip height, so a tooth arriving from a front
     # quarter meets a vertical face and a floor-level edge instead of the ramp's underside (it was a bite step)
     cheek = [(yf, 0.13 - WEDGE_T + 0.2), (y_tip, z_floor + LIP_GAP), (yf, z_floor + LIP_GAP)]
@@ -69,9 +72,9 @@ def add_wedge(plan, length=46.0, material="petg_cf", pid="wedge"):
     as_txt, as_miss = _th.lip_rules(material, ang, 0.3, 0.0, False, width, WEDGE_T, length, width, True, contact_mm2=width * 0.6)
     plan.part(id=pid, kind="wedge", material=material, process="fdm", shape=shape, color="#ff6a1a",
               print_orientation="+y", label=f"printed wedge, {ang:.0f} deg ramp, lip {LIP_GAP} mm off the floor",
-              intent=I("ground_game", "gets under the opponent first and lifts it off its wheels; a solid gusset carries the "
+              intent=I("ground_game", "gets under the opponent first and lifts it off its wheels; ribs carry the "
                        "lip load back to the mounting web, printed on its web so layers run along the slope",
-                       f"lip {LIP_GAP} mm off the floor (clears arena seams), {ang:.0f} deg, {WEDGE_T} mm lip, thicker towards the root; " + as_txt,
+                       f"lip {LIP_GAP} mm off the floor (clears arena seams), {ang:.0f} deg, {WEDGE_T} mm lip, thicker towards the root, {RIBS} ribs; " + as_txt,
                        threats=["under_front", "under_side", "lifter_flipper", "CF-AS01", "CF-AS02", "CF-AS03", "CF-AS04", "CF-WL01"],
                        accepted_risk=(f"misses {', '.join(as_miss)}: a rigid ramp, full width with one joined edge - it "
                                       "rides 0.6 mm up instead of flexing, so it does not dig in, but a seam step can catch it"
