@@ -20,7 +20,7 @@ from robot.specgen import MODEL_FIRST, buyer, connector, maker, overlapper, revo
 
 BARB = "barb" in sys.argv[1:]
 OUT = os.path.join(HERE, "spec_barb.json" if BARB else "spec.json")
-BLUE, CLEAR, SILVER, GREY, BLACK = "#1668c7", "#bfe3dc", "#c9cdd3", "#7f868b", "#202226"
+BLUE, CLEAR, SILVER, GREY, BLACK, TAPE = "#1668c7", "#bfe3dc", "#c9cdd3", "#7f868b", "#202226", "#a9bfdc"
 PLASTIC = "abs"
 EXPIRES = "[expires 2028-12-31]"
 parts, fasteners, connections, overlaps = [], [], [], []
@@ -69,6 +69,9 @@ if BARB:
 else:
     made("plate", "armor", "blue printed front plate, notched for the arm", "+y", BLUE)
     made("comb", "fork", "four clear polycarbonate forks folded out of one sheet, clamped behind the plate", None, CLEAR, "pc", "sheet_bent")
+    made("tape", "other", "clear packing tape over the fork roots", None, TAPE, "tape", "laser", retained="adhesive")
+    connect("tape", "plate", "tape", "self-adhesive packing tape pressed flat on the front plate, as in photos aws72 and aws74; the forks are held by "
+            "the screwed plate, the tape carries no load")
 turn = revolute([0.0, *P.HINGE], [-1.0, 0.0, 0.0], low=0.0, high=P.STRIKE_DEG, default=0.0)
 made("arm", "weapon", "blue axe arm: two knuckles astride the post, the left one is the 11 tooth gear", "+x", BLUE,
      weapon={"kind": "axe", "motor": "servo", "reduction": round(P.RATIO, 3)}, actuated_by="servo", joint=turn)

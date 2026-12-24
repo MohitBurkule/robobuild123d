@@ -177,7 +177,7 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    45.0,
+    44.4,
     8.4,
     13.4
    ],
@@ -221,13 +221,56 @@
    "retained": "press_fit"
   },
   {
-   "id": "ins_side_r",
+   "id": "clip_r",
+   "kind": "structure",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "+x",
+   "color": "#26282b",
+   "label": "black plate that clamps the front end of the clear guard",
+   "shape": {
+    "type": "model",
+    "file": "src/build_runtime_exception.py",
+    "params": {
+     "part": "clip_r"
+    }
+   }
+  },
+  {
+   "id": "ins_side_r0",
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    47.5,
+    46.6,
     8.4,
-    6.6
+    4.7
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_side_r1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    46.6,
+    8.4,
+    9.0
    ],
    "rot": [
     0.0,
@@ -391,7 +434,7 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -45.0,
+    -44.4,
     8.4,
     13.4
    ],
@@ -435,13 +478,56 @@
    "retained": "press_fit"
   },
   {
-   "id": "ins_side_l",
+   "id": "clip_l",
+   "kind": "structure",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "petg",
+   "process": "fdm",
+   "solid_fraction": 1.0,
+   "print_orientation": "-x",
+   "color": "#26282b",
+   "label": "black plate that clamps the front end of the clear guard",
+   "shape": {
+    "type": "model",
+    "file": "src/build_runtime_exception.py",
+    "params": {
+     "part": "clip_l"
+    }
+   }
+  },
+  {
+   "id": "ins_side_l0",
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    -47.5,
+    -46.6,
     8.4,
-    6.6
+    4.7
+   ],
+   "rot": [
+    0.0,
+    90.0,
+    0.0
+   ],
+   "retained": "press_fit"
+  },
+  {
+   "id": "ins_side_l1",
+   "kind": "insert",
+   "catalog": "heatset_m2",
+   "at": [
+    -46.6,
+    8.4,
+    9.0
    ],
    "rot": [
     0.0,
@@ -1117,7 +1203,7 @@
    "designation": "M2x4",
    "material": "steel",
    "at": [
-    45.0,
+    44.4,
     8.4,
     15.9
    ],
@@ -1226,13 +1312,13 @@
    ]
   },
   {
-   "id": "scr_side_r",
-   "designation": "M2x4",
+   "id": "scr_side_r0",
+   "designation": "M2x6",
    "material": "steel",
    "at": [
-    50.0,
+    50.7,
     8.4,
-    6.6
+    4.7
    ],
    "dir": [
     -1.0,
@@ -1240,9 +1326,10 @@
     0.0
    ],
    "through": [
+    "clip_r",
     "guard"
    ],
-   "threads_into": "ins_side_r",
+   "threads_into": "ins_side_r0",
    "tool": "hex1.3",
    "removable": true,
    "head": "button",
@@ -1251,12 +1338,48 @@
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 4.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
-    "grip": 1.0
+    "grip": 2.6
+   },
+   "reason": "the strip wraps round three sides: these screws clamp its side faces, the rear pair clamps the rear face"
+  },
+  {
+   "id": "scr_side_r1",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    50.7,
+    8.4,
+    9.0
+   ],
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "clip_r",
+    "guard"
+   ],
+   "threads_into": "ins_side_r1",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 2.6
    },
    "reason": "the strip wraps round three sides: these screws clamp its side faces, the rear pair clamps the rear face"
   },
@@ -1336,7 +1459,7 @@
    "designation": "M2x4",
    "material": "steel",
    "at": [
-    -45.0,
+    -44.4,
     8.4,
     15.9
    ],
@@ -1445,13 +1568,13 @@
    ]
   },
   {
-   "id": "scr_side_l",
-   "designation": "M2x4",
+   "id": "scr_side_l0",
+   "designation": "M2x6",
    "material": "steel",
    "at": [
-    -50.0,
+    -50.7,
     8.4,
-    6.6
+    4.7
    ],
    "dir": [
     1.0,
@@ -1459,9 +1582,10 @@
     0.0
    ],
    "through": [
+    "clip_l",
     "guard"
    ],
-   "threads_into": "ins_side_l",
+   "threads_into": "ins_side_l0",
    "tool": "hex1.3",
    "removable": true,
    "head": "button",
@@ -1470,12 +1594,48 @@
     "clearance_d": 2.4,
     "into": "through",
     "side": "head",
-    "length": 4.0,
+    "length": 6.0,
     "head": "button",
     "head_std": "ISO 7380-1",
     "head_dk": 3.5,
     "head_k": 1.3,
-    "grip": 1.0
+    "grip": 2.6
+   },
+   "reason": "the strip wraps round three sides: these screws clamp its side faces, the rear pair clamps the rear face"
+  },
+  {
+   "id": "scr_side_l1",
+   "designation": "M2x6",
+   "material": "steel",
+   "at": [
+    -50.7,
+    8.4,
+    9.0
+   ],
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "through": [
+    "clip_l",
+    "guard"
+   ],
+   "threads_into": "ins_side_l1",
+   "tool": "hex1.3",
+   "removable": true,
+   "head": "button",
+   "hole": {
+    "d": 2.0,
+    "clearance_d": 2.4,
+    "into": "through",
+    "side": "head",
+    "length": 6.0,
+    "head": "button",
+    "head_std": "ISO 7380-1",
+    "head_dk": 3.5,
+    "head_k": 1.3,
+    "grip": 2.6
    },
    "reason": "the strip wraps round three sides: these screws clamp its side faces, the rear pair clamps the rear face"
   },
@@ -2025,7 +2185,14 @@
    "interference_mm": 0.15
   },
   {
-   "a": "ins_side_r",
+   "a": "ins_side_r0",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_side_r1",
    "b": "tub",
    "method": "press_fit",
    "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
@@ -2097,7 +2264,14 @@
    "interference_mm": 0.15
   },
   {
-   "a": "ins_side_l",
+   "a": "ins_side_l0",
+   "b": "tub",
+   "method": "press_fit",
+   "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
+   "interference_mm": 0.15
+  },
+  {
+   "a": "ins_side_l1",
    "b": "tub",
    "method": "press_fit",
    "reason": "M2 brass heat-set insert melted into a 2.9 mm bore; the knurl holds it against pull-out",
@@ -2322,7 +2496,13 @@
    "reason": "3.2 mm insert melted into its 2.9 mm bore"
   },
   {
-   "a": "ins_side_r",
+   "a": "ins_side_r0",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "ins_side_r1",
    "b": "tub",
    "max_depth_mm": 0.2,
    "reason": "3.2 mm insert melted into its 2.9 mm bore"
@@ -2364,7 +2544,13 @@
    "reason": "3.2 mm insert melted into its 2.9 mm bore"
   },
   {
-   "a": "ins_side_l",
+   "a": "ins_side_l0",
+   "b": "tub",
+   "max_depth_mm": 0.2,
+   "reason": "3.2 mm insert melted into its 2.9 mm bore"
+  },
+  {
+   "a": "ins_side_l1",
    "b": "tub",
    "max_depth_mm": 0.2,
    "reason": "3.2 mm insert melted into its 2.9 mm bore"

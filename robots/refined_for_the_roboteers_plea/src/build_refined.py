@@ -214,6 +214,10 @@ def pyramid(inset, z, back):
     return meet(prof, cross, outline)
 
 
+NOTCH_HW, NOTCH_LOW, NOTCH_R = 8.0, 18.2, 5.6       # PHOTO aws76: round scallop just wide enough for the arm, at its bottom and its root radius
+NOTCH_OUT = unary_union([Point(0, NOTCH_LOW + NOTCH_R).buffer(NOTCH_R, quad_segs=6),
+                         Polygon([(-NOTCH_R, NOTCH_LOW + NOTCH_R), (NOTCH_R, NOTCH_LOW + NOTCH_R), (NOTCH_HW, RIM[2] + 1), (-NOTCH_HW, RIM[2] + 1)])])
+TAPE_T, TAPE_Z = 0.1, (1.2, 11.5)       # PHOTO: clear packing tape on the lower part of the plough's face
 LAND = 1.2                              # flat land left where a horizontal cut meets a sloping skin
 
 
@@ -228,14 +232,23 @@ def plough():
                 block((-8, 8), (0, slope_y(17) - LAND), (14, 40)),                       # no knife edges where a cut meets a slope
                 side([(S2[1] + 11, TOP + .4), (S2[1] + 7.2, DECK), (PL_BACK - 1, DECK), (PL_BACK - 1, 40), (S2[1] + 11, 40)], (-60, 60)))
     notch = side([(0, 16), (40, 16), (40, 40), (0, 40)], (-12, 12))
-    vee = front([(-12, RIM[2] + 1), (-7, 17), (7, 17), (12, RIM[2] + 1)], (0, 40))
+    scallop = front(ring_pts(NOTCH_OUT), (0, 40))
     tab = both(lambda s: cut(block(span(s, S2[0] - 2.65, flank_x(DECK) - .4), (S2[1] - 3.1, S2[1] + 3.1), (DECK - TAB_T, DECK)),
                              rod_z(M2_CLR, s * S2[0], S2[1], (DECK - 4, DECK + 1))))
     # ribs fill the hollow in front of the tub, so a hit on the lip goes into the tub nose instead of bending the skin
     ribs = [meet(pyramid(SKIN - 0.4, (0.8, RIM[2]), PL_BACK),
                  block((x - RIB_T / 2, x + RIB_T / 2), (TUB_NOSE + NOSE_GAP, LIP[1]), (0.8, DECK - 1))) for x in RIB_X]
     ribs.append(meet(pyramid(SKIN - 0.4, (0.8, RIM[2]), PL_BACK), block((-60, 60), (LIP[1] - TOE, LIP[1]), (0.8, DECK - 1))))
-    return cut(union(shell, *tab, *ribs), meet(notch, vee))
+    return cut(union(shell, *tab, *ribs), meet(notch, scallop))
+
+
+def tape():
+    """Band of clear packing tape on the plough's front face, cut along its corner chamfers."""
+    (z0, z1), run = TAPE_Z, (LIP[1] - RIM[1]) / (RIM[2] - LIP[2])
+    skin = side([(slope_y(z0), z0), (slope_y(z1), z1), (slope_y(z1, -TAPE_T), z1), (slope_y(z0, -TAPE_T), z0)], (-HIP[0], HIP[0]))
+    k = (HIP[0] - LIP[0]) / (LIP[1] - HIP[1])                                # the face widens upwards along the chamfer
+    w = [LIP[0] + (LIP[1] - slope_y(z)) * k - LAND for z in TAPE_Z]
+    return meet(skin, front([(w[0], z0), (w[1], z1), (-w[1], z1), (-w[0], z0)], (0, LIP[1] + 1)))
 
 
 def tub_outline(inset, z):
@@ -548,6 +561,7 @@ def spec(swinging=False, axe=False):
     made("chassis", "structure", chassis(), BLACK, "+z", "black tub: motor ribs, servo cradle, battery bay, gear cheeks")
     made("lid", "structure", lid(), "#222326", "-z", "black top plate with chevron slots, 6 x M2")
     made("plough", "armor", plough(), hull, "+z", "red faceted wrap-round plough")
+    made("tape", "other", tape(), "#f2b98c" if axe else "#c98a84", None, "clear packing tape on the plough's face", material="tape", process="laser", retained="adhesive")
     made("fork", "other", fork(), hull, "+y", "U fork the arm is strapped into for transport; flange clamped under the top plate")
     if axe:
         made("arm", "weapon", axe_arm(), WHITE, "+x", "plain white arm printed in one piece with its 18 tooth gear", solid_fraction=0.6,
@@ -614,7 +628,8 @@ def spec(swinging=False, axe=False):
              ("w_sig", "rx_esc.wpn", "saw_esc.rx", 30, "signal"), ("w_saw", "saw_esc.motor", "saw_motor.phases", 22, "motor")]
     W = [{"id": i, "from": a, "to": b, "awg": g, "kind": k, "slack_mm": 15, **WIRE_KW.get(i, {})} for i, a, b, g, k in wires]
     con = lambda a, b, m, r, **kw: {"a": a, "b": b, "method": m, "reason": r, **kw}
-    C = [con("servo", "chassis", "interlock", "servo lies in a printed cradle that traps its ears front, rear and sideways; the plate's rib holds it down, so arm torque goes into the tub"),
+    C = [con("tape", "plough", "tape", "self-adhesive packing tape pressed flat on the plough's face, as in photos aws73, aws74 and aws76; it carries no load"),
+         con("servo", "chassis", "interlock", "servo lies in a printed cradle that traps its ears front, rear and sideways; the plate's rib holds it down, so arm torque goes into the tub"),
          con("pinion", "servo", "shaft" if axe else "press_fit", "pinion hub on the servo spline with its M2 centre screw; carries the arm torque", mechanical_key=True, interference_mm=0.05),
          con("arm", "chassis", "shaft" if axe else "pin", "arm root turns on an M3 bolt in a slot between two cheeks; its thrust boss bears on both, so side loads go into the cheeks and the bolt takes the rest", mechanical_key=True),
          con("saw_motor", "arm", "screw", "TC1404 base bolted to the arm head with 4 x M2; carries the saw's reaction torque"),

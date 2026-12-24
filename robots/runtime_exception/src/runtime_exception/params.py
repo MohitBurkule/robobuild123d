@@ -27,10 +27,10 @@ POST_T = 1.8                    # free-standing posts and stops
 CUT_GAP = 0.4                   # clear sheet to the edges round it
 M2_CLEAR, M2_HEAD = 2.4, 3.5
 INSERT_R, INSERT_L, BOSS_R = 1.45, 3.0, 3.2
-SCREW_L, SCREW_LONG, SCREW_CAP = 4.0, 5.0, 6.0
+SCREW_L, SCREW_LONG, SCREW_CAP, SCREW_CLIP = 4.0, 5.0, 6.0, 6.0
 
 # ---------------------------------------------------------------------------------------- body (PHOTO)
-BODY_HW, REAR_Y = 50.0, -24.7   # over the clear guard
+BODY_HW, REAR_Y = 49.1, -24.7   # over the clear guard; the side clips of aws72 / aws74 have to fit the 4 inch cube too
 SHOULDER_Y = 12.3               # the side turns into the front chamfer
 NOSE_X, NOSE_Y = 28.5, 39.0     # low front edge of the tub
 BELLY_Z, PLATE_Z1 = 1.5, 15.9
@@ -77,7 +77,8 @@ RAIL_TOP, RAIL_FRONT, RAIL_KINK = 20.7, 27.0, -18.0
 TAIL_Y, TAIL_TOP, TAIL_FLAT = -22.5, 24.4, 1.2
 RAIL_Z0 = PLATE_Z1 + 0.1                                        # the shut arm rests on the plate
 SHEET_ROW_X, SHEET_ROW_Y = 16.9, (14.5, 2.2, -10.2)
-HOLE_ROW_X = 10.7                                               # spare inner hole row
+HOLE_ROW_X, HOLE_ROW_R = 10.9, 1.0                              # PHOTO: spare inner hole row (aws72)
+WINDOW_X1, WINDOW_Y0 = 5.6, 5.0                                 # PHOTO: opening of the clear plate between the rails (aws72)
 PIVOT_Y, PIVOT_Z = 33.0, 8.0                                    # hinge pin
 PIN_R, BARREL_R = 1.0, 3.4
 PIN_X = 26.5
@@ -149,9 +150,11 @@ SW_SLOT = 10.0, 5.0             # finger slot in the belly round the lever
 # ---------------------------------------------------------------------------------------- screws in the tub
 INSERT_BORE = INSERT_L + 0.6
 CAP_BORE = SCREW_CAP - PLATE_T - CAP_T + 0.6
-PLATE_SCREWS = [(35.4, 25.1), (45.0, 8.4)]
+PLATE_SCREWS = [(35.4, 25.1), (44.4, 8.4)]
 CAP_SCREWS = [(CAP_SCREW_X, CAP_SCREW_YF), (CAP_SCREW_X, CAP_SCREW_YR)]
-GUARD_SIDE = (8.4, 6.6)         # (y, z)
+GUARD_SIDE = ((8.4, 4.7), (8.4, 9.0))         # PHOTO: (y, z), two screws one above the other (aws74)
+CLIP_T, CLIP_BEVEL = 1.6, 1.0
+CLIP = ((11.6, 2.0), (11.6, 14.2), (3.6, 14.8), (0.6, 8.6), (4.4, 2.0))          # PHOTO: (y, z) of the black side clip
 GUARD_REAR = (25.0, 11.2)       # (x, z)
 GUARD_Z0, GUARD_Z1, GUARD_Y1 = 1.4, 15.3, SHOULDER_Y - 0.3
 GUARD_BEND = 2.0

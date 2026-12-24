@@ -46,10 +46,12 @@ def build(setup):
             insert(f"ins_cap_{s}{i}", "tub", [sx * x, y, P.PLATE_Z0 - P.INSERT_L / 2])
             screw(f"scr_cap_{s}{i}", P.SCREW_CAP, [sx * x, y, P.PLATE_Z1 + P.CAP_T], DOWN, [f"cap_{s}", "plate"], f"ins_cap_{s}{i}",
                   P.PLATE_T + P.CAP_T, **later)
-        gy, gz = P.GUARD_SIDE
-        insert(f"ins_side_{s}", "tub", [sx * (P.TUB_HW - P.INSERT_L / 2), gy, gz], [0, 90, 0])
-        screw(f"scr_side_{s}", P.SCREW_L, [sx * P.BODY_HW, gy, gz], [-sx, 0, 0], ["guard"], f"ins_side_{s}", P.GUARD_T,
-              reason="the strip wraps round three sides: these screws clamp its side faces, the rear pair clamps the rear face")
+        made(f"clip_{s}", "structure", **PRINT, print_orientation="+x" if sx > 0 else "-x", color=P.BLACK,
+             label="black plate that clamps the front end of the clear guard")
+        for i, (gy, gz) in enumerate(P.GUARD_SIDE):
+            insert(f"ins_side_{s}{i}", "tub", [sx * (P.TUB_HW - P.INSERT_L / 2), gy, gz], [0, 90, 0])
+            screw(f"scr_side_{s}{i}", P.SCREW_CLIP, [sx * (P.BODY_HW + P.CLIP_T), gy, gz], [-sx, 0, 0], [f"clip_{s}", "guard"], f"ins_side_{s}{i}",
+                  P.CLIP_T + P.GUARD_T, reason="the strip wraps round three sides: these screws clamp its side faces, the rear pair clamps the rear face")
         gx, gz = P.GUARD_REAR
         insert(f"ins_rear_{s}", "tub", [sx * gx, P.TUB_REAR + P.INSERT_L / 2, gz], [90, 0, 0])
         screw(f"scr_rear_{s}", P.SCREW_L, [sx * gx, P.REAR_Y, gz], [0, 1, 0], ["guard"], f"ins_rear_{s}", P.GUARD_T)

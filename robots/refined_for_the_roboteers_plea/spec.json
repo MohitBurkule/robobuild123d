@@ -4704,20 +4704,100 @@
          "type": "prism",
          "points": [
           [
-           -12.0,
+           5.4092,
+           22.3506
+          ],
+          [
+           4.8497,
+           21.0
+          ],
+          [
+           3.9598,
+           19.8402
+          ],
+          [
+           2.8,
+           18.9503
+          ],
+          [
+           1.4494,
+           18.3908
+          ],
+          [
+           0.0,
+           18.2
+          ],
+          [
+           -1.4494,
+           18.3908
+          ],
+          [
+           -2.8,
+           18.9503
+          ],
+          [
+           -3.9598,
+           19.8402
+          ],
+          [
+           -4.8497,
+           21.0
+          ],
+          [
+           -5.4092,
+           22.3506
+          ],
+          [
+           -5.6,
+           23.8
+          ],
+          [
+           -8.0,
            26.7
           ],
           [
-           -7.0,
-           17.0
-          ],
-          [
-           7.0,
-           17.0
-          ],
-          [
-           12.0,
+           -4.773,
            26.7
+          ],
+          [
+           -3.9598,
+           27.7598
+          ],
+          [
+           -2.8,
+           28.6497
+          ],
+          [
+           -1.4494,
+           29.2092
+          ],
+          [
+           0.0,
+           29.4
+          ],
+          [
+           1.4494,
+           29.2092
+          ],
+          [
+           2.8,
+           28.6497
+          ],
+          [
+           3.9598,
+           27.7598
+          ],
+          [
+           4.773,
+           26.7
+          ],
+          [
+           8.0,
+           26.7
+          ],
+          [
+           5.6,
+           23.8
           ]
          ],
          "height": 40
@@ -4740,6 +4820,100 @@
    "label": "red faceted wrap-round plough",
    "sharp_corners_ok": "the tab is clamped flat between the top plate and the tub post by the screw, so its root cannot bend",
    "print_orientation": "+z"
+  },
+  {
+   "id": "tape",
+   "kind": "other",
+   "material": "tape",
+   "process": "laser",
+   "at": [
+    0,
+    0,
+    -13.3
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "color": "#c98a84",
+   "shape": {
+    "type": "intersect",
+    "items": [
+     {
+      "type": "place",
+      "shape": {
+       "type": "prism",
+       "points": [
+        [
+         -1.2,
+         44.2384
+        ],
+        [
+         -11.5,
+         31.8622
+        ],
+        [
+         -11.5,
+         32.0186
+        ],
+        [
+         -1.2,
+         44.3947
+        ]
+       ],
+       "height": 90.4
+      },
+      "at": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rot": [
+       0,
+       90,
+       0
+      ]
+     },
+     {
+      "type": "place",
+      "shape": {
+       "type": "prism",
+       "points": [
+        [
+         33.1209,
+         1.2
+        ],
+        [
+         40.193,
+         11.5
+        ],
+        [
+         -40.193,
+         11.5
+        ],
+        [
+         -33.1209,
+         1.2
+        ]
+       ],
+       "height": 46.5
+      },
+      "at": [
+       0.0,
+       23.25,
+       0.0
+      ],
+      "rot": [
+       90,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   "label": "clear packing tape on the plough's face",
+   "retained": "adhesive"
   },
   {
    "id": "fork",
@@ -10905,6 +11079,12 @@
   }
  ],
  "connections": [
+  {
+   "a": "tape",
+   "b": "plough",
+   "method": "tape",
+   "reason": "self-adhesive packing tape pressed flat on the plough's face, as in photos aws73, aws74 and aws76; it carries no load"
+  },
   {
    "a": "servo",
    "b": "chassis",

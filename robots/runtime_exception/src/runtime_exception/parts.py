@@ -95,10 +95,10 @@ def plate_columns():
 
 def guard_seats():
     """Corner blocks for the side screws, blocks on the rear wall for the rear ones."""
-    y, z = P.GUARD_SIDE
+    y = P.GUARD_SIDE[0][0]
     adds = [both(post(P.TUB_HW - P.SIDE_BLOCK, P.TUB_HW, P.WELL_Y, P.FRONT_WALL, P.PLATE_Z0) - slab(
         [(0, y + P.BOSS_R + P.WALL), (P.TUB_HW - P.WALL, y + P.BOSS_R + P.WALL), (P.TUB_HW - P.WALL, P.FRONT_WALL + 1), (0, P.FRONT_WALL + 1)], 0, P.PLATE_Z1))]
-    cuts = [both(rod_x(P.INSERT_R, P.TUB_HW - P.INSERT_BORE, P.TUB_HW + 1, y, z))]
+    cuts = [both(rod_x(P.INSERT_R, P.TUB_HW - P.INSERT_BORE, P.TUB_HW + 1, y, z)) for y, z in P.GUARD_SIDE]
     x, z = P.GUARD_REAR
     deep = P.TUB_REAR + P.INSERT_BORE
     adds.append(both(post(x - P.BOSS_R, P.WAIST_HW, P.TUB_REAR, gearbox_zone()[2], P.PLATE_Z0)))
@@ -218,6 +218,7 @@ def plate():
     body = slab(out, P.PLATE_Z0, P.PLATE_Z1)
     z0, z1 = P.PLATE_Z0 - 1, P.PLATE_Z1 + 1
     body -= span(P.LEVER_X0 - P.RUN, P.LEVER_X1 + P.RUN, P.ESC_Y + P.ESC_W / 2, P.NOSE_Y, z0, z1)
+    body -= span(P.LEVER_X0, P.WINDOW_X1, P.WINDOW_Y0, P.NOSE_Y, z0, z1)
     body -= both(span(P.MOTOR_X + P.MOTOR_BACK - P.CUT_GAP, P.TUB_HW, P.MOTOR_Y0 - P.CUT_GAP, P.MOTOR_Y1 + P.CUT_GAP, z0, z1))
     for x, y in P.PLATE_SCREWS + P.CAP_SCREWS:
         body -= both(rod_z(P.M2_CLEAR / 2, z0, z1, x, y))
@@ -259,10 +260,22 @@ def guard():
     inner = bd.make_face(bd.FilletPolyline((-w + t, y1), (-w + t, y0 + t), (w - t, y0 + t), (w - t, y1), radius=r, close=False).edges()
                          + [bd.Line((w - t, y1), (-w + t, y1))])
     body = bd.Pos(0, 0, P.GUARD_Z0) * bd.extrude(outer - inner, P.GUARD_Z1 - P.GUARD_Z0)
-    gy, gz = P.GUARD_SIDE
-    body -= both(rod_x(P.M2_CLEAR / 2, w - 2 * t, w + 1, gy, gz))
+    for gy, gz in P.GUARD_SIDE:
+        body -= both(rod_x(P.M2_CLEAR / 2, w - 2 * t, w + 1, gy, gz))
     gx, gz = P.GUARD_REAR
     body -= both(rod_y(P.M2_CLEAR / 2, y0 - 1, y0 + 2, gx, gz))
+    return one(body)
+
+
+def clip_r():
+    """Black printed plate on the front end of the guard, bevelled at the rear, under the two side screws."""
+    x0, x1 = P.BODY_HW, P.BODY_HW + P.CLIP_T
+    body = one(side_profile(list(P.CLIP), x0, x1))
+    y_front = max(y for y, _ in P.CLIP)
+    rim = [e for e in body.edges() if (e @ 0.5).X > x1 - P.EPS and (e @ 0.5).Y < y_front - P.EPS and abs((e % 0.5).Z) > 0.3]
+    body = bd.chamfer(rim, P.CLIP_BEVEL)
+    for y, z in P.GUARD_SIDE:
+        body -= rod_x(P.M2_CLEAR / 2, x0 - 1, x1 + 1, y, z)
     return one(body)
 
 
@@ -280,6 +293,7 @@ def arm():
     rail -= span(0, P.RAIL_X1 + 1, P.MOTOR_Y0 - P.RUN, P.MOTOR_Y1 + P.RUN, P.PLATE_Z0, P.MOTOR_TOP + P.FIT)
     for y in P.SHEET_ROW_Y:
         rail -= rod_z(P.INSERT_R, P.RAIL_Z0 - 1, P.RAIL_TOP + 1, P.SHEET_ROW_X, y)
+        rail -= rod_z(P.HOLE_ROW_R, P.RAIL_Z0 - 1, P.RAIL_TOP + 1, P.HOLE_ROW_X, y)
     d0, d1 = slope_point(P.WEB_S, top), slope_point(P.WEB_S, low)
     web = side_profile([d0, b, c, (py + r, pz), (py, pz), (neck, waist), d1], -P.RAIL_X0 - P.ROOT, P.RAIL_X0 + P.ROOT)
     fin = side_profile([(P.LEVER_REAR, P.LEVER_Z), (P.LEVER_REAR, P.FIN_TOP), (P.RAIL_FRONT, P.FIN_TOP), d0, (py, pz), (neck, waist),
@@ -366,6 +380,6 @@ def tyre():
     return Tyre(P.WHEEL_R, P.WHEEL_W, P.HUB_R, edge_r=P.TYRE_EDGE).build()
 
 
-PARTS = {"tub": tub, "plate": plate, "cap_r": cap_r, "cap_l": lambda: one(mirrored(cap_r())), "guard": guard, "bat_pad": bat_pad, "esc_pad": esc_pad, "arm": arm,
+PARTS = {"tub": tub, "plate": plate, "cap_r": cap_r, "cap_l": lambda: one(mirrored(cap_r())), "guard": guard, "clip_r": clip_r, "clip_l": lambda: one(mirrored(clip_r())), "bat_pad": bat_pad, "esc_pad": esc_pad, "arm": arm,
          "hinge_pin": hinge_pin, "horn": horn, "plough": plough, "fork_r": fork_r, "fork_l": lambda: one(mirrored(fork_r())),
          "top_sheet": top_sheet, "hub_r": hub_r, "hub_l": lambda: one(mirrored(hub_r())), "tyre": tyre}

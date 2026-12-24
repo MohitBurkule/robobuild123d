@@ -332,6 +332,18 @@ def plate(barbs=False):
     return p - (box(-wb, wb, -BIG, BIG, 0, BIG) & knife(zn, P.STACK if barbs else P.PLATE_T))
 
 
+def tape():
+    """Band of clear packing tape over the lower edge of the plate; slit where the forks come out."""
+    z0, z1 = P.TAPE_Z
+    skin = prism([P.plate(z0), P.plate(z1), P.plate(z1, -P.TAPE_T), P.plate(z0, -P.TAPE_T)], -P.TAPE_X, P.TAPE_X)
+    (xb, _, zb), (xt, _, zt) = P.PLATE_BOT, P.PLATE_TOP
+    edge = xb - (P.TAPE_Z[1] - zb) * (xb - xt) / (zt - zb) - P.BLUNT
+    skin &= box(-edge, edge, -BIG, BIG, 0, BIG)
+    for x in P.TINE_X:
+        skin -= both(slot(x, P.TINE_W + 2 * P.GAP, P.TINE_SLOT_Z, P.FIL))
+    return skin
+
+
 def sheet(points, t, line_r, side_ref):
     """Bent sheet profile: polyline along one face with bends of radius line_r, thickness t towards side_ref."""
     line = bd.Polyline(*points)
@@ -478,7 +490,7 @@ def wheel(side):
 
 
 PARTS = {
-    "tub": tub, "deck": deck, "lid": lid, "plate": plate, "plate_barb": lambda: plate(True), "comb": comb,
+    "tub": tub, "deck": deck, "lid": lid, "plate": plate, "plate_barb": lambda: plate(True), "comb": comb, "tape": tape,
     "barb_r": lambda: barb(1), "barb_l": lambda: barb(-1), "panel_r": lambda: panel(1), "panel_l": lambda: panel(-1),
     "arm": arm, "blade": blade, "pin": pin, "servo_gear": servo_gear,
     "wheel_r": lambda: wheel(1), "wheel_l": lambda: wheel(-1),

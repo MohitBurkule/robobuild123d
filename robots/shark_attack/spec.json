@@ -239,6 +239,32 @@
    "label": "four clear polycarbonate forks folded out of one sheet, clamped behind the plate"
   },
   {
+   "id": "tape",
+   "kind": "other",
+   "material": "tape",
+   "process": "laser",
+   "shape": {
+    "type": "model",
+    "file": "src/build_shark_attack.py",
+    "params": {
+     "part": "tape"
+    }
+   },
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#a9bfdc",
+   "label": "clear packing tape over the fork roots",
+   "retained": "adhesive"
+  },
+  {
    "id": "arm",
    "kind": "weapon",
    "material": "abs",
@@ -1747,6 +1773,12 @@
   }
  ],
  "connections": [
+  {
+   "a": "tape",
+   "b": "plate",
+   "method": "tape",
+   "reason": "self-adhesive packing tape pressed flat on the front plate, as in photos aws72 and aws74; the forks are held by the screwed plate, the tape carries no load"
+  },
   {
    "a": "motor_r",
    "b": "wheel_r",

@@ -36,6 +36,8 @@ PANEL_SCREWS = ((14.6, 7.8), (31.2, 6.8))       # PHOTO: (y, z), aws72 / aws74
 PANEL_CHAMFER_Z, PANEL_CHAMFER_Y = 15.5, 31.0   # PHOTO: upper front corner cut off
 TINE_X, TINE_W = (14.9, 40.8), 10.6             # PHOTO: centres and width of the four clear forks
 TINE_TIP_Y = 70.3                   # PHOTO
+TAPE_X, TAPE_Z = 45.8, (1.6, 11.4)     # PHOTO: clear packing tape over the fork roots (aws72, aws74): half width, heights
+TAPE_T = 0.1
 BARB_X, BARB_T = 25.0, 2.5          # PHOTO: grey barbed forks of aws76
 BARB_SLOT_Z = 12.8                  # PHOTO: top of the slot they stand in
 
