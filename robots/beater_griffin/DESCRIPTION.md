@@ -15,12 +15,13 @@ The earlier description guessed the sizes from the photos by eye; the solve repl
 - **Power link**: red two-pin plug standing in a hole in the lid, front right.
 - **Cheeks**: two white plates reaching forward, top edge level with the lid, round nose; the chin is cut back, so the beater's lower
   bar shows ahead of it when it stops low.
-- **Pods**: orange guards outside the wheels, long bevels on the outer edges, tapering in towards the nose, each ending in a small leg
+- **Pods**: orange guards outside the wheels, long bevels on the outer edges (the lower one runs out towards the rear), a rounded rear
+  corner, tapering in towards the nose, each ending in a small leg
   that slides on the floor.
 - **Wheels**: orange hub with round holes, black ribbed tyre, standing slightly above the lid.
 - **Beater**: one steel block. Two long bars are the striking edges, two cross webs join them, one window. The bars run on past the inner
   web on both sides of the motor bell, and two black screws hold that web to the bell.
-- **Weapon motor**: BE1806 with its base on the right cheek. The other end of the beater turns on a stub in the left cheek.
+- **Weapon motor**: BE1806, magenta bell with a black printed label round its middle (aws67), with its base on the right cheek. The other end of the beater turns on a stub in the left cheek.
 
 ## Chosen, not seen
 | Item | Choice | Why |

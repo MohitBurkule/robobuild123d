@@ -60,6 +60,8 @@ made("bearing", "bearing", "steel", "cots", STEEL, "MR84 ball bearing pressed in
 cots("wmotor_stator", "weapon_motor", "bbb_be1806_2300kv__fixed", (P.WMOTOR_X, *AXLE[1:]), (0, 180, 0), color=PURPLE, exposed=True, exposed_reason=SEEN)
 cots("wmotor_bell", "other", "bbb_be1806_2300kv__bell", (P.WMOTOR_X, 0, 0), (45, 180, 0), color=PURPLE, role="rotor", exposed=True, exposed_reason=SEEN)
 parts[-1].update(ROTOR)
+made("band", "other", "tape", "sheet_bent", BLACK, "black printed label, a strip wrapped round the magenta motor bell", retained="adhesive", **ROTOR)
+connect("band", "wmotor_bell", "tape", "self-adhesive film round the bell, as the motor is sold; decoration, carries no load")
 connect("beater", "wmotor_bell", "screw", "two M2 screws clamp the near web flat on the bell's end face")
 connect("axle", "beater", "press_fit", "stub's end is threaded into the web and locked with Loctite 638", interference_mm=0.05)
 connect("axle", "spacer", "press_fit", "collar clamped between the web and the bearing's inner race by the stub", interference_mm=0.05)
