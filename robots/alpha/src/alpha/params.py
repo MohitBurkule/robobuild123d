@@ -12,8 +12,8 @@ REAR_Y = -21.0
 LID_Z = 25.0
 HINGE = (-13.6, 33.0)             # PHOTO: ears at the rear corners, over the lids
 PLATE_TOP = (34.8, 30.6)          # PHOTO: underside of the plate's top edge (y, z)
-LIP = (83.2, 0.4)                 # PHOTO: underside of its lower edge (y, z), just over the floor
-LIP_L, LIP_DEG, BEND_R = 6.5, 18.0, 1.5      # PHOTO: the lower strip is bent flatter: length, slope, inside radius
+LIP = (83.2, 1.0)                 # PHOTO: underside of its lower edge (y, z), turned up a little from the floor
+LIP_L, LIP_UP, BEND_R = 7.2, 5.0, 1.5      # PHOTO: the lower strip is bent forward and up: length, slope, inside radius
 PLATE_HW, PLATE_T = 39.2, 1.5     # PHOTO: half width; aluminium sheet under the dragon sticker
 PLATE_CORNER = (6.2, 9.0)         # PHOTO: cut corners at the top, across and down
 ARM_X = (23.5, 31.0)              # PHOTO: the two side arms
@@ -25,7 +25,7 @@ SKIRT_X = 40.3                    # PHOTO: inside of the side skirts that flank 
 SKIRT = ((30.2, 25.0), (31.8, 25.0), (37.0, 29.5), (39.5, 29.5), (64.0, 12.5))      # PHOTO: their top edge (y, z)
 REAR_NOTCH = (5.4, 22.7)          # PHOTO: round notch in the rear wall between the lids: radius, height of its middle
 SKIN_T = 0.8                      # green second colour of the side walls
-NOSE_Y = 74.0
+NOSE_Y = 71.0
 TOE_L = 4.0                       # solid front end of the tub
 NOSE_RIB = (23.0, 62.0)           # rib behind the plate: x, rear end
 LANE_WALL = (5.0, 3.4, 43.6)      # wall ahead of the bar's end, left, right, rear face: covers the servo's lead
@@ -40,15 +40,15 @@ LEAD_MOTOR_R = [[28.0, 17.0, 6.0], [17.0, 9.0, 6.0], [11.5, 8.0, 9.0]]
 
 # ------------------------------------------------------------------------------------------------ works
 HORN_X1 = BAR_X[0] - 0.5
-CORE = Core(half_w=HALF_W, rear_y=REAR_Y, lid_z=LID_Z, servo=(HORN_X1 - 1.75 - 22.7 / 2, 20.0, 13.0), battery=(13.7, 38.0), esc=(34.1, 40.4),
+CORE = Core(half_w=HALF_W, rear_y=REAR_Y, lid_z=LID_Z, servo=(HORN_X1 - 1.75 - 22.7 / 2, 20.0, 13.0), battery=(13.7, 37.2), esc=(34.1, 40.4),
             hinge=HINGE, horn_r=17.0, horn_rest=-25.0, lift=22.0, wheel_d=26.0,
             screws=((42.0, 18.7), (-42.0, 18.7), (15.5, -15.0), (-15.5, -15.0)))
 LID_TOP = LID_Z + CORE.lid_t
 FIT, RUN, WALL, BLEND = CORE.fit, CORE.run, CORE.wall, CORE.blend
 
 # ------------------------------------------------------------------------------------------------ plate
-_lip = math.radians(LIP_DEG)
-BEND = (LIP[0] - LIP_L * math.cos(_lip), LIP[1] + LIP_L * math.sin(_lip))      # underside of the bend (y, z)
+_up = math.radians(LIP_UP)
+BEND = (LIP[0] - LIP_L * math.cos(_up), LIP[1] - LIP_L * math.sin(_up))      # underside of the bend, just over the floor (y, z)
 A = math.atan2(PLATE_TOP[1] - BEND[1], BEND[0] - PLATE_TOP[0])
 TAN, SIN, COS = math.tan(A), math.sin(A), math.cos(A)
 PLATE_L = math.dist(PLATE_TOP, BEND)
@@ -86,6 +86,8 @@ SADDLE_R = 0.6
 BAR_FRONT, BAR_REAR = (8.0, -2.0, 4.0), (-6.4, -1.0, 2.5)     # the bar grips round the cross bar: (y, z from the hinge, radius)
 BAR_ROOT = 3.4
 
+MOTOR_WALL = (9.2, 24.5, 16.5)     # wall behind each motor that hides it from the open gaps at the rear: x from (inside the motor's stop), to, height
+
 # ------------------------------------------------------------------------------------------------ lid
 LID_FRONT, TONGUE = 29.0, (23.0, 39.0)      # front edge; tongue under the plate: half width, front edge
 TAB = (37.2, 40.1, 36.0)          # small tongues under the plate's cut corners: from, to, front edge
@@ -115,9 +117,11 @@ BOSS_WEB = 2.5                    # half thickness of the webs that tie the scre
 # ------------------------------------------------------------------------------------------------ dragon sticker: eye in the plate's face (x, distance from the top edge)
 EYE = ((31.0, 10.5), (27.6, 11.9), (29.0, 18.8), (28.6, 24.3), (26.2, 26.4), (22.0, 25.9), (20.4, 23.0), (20.0, 18.3), (17.4, 23.7), (17.0, 28.6), (24.6, 29.9), (31.4, 28.5),
        (35.3, 22.5), (35.6, 17.5), (33.9, 13.0))                      # PHOTO: open ring round the dark pupil
+PUPIL = EYE[1:8]                                                      # its inner side, round the pupil
 GLINT = (26.7, 16.4, 1.7)                                             # PHOTO: middle and side of the white spot in the pupil
 NOSTRIL = (11.5, 36.8), (7.3, 39.5), (4.6, 42.0), 1.0                 # PHOTO: blue stroke, its width
-STICKER_T = 0.1
+IRIS_W = 2.7                      # PHOTO: bright inner edge of the eye, round the pupil
+STICKER_T = 0.15                  # vinyl film with its glue
 
-EYE_GREEN, WHITE, BLUE, RED = "#b9d36a", "#f2f2f2", "#4f78c8", "#d8322f"
+EYE_GREEN, IRIS, WHITE, BLUE, RED = "#a9b98c", "#e0df9a", "#f2f2f2", "#4f78c8", "#d8322f"
 GREEN, BLACK, DARK, PLATE = "#17a35c", "#1b1c1f", "#26292d", "#3b3440"

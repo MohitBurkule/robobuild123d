@@ -304,24 +304,27 @@
    "process": "fdm",
    "print_orientation": "+x",
    "at": [
-    38.8,
-    13.3,
-    0.0
+    0,
+    0,
+    0
    ],
    "rot": [
-    0.0,
-    0.0,
-    0.0
+    0,
+    0,
+    0
    ],
    "color": "#26272a",
-   "label": "one-piece TPU wheel, D bore on the motor shaft",
+   "label": "plain soft tyre",
    "shape": {
     "type": "model",
     "file": "src/build.py",
     "params": {
      "part": "wheel"
     }
-   }
+   },
+   "tyre_of": "hub_mr",
+   "parent": "hub_mr",
+   "rotates_with": "hub_mr"
   },
   {
    "id": "motor_ml",
@@ -347,24 +350,27 @@
    "process": "fdm",
    "print_orientation": "+x",
    "at": [
-    -38.8,
-    13.3,
-    0.0
+    0,
+    0,
+    0
    ],
    "rot": [
-    0.0,
-    0.0,
-    180.0
+    0,
+    0,
+    0
    ],
    "color": "#26272a",
-   "label": "one-piece TPU wheel, D bore on the motor shaft",
+   "label": "plain soft tyre",
    "shape": {
     "type": "model",
     "file": "src/build.py",
     "params": {
      "part": "wheel"
     }
-   }
+   },
+   "tyre_of": "hub_ml",
+   "parent": "hub_ml",
+   "rotates_with": "hub_ml"
   },
   {
    "id": "battery",
@@ -423,6 +429,64 @@
     0
    ],
    "label": "slide switch under the lid slot, marked ON / OFF"
+  },
+  {
+   "id": "hub_mr",
+   "kind": "hub",
+   "material": "aluminium",
+   "process": "turned",
+   "shape": {
+    "type": "model",
+    "file": "src/build.py",
+    "params": {
+     "part": "hub"
+    }
+   },
+   "at": [
+    38.8,
+    13.3,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#c9cdd3",
+   "label": "turned aluminium cup hub, open outward",
+   "secondary_ops": [
+    "flat"
+   ],
+   "rotates_with": "hub_mr"
+  },
+  {
+   "id": "hub_ml",
+   "kind": "hub",
+   "material": "aluminium",
+   "process": "turned",
+   "shape": {
+    "type": "model",
+    "file": "src/build.py",
+    "params": {
+     "part": "hub"
+    }
+   },
+   "at": [
+    -38.8,
+    13.3,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    180.0
+   ],
+   "color": "#c9cdd3",
+   "label": "turned aluminium cup hub, open outward",
+   "secondary_ops": [
+    "flat"
+   ],
+   "rotates_with": "hub_ml"
   },
   {
    "id": "ins_skid",
@@ -785,11 +849,11 @@
   },
   {
    "a": "motor_mr",
-   "b": "wheel_mr",
+   "b": "hub_mr",
    "method": "press_fit",
    "interference_mm": 0.1,
    "mechanical_key": true,
-   "reason": "TPU D bore stretched over the 3 mm D shaft: the flat carries the drive torque and the grip keeps the wheel on"
+   "reason": "D bore of the hub pressed on the 3 mm D shaft: the flat carries the drive torque"
   },
   {
    "a": "motor_mr",
@@ -800,11 +864,11 @@
   },
   {
    "a": "motor_ml",
-   "b": "wheel_ml",
+   "b": "hub_ml",
    "method": "press_fit",
    "interference_mm": 0.1,
    "mechanical_key": true,
-   "reason": "TPU D bore stretched over the 3 mm D shaft: the flat carries the drive torque and the grip keeps the wheel on"
+   "reason": "D bore of the hub pressed on the 3 mm D shaft: the flat carries the drive torque"
   },
   {
    "a": "motor_ml",
@@ -833,6 +897,22 @@
    "method": "press_fit",
    "interference_mm": 0.05,
    "reason": "both ends of the switch are pushed into snug printed posts and shut in by the screwed lid"
+  },
+  {
+   "a": "wheel_mr",
+   "b": "hub_mr",
+   "method": "press_fit",
+   "interference_mm": 0.1,
+   "mechanical_key": true,
+   "reason": "tyre stretched over the cup and bonded all round"
+  },
+  {
+   "a": "wheel_ml",
+   "b": "hub_ml",
+   "method": "press_fit",
+   "interference_mm": 0.1,
+   "mechanical_key": true,
+   "reason": "tyre stretched over the cup and bonded all round"
   },
   {
    "a": "ins_skid",
@@ -887,13 +967,13 @@
   },
   {
    "a": "motor_mr",
-   "b": "wheel_mr",
+   "b": "hub_mr",
    "max_depth_mm": 0.6,
    "reason": "the wheel turns with the shaft: a full-turn sweep of the D bore crosses the standing D shaft"
   },
   {
    "a": "motor_ml",
-   "b": "wheel_ml",
+   "b": "hub_ml",
    "max_depth_mm": 0.6,
    "reason": "the wheel turns with the shaft: a full-turn sweep of the D bore crosses the standing D shaft"
   },
@@ -908,7 +988,8 @@
   {
    "parts": [
     "motor_mr",
-    "wheel_mr"
+    "wheel_mr",
+    "hub_mr"
    ],
    "dir": [
     0,
@@ -919,7 +1000,8 @@
   {
    "parts": [
     "motor_ml",
-    "wheel_ml"
+    "wheel_ml",
+    "hub_ml"
    ],
    "dir": [
     0,
