@@ -46,7 +46,7 @@ def parts():
         out += [_made(f"fork_{t}{i}", "fork", "titanium", "laser", STEEL, "Barbed fork strip, tail trapped between its holder and the tub", part="fork",
                       at=(s * x, *P.FORK_AT), rot=[-P.FORK_PITCH, 0, 0], parent=front_part(t)) for i, x in enumerate(P.FORK_X)]
         out += [
-            _bought(f"motor_{t}", "motor", "n10_2200rpm_6v", (s * P.MOTOR_X, P.WHEEL_Y, P.WHEEL_R), (0, 0, 0 if s > 0 else 180)),
+            _bought(f"motor_{t}", "motor", P.MOTOR, (s * P.MOTOR_X, P.WHEEL_Y, P.WHEEL_R), P.MOT.spec_rot(s)),
             _bought(f"wheel_{t}", "wheel", "durahubs_25", (s * P.WHEEL_X, P.WHEEL_Y, P.WHEEL_R), (90, 0, 180 if s > 0 else 0), color=TAN),
         ]
     if P.FRONT == "aws76":
@@ -65,9 +65,9 @@ def parts():
         _made("weapon_shaft", "shaft", "titanium", "turned", STEEL, "5 mm shaft, 4 mm hub seat, 2 mm pilot through the motor bore", parent="disc",
               shaft_of="weapon_motor_can", exposed=True, exposed_reason=why, **spin),
         _made("bearing", "bearing", "steel", "cots", STEEL, "MR105ZZ outboard bearing", AXLE, stock="MR105ZZ 5 x 10 x 4", designation="MR105ZZ"),
-        _bought("battery", "battery", "lipo_2s_450", P.BAT_AT, (0, 0, 90), retained="pocket"),
-        _bought("rx_esc", "esc", "malenki_nano", P.RX_AT, (90, 0, -90), retained="pocket"),
-        _bought("weapon_esc", "esc", "bbb_ant_esc", P.ESC_AT, (90, 0, 90), retained="pocket"),
+        _bought("battery", "battery", P.BATTERY, P.BAT_AT, P.BAT_PACK.spec_rot, retained="pocket"),
+        _bought("rx_esc", "esc", P.RECEIVER, P.RX_AT, (90, 0, -90), retained="pocket"),
+        _bought("weapon_esc", "esc", P.WEAPON_ESC, P.ESC_AT, (90, 0, 90), retained="pocket"),
         _bought("switch", "switch", "switch_bbb_ant_rvrn2", P.SWITCH_AT, (0, 0, 90), tool_free=True, marked=True, retained="screws",
                 label="Power switch ON/OFF in the lid", off_dir=[0, -1, 0]),
     ]
@@ -129,7 +129,7 @@ def wires():
     """One row per wire: ends, gauge, kind."""
     w = wirer("awg", "kind", order="id from to awg kind slack_mm *", via_as=list, slack=SLACK)
 
-    return [w("w_bat_sw", "battery.xt30", "switch.in", AWG["main"], "power", via=[BAT_EXIT, [REAR_LANE_X, REAR_LANE_Y, LANE_TOP_Z], [-2 * REAR_LANE_X, CORNER_Y, LANE_TOP_Z]]),
+    return [w("w_bat_sw", f"battery.{P.BAT_PACK.port}", "switch.in", AWG["main"], "power", via=[BAT_EXIT, [REAR_LANE_X, REAR_LANE_Y, LANE_TOP_Z], [-2 * REAR_LANE_X, CORNER_Y, LANE_TOP_Z]]),
             w("w_sw_wesc", "switch.out", "weapon_esc.bat", AWG["main"], "power", via=UNDER_SWITCH),
             w("w_sw_rx", "switch.out", "rx_esc.bat", AWG["rx"], "power"),
             w("w_rx_mr", "rx_esc.m2", "motor_r.terminals", AWG["drive"], "motor", via=[[-REAR_LANE_X - 2, CORNER_Y, LANE_Z], [REAR_LANE_X / 2, REAR_LANE_Y, LANE_Z]]),

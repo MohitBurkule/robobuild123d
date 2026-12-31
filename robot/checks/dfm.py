@@ -34,10 +34,10 @@ from .. import catalog
 from ..finding import WARNING, fail, ok
 from ._review import params, x
 from .printability import BED_TOL_MM, BRIDGE_COS, UPS, fdm
+from .waiver import reasoned
 
 G = "dfm"
 DEFAULTS = {"min_bed_area_mm2": 20.0, "min_bed_frac": 0.08, "max_aspect": 6.0, "max_horizontal_hole_mm": 6.0, "tab_k": 1.0}
-MIN_REASON = 20
 HORIZONTAL_COS = 0.2      # |hole axis . up| below this: the hole lies in the layer plane (within ~11 deg)
 FIT_KEYS = ("fit", "clearance_mm", "pocket_clearance_mm", "interference_mm")
 FIT_METHODS = ("shaft", "pin")                       # running / location fits whose bore size matters
@@ -60,7 +60,7 @@ def opted(p, check):
     """Reason string when part `p` opts `check` out through `dfm_ok` with a usable reason, else None."""
     ok_ = (getattr(p, "_extra", None) or {}).get("dfm_ok") or {}
     why = str(ok_.get(check) or "").strip() if isinstance(ok_, dict) else ""
-    return why if len(why) >= MIN_REASON else None
+    return why if reasoned(why) else None
 
 
 # ------------------------------------------------------------------------------------------------ pure geometry

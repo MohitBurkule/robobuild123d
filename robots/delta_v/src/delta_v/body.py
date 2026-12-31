@@ -1,10 +1,15 @@
-"""Tub, lid and side plates."""
+"""Tub, lid and side plates. The tub and the lid come from robot.cad.chassis with this robot's disc slot, eye facets, openings for
+the weapon uprights, wedge screw bosses and switch mount."""
 
 from __future__ import annotations
 
 import math
 
 import build123d as bd
+
+from robot.cad.bay import Box3
+from robot.cad.parts_lib import extrude_z
+from robot.cad.chassis import Chassis, Cradle, Lid, MotorSeat, Plan, Post, Press, Shell, Stop, Window
 
 from . import params as P
 from .cad import box, circ, cyl, flip, rect, rounded, yz, yz_sketch
@@ -40,13 +45,12 @@ SWITCH_BOSS_L = 6.6
 EAR_ROOM, EAR_CORNER_R, EAR_FLOOR_R = 1.55, 1.9, 1.4  # recess round the ears
 FRONT_BEVEL = 0.42                 # lid's front edge, clears the round corner of its seat
 RIB = 1.4                          # hold-down ribs under the lid
-MOTOR_RIBS = (-3.0, 5.0)           # from the motor's origin, on the gearbox and on the can
-MOTOR_RIB_HALF = 4.0
-BAT_RIBS, BAT_RIB_HALF = (-8.8, 4.2), 4.0
+RIB_L = 8.0
 RX_RIBS, ESC_RIBS, BOARD_RIB_HALF = (-7.0, 4.0), (10.0,), 2.0   # the switch sits over the ESC, so that has one rib only
-CRADLE_X, CRADLE_HALF, CRADLE_UP = (-6.0, 7.0), 2.0, 4.0
-CRADLE_SEAT_HALF = 0.8
-BOARD_POST_HALF, BOARD_POST_FRAC = 1.5, 0.6
+CRADLE_X, CRADLE_HALF, CRADLE_UP = (-6.0, 7.0), 1.3, 4.0
+MOTOR_STOP_UP, MOTOR_STOP_FREE = 2.0, 1.8            # above the shaft axis; from there to the stop, the terminals are between
+SHAFT_ROOM = 0.5                   # round the shaft in its slot
+BOARD_POST_HALF, BOARD_POST_FRAC, BOARD_END_H = 1.5, 0.6, 2.0
 STOP_H = 11.0                      # stops beside the pack and behind the receiver
 BAT_STOPS, RX_STOPS = 13.0, 7.0    # distance of the two stops from the middle
 BAT_END_STOP = (-6.0, -3.0)
@@ -71,19 +75,6 @@ def _round_slot(slot):
     return slot.fillet(SEAT_R, low)
 
 
-def _bay_plan(sign):
-    """Plan of one side's bay with the lid screw columns left standing."""
-    xi, xo, xw = P.SLOT_HALF + P.WALL, P.TUB_HALF_W - P.WALL, P.WELL_X - P.WELL_WALL
-    yr = P.Y_REAR + P.WALL
-    sk = rect(xi, xo, P.WELL_Y + P.WALL, 0.25 - P.WALL) + rect(xi, xw, yr, P.WELL_Y + 5)
-    c = P.LID_BOSS
-    for x, y in P.LID_SCREWS[::2]:
-        front = y > P.WHEEL_Y
-        sk -= rect(x - c, xw + 1 if front else x + c, y - c if front else yr - 1, P.WELL_Y + P.WALL if front else y + c)
-    sk = rounded(sk, P.CORNER_R)
-    return sk if sign > 0 else bd.mirror(sk, about=bd.Plane.YZ)
-
-
 def _inner_profile():
     """Side view of the inside: floor, front wall, facet skin, open top."""
     run, rise = -P.Y_CREST, P.Z_TOP - P.Z_KNEE
@@ -101,59 +92,104 @@ def _inner_space():
     return yz_sketch(bd.fillet(top, SEAT_R), -BIG, BIG)
 
 
-def build_tub():
+def _board(name, at, size, *more):
+    """A board on its long edge: two posts per face and a low stop at each end."""
+    x, y, z = at
+    body = Box3((x - size[2] / 2, y - size[0] / 2, z - size[1] / 2), (x + size[2] / 2, y + size[0] / 2, z + size[1] / 2))
+    lift = body.lo[2] - P.Z_FLOOR
+    side = size[0] / 4 + P.FIT / 2
+    posts = [Stop(s, BOARD_POST_HALF, WT, size[1] * BOARD_POST_FRAC - lift, P.FIT, d) for s in (-1, 1) for d in (-side, side)]
+    ends = [Stop(s, size[2] / 2 + P.FIT, WT, BOARD_END_H - lift, P.FIT, axis=1) for s in (-1, 1)]
+    return Cradle(name, body, (), gap=P.FIT, stops=(*posts, *ends, *more))
+
+
+def _receiver():
+    """The receiver leans on the left wall with two pads."""
+    to_wall = P.RX_AT[0] - P.RX[2] / 2 - P.FIT + P.TUB_HALF_W
+    up = STOP_H - (P.RX_AT[2] - P.RX[1] / 2)
+    return _board("receiver", P.RX_AT, P.RX, *(Stop(-1, BOARD_POST_HALF, to_wall, up, P.FIT, d) for d in (-RX_STOPS, RX_STOPS)))
+
+
+def _battery():
+    """The pack slides in from the right, through a hatch that the side plate closes: two inner stops and one behind it."""
+    x, y, z = P.BAT_AT
+    body = P.BAT_PACK.at(x, y, z - P.BAT[2] / 2)
+    up, (a, b) = STOP_H - body.lo[2], BAT_END_STOP
+    stops = [Stop(-1, BOARD_POST_HALF, WT, up, P.FIT, d) for d in (-BAT_STOPS, BAT_STOPS)]
+    stops.append(Stop(-1, (b - a) / 2, WT, up - 2, P.FIT, (a + b) / 2, axis=1))
+    return Window(Cradle("battery", body, (), gap=P.FIT, stops=tuple(stops)), "+x", 0.0, 0.0)
+
+
+def _motor():
+    half = P.MOT.width / 2 + P.FIT + WT
+    stop = Stop(-1, (half - MOTOR_STOP_FREE) / 2, WT, P.MOT.height / 2 + MOTOR_STOP_UP, P.SLIP, -(half + MOTOR_STOP_FREE) / 2)
+    return MotorSeat("motor", P.MOT, P.MOTOR_X, P.WHEEL_Y, P.WHEEL_R, tuple((P.MOTOR_X + d - CRADLE_HALF, P.MOTOR_X + d + CRADLE_HALF) for d in CRADLE_X),
+                     WT, P.FIT, P.SLIP, stop, slot_gap=SHAFT_ROOM, grip=P.MOT.height / 2 + CRADLE_UP)
+
+
+def _chassis():
+    """Heights: the tub's rim is the lid's seat; the eye facets that stand above it are in `_outside`."""
+    motor, battery, slot = _motor(), _battery(), P.SLOT_HALF + P.WALL
+    well = P.WELL_X - P.WELL_WALL, P.WELL_X, P.Y_REAR, P.WELL_Y + P.WALL             # the wall that carries the shaft is thicker
+    plan = Plan.tee(P.WELL_X, P.TUB_HALF_W, P.Y_REAR, P.WELL_Y, 0.0, 0, 0, 0)
+    lid = Plan.tee(P.WELL_X, P.TUB_HALF_W, P.Y_REAR, P.WELL_Y, P.Y_CREST - P.WALL - P.LID_GAP, 0, 0, 0)
+    presses = [Press("motor", Box3((s * motor.x - P.MOT.length / 2, *motor.body.lo[1:]), (s * motor.x + P.MOT.length / 2, *motor.body.hi[1:])), RIB, RIB_L, AIR)
+               for s in (-1, 1)]
+    return Chassis(
+        Shell(plan, P.WALL, P.Z_BOT, P.Z_FLOOR, P.Z_LID,
+              posts=tuple(Post(x, y, P.LID_BOSS, square=True) for x, y in P.LID_SCREWS),
+              keep=((-slot, slot, P.slot_rear_y(P.Z_FLOOR, P.WALL), 0.0), well, (-well[1], -well[0], *well[2:])),
+              corner_r=P.CORNER_R, notch_r=0.0),
+        Lid(lid, P.Z_LID, P.Z_TOP),
+        motors=(motor,),
+        bays=(battery, _receiver(), _board("weapon esc", P.ESC_AT, P.ESC)),
+        presses=(*presses, Press("battery", battery.of.body, RIB, RIB_L, AIR)),
+    )
+
+
+CHASSIS = _chassis()
+
+
+def _side_view():
     lip = P.Y_CREST - P.WALL
-    side = [(0, P.Z_BOT), (0, P.Z_KNEE), (P.Y_CREST, P.Z_TOP), (lip, P.Z_TOP), (lip, P.Z_LID), (P.Y_REAR, P.Z_LID), (P.Y_REAR, P.Z_BOT)]
-    seat = bd.make_face(bd.Polyline(*side, close=True))   # the lid's seat under the facet lip has a round corner
-    corner = [v for v in seat.vertices() if abs(v.X - lip) < TOL and abs(v.Y - P.Z_LID) < TOL]
-    tub = yz_sketch(bd.fillet(corner, SEAT_R), -P.TUB_HALF_W, P.TUB_HALF_W)
-    for s in (-1, 1):
-        tub -= box(s * P.WELL_X, s * BIG, P.WELL_Y, -BIG * 2, 0, BIG)
-    # bays: left, right and the rear one behind the slanted slot wall
-    inner = _inner_space()
-    cav = bd.Part()
-    for s in (-1, 1):
-        cav += bd.extrude(bd.Plane.XY.offset(P.Z_FLOOR) * _bay_plan(s), DEEP)
-    xi = P.SLOT_HALF + P.WALL + P.CORNER_R
-    cav += box(-xi, xi, P.Y_REAR + P.WALL, P.slot_rear_y(P.Z_FLOOR, P.WALL), P.Z_FLOOR, DEEP) - _slot(P.WALL, z0=P.Z_BOT)
-    tub -= _round_floor(_round_roof(_low_plate_block(cav & inner)))
-    tub -= _under_lid_columns()
-    tub += _supports() & yz(side, -P.TUB_HALF_W, P.TUB_HALF_W)
-    tub -= _round_slot(_slot())
+    return [(0, P.Z_BOT), (0, P.Z_KNEE), (P.Y_CREST, P.Z_TOP), (lip, P.Z_TOP), (lip, P.Z_LID), (P.Y_REAR, P.Z_LID), (P.Y_REAR, P.Z_BOT)]
+
+
+def _outside():
+    """The plan with the side view of the eye facets; the lid's seat under the facet lip has a round corner."""
+    seat = bd.make_face(bd.Polyline(*_side_view(), close=True))
+    corner = [v for v in seat.vertices() if abs(v.X - P.Y_CREST + P.WALL) < TOL and abs(v.Y - P.Z_LID) < TOL]
+    return extrude_z(CHASSIS.shell.plan.sketch(), P.Z_BOT, P.Z_TOP) & yz_sketch(bd.fillet(corner, SEAT_R), -BIG, BIG)
+
+
+def _room():
+    """The generator's room under the facet skin and behind the slanted slot wall, with every inside corner round."""
+    cavity, = CHASSIS.shell.hollows(DEEP)
+    return _round_floor(_round_roof(_low_plate_block((cavity & _inner_space()) - _slot(P.WALL, z0=P.Z_BOT))))
+
+
+def build_tub():
+    return CHASSIS.tub(adds=_supports(), cuts=[*_way_in(), _under_lid_columns(), _round_slot(_slot())], block=_outside(), room=_room())
+
+
+def _way_in():
+    """Openings: the battery hatch, the uprights' ways down through the skin, the pit pin."""
     # battery hatch: with the right side plate off the pack slides out sideways
     _, by, bz = P.BAT_AT
     hy, hz = P.BAT[0] / 2 + P.FIT, P.BAT[2] / 2 + P.FIT
-    tub -= box(P.TUB_HALF_W - P.WALL - SEAT_R, BIG, P.WELL_Y + P.WALL, by + hy, P.Z_FLOOR, bz + hz)
+    out = [box(P.TUB_HALF_W - P.WALL - SEAT_R, BIG, P.WELL_Y + P.WALL, by + hy, P.Z_FLOOR, bz + hz)]
     # weapon uprights drop in from above, through the facet on the left
     f = 2 * P.FIT + AIR
     ty0 = P.AXLE_Y - P.TOWER_R - f
-    tub -= _opening(P.TOWER_X0 - f, P.TOWER_X1 + f, ty0, P.WEDGE_L, P.TOWER_WAIST_Z - f)
+    out.append(_opening(P.TOWER_X0 - f, P.TOWER_X1 + f, ty0, P.WEDGE_L, P.TOWER_WAIST_Z - f))
     z0 = P.TOWER_WAIST_Z - f      # where the opening runs out of the sloped facet its front end is upright, not a feather edge
     y1 = P.Y_CREST * (z0 - P.Z_KNEE) / (P.Z_TOP - P.Z_KNEE)
     step = box(P.TOWER_X0 - f, -P.SLOT_HALF - P.WALL, y1 - OPEN_DEPTH, y1, z0 - OPEN_DEPTH, z0 + OPEN_R + 2 * AIR)
-    tub -= step.fillet(OPEN_R, step.edges().filter_by(bd.Axis.Z).group_by(bd.Axis.Y)[-1])
-    tub -= _opening(P.TOWER_X1 - 2, -P.SLOT_HALF + OPEN_R + P.FIT + P.FIT, ty0, P.WEDGE_L, P.TOWER_WAIST_Z - f)
-    tub -= _opening(P.SLOT_HALF - OPEN_R - P.FIT - P.FIT, P.BEARING_X0 + P.BEARING_W + 1 + f, P.AXLE_Y - P.POST_HALF_Y - f, P.AXLE_Y + P.POST_HALF_Y + POST_ROOM, P.TOWER_WAIST_Z)
-    # motor shafts drop in through slots in the wheel-well walls
-    for s in (-1, 1):
-        x0, x1 = s * (P.WELL_X - P.WELL_WALL - 1), s * (P.WELL_X + 1)
-        tub -= cyl(P.SHAFT_SLOT_R, (x0, P.WHEEL_Y, P.WHEEL_R), (x1, P.WHEEL_Y, P.WHEEL_R))
-        tub -= box(x0, x1, P.WHEEL_Y - P.SHAFT_SLOT_R, P.WHEEL_Y + P.SHAFT_SLOT_R, P.WHEEL_R, BIG)
+    out.append(step.fillet(OPEN_R, step.edges().filter_by(bd.Axis.Z).group_by(bd.Axis.Y)[-1]))
+    out.append(_opening(P.TOWER_X1 - 2, -P.SLOT_HALF + OPEN_R + P.FIT + P.FIT, ty0, P.WEDGE_L, P.TOWER_WAIST_Z - f))
+    out.append(_opening(P.SLOT_HALF - OPEN_R - P.FIT - P.FIT, P.BEARING_X0 + P.BEARING_W + 1 + f, P.AXLE_Y - P.POST_HALF_Y - f, P.AXLE_Y + P.POST_HALF_Y + POST_ROOM, P.TOWER_WAIST_Z))
     y, z = P.LOCK_PIN
-    tub -= cyl(PIN_R, (-BIG, y, z), (BIG, y, z))
-    return tub
-
-
-def _edge_board(at, size, zf):
-    """Two posts per face and a low stop at each end for a board standing on its long edge."""
-    x, y, _ = at
-    hx, hy = size[2] / 2 + P.FIT, size[0] / 2 + P.FIT
-    out = bd.Part()
-    for s in (-1, 1):
-        for dy in (-hy / 2, hy / 2):
-            out += box(x + s * hx, x + s * (hx + WT), y + dy - BOARD_POST_HALF, y + dy + BOARD_POST_HALF, zf, P.Z_FLOOR + size[1] * BOARD_POST_FRAC)
-        out += box(x - hx, x + hx, y + s * hy, y + s * (hy + WT), zf, P.Z_FLOOR + 2)
-    return out
+    return [*out, cyl(PIN_R, (-BIG, y, z), (BIG, y, z))]
 
 
 def _opening(x0, x1, y0, y1, z0):
@@ -176,12 +212,12 @@ def _flare(sketch, z0, z1):
 
 
 def _supports():
-    """Everything that stands on the floor inside: screw bosses, ribs round the parts."""
-    zf, out = P.Z_FLOOR - ROOT, bd.Part()
+    """What the generator does not know of: screw bosses, floor pads, a corner behind each motor."""
+    zf, out = P.Z_FLOOR - ROOT, []
     # wedge screw bosses behind the front wall, side plate bosses behind the side walls
     for s in (-1, 1):
         for x, z in P.WEDGE_SCREWS:
-            out += cyl(P.BOSS_R, (s * x, 0, z), (s * x, -WEDGE_BOSS, z))
+            out.append(cyl(P.BOSS_R, (s * x, 0, z), (s * x, -WEDGE_BOSS, z)))
         for y, z in P.PLATE_SCREWS[s]:
             x0, x1 = s * P.TUB_HALF_W, s * (P.TUB_HALF_W - SIDE_BOSS)
             if z < P.WHEEL_R:
@@ -191,33 +227,16 @@ def _supports():
                 y0 = P.WELL_Y if rear else y - P.BOSS_R
                 y1 = P.Y_CREST - P.WALL - P.LEDGE + AIR if front else y + P.BOSS_R      # the front one runs into the lid's shelf
                 z0 = P.BAT_AT[2] + P.BAT[2] / 2 + P.FIT   # right down to the battery hatch
-                out += box(x0, x1, y0, y1, z0, P.Z_LID)
+                out.append(box(x0, x1, y0, y1, z0, P.Z_LID))
     # floor pads under the uprights: their countersunk screws need more than the bare floor
     c = UPRIGHT_MARGIN
     for x0, dys in ((P.TOWER_X0, P.TOWER_FOOT_DY), (P.POST_X0, P.POST_FOOT_DY)):
         inner = P.SLOT_HALF - 1 if x0 > 0 else x0 - c     # the post's pad runs into the slot wall
-        out += _pad(inner, x0 + P.FOOT + c, P.AXLE_Y + dys[0] - FOOT_HALF - c, P.AXLE_Y + dys[1] + FOOT_HALF + PAD_FRONT + c)
-    # motor cradles
-    zm0 = P.WHEEL_R - P.MOTOR_HALF_Z
-    yf, yb = P.WHEEL_Y + P.MOTOR_HALF_Y + P.FIT, P.WHEEL_Y - P.MOTOR_HALF_Y - P.FIT
+        out.append(_pad(inner, x0 + P.FOOT + c, P.AXLE_Y + dys[0] - FOOT_HALF - c, P.AXLE_Y + dys[1] + FOOT_HALF + PAD_FRONT + c))
+    # corner that ties the stop behind each motor to the cradle's side
+    x0, y1 = P.MOTOR_X + P.MOT.tail - P.SLIP, P.WHEEL_Y - P.MOT.width / 2 - P.FIT
     for s in (-1, 1):
-        for x in (P.MOTOR_X + d for d in CRADLE_X):
-            out += box(s * (x - CRADLE_SEAT_HALF), s * (x + CRADLE_SEAT_HALF), yb - WT, yf + WT, zf, zm0 - AIR / 2)
-            out += box(s * (x - CRADLE_HALF), s * (x + CRADLE_HALF), yf, yf + WT, zf, P.WHEEL_R + CRADLE_UP)
-            out += box(s * (x - CRADLE_HALF), s * (x + CRADLE_HALF), yb - WT, yb, zf, P.WHEEL_R + CRADLE_UP)
-        xb = P.MOTOR_X - P.MOTOR_BACK - AIR
-        out += box(s * (xb - WT), s * xb, yb - WT, P.WHEEL_Y - CRADLE_HALF + 2 * AIR, zf, P.WHEEL_R + 2)
-        out += box(s * (xb - WT), s * (xb + 2 * BOARD_POST_HALF), yb - WT, yb, zf, P.WHEEL_R + 2)
-    # battery: slides in from the right; inner stops here, the side plate closes the hatch
-    bx, by, _ = P.BAT_AT
-    hx, hy = P.BAT[1] / 2 + P.FIT, P.BAT[0] / 2 + P.FIT
-    for y in (by - BAT_STOPS, by + BAT_STOPS):
-        out += box(bx - hx - WT, bx - hx, y - BOARD_POST_HALF, y + BOARD_POST_HALF, zf, STOP_H)
-    out += box(bx + BAT_END_STOP[0], bx + BAT_END_STOP[1], by - hy - WT, by - hy, zf, STOP_H - 2)
-    # boards on edge: receiver against the left wall, weapon ESC beside the tower
-    out += _edge_board(P.RX_AT, P.RX, zf) + _edge_board(P.ESC_AT, P.ESC, zf)
-    for dy in (-RX_STOPS, RX_STOPS):
-        out += box(-P.TUB_HALF_W, P.RX_AT[0] - P.RX[2] / 2 - P.FIT, P.RX_AT[1] + dy - BOARD_POST_HALF, P.RX_AT[1] + dy + BOARD_POST_HALF, zf, STOP_H)
+        out.append(box(s * (x0 - WT), s * (x0 + 2 * BOARD_POST_HALF), y1 - WT, y1, zf, P.WHEEL_R + MOTOR_STOP_UP))
     return out
 
 
@@ -262,53 +281,47 @@ def _under_lid_columns():
     return out
 
 
-def _lid_plate():
-    """Flat plate with the openings for the disc and the two uprights, front edge bevelled underneath."""
-    lip, f = P.Y_CREST - P.WALL - P.LID_GAP, 2 * P.FIT
-    sk = rect(-P.TUB_HALF_W, P.TUB_HALF_W, P.WELL_Y, lip) + rect(-P.WELL_X, P.WELL_X, P.Y_REAR, P.WELL_Y + 1)
-    sk -= rect(-P.SLOT_HALF, P.SLOT_HALF, P.SLOT_REAR_TOP, 0)
-    sk -= rect(P.TOWER_X0 - f, 0, P.AXLE_Y - P.TOWER_R - f, 0)
-    sk -= rect(0, P.BEARING_X0 + P.BEARING_W + 1 + f, P.AXLE_Y - P.POST_HALF_Y - f, 0)
-    lid = bd.extrude(bd.Plane.XY.offset(P.Z_LID) * sk, P.LID_T)
-    low = [e for e in lid.edges().filter_by(bd.Axis.X) if abs(e.center().Y - lip) < TOL and abs(e.center().Z - P.Z_LID) < TOL]
-    return lid.chamfer(FRONT_BEVEL, None, low)
+def _bevelled(lid):
+    """Front edge bevelled underneath."""
+    lip = P.Y_CREST - P.WALL - P.LID_GAP
+    return lid.chamfer(FRONT_BEVEL, None, [e for e in lid.edges().filter_by(bd.Axis.X) if abs(e.center().Y - lip) < TOL and abs(e.center().Z - P.Z_LID) < TOL])
 
 
-def _with_switch(lid):
-    """Switch mount: the body goes through the lid, the ears are let in flush on two bosses."""
+def _lid_openings():
+    """For the disc and the two uprights."""
+    f, zs = 2 * P.FIT, (0, BIG)
+    return [box(-P.SLOT_HALF, P.SLOT_HALF, P.SLOT_REAR_TOP, 0, *zs), box(P.TOWER_X0 - f, 0, P.AXLE_Y - P.TOWER_R - f, 0, *zs),
+            box(0, P.BEARING_X0 + P.BEARING_W + 1 + f, P.AXLE_Y - P.POST_HALF_Y - f, 0, *zs)]
+
+
+def _switch_mount():
+    """(adds, cuts): the switch's body goes through the lid, its ears are let in flush on two bosses."""
     x, y, z = P.SWITCH_AT
     z_ear, hy = z + SWITCH_EAR_T, P.SWITCH_EAR + SWITCH_PAD_END
     pad = rounded(rect(x - SWITCH_PAD_X, x + SWITCH_PAD_X, y - hy, y + hy), P.CORNER_R)
-    lid += _flare(pad, z_ear - SWITCH_PAD_T, P.Z_LID + AIR)
+    adds = [_flare(pad, z_ear - SWITCH_PAD_T, P.Z_LID + AIR)]
     for s in (-1, 1):
         yb = y + s * P.SWITCH_EAR
-        lid += cyl(P.BOSS_R, (x, yb, z_ear - SWITCH_BOSS_L), (x, yb, P.Z_LID)) + _flare(circ(x, yb, P.BOSS_R), z_ear - SWITCH_PAD_T - 1, z_ear - SWITCH_PAD_T + AIR)
+        adds += [cyl(P.BOSS_R, (x, yb, z_ear - SWITCH_BOSS_L), (x, yb, P.Z_LID)), _flare(circ(x, yb, P.BOSS_R), z_ear - SWITCH_PAD_T - 1, z_ear - SWITCH_PAD_T + AIR)]
     hx, hy = SWITCH_X + SWITCH_ROOM_X, SWITCH_Y + SWITCH_ROOM_Y
     hole = box(x - hx, x + hx, y - hy, y + hy, 0, BIG)
-    lid -= hole.fillet(P.CORNER_R, hole.edges().filter_by(bd.Axis.Z))
     hx, hy = SWITCH_X + EAR_ROOM, SWITCH_END + EAR_ROOM
     ears = box(x - hx, x + hx, y - hy, y + hy, z_ear, BIG)
     ears = ears.fillet(EAR_CORNER_R, ears.edges().filter_by(bd.Axis.Z))
-    return lid - ears.fillet(EAR_FLOOR_R, [e for e in ears.edges() if all(abs(v.Z - z_ear) < TOL for v in e.vertices())])
+    ears = ears.fillet(EAR_FLOOR_R, [e for e in ears.edges() if all(abs(v.Z - z_ear) < TOL for v in e.vertices())])
+    return adds, [hole.fillet(P.CORNER_R, hole.edges().filter_by(bd.Axis.Z)), ears]
 
 
-def _hold_downs():
-    """Ribs under the lid that hold down the motors, the pack and the two boards."""
-    z1, out = P.Z_LID + 2 * AIR, bd.Part()
-    for s in (-1, 1):
-        for dx in MOTOR_RIBS:
-            x = P.MOTOR_X + dx
-            out += box(s * x, s * (x + RIB), P.WHEEL_Y - MOTOR_RIB_HALF, P.WHEEL_Y + MOTOR_RIB_HALF, P.WHEEL_R + P.MOTOR_HALF_Z + AIR, z1)
-    rows = ((P.BAT_AT, P.BAT[2], BAT_RIBS, BAT_RIB_HALF), (P.RX_AT, P.RX[1], RX_RIBS, BOARD_RIB_HALF), (P.ESC_AT, P.ESC[1], ESC_RIBS, BOARD_RIB_HALF))
-    for (x, y, z), height, dys, half in rows:
-        for dy in dys:
-            out += box(x - half, x + half, y + dy - RIB / 2, y + dy + RIB / 2, z + height / 2 + AIR, z1)
-    return out
+def _board_ribs():
+    """Short ribs under the lid across the top edge of the two boards; they stay clear of the switch and its wires."""
+    return [box(x - BOARD_RIB_HALF, x + BOARD_RIB_HALF, y + dy - RIB / 2, y + dy + RIB / 2, z + size[1] / 2 + AIR, CHASSIS.lid_plate.root)
+            for (x, y, z), size, dys in ((P.RX_AT, P.RX, RX_RIBS), (P.ESC_AT, P.ESC, ESC_RIBS)) for dy in dys]
 
 
 def build_lid():
     """Flat lid: its front edge sits on a shelf behind the facet lip, four screws behind; it carries the switch."""
-    return _with_switch(_lid_plate()) + _hold_downs()
+    adds, cuts = _switch_mount()
+    return CHASSIS.lid([*adds, *_board_ribs()], [*_lid_openings(), *cuts], _bevelled)
 
 
 def _plate_outline():

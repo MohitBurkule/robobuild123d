@@ -18,6 +18,10 @@ A waiver is cheap to add and never removed: each check validates its own opt-out
   group_disabled      review.<group>.enabled: false (and root `integrity: false` / {"enabled": false})
   threshold_override  review.<group>.<threshold> (and the root `sharp_corner` / `visual` / `integrity` sections)
 
+Listed as well, without dates or a budget (`declared`, metric `waiver.declared`): keys that replace a measurement by the
+author's word or relax a rule for this robot, such as `solid_fraction`, `ratings`, `exposed` or `reference_copy`. Each is
+judged by its own check; here the reader sees that they are in use.
+
 NOT collected (reported as an assumption): reference_cad `deviations` (blob waivers, audited by reference_cad itself)
 and intent `exempt` / `gap_ok` entries.
 
@@ -30,7 +34,7 @@ Expiry. A record is dated by an ISO date in either form:
   waiver.expired           BLOCKER  expires < today (date.today(), or `review.waiver_audit.today` when that is later)
   waiver.budget            WARNING  more than `review.waiver_audit.max` (25) records, or more than `max_per_part` (4)
                                     on one owner
-  waiver.blanket           BLOCKER  `enabled: false` for a whole group without a reason >= 20 chars;
+  waiver.blanket           BLOCKER  `enabled: false` for a whole group without a reason >= 20 chars, or for `integrity`;
                            WARNING  such a switch with a reason, or a waive / *_ok key that is a bare group prefix
                                     ("joint", "fastener", "practice", "*") instead of one check id
   waiver.duplicate_reason  WARNING  the same reason text on >= 4 records
@@ -47,9 +51,9 @@ from collections import Counter
 from datetime import date
 
 from ..finding import BLOCKER, WARNING, fail, note, ok
+from .waiver import MIN_REASON, reasoned
 
 G = "waiver_audit"
-MIN_REASON = 20
 DEFAULT_MAX = 25
 DEFAULT_MAX_PER_PART = 4
 DUP_MIN = 4
@@ -70,6 +74,18 @@ REVIEW_CONFIG_ONLY = ("robust",)
 ROOT_SECTIONS = ("sharp_corner", "visual", "integrity")
 SECTION_META = ("enabled", "reason", "expires")
 BLANKET_KEYS = ("", "*", "all", "any")
+# {section: keys} that stand in for a measurement or relax a rule (see `declared`)
+DECLARED = {
+    "parts": ("mass_g", "slicer_mass_g", "scale_mass_g", "solid_fraction", "shaft_of", "volume_mm3", "ratings", "exposed", "retained",
+              "fused_with", "min_web_mm", "solids", "design_wall_mm", "clearance_mm", "antenna_out", "motor_shaft_extended",
+              "motor_shaft_removed", "asymmetric"),
+    "wires": ("external",),
+    "fasteners": ("access_before", "axis_reason"),
+    "": ("reference_copy", "proven_design", "calibration", "profile", "locomotion", "ground_z", "linkages", "teardown", "cluster"),
+}
+ORDINARY = {"profile": ("aws2025", ""), "locomotion": ("roller", "wheels", "wheeled")}   # values that relax nothing
+LOOSEST_MAX, LOOSEST_PER_PART = 50, 8   # what `review.waiver_audit` may raise the budget to
+GEOMETRY_GROUPS = ("integrity",)        # judge whether a part is a solid at all: no reason switches them off
 
 
 # ------------------------------------------------------------------------------------------------ parsing
@@ -110,6 +126,20 @@ def norm_reason(text):
 def _rec(kind, owner, key, value, path):
     reason, exp = split_reason(value)
     return {"kind": kind, "owner": str(owner or ""), "key": str(key), "reason": reason, "expires": exp, "path": path}
+
+
+def declared(spec) -> Counter:
+    """{key: how often it is set} of the DECLARED keys of a spec."""
+    raw = getattr(spec, "raw", None) or {}
+    out = Counter()
+    for section, keys in DECLARED.items():
+        rows = [raw] if not section else raw.get(section) if isinstance(raw.get(section), list) else []
+        for row in rows:
+            for k in keys:
+                v = row.get(k) if isinstance(row, dict) else None
+                if v not in (None, False, [], {}) and v not in ORDINARY.get(k, ()):
+                    out[k] += 1
+    return out
 
 
 # ------------------------------------------------------------------------------------------------ collect
@@ -269,7 +299,7 @@ def config(spec, problems=None):
             problems.append(f"`review.waiver_audit.{k}` = {v!r} is not a count >= 0")
             can["budget"] = False
         else:
-            cfg[k] = int(v)
+            cfg[k] = min(int(v), LOOSEST_MAX if k == "max" else LOOSEST_PER_PART)
     if sec.get("today") is not None:
         d = parse_date(sec["today"])
         if d is None:
@@ -311,13 +341,16 @@ def audit(spec, today=None):
     by_kind = Counter(r["kind"] for r in recs)
     inv = f"total={len(recs)}" + "".join(f"; {k}={n}" for k, n in sorted(by_kind.items()))
     metrics = {"waiver.count": len(recs), "waiver.by_kind": dict(sorted(by_kind.items()))} if clean else {}
+    words = declared(spec)
+    metrics["waiver.declared"] = dict(sorted(words.items()))
+    taken = "; taken on the author's word: " + ", ".join(f"{k}={n}" for k, n in sorted(words.items())) if words else ""
     out = []
     if not recs:
         if clean:
-            out.append(ok("waiver.inventory", G, "No waivers in the spec", inv + " (every opt-out key was read; none is set)"))
+            out.append(ok("waiver.inventory", G, "No waivers in the spec", inv + " (no check is waived)" + taken))
         return out, metrics, not_checked
     out.append(note("waiver.inventory", G, "Waiver inventory",
-                    inv + (f"; unparsed_sections={len(problems)}" if problems else "")))
+                    inv + (f"; unparsed_sections={len(problems)}" if problems else "") + taken))
 
     def no_fail_since(fid, n_before):
         return clean and not any(not f.passed and f.id == fid for f in out[n_before:])
@@ -383,7 +416,7 @@ def audit(spec, today=None):
     n0 = len(out)
     for r in recs:
         if r["kind"] == "group_disabled":
-            short = len(r["reason"]) < MIN_REASON
+            short = not reasoned(r["reason"]) or r["owner"] in GEOMETRY_GROUPS
             out.append(fail("waiver.blanket", G, BLOCKER if short else WARNING, "Whole check group switched off",
                             f"{_where(r)} reason_chars={len(r['reason'])} min_reason_chars={MIN_REASON}: every check of "
                             f"group `{r['owner']}` is skipped")

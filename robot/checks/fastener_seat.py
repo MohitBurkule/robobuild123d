@@ -9,11 +9,12 @@ from __future__ import annotations
 
 import numpy as np
 
-from ..cad import seat
+from ..cad import fastener_catalog, seat
 from ..finding import BLOCKER, WARNING, fail, ok
 
 G = "fastener_seat"
 LOOSE_INTO = ("through", "self_tap", "thread_forming")  # records that name no tapped hole, yet the screw threads in
+BORE_PLAY = 0.15  # mm round the thread: material closer than this is what the thread is cut in
 LOOSE_BITE = 0.2  # share of the engagement where the thread meets material; below it the screw holds nothing
 COTS_THREAD_KINDS = ("insert", "nut", "pin", "standoff", "motor", "weapon_motor", "servo", "bearing")
 
@@ -36,6 +37,19 @@ FIXES = {   # what to do in a JSON shape; a Python model gets all of it from rob
     "cbore_depth": "Subtract a cylinder as wide as the head plus 0.4 mm and as deep as the head is tall.",
     "": "Drill the hole for this screw: clearance (M2 2.2, M3 3.2 mm) in what it passes, tap drill or insert bore in what it bites.",
 }
+
+
+def _bare_thread(r, tb, f) -> bool:
+    """A bought part that no catalogue entry stands for (`process: cots`, or a kind such as `standoff`) is only what is modelled:
+    its bore must be there and no wider than the thread, or the screw turns in air."""
+    rp = r.parts[tb.part_idx] if tb is not None and tb.part_idx is not None else None
+    if rp is None or rp.cat is not None or not (tb.kind in COTS_THREAD_KINDS or rp.part.process == "cots"):
+        return False
+    s = fastener_catalog.parse(f.designation)
+    a, u, v = seat._basis(f.dir)
+    ring = np.array([seat._ring(np.asarray(f.at, float), a, u, v, t, s.d / 2 + BORE_PLAY) for t in np.arange(0.25, s.length, 0.25)])
+    held = tb.inside(ring.reshape(-1, 3)).reshape(len(ring), -1).mean(axis=1)
+    return bool((held >= 0.5).sum() * 0.25 < LOOSE_BITE * s.d)
 
 
 def run(ctx):
@@ -64,6 +78,10 @@ def run(ctx):
             ctx.not_checked.append(f"Fastener `{f.id}` seat: {e}")
             continue
         n += 1
+        if _bare_thread(r, tb, f):
+            out.append(fail("fastener_seat.thread_bite", G, BLOCKER, "Screw does not fit its hole",
+                            f"`{f.id}` meets no material round its thread in `{tb.id}`, which has no catalogue entry that would bring the thread with it.")
+                       .on(f.id, tb.id).here(f.at).fix("Use a catalogue insert, nut or standoff, or model the bore no wider than the thread."))
         for cid, good, rec, msg in seat.judge(f, m):
             if good:
                 continue

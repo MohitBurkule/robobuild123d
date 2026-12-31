@@ -1,8 +1,10 @@
 """Every made part of Zero as a build123d solid in robot coordinates (the wheel in its own axle frame)."""
+import math
+
 import build123d as bd
 
-from robot.cad.clamshell import BOSS_R, CLEAR_D, EPS, ROUND, Clamshell, d_wheel, insert_bore, mirror_plan, poly, screw_line
-from robot.cad.parts_lib import both, extrude_z, front_profile, rod_along, span
+from robot.cad.clamshell import BOSS_R, CLEAR_D, EPS, ROUND, Clamshell, insert_bore, mirror_plan, poly, screw_line
+from robot.cad.parts_lib import both, extrude_z, front_profile, rod_along, rod_x, span
 
 from .params import *  # noqa: F401,F403
 
@@ -48,17 +50,33 @@ def lid():
 
 
 def scoop():
-    """Upright band, wide bend and floor blade: a side profile extruded across the front."""
+    """One sheet: floor blade, wide bend, upright band and forward curl, the curl torn off between its two ends."""
     face_y = FRONT_Y + PLATE_T
-    line = bd.Plane.YZ * bd.FilletPolyline((face_y, TOP_Z), (face_y, CORNER_Z), TIP, radius=CURVE_R)
+    lean = math.radians(CURL_LEAN)
+    curl = face_y + CURL_L * math.sin(lean), CURL_Z + CURL_L * math.cos(lean)
+    line = bd.Plane.YZ * bd.FilletPolyline(curl, (face_y, CURL_Z), (face_y, CORNER_Z), TIP, radius=(CURL_R, CURVE_R))
     faces = [bd.make_face(bd.offset(line, PLATE_T, side=s)) for s in (bd.Side.LEFT, bd.Side.RIGHT)]
     plate = bd.Pos(-HALF_W, 0, 0) * bd.extrude(min(faces, key=lambda f: f.center().Y), 2 * HALF_W, dir=(1, 0, 0))
-    plate -= both(front_profile([(TOP_X, TOP_Z), (HALF_W, TOP_Z - TOP_CUT), (HALF_W + 1, TOP_Z - TOP_CUT), (HALF_W + 1, TOP_Z + 1), (TOP_X, TOP_Z + 1)],
-                                FRONT_Y - 1, TIP[0] + 1))
+    (x0, x1), top = CURL_X, curl[1] + 2 * PLATE_T
+    plate -= front_profile([(-x0, TOP_Z), (x0, TOP_Z), (x1, top), (-x1, top)], FRONT_Y - 1, TIP[0] + 1)
     for x, z in FRONT_SCREWS:
         plate -= rod_along((x, FRONT_Y - 1, z), (0, 1, 0), CLEAR_D / 2, PLATE_T + 2)
     return plate
 
 
-PARTS = {"tub": tub, "lid": lid, "scoop": scoop, "skid": skid,
-         "wheel": lambda: d_wheel(MOTORS[0], WHEEL_X, WHEEL_R, WHEEL_W, dish=(RIM_R, RIM_DEPTH))}
+def hub():
+    """Turned aluminium cup, open outward, with a boss bored for the motor's D shaft (flat up); in its axle frame."""
+    half, motor = WHEEL_W / 2, MOTORS[0]
+    floor, boss = -half + HUB_WEB, motor.tip_x - WHEEL_X + HUB_WEB / 4
+    cup = rod_x(HUB_R, -half, half) - rod_x(RIM_R, floor, half + 1) + rod_x(HUB_BOSS_R, floor - EPS, boss)
+    r, flat = motor.shaft["dia"] / 2 - BORE_PRESS, SHAFT_FLAT - BORE_PRESS
+    return (cup - (rod_x(r, -half - 1, boss + 1) & span(-WHEEL_W, WHEEL_W, -HUB_R, HUB_R, -HUB_R, flat))).solid()
+
+
+def tyre():
+    """Plain soft tyre stretched over the cup."""
+    half = WHEEL_W / 2
+    return (rod_x(WHEEL_R, -half, half) - rod_x(HUB_R - BORE_PRESS, -half - 1, half + 1)).solid()
+
+
+PARTS = {"tub": tub, "lid": lid, "scoop": scoop, "skid": skid, "hub": hub, "wheel": tyre}

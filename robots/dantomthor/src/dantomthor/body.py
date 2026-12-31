@@ -2,6 +2,7 @@
 import build123d as bd
 import numpy as np
 
+from robot.cad.chassis import Plan
 from robot.cad.parts_lib import plan_profile as prism_z  # noqa: F401
 
 from . import params as P
@@ -101,13 +102,10 @@ def apron(inset=0.0):
     return slab
 
 
-def base_ring(inset=0.0):
-    """Plan of the base's upright walls: right half, front to rear, mirrored."""
-    planes = hull_planes()
-    toe = meet(planes["fore"], ((0.0, 0.0, 1.0), P.BED_Z), ((0.0, 1.0, 0.0), P.SEAM_END_Y))
-    right = [toe[:2], P.HIP[:2], P.TAIL[:2], P.STERN]
-    ring = bd.make_face(bd.Polyline(*[(*map(float, p), 0.0) for p in (*right, *(flip(q) for q in reversed(right)))], close=True))
-    return bd.offset(ring, -inset, kind=bd.Kind.INTERSECTION) if inset else ring
+def base_plan():
+    """Outline of the base's upright walls from above."""
+    toe = meet(hull_planes()["fore"], ((0.0, 0.0, 1.0), P.BED_Z), ((0.0, 1.0, 0.0), P.SEAM_END_Y))
+    return Plan(tuple((float(x), float(y), 0.0) for x, y, *_ in (P.STERN, P.TAIL, P.HIP, toe)))
 
 
 def half_space(plane):
@@ -130,4 +128,4 @@ def hull(inset=0.0):
 
 def base_block(inset=0.0, z0=P.BELLY_Z):
     """Outer body below the seam."""
-    return bd.Pos(0, 0, z0) * bd.extrude(base_ring(inset), P.SEAM_Z - z0) & seam_cut()
+    return bd.Pos(0, 0, z0) * bd.extrude(base_plan().sketch(inset), P.SEAM_Z - z0) & seam_cut()

@@ -46,7 +46,7 @@ CUT_R = 1.5  # inside corners of the notches
 SLOPE = 34.95
 LIP_Y = 95.7
 LIP_Z = 0.3  # running clearance of the edge
-LIP_T = 0.5  # clear polycarbonate, the green floor shows through it in the photo
+LIP_T = 0.5  # solid green sheet in the photo
 PLATE_T = 0.8  # titanium with a purple tint
 PLATE_HX = 50.0
 PLATE_S = (7.6, 39.5)
@@ -139,6 +139,6 @@ NOSE_RIB_T = 1.5
 NOSE_BOSS = (3.6, 4.0, 6.5)  # half width, reach forward and reach back (the screw leans back)
 NOSE_TOP = LID_Z0
 
-COL_CARBON, COL_TI, COL_CLEAR, COL_BLACK, COL_TRAY = "#1b2724", "#8d8296", "#7fb596", "#17191a", "#2b2f31"
+COL_CARBON, COL_TI, COL_LIP, COL_BLACK, COL_TRAY = "#1b2724", "#8d8296", "#62b074", "#17191a", "#2b2f31"
 COL_BLUE, COL_GREEN, COL_RED = "#4c86c4", "#1f9a45", "#c8372d"
 MOTOR, BATTERY, ESC_ID, SWITCH = "bbb_n10_1000rpm", "lipo_2s_180", "bbb_malenki_nano", "switch_bbb_ant_rvrn2"

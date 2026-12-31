@@ -19,8 +19,8 @@ for n in P.TAPE_COLOR:
 K.made("wedge", "wedge", "wedge", material="aluminium", process="sheet_bent", color=P.METAL, secondary_ops=["drilled"],
        label="1.2 mm aluminium wedge plate, a wing folded back at each side, three screws")
 K.wheels(P.BLACK, P.HUB)
-K.cots("battery", "battery", P.BATTERY, [*P.BAT_AT, P.BAT_Z], [0, 0, 180], retained="pocket")
-K.cots("esc", "esc", P.ESC, [*P.ESC_AT, P.ESC_Z], [0, 0, 90], label="receiver and drive ESC")
+K.cots("battery", "battery", P.BATTERY, P.BAT_BOX.center, P.BAT_PACK.spec_rot, retained="pocket")
+K.cots("esc", "esc", P.ESC, P.ESC_BOX.center, P.ESC_PACK.spec_rot, label="receiver and drive ESC")
 K.cots("switch", "switch", P.SWITCH.catalog, [P.SW_X, P.SW_Y, P.SW_Z], [180, 0, 0], retained="screws", tool_free=True, marked=True,
        actuation=[1, 0, 0], off_dir=[-1, 0, 0], label="ON / OFF, lever in the slot of the belly")
 K.inserts(screws())
@@ -34,7 +34,7 @@ K.join("battery", "tub", "interlock", "pack stands between four fence walls; rib
 K.join("esc", "tub", "interlock", "radio lies between fence walls and the wall of the motor cradle; ribs of the screwed cover close the pocket from above")
 for i in range(2):
     K.join("switch", f"ins_sw_{i}", "screw", "flange clamped on two belly pads by two M2 screws into brass inserts against the thumb load")
-K.power()
+K.power(P.BAT_PACK.port)
 
 if __name__ == "__main__":
     photo = "p.s.t.f.u..aws69"

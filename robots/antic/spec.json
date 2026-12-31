@@ -225,7 +225,7 @@
   {
    "id": "skirt",
    "kind": "wedge",
-   "material": "uhmw",
+   "material": "pc",
    "process": "sheet_bent",
    "shape": {
     "type": "model",
@@ -244,8 +244,8 @@
     0.0,
     0.0
    ],
-   "color": "#dfe3e6",
-   "label": "1 mm UHMW skirt, bent once, drags on the floor",
+   "color": "#dfe8e4",
+   "label": "1 mm frosted clear polycarbonate skirt, bent once, drags on the floor",
    "parent": "plate",
    "rotates_with": "plate"
   },
@@ -1314,7 +1314,8 @@
     0.0,
     0.0
    ],
-   "label": "2S 180 mAh LiPo",
+   "label": "2S 180 mAh LiPo in black heat-shrink",
+   "color": "#24262a",
    "retained": "strap",
    "exposed": true,
    "exposed_reason": "the photos show the pack leads and plug in an open deck"

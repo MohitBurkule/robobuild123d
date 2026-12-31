@@ -1,11 +1,16 @@
 """Per-fastener waivers (robot/checks/waiver.py)."""
 
+import pytest
+
 from robot.checks import waiver
 from robot.finding import BLOCKER, WARNING, fail
 from robot.spec import Spec
 
 REVRON = {"reference_bom": {"parts": {"RV14": 1}}}
 GOOD = "RV14 switch screw is a self-tapper per RVRN reference, no hole record"
+
+
+pytestmark = pytest.mark.usefixtures("reference_files")
 
 
 def _run(waive, fid="fs1", group="fastener", check="fastener.hole_record.length", reference=REVRON):

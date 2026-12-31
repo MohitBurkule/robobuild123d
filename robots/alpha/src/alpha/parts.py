@@ -3,7 +3,7 @@ from functools import lru_cache
 
 import build123d as bd
 
-from robot.cad.parts_lib import both, extrude_z, hull_yz, one, rect, rod_along, rod_x, rod_z, side_profile, span
+from robot.cad.parts_lib import both, catalog_size, extrude_z, hull_yz, one, rect, rod_along, rod_x, rod_z, side_profile, span
 from robot.cad.rounding import closed_mesh, ease_many, soften_plan
 from robot.cad.servo_lifter import EPS, FAR, INSERT_R, M2_CLEAR, OVER, TOUCH, collar
 
@@ -63,6 +63,13 @@ def bosses():
     return out + C.boss(xr, yr) + span(xr - w, xr + w, P.REAR_Y + EPS, yr, 0, top)
 
 
+def motor_wall():
+    """Wall behind the right motor: hides it from the open gaps between the lids and the rear wall."""
+    x0, x1, top = P.MOTOR_WALL
+    y = -catalog_size(C.motor_id)[1] / 2 - P.FIT
+    return span(x0, x1, y - C.rib, y, 0, top)
+
+
 def backing(x0, x1, y0):
     """Rib or solid behind the plate from y0 forward, its back square to the plate."""
     z = P.plate_under(y0)
@@ -82,7 +89,7 @@ def whole_tub():
     ear, block = tower()
     _, under_plate = sky()
     toe = backing(-P.SKIRT_X, P.SKIRT_X, P.NOSE_Y - P.TOE_L) - under_plate
-    right, slopes = block + bosses(), ear + skirt() + backing(x, x + C.wall, y0) - under_plate
+    right, slopes = block + bosses() + motor_wall(), ear + skirt() + backing(x, x + C.wall, y0) - under_plate
     left, side, y = P.LANE_WALL
     lane = span(-left, side, y, y + C.wall, 0, P.plate_under(y + C.wall) - P.PLATE_GAP)
     pins = rod_x(P.PIN_D / 2 - P.PRESS, P.TOWER_X[0] - OVER, P.HALF_W + OVER, *P.HINGE)
@@ -199,7 +206,7 @@ def on_face(sketch, lift, thick):
 
 
 def sheet():
-    """Side view of the front plate: the straight slope and its flatter lower strip, with a bend as in a press brake."""
+    """Side view of the front plate: the straight slope and its lower strip turned up, with a bend as in a press brake."""
     t, r = P.PLATE_T, P.BEND_R
     path = bd.Polyline(P.PLATE_TOP, P.BEND, P.LIP)
     path = bd.fillet(path.vertices().sort_by(bd.Axis.X)[1], r + t)
@@ -217,13 +224,23 @@ def plate():
     return one(body)
 
 
-def sticker(sketch):
-    return one(on_face(sketch, P.PLATE_T, P.STICKER_T))
+def sticker(sketch, layer=0):
+    return one(on_face(sketch, P.PLATE_T + layer * P.STICKER_T, P.STICKER_T))
+
+
+def eye_ring():
+    return bd.make_face(bd.Spline(*P.EYE, periodic=True))
 
 
 def eye_r():
     """Green ring of one dragon eye; the plate shows through as its pupil."""
-    return sticker(bd.make_face(bd.Spline(*P.EYE, periodic=True)))
+    return sticker(eye_ring())
+
+
+def iris_r():
+    """Bright inner edge of the ring, a second layer on it."""
+    pupil = bd.make_face(bd.Polyline(*P.PUPIL, close=True))
+    return sticker(eye_ring() & bd.offset(pupil, P.IRIS_W), layer=1)
 
 
 def glint_r():
@@ -238,7 +255,7 @@ def nostril_r():
     return sticker(strokes[0] + strokes[1])
 
 
-MIRRORED = {"side": side_r, "pin": pin_r, "eye": eye_r, "glint": glint_r, "nostril": nostril_r}
+MIRRORED = {"side": side_r, "pin": pin_r, "eye": eye_r, "iris": iris_r, "glint": glint_r, "nostril": nostril_r}
 PARTS = {f.__name__: f for f in (tub, frame, bar, horn, plate)}
 PARTS |= {"lid_r": lambda: lid(1), "lid_l": lambda: lid(-1)}
 PARTS |= {f"{name}_r": make for name, make in MIRRORED.items()}

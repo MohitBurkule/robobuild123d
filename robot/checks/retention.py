@@ -12,6 +12,7 @@ from ..finding import BLOCKER, fail, note, ok
 from ._review import x
 from .kinematics import SPIN_KINDS, declared_rot, is_spin_weapon
 from .support import HOLD_METHODS
+from .waiver import reasoned
 
 G = "retention"
 CARRIER_KINDS = {"motor", "weapon_motor", "bearing", "fastener", "nut", "structure"}  # held by their own checks / are the frame
@@ -28,7 +29,7 @@ def captured_by(r, p):
     """Why `p` is held both ways, or None: a threading/clamping fastener, or a declared positive hold. A declared hold
     (part `retained` + `retained_reason`, or a hold connection with a `reason`) is not checked geometrically, so one
     without a reason does not count."""
-    if p.retained is not None and str(p.retained) in HOLD_METHODS and str(x(p, "retained_reason", "") or "").strip():
+    if p.retained is not None and str(p.retained) in HOLD_METHODS and reasoned(x(p, "retained_reason", "")):
         return f"{DECLARED} `{p.retained}`: {x(p, 'retained_reason')}"
     if p.fused_with:
         return f"fused with `{p.fused_with}`"
@@ -39,7 +40,7 @@ def captured_by(r, p):
         if p.id in (f.through or []) and (f.threads_into or any(n in (f.through or []) for n in nuts)):
             return f"clamped by `{f.id}` (head one side, {'thread in ' + f.threads_into if f.threads_into else 'nut'} the other)"
     for c in r.spec.connections:
-        if c.method in HOLD_METHODS and p.id in (c.a, c.b) and str(c.reason or "").strip():
+        if c.method in HOLD_METHODS and p.id in (c.a, c.b) and reasoned(c.reason):
             return f"{DECLARED} `{c.method}` to `{c.b if c.a == p.id else c.a}`: {c.reason}"
     return None
 

@@ -642,7 +642,7 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    13.9,
+    13.905,
     32.0,
     19.5
    ],
@@ -676,7 +676,7 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    13.9,
+    13.905,
     -32.0,
     19.5
    ],
@@ -903,7 +903,7 @@
    "designation": "M2x6",
    "material": "steel",
    "at": [
-    13.9,
+    13.905,
     32.0,
     22.5
    ],
@@ -971,7 +971,7 @@
    "designation": "M2x6",
    "material": "steel",
    "at": [
-    13.9,
+    13.905,
     -32.0,
     22.5
    ],

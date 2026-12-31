@@ -1,6 +1,8 @@
 # Refined for the Roboteers Pleasure: build notes
 
-- Rebuilt from scratch in `src/build_refined.py`; `spec.json` is its output (`python src/build_refined.py`, then `robot fasteners spec.json --fill`).
+- Rebuilt from scratch in `src/build_refined.py`; `spec.json` is its output (`python src/build_refined.py`).
+  Master numbers are in `src/refined/params.py`. Tub and top plate come from `robot.cad.chassis` (`src/refined/tub.py`); gear cheeks,
+  the screw bosses outside the wall and the nose behind the plough are this robot's own solids.
 - Dimensions come from `src/camera_solve.py`: 22 + 19 hand-picked points in aws74 and aws76, solved together with both cameras.
   Rms error is 11 and 14 px on photos about 1400 px high. The photos give no absolute size, so the scale is an assumption.
 - aws74 matches at 0.91 with a camera (azimuth 167) close to the solved one (169). aws76 shows another weapon fit (plain arm, steel axe,

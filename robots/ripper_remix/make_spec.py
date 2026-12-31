@@ -65,7 +65,7 @@ made("link", "other", "clip-on link from horn to flipper", "+x", BLACK, "nylon",
 # ---------------------------------------------------------------------------------------------- bought parts
 for side, tag in ((1, "r"), (-1, "l")):
     m, w = f"motor_{tag}", f"wheel_{tag}"
-    bought(m, "motor", P.MOTOR_ID, [side * P.MOTOR_X, P.WHEEL_Y, P.AXLE_Z], [0, 0, 90 * (1 - side)],
+    bought(m, "motor", P.MOTOR, [side * P.MOTOR_X, P.WHEEL_Y, P.AXLE_Z], P.MOT.spec_rot(side),
            "N10 1000 rpm gearmotor in its cradle, held down by the shell")
     made(w, "wheel", "printed TPU wheel inside the pod", "+x", BLACK, "tpu",
          joint=revolute([side * (P.WHEEL_X0 + P.WHEEL_X1) / 2, P.WHEEL_Y, P.AXLE_Z], [1.0, 0.0, 0.0], low=0.0, high=360.0, default=0.0))
@@ -74,10 +74,10 @@ for side, tag in ((1, "r"), (-1, "l")):
     overlap(m, w, 0.6, "D-shaft pressed into the TPU D-bore")
     connect(m, "floor", "interlock", "gearmotor drops into a cradle that boxes it in on five sides; the post under the rail of the "
             "screwed shell closes the top", mechanical_key=True)
-bought("servo", "servo", P.SERVO_ID, [P.SERVO_X, P.SERVO_Y, P.SERVO_Z], [180, -90, 0], "9 g metal servo, drives the flipper through horn and link")
-bought("battery", "battery", P.BATTERY_ID, [0, P.BAT_Y, P.FLOOR_Z + P.BAT_H / 2], [0, 0, 180], "2S 180 mAh LiPo", retained="pocket")
-bought("esc", "esc", P.ESC_ID, [0, P.ESC_Y, P.FLOOR_Z + P.ESC_H / 2], [0, 0, 0], "Malenki Nano receiver + ESC", retained="adhesive")
-bought("switch", "switch", P.SWITCH_ID, [P.SW_X, P.SW_Y, P.FLOOR_Z + 2.0 + P.SW_LIFT], [180, 0, 0], "slide switch, worked through the belly",
+bought("servo", "servo", P.SERVO, [P.SERVO_X, P.SERVO_Y, P.SERVO_Z], P.ARM.rot, "9 g metal servo, drives the flipper through horn and link")
+bought("battery", "battery", P.BATTERY, [0, P.BAT_Y, P.FLOOR_Z + P.BATT.size[2] / 2], P.BATT.spec_rot, "2S 180 mAh LiPo", retained="pocket")
+bought("esc", "esc", P.ESC_BOARD, [0, P.ESC_Y, P.FLOOR_Z + P.ESC.size[2] / 2], P.ESC.spec_rot, "Malenki Nano receiver + ESC", retained="adhesive")
+bought("switch", "switch", P.POWER_SWITCH, [P.SW_X, P.SW_Y, P.FLOOR_Z + P.SW_LIFT + P.SWITCH.size[2] / 2], [180, 0, 0], "slide switch, worked through the belly",
        tool_free=True, marked=True, off_dir=[-1, 0, 0], actuation=[1, 0, 0], retained="adhesive")
 
 # ------------------------------------------------------------------------------------------ screws and inserts

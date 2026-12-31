@@ -296,7 +296,7 @@
    "color": "#2a2b2c",
    "label": "fox face print on paper, ink",
    "retained": "adhesive",
-   "solids": 9,
+   "solids": 7,
    "solids_reason": "separate colour areas of one printed sheet",
    "parent": "arm",
    "rotates_with": "arm"
@@ -719,25 +719,6 @@
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
-    19.215,
-    29.6917,
-    29.1788
-   ],
-   "rot": [
-    137.4,
-    -0.0,
-    0.0
-   ],
-   "label": "M2 heat-set insert in arm",
-   "retained": "press_fit",
-   "parent": "arm",
-   "rotates_with": "arm"
-  },
-  {
-   "id": "insert_face_r1",
-   "kind": "insert",
-   "catalog": "heatset_m2",
-   "at": [
     19.32,
     33.8654,
     25.3409
@@ -805,25 +786,6 @@
   },
   {
    "id": "insert_face_l0",
-   "kind": "insert",
-   "catalog": "heatset_m2",
-   "at": [
-    -19.215,
-    29.6917,
-    29.1788
-   ],
-   "rot": [
-    137.4,
-    -0.0,
-    0.0
-   ],
-   "label": "M2 heat-set insert in arm",
-   "retained": "press_fit",
-   "parent": "arm",
-   "rotates_with": "arm"
-  },
-  {
-   "id": "insert_face_l1",
    "kind": "insert",
    "catalog": "heatset_m2",
    "at": [
@@ -967,40 +929,6 @@
    "designation": "M2x6",
    "material": "steel",
    "at": [
-    19.215,
-    32.7377,
-    32.4912
-   ],
-   "dir": [
-    0.0,
-    -0.6769,
-    -0.7361
-   ],
-   "through": [
-    "face"
-   ],
-   "threads_into": "insert_face_r0",
-   "tool": "hex1.3",
-   "removable": true,
-   "head": "button",
-   "hole": {
-    "d": 2.0,
-    "clearance_d": 2.4,
-    "into": "through",
-    "side": "head",
-    "length": 6,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "grip": 3.0
-   }
-  },
-  {
-   "id": "bolt_face_r1",
-   "designation": "M2x6",
-   "material": "steel",
-   "at": [
     19.32,
     36.9113,
     28.6534
@@ -1013,7 +941,7 @@
    "through": [
     "face"
    ],
-   "threads_into": "insert_face_r1",
+   "threads_into": "insert_face_r0",
    "tool": "hex1.3",
    "removable": true,
    "head": "button",
@@ -1137,40 +1065,6 @@
    "designation": "M2x6",
    "material": "steel",
    "at": [
-    -19.215,
-    32.7377,
-    32.4912
-   ],
-   "dir": [
-    0.0,
-    -0.6769,
-    -0.7361
-   ],
-   "through": [
-    "face"
-   ],
-   "threads_into": "insert_face_l0",
-   "tool": "hex1.3",
-   "removable": true,
-   "head": "button",
-   "hole": {
-    "d": 2.0,
-    "clearance_d": 2.4,
-    "into": "through",
-    "side": "head",
-    "length": 6,
-    "head": "button",
-    "head_std": "ISO 7380-1",
-    "head_dk": 3.5,
-    "head_k": 1.3,
-    "grip": 3.0
-   }
-  },
-  {
-   "id": "bolt_face_l1",
-   "designation": "M2x6",
-   "material": "steel",
-   "at": [
     -19.32,
     36.9113,
     28.6534
@@ -1183,7 +1077,7 @@
    "through": [
     "face"
    ],
-   "threads_into": "insert_face_l1",
+   "threads_into": "insert_face_l0",
    "tool": "hex1.3",
    "removable": true,
    "head": "button",
@@ -1387,13 +1281,6 @@
    "interference_mm": 0.1
   },
   {
-   "a": "insert_face_r1",
-   "b": "arm",
-   "method": "press_fit",
-   "reason": "M2 brass heat-set insert melted into its printed boss; the knurl keys it against pull-out",
-   "interference_mm": 0.1
-  },
-  {
    "a": "insert_lid_l0",
    "b": "tub",
    "method": "press_fit",
@@ -1416,13 +1303,6 @@
   },
   {
    "a": "insert_face_l0",
-   "b": "arm",
-   "method": "press_fit",
-   "reason": "M2 brass heat-set insert melted into its printed boss; the knurl keys it against pull-out",
-   "interference_mm": 0.1
-  },
-  {
-   "a": "insert_face_l1",
    "b": "arm",
    "method": "press_fit",
    "reason": "M2 brass heat-set insert melted into its printed boss; the knurl keys it against pull-out",
@@ -1531,12 +1411,6 @@
    "reason": "heat-set OD 3.2 melted into the 3.0 mm printed bore [expires 2028-12-31]"
   },
   {
-   "a": "insert_face_r1",
-   "b": "arm",
-   "max_depth_mm": 0.15,
-   "reason": "heat-set OD 3.2 melted into the 3.0 mm printed bore [expires 2028-12-31]"
-  },
-  {
    "a": "insert_lid_l0",
    "b": "tub",
    "max_depth_mm": 0.15,
@@ -1556,12 +1430,6 @@
   },
   {
    "a": "insert_face_l0",
-   "b": "arm",
-   "max_depth_mm": 0.15,
-   "reason": "heat-set OD 3.2 melted into the 3.0 mm printed bore [expires 2028-12-31]"
-  },
-  {
-   "a": "insert_face_l1",
    "b": "arm",
    "max_depth_mm": 0.15,
    "reason": "heat-set OD 3.2 melted into the 3.0 mm printed bore [expires 2028-12-31]"
@@ -1746,13 +1614,9 @@
     "side_rod",
     "hinge_pin",
     "insert_face_r0",
-    "insert_face_r1",
     "insert_face_l0",
-    "insert_face_l1",
     "bolt_face_r0",
-    "bolt_face_r1",
-    "bolt_face_l0",
-    "bolt_face_l1"
+    "bolt_face_l0"
    ],
    "axis_at": [
     0.0,

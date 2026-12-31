@@ -6,8 +6,8 @@
 > - Scale: the wheels look like Pololu 32 x 7 mm wheels (ribbed tyre, five spokes, hub boss outboard). At R = 16 the shell comes
 >   out 101.5 mm wide over the flaps, the old 4 inch limit, which supports the scale. The sizes below (24 mm wheels, 84 mm wide) are too small.
 > - Deck 32.7 mm high, 75.4 mm wide between the notches; wheelbase 65.6 mm; front slope 35 degrees; length 145 mm.
-> - The green strip in front is most likely a **clear flexible lip** with the green floor showing through: the edge of a clear film runs
->   from the plate straight on to the strip's outline, and the same green shows in the gaps beside the wheels.
+> - The green strip in front reads as a solid green sheet and is modelled that way. A clear film over the green floor would look much
+>   the same (the same green shows in the gaps beside the wheels), so its material stays a guess.
 > - The plate's purple tint reads as titanium. Everything under the shell is our own design; no photo shows it.
 
 Source photo (cut out onto white by the AWS wiki):

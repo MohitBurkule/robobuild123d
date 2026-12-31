@@ -210,7 +210,7 @@ def test_a_part_leading_the_weapon_is_a_blocker():
     assert fs and fs[0].severity == "blocker" and "`base`" in fs[0].message, dump(run(_front_base(), ("spinner",)))
 
 
-def test_cited_deviation_on_the_leading_part_downgrades_spinner_reach():
+def test_cited_deviation_on_the_leading_part_downgrades_spinner_reach(reference_files):
     d = _front_base()
     d["reference_doc"] = "RVRN 2.0 (RV23)"
     part(d, "base")["deviation"] = "RVRN original architecture: RV23 front leads the spider by the same amount at +-30 deg"

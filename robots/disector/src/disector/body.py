@@ -1,8 +1,14 @@
-"""Blue tub, curved back, green deck, servo cover, black strip, switch plate, clear side plates and wheel guards."""
+"""Blue tub, curved back, green deck, servo cover, black strip, switch plate, clear side plates and wheel guards.
+
+Tub and deck come from robot.cad.chassis: shell, seats of the bought parts, sunk deck and the posts under it. The robot's own
+solids are the section with its sloped front and open rear, the walls round wheels, servo and swinging arm, and the screw blocks."""
 
 from __future__ import annotations
 
 import build123d as bd
+
+from robot.cad.bay import Box3
+from robot.cad.chassis import Chassis, Cradle, Lid, MotorSeat, Plan, Press, Shell, Stop
 
 from . import params as P
 from .fasteners import near_screw
@@ -25,25 +31,69 @@ def _cavity():
     return section(-P.IN_X, P.IN_X, P.SKIN, -P.SHEET_T)
 
 
+def _box(at, half):
+    return Box3(tuple(c - h for c, h in zip(at, half)), tuple(c + h for c, h in zip(at, half)))
+
+
+class RearSeat(MotorSeat):
+    """Gearmotor under the arm's channel: it slides in from the rear up to a stop and the curved back locks it there."""
+
+    def blocks(self, floor):
+        low, under, (x0, x1) = floor - P.EMBED, self.body.lo[2] - self.under, P.MOTOR_STOP_X
+        stop = Box3((x0, P.MOTOR_STOP_Y, low), (x1, P.MOTOR_STOP_Y + P.MOTOR_STOP_T, P.CHANNEL_Z + P.CHANNEL_T))
+        return [stop, *(Box3((a, P.FLOOR_END, low), (b, P.MOTOR_STOP_Y + P.EMBED, under)) for a, b in self.ribs)]
+
+    def cuts(self, outside, top):
+        """Slot for the shaft through the gearbox wall, open to the rear."""
+        x0, x1, h = P.GEAR_WALL_X[0] - P.OVER, P.GEAR_WALL_X[1] + P.OVER, self.slot_half
+        return [span((x0, x1), (-P.FAR, self.y), (self.z - h, self.z + h)) + rod_x(h, x0, x1, self.y, self.z)]
+
+
+def _on_feet(name, body, rear):
+    """A board on edge on two feet; its wires leave between them. `rear` is the gap to the cheek behind it."""
+    (x0, _, z0), (x1, y1, _), g, t = body.lo, body.hi, P.SEAT, P.FENCE_T
+    half = body.size[1] / 2 + rear + t
+    ends = tuple(Stop(e, half, t, P.FENCE_H, g) for e in SIDES)
+    return Cradle(name, body, ((x0 - g, x0 + P.FOOT), (x1 - P.FOOT, x1 + g)), t, P.FENCE_H, rear, P.TOUCH, ends)
+
+
+def _build_chassis():
+    front = P.slope_y(P.Z_BELLY, -P.SHEET_T)
+    tail, stop = P.MOTOR_X - P.MOTOR_L, P.MOTOR_STOP_X[1]
+    (bx, by, bz), (rx, ry, rz), (ex, ey, ez) = P.BATTERY_HALF, P.RX_HALF, P.ESC_HALF
+    battery, receiver, esc = _box(P.BATTERY_AT, (bx, bz, by)), _box(P.RX_AT, (rx, rz, ry)), _box(P.ESC_AT, (ey, ez, ex))
+    servo = _box(P.SERVO_AT, (P.SERVO_H / 2, P.SERVO_HALF_T, P.SERVO_LONG / 2))
+    t = P.FENCE_T
+    # the pack leans on the wheel room's wall; the end stops leave a gap to it that is wide enough for round corners
+    y0, y1 = battery.lo[1] + P.ROOT_R, battery.hi[1] + P.SEAT + t
+    ends = tuple(Stop(e, (y1 - y0) / 2, t, P.FENCE_H, P.SEAT, (y0 + y1) / 2 - P.BATTERY_AT[1]) for e in SIDES)
+    fence = Cradle("battery", battery, (), stops=(Stop(1, bx + P.SEAT + t, t, P.FENCE_H, P.SEAT, axis=1), *ends))
+    return Chassis(
+        # `soften` rounds the finished tub, so the plan leaves its corners square
+        Shell(Plan.rect(P.BODY_X, P.REAR[1][0], front), P.SIDE_T, P.Z_BELLY, P.Z_FLOOR, P.Z_TOP, corner_r=0, notch_r=0),
+        Lid(Plan.rect(P.IN_X, P.BACK_Y - P.SLIP, P.DECK_Y[1]), P.Z_DECK, P.Z_TOP, P.SLIP),
+        motors=(RearSeat("gearmotor", P.MOTOR, P.MOTOR_X, P.AXLE_Y, P.WHEEL_R, ((tail, tail + P.CRADLE_T), (stop - P.CRADLE_T, stop + P.EMBED)),
+                         0.0, P.SEAT, slot_gap=P.SHAFT_SLOT - P.MOTOR.collar_r, under=P.TOUCH),),
+        bays=(fence, _on_feet("receiver", receiver, P.SEAT), _on_feet("weapon ESC", esc, P.WALL_GAP)),
+        presses=(Press("battery", battery, 3 * t, 2 * t, P.TOUCH), *(Press(n, b, 3 * t, 2 * t, P.TOUCH, 0.0) for n, b in (("receiver", receiver), ("weapon ESC", esc)))),
+        # the servo stands out through the deck, into its cover
+        loose=(("servo", Box3(servo.lo, (*servo.hi[:2], P.Z_DECK))),),
+    )
+
+
+CHASSIS = _build_chassis()
+
+
 def _wide(x0, x1):
     """Everything inside the body between two x."""
     return section(x0, x1, P.EMBED, -P.SHEET_T)
 
 
 def _drive_walls():
-    """Right half: gearbox wall, wheel room wall, front stop of the gearmotor."""
+    """Right half: gearbox wall and wheel room wall."""
     low, top = P.Z_FLOOR - P.EMBED, P.Z_DECK - P.SLIP
     (g0, g1), (w0, w1) = P.GEAR_WALL_X, P.WHEEL_WALL_Y
-    out = span((g0, g1), (P.BACK_BLOCK_Y[0], w1), (low, top)) + span((g0, g1), (P.FLOOR_END, w1), (low, 2 * P.WHEEL_R)) + span((g0, P.IN_X + P.EMBED), (w0, w1), (low, top))
-    return out + span(P.MOTOR_STOP_X, (P.MOTOR_STOP_Y, P.MOTOR_STOP_Y + P.MOTOR_STOP_T), (low, P.CHANNEL_Z + P.CHANNEL_T))
-
-
-def _motor_seats():
-    (a, b), low = P.MOTOR_STOP_X, P.Z_FLOOR - P.EMBED
-    top = P.WHEEL_R - P.MOTOR_HALF_Z - P.TOUCH
-    tail = P.MOTOR_X - P.MOTOR_L
-    return span((b - P.CRADLE_T, b + P.EMBED), (P.FLOOR_END, P.MOTOR_STOP_Y + P.EMBED), (low, top)) + \
-        span((tail, tail + P.CRADLE_T), (P.FLOOR_END, P.MOTOR_STOP_Y + P.EMBED), (low, top))
+    return span((g0, g1), (P.BACK_BLOCK_Y[0], w1), (low, top)) + span((g0, g1), (P.FLOOR_END, w1), (low, 2 * P.WHEEL_R)) + span((g0, P.IN_X + P.EMBED), (w0, w1), (low, top))
 
 
 def _servo_cradle():
@@ -140,39 +190,11 @@ def _side_bosses():
     return out + out.mirror(bd.Plane.YZ)
 
 
-def _fences():
-    """Low ribs that box in the battery, the receiver and the speed controller, all standing on edge."""
-    low, t, g = P.Z_FLOOR - P.EMBED, P.FENCE_T, P.SEAT
-    out = None
-    for (x, y, _), (hx, hy), lift in ((P.BATTERY_AT, (P.BATTERY_HALF[0], P.BATTERY_HALF[2]), 0), (P.RX_AT, (P.RX_HALF[0], P.RX_HALF[2]), P.RX_LIFT),
-                                      (P.ESC_AT, (P.ESC_HALF[1], P.ESC_HALF[2]), P.ESC_LIFT)):
-        base = P.Z_FLOOR + lift
-        rear = y - hy - g - t / 2 if (x, y) == tuple(P.RX_AT[:2]) else y - hy + P.ROOT_R      # the others lean on the wheel room's wall
-        fence = span((x - hx - g - t, x + hx + g + t), (rear, y + hy + g + t), (low, base + P.FENCE_H))
-        fence = fence - span((x - hx - g, x + hx + g), (y - hy - g, y + hy + g), (base - P.TOUCH, P.FAR))
-        if lift:                                    # stands on two feet; the wires leave between them
-            fence = fence - span((x - hx + P.FOOT, x + hx - P.FOOT), (-P.FAR, P.FAR), (0, P.FAR))
-        else:
-            fence = fence - span((x - hx - g, x + hx + g), (y - hy - g, y + hy + g), (0, P.FAR))
-        out = fence if out is None else out + fence
-    return out
-
-
 def _wheel_slots():
     y0, y1 = -P.FAR, P.WHEEL_WALL_Y[0]
     out = None
     for s in SIDES:
         c = span([s * v for v in P.WHEEL_SLOT_X], (y0, y1), (0, P.Z_FLOOR + P.EMBED))
-        out = c if out is None else out + c
-    return out
-
-
-def _shaft_slots():
-    z, h = P.WHEEL_R, P.SHAFT_SLOT
-    out = None
-    for s in SIDES:
-        x = [s * (P.GEAR_WALL_X[0] - P.OVER), s * (P.GEAR_WALL_X[1] + P.OVER)]
-        c = span(x, (-P.FAR, P.AXLE_Y), (z - h, z + h)) + rod_x(h, x[0], x[1], P.AXLE_Y, z)
         out = c if out is None else out + c
     return out
 
@@ -200,13 +222,16 @@ def _loaded(edge):
     return abs((edge @ 0.5).Z - P.Z_DECK) > 2 * P.SLIP and near_screw("tub", P.LOAD_REACH)(edge)
 
 
-def build_tub():
-    shell = section(-P.BODY_X, P.BODY_X, 0, -P.SHEET_T)
-    cavity = _cavity()
-    room = _back_room()
-    skin = shell - cavity - room - span((-P.IN_X, P.IN_X), (P.BACK_Y, P.FAR), (P.Z_DECK, P.FAR)) \
-        - span((-P.IN_X, P.IN_X), (P.BACK_Y, P.PIVOT_Y), (P.Z_DECK - P.OVER, P.FAR))       # the skin's bend starts before the deck does
-    walls = _drive_walls() + _motor_seats()
+def _outside():
+    """Section of the body, open to the deck and under the wheels."""
+    top = span((-P.IN_X, P.IN_X), (P.BACK_Y, P.FAR), (P.Z_DECK, P.FAR)) + \
+        span((-P.IN_X, P.IN_X), (P.BACK_Y, P.PIVOT_Y), (P.Z_DECK - P.OVER, P.FAR))       # the skin's bend starts before the deck does
+    return section(-P.BODY_X, P.BODY_X, 0, -P.SHEET_T) - top - _wheel_slots()
+
+
+def _inner():
+    """The robot's own inside: walls round wheels, servo and arm, and the blocks that its screws go into."""
+    walls = _drive_walls()
     inside = walls + walls.mirror(bd.Plane.YZ) + _channel() + _back_blocks()
     inside = inside + span((-P.PILLAR_HALF, P.PILLAR_HALF), P.PILLAR_Y, (P.Z_FLOOR - P.EMBED, P.BACK_LOW[0][1] + P.BOSS_R + P.TOUCH))
     arm_room = span(P.CHANNEL_X, (-P.FAR, P.PIVOT_Y + P.HUB_R + P.HUB_ROOM), (P.CHANNEL_Z + P.CHANNEL_T, P.FAR))
@@ -216,18 +241,23 @@ def build_tub():
     clear = section(-P.IN_X - P.EMBED, P.IN_X + P.EMBED, P.SKIN + P.SLIP, -P.SHEET_T) + \
         (_wide(-P.IN_X - P.EMBED, P.IN_X + P.EMBED) & (span((-P.FAR, P.FAR), (P.FLOOR_END + 2 * P.OVER, P.FAR), (0, P.Z_FLOOR + P.OVER))
                                                      + span((-P.FAR, P.FAR), (P.BACK_Y + P.SLIP, P.FAR), (0, P.Z_DECK - P.SLIP))))
-    inside = ((inside - arm_room + _servo_cradle() + _fences()) & clear) + (_bosses() & _wide(-P.BODY_X, P.BODY_X)) + _front_blocks()
+    inside = ((inside - arm_room + _servo_cradle()) & clear) + (_bosses() & _wide(-P.BODY_X, P.BODY_X)) + _front_blocks()
     switch = _switch_window() & span((-P.FAR, P.FAR), (-P.FAR, P.FAR), (P.CHANNEL_Z, P.FAR))
     duct = span(P.DUCT_X, (P.PILLAR_Y[1], 0), (P.Z_FLOOR, P.DUCT_Z))
-    inside = inside - servo - arm_room - switch - duct
     side = _side_bosses() & (clear + section(-P.BODY_X, -P.IN_X, P.EMBED, -P.SHEET_T) + section(P.IN_X, P.BODY_X, P.EMBED, -P.SHEET_T))
-    tub = solid(skin + inside + side - _wheel_slots() - _shaft_slots() - _fin_slots())
-    tub = soften(tub, P.ROOT_R, _loaded).solids()[0]
-    pin = rod_x(P.PIN_R + P.PIN_RUN, P.PIN_X0 - P.SLIP, P.CHANNEL_X[0] + P.OVER, P.PIVOT_Y, P.PIVOT_Z)
-    r = P.PIN_R + P.PIN_RUN
-    for x, d in P.EYE_AT:
-        tub = tub - rod(P.PEG_R + P.SLIP, on_slope(x, d), (0, -P.SL_Z, -P.SL_Y), P.PEG_L + P.SLIP)
-    return solid(tub - pin - span((P.PIN_X0 - P.SLIP, P.CHANNEL_X[0] + P.OVER), (P.PIVOT_Y - r, P.PIVOT_Y + r), (P.PIVOT_Z, P.FAR)))
+    return [inside - servo - arm_room - switch - duct, side]
+
+
+def _finish(body):
+    """Takes off the skin that the curved back replaces, cuts the slots of the flared arms and rounds the corners."""
+    return soften(solid(body - (_back_room() - _cavity()) - _fin_slots()), P.ROOT_R, _loaded)
+
+
+def build_tub():
+    r, x = P.PIN_R + P.PIN_RUN, (P.PIN_X0 - P.SLIP, P.CHANNEL_X[0] + P.OVER)
+    saddle = [rod_x(r, *x, P.PIVOT_Y, P.PIVOT_Z), span(x, (P.PIVOT_Y - r, P.PIVOT_Y + r), (P.PIVOT_Z, P.FAR))]
+    pegs = [rod(P.PEG_R + P.SLIP, on_slope(x, d), (0, -P.SL_Z, -P.SL_Y), P.PEG_L + P.SLIP) for x, d in P.EYE_AT]
+    return solid(CHASSIS.tub(_inner(), saddle + pegs, _outside(), _cavity(), finish=_finish))
 
 
 def _arm_slot(x1):
@@ -280,17 +310,8 @@ def _cover_plan(gap):
 
 
 def build_deck():
-    x = P.IN_X - P.SLIP
-    y0, y1 = P.DECK_Y
-    deck = span((-x, x), (y0, y1 - P.SLIP), (P.Z_DECK, P.Z_TOP))
-    (rx, ry, rz), (bx, by, bz), (ex, ey, ez) = P.RX_AT, P.BATTERY_AT, P.ESC_AT
-    d, t = P.BATTERY_HALF[0] / 2, P.FENCE_T
-    # posts that hold the electronics down
-    for px, py, top in ((rx, ry, rz + P.RX_HALF[1]), (bx - d, by, bz + P.BATTERY_HALF[1]), (bx + d, by, bz + P.BATTERY_HALF[1]), (ex, ey, ez + P.ESC_HALF[0])):
-        deck = deck + span((px - 1.5 * t, px + 1.5 * t), (py - t, py + t), (top + P.TOUCH, P.Z_TOP - P.EMBED))
-    deck = soften(solid(deck), P.ROOT_R).solids()[0]
-    deck = deck - _cover_plan(P.SLIP) - _arm_slot(P.CHANNEL_X[1])
-    return solid(deck - _switch_window())
+    cuts = [_cover_plan(P.SLIP), _arm_slot(P.CHANNEL_X[1]), _switch_window()]
+    return solid(CHASSIS.lid(cuts=cuts, finish=lambda body: soften(solid(body), P.ROOT_R)))
 
 
 def build_cover():

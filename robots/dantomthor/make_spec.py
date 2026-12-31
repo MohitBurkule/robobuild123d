@@ -81,8 +81,8 @@ for s, sx in (("r", 1), ("l", -1)):
 
 parts += [
     cots("servo", "servo", P.SERVO_ID, [P.SERVO_X, P.SERVO_Y, P.SERVO_AXIS_Z], [90, 0, 90], retained="screws", retained_reason="both ears screwed to the hammer mount"),
-    cots("battery", "battery", P.BATTERY_ID, [P.BAT_X, P.BAT_Y, P.BAT_Z], O, retained="pocket", retained_reason="walled on four sides, a rib under the shell holds it down"),
-    cots("rx_esc", "esc", P.ESC_ID, [P.ESC_X, P.ESC_Y, P.ESC_Z], [0, 0, -90], retained="pocket", retained_reason="walled on four sides, a rib under the shell holds it down"),
+    cots("battery", "battery", P.BATTERY_ID, [P.BAT_X, P.BAT_Y, P.BAT_Z], P.BATTERY.spec_rot, retained="pocket", retained_reason="walled on four sides, a rib under the shell holds it down"),
+    cots("rx_esc", "esc", P.ESC_ID, [P.ESC_X, P.ESC_Y, P.ESC_Z], P.ESC.spec_rot, retained="pocket", retained_reason="walled on four sides, a rib under the shell holds it down"),
     cots("switch", "switch", P.SWITCH_ID, [P.SW_X, P.SW_Y, P.SW_Z], [180, 0, 0], tool_free=True, marked=True, label="POWER ON/OFF", off_dir=[1, 0, 0], retained="screws"),
 ]
 for i, s in enumerate((1, -1)):
@@ -110,7 +110,7 @@ connections += [
 wire = wirer(into=wires)
 
 
-over_motor = P.AXLE_Z + P.GEARBOX_H / 2 + 2 * P.RUN
+over_motor = P.AXLE_Z + P.MOTOR.height / 2 + 2 * P.RUN
 behind = P.AXLE_Y - P.MOTOR_ROOM - P.RUN
 wire("w_bat_sw", "battery.xt30", "switch.in", "power", 22)
 wire("w_sw_esc", "switch.out", "rx_esc.bat", "power", 22, [(P.SW_X, P.AXLE_Y + P.MOTOR_ROOM, over_motor), (P.SW_X, P.AXLE_Y - P.MOTOR_ROOM, over_motor)])
