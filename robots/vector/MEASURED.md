@@ -24,5 +24,6 @@ Known weak points (warnings in the verifier): it does not drive upside down, pri
 runs above its 40 C rating at full load (10 A). The printed forks would break under a 300 N hit on the tip (about 125 MPa
 against 22). The photo shows the real ones printed in this shape, so they stay; `printed_front` in the spec records that.
 
-`python3 robots/vector/make_spec.py` writes `spec.json`; the parts are in `vector.py`. `ONESHOT.md`, `verify_r*.txt`, `pose/`
-and the older images in `compare/` belong to the first kit draft and are history only.
+`python3 robots/vector/make_spec.py` writes `spec.json`; the parts are in `vector.py`, tub and lid from
+`robot.cad.chassis`. Every size and catalogue id is in `src/vector_bot/params.py`: change a master there and run it again.
+`ONESHOT.md`, `verify_r*.txt`, `pose/` and the older images in `compare/` belong to the first kit draft and are history only.
