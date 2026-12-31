@@ -1,6 +1,6 @@
 # Ripsaw: design brief
 
-> **UNTESTED: never built or run.** The spec passes the deep gate (`robot verify --deep`, 0 blockers, mass 148.6 g);
+> **UNTESTED: never built or run.** The spec passes the deep gate (`robot verify --deep`, 0 blockers, mass 148.7 g);
 > every number below is still an estimate from `src/ripsaw/params.py` relations and catalogue values.
 
 ## Architecture
@@ -49,9 +49,9 @@ Sizing: TUB_BODY_L 78, RAIL_L 24. Optional `"aws_v43_cube"`: the 101.6 mm cube (
 | Fork tips | y 83, behind the disc front (y 79) |
 
 ## Mass budget (2S build)
-Verifier total **148.6 g** (range 131.0-166.2; 8 g of the range is catalog estimates — weigh the real parts).
+Verifier total **148.7 g** (range 131.1-166.3; 8 g of the range is catalog estimates — weigh the real parts).
 Big items: 2004 stator 5.5 + bell 6.0, disc 26 (hardox, 3559 mm3 x 7.9), battery 28, 2x N10 16, 2x wheel 3.6,
-tub 19.3 cm3 nylon (about 21), solid panels 12.7 cm3 (about 14.2), ESCs 7.3, switch 2.15, forks + pins 4.6, fasteners 3.5,
+tub 19.4 cm3 nylon (about 21), solid panels 12.7 cm3 (about 14.2), ESCs 7.3, switch 2.15, forks + pins 4.6, fasteners 3.5,
 wires + XT30 4, allowance 1.2.
 
 ## Energy (verifier)

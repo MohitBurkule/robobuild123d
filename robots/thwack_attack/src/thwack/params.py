@@ -11,6 +11,19 @@ from __future__ import annotations
 
 import math
 
+from robot.cad.chassis import Gearmotor, Pack
+
+# --- Bought parts, by catalogue id: swap one here and the tub, the lids and the spec follow (robot/cad/chassis) -----------
+DRIVE_ID = "n10_2200rpm_6v"
+ARM_MOTOR_ID = "n10_300rpm_6v"
+BATTERY_ID = "lipo_2s_180_turnabot"
+RX_ID = "malenki_nano"
+ESC_ID = "bbb_ant_esc"
+SWITCH_ID = "switch_bbb_ant_rvrn2"
+DRIVE = Gearmotor.of(DRIVE_ID, roll=90)              # lies on its broad side, shaft flat to the rear
+ARM_MOTOR = Gearmotor.of(ARM_MOTOR_ID, lying=False)  # stands on its narrow side
+BATTERY, RX, ESC = Pack.of(BATTERY_ID, 90), Pack.of(RX_ID), Pack.of(ESC_ID, 180)
+
 LIMIT = 150.0
 # --- Fits ---------------------------------------------------------------------------------------------------------
 FIT = 0.15               # snug print clearance per side
@@ -28,8 +41,7 @@ Z_BELLY = 2.0            # (choice)
 FLOOR = 1.0              # (choice)
 Z_FLOOR = Z_BELLY + FLOOR
 WHEEL_R = 13.1
-N10_HALF_T, N10_HALF_W = 5.0, 6.0                    # gearmotor section
-Z_DECK = WHEEL_R + N10_HALF_T + 0.1                  # the lids clamp the drive motors
+Z_DECK = WHEEL_R + DRIVE.height / 2 + 0.1                             # the lids clamp the drive motors
 LID_T = 1.0
 Z_TOP = Z_DECK + LID_T                               # photo: 18.8
 IN_X, IN_REAR, IN_FRONT = HALF_W - WALL, Y_REAR + WALL, Y_FRONT - WALL
@@ -54,12 +66,11 @@ GEAR_M = 1.0
 ARM_TEETH, PINION_TEETH = 26, 10
 GEAR_C = GEAR_M * (ARM_TEETH + PINION_TEETH) / 2
 AM_LIFT = 0.8                                        # keeps the pinion off the floor
-AM_Z = Z_FLOOR + AM_LIFT + SEAT_GAP + N10_HALF_W
+AM_Z = Z_FLOOR + AM_LIFT + SEAT_GAP + ARM_MOTOR.height / 2
 AM_Y = PIVOT_Y + math.sqrt(GEAR_C ** 2 - (PIVOT_Z - AM_Z) ** 2)
 CONTACT = math.degrees(math.atan2(AM_Z - PIVOT_Z, AM_Y - PIVOT_Y))
-N10_NOSE, N10_TAIL, N10_SHAFT = 10.55, 10.55, 9.0
 AM_FACE_X = CHEEK_R_X[1] + 1.85
-AM_X = AM_FACE_X + N10_NOSE
+AM_X = AM_FACE_X + ARM_MOTOR.face
 PINION_X1 = 5.4
 PINION_HUB_R = 3.7
 STOW = 90.0                                          # arm turned up from the photo pose for the size check
@@ -72,7 +83,7 @@ PIN_D = 3.0
 
 # --- Drive -----------------------------------------------------------------------------------------------------------------
 FRONT_Y, REAR_Y = 31.2, -28.0
-MOTOR_X = IN_X - FIT - N10_NOSE
+MOTOR_X = IN_X - FIT - DRIVE.face
 TERMINAL_L, TERMINAL_HALF_W = 3.0, 3.3
 SHAFT_SLOT = 1.9
 RIB_SLOTS = ((1.8, 9.4), (11.2, 18.8))               # open floor under the motor, from its tail
@@ -91,7 +102,7 @@ TREAD_H, TREAD_N, TREAD_FILL, TREAD_DRAFT = 0.7, 40, 0.27, 0.03
 HUB_BOSS_R = 4.1
 KEY_R, KEY_FLAT = 2.9, 2.4                          # pulley sleeve inside the wheel hub: round with two flats
 D_FLAT = 1.0
-SHAFT_END = MOTOR_X + N10_NOSE + N10_SHAFT + 0.2
+SHAFT_END = MOTOR_X + DRIVE.tip + 0.2
 AXLE_D = 3.0
 AXLE_IN, AXLE_BOSS_R = 35.4, 3.2
 AXLE_BORE_IN = 33.6                                  # runs out into the tub, so the axle can be pushed out again
@@ -116,25 +127,25 @@ LID_CORNER_R = 1.05
 SHELF_X, SHELF_Y, SHELF_Z = (8.4, 19.1), (4.6, 25.0), (15.2, 16.2)      # sunk floor of the lid beside the tower
 LEAD_HOLE = (12.4, 21.0, 2.0)                        # x, y, radius: weapon leads come out here
 FIN_T, FIN_Y, FIN_H, FIN_ROUND = 1.6, (6.0, 31.0), 8.0, 5.0
+BATTERY_X0 = -33.8                                   # left side of the pack's pocket, in line with the front screw block
 LID_SCREWS_L = ((-36.5, 34.6), (-36.5, 0.6), (-36.4, -18.4), (-10.0, -32.4))
 LID_SCREWS_R = ((37.0, 34.9), (36.5, 0.6), (36.4, -18.4), (10.2, -32.4))
 RIB_T, RIB_X, RIB_DROP_GAP = 1.6, (19.0, 30.0), 0.05
 SCREW_WALL = 2.15                                    # print left round a lid screw, from its axis
 SCREW_BLOCKS_L = tuple(((-IN_X, x + SCREW_WALL), (y - SCREW_WALL, min(y + SCREW_WALL + SLACK, IN_FRONT))) for x, y in LID_SCREWS_L[1:3]) + (
-    ((-IN_X, -33.8), (FRONT_Y - AXLE_BOSS_R, IN_FRONT)), ((CHEEK_L_X[0], -12.4), (IN_REAR, -29.8)))
+    ((-IN_X, BATTERY_X0), (FRONT_Y - AXLE_BOSS_R, IN_FRONT)), ((CHEEK_L_X[0], -12.4), (IN_REAR, -29.8)))
 SCREW_BLOCKS_R = tuple(((x - SCREW_WALL, IN_X), (y - SCREW_WALL, min(y + SCREW_WALL + SLACK, IN_FRONT))) for x, y in LID_SCREWS_R[1:3]) + (
     ((LID_SCREWS_R[0][0] - SCREW_WALL, IN_X), (FRONT_Y - AXLE_BOSS_R, IN_FRONT)), ((CHEEK_R_X[1], 12.6), (IN_REAR, -29.8)))
 
 # --- Electronics ----------------------------------------------------------------------------------------------------------------
 BATTERY_FIT = 0.34                                   # room for the rounded pocket corners
-BATTERY_HALF = (18.0, 9.0, 5.5)                      # Turnabot 2S 180 mAh, long side along y
-BATTERY_AT = [-33.8 + BATTERY_FIT + 9.0, IN_FRONT - BATTERY_FIT - 18.0, Z_DECK - SEAT_GAP - 5.5]
+BATTERY_AT = [BATTERY_X0 + BATTERY_FIT + BATTERY.size[0] / 2, IN_FRONT - BATTERY_FIT - BATTERY.size[1] / 2,
+              Z_DECK - SEAT_GAP - BATTERY.size[2] / 2]
 BATTERY_WINDOW = ((-31.5, -19.0), (Z_FLOOR, 9.2))    # x, z of the lead window under the pack
 BATTERY_RAILS = (6.0, 30.0)
-RX_AT = [22.0, 13.6, Z_FLOOR + 2.5 + SEAT_GAP]
-ESC_AT = [21.5, -9.0, Z_FLOOR + 2.0 + SEAT_GAP]
-TIE_HALF = 1.5
-RX_TIE_Y, ESC_TIE_Y = (8.6, 10.2), (6.1, 7.7)
+RX_AT = [22.0, 13.6, Z_FLOOR + RX.size[2] / 2 + SEAT_GAP]
+ESC_AT = [21.5, -9.0, Z_FLOOR + ESC.size[2] / 2 + SEAT_GAP]
+TIE_HALF, TIE_T, TIE_OUT = 1.5, 1.6, 0.6             # cable tie: half width, slot, how far beside the board
 SWITCH_AT = [-26.0, -10.5, Z_DECK - 1.45 - 2.25]
 SWITCH_PITCH, SWITCH_EAR_Z, SWITCH_EAR_T = 7.5, 2.25, 0.5
 SWITCH_POST = (1.9, 2.4, 2.7)                        # toward the body, away from it, half depth
