@@ -1,13 +1,10 @@
 """Ripper Remix manufactured parts, built in world coordinates at rest (floor Z = 0)."""
 import math
-from dataclasses import dataclass
 from functools import partial
 
 import build123d as bd
 
-from robot.cad.bay import Box3
-from robot.cad.chassis import Chassis, Lid, MotorSeat, Plan, Post, Rails, Shell, Stop
-from robot.cad.chassis.fittings import Bay
+from robot.cad.chassis import Chassis, Lid, MotorSeat, Plan, Post, Rails, ServoFrame, Shell, Stop
 from robot.cad.parts_lib import (
     BlindBore, both, DShaftWheel, rod_along as rod, side_profile as prism, span as box, x_rod,
 )
@@ -188,32 +185,6 @@ def shell():
 
 
 # --------------------------------------------------------------------------------------------------------- floor
-@dataclass(frozen=True)
-class EarFrame(Bay):
-    """Window frame that an upright servo slides into along X; both ears screw on to its face at x = `face`."""
-
-    name: str
-    servo: object
-    at: tuple
-    face: float
-    t: float
-    legs: tuple             # thickness of the rear and of the front leg
-    gap: float
-
-    def boxes(self):
-        return {self.name + part: b for part, b in self.servo.at(*self.at).items()}
-
-    def ways(self, top):
-        return []
-
-    def blocks(self, floor):
-        body, _, ear = self.boxes().values()
-        window, (rear, front) = body.grown(self.gap), self.legs
-        (_, y0, z0), (_, y1, z1), root, top = window.lo, window.hi, floor - P.FUSE, ear.hi[2]
-        spans = [(y0 - rear, y0, root, top), (y1, y1 + front, root, top), (y0 - rear, y1 + front, root, z0), (y0 - rear, y1 + front, z1, top)]
-        return [Box3((self.face - self.t, a, c), (self.face, b, d)) for a, b, c, d in spans]
-
-
 def servo_screws():
     return [(P.SERVO_X + P.EAR_X1, P.SERVO_Y, P.SERVO_Z + s * P.EAR_PITCH) for s in (1, -1)]
 
@@ -243,7 +214,7 @@ FLOOR = Chassis(
     bays=(Rails("battery", P.BATT.at(0, P.BAT_Y, P.FLOOR_Z), P.FENCE_T, P.BAT_FENCE, P.FENCE_GAP, skip=("+y", "-y")),
           Rails("board", P.ESC.at(0, P.ESC_Y, P.FLOOR_Z), P.FENCE_T, P.ESC_FENCE, P.FENCE_GAP, lap=P.ESC_LAP),
           Rails("switch", P.SWITCH.at(P.SW_X, P.SW_Y, P.FLOOR_Z + P.SW_LIFT), P.FENCE_T, P.SW_FENCE, P.FENCE_GAP, lap="ring"),
-          EarFrame("servo", P.ARM, (P.SERVO_X, P.SERVO_Y, P.SERVO_Z), P.SERVO_X + P.EAR_X0 - P.PIN_PRESS, P.FRAME_T, P.FRAME_LEGS, P.FRAME_GAP)),
+          ServoFrame("servo", P.ARM, (P.SERVO_X, P.SERVO_Y, P.SERVO_Z), P.SERVO_X + P.EAR_X0 - P.PIN_PRESS, P.FRAME_T, P.FRAME_LEGS, P.FRAME_GAP, root=P.FUSE)),
 )
 
 

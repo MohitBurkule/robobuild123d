@@ -42,18 +42,6 @@ def guard_screws(side, x=GUARD_X0):
 
 
 # ------------------------------------------------------------------------------------------------ the shared chassis
-class SunkLid(Lid):
-    """A lid between the walls whose underside edge is rounded, and so is the foot of the seat that it sinks into."""
-
-    def plate(self):
-        p = super().plate()
-        return p.fillet(LID_EDGE_R, p.edges().group_by(bd.Axis.Z)[0])
-
-    def recess(self, top):
-        r = super().recess(top)
-        return r.fillet(ROUND, r.edges().group_by(bd.Axis.Z)[0])
-
-
 def boss(x, y):
     """Lid screw boss that hangs off the nearest wall, its underside at 45 degrees."""
     return Bracket.at_wall(PLAN, WALL, x, y, BOSS_R, LID_Z0 - INSERT_L - 1.0, "+x" if x else "-y")
@@ -63,13 +51,13 @@ PLAN = Plan.rect(TUB_HX, -TUB_HY, TUB_HY)
 PACK, BOARD = BATTERY.at(BAT_X, 0, IN_Z), ESC.at(ESC_X, 0, IN_Z)
 CHASSIS = Chassis(
     Shell(PLAN, WALL, TUB_Z0, IN_Z, TUB_Z1, corner_r=SEAT_R, floor_r=ROUND),
-    SunkLid(Plan.rect(IN_X, -IN_Y, IN_Y, LID_SEAT_R), LID_Z0, TUB_Z1, CLEAR),
+    Lid(Plan.rect(IN_X, -IN_Y, IN_Y, LID_SEAT_R), LID_Z0, TUB_Z1, CLEAR, seat_r=ROUND, relief=LID_EDGE_R, all_round=True),
     motors=tuple(MotorSeat(f"motor {end}", MOTOR, MOTOR_X, y, 0.0, SADDLES, RIB, FIT, slot_gap=SHAFT_PLAY, grip=MOTOR.height / 2 + RIB_TOP,
                            stop=Stop(-1, MOTOR.width / 2 + FIT, RIB, MOTOR.height / 2 - STOP_LOW), walls=(MOTOR_IN_X - RIB, IN_X))
                  for end, y in (("f", AXLE_Y), ("r", -AXLE_Y))),
     bays=(Rails("battery", PACK, FENCE_T, FENCE_H, 2 * FIT, lap="ring"), Rails("esc", BOARD, FENCE_T, FENCE_H, 2 * FIT, lap=ESC_LAP)),
     presses=tuple(Press(n, b, PAD_WALL, PAD_L, 1.5 * FIT) for n, b in (("battery", PACK), ("esc", BOARD))),
-    clamp=Clamp(0, MOTOR_PAD_HW, over=TONGUE_PLAY),
+    clamp=Clamp(0, MOTOR_PAD_HW, over=TONGUE_PLAY, bridge=WALL, bridge_play=(CLEAR, 0)),
     loose=(("switch", SWITCH.at(SW_X, SW_Y, SW_Z - SW_H / 2)),),
     brackets=tuple(boss(x, y) for x, y in LID_SCREWS if x >= 0),
 )
@@ -114,10 +102,8 @@ def tub(white=False):
     loads = along(lid_screws, DOWN) + along(front, BACK) + [q for p, d in guard for q in along([p], d)]
     roots = rounding.near([(x, IN_Y, z) for x, _, z in front], BOSS_R + CLEAR)      # of the front screw bosses, on the wall
 
-    def finish(body):
-        """Rounds the corners at the screws, and cuts the lid's seat again, which the fillers run up into."""
-        return soften(rounding.soften(body, ROUND, roots), loads, LOAD_REACH) - CHASSIS.lid_plate.recess(TUB_Z1)
-    return CHASSIS.tub(adds, cuts, finish=finish)
+    # the fillers at the screws run up into the lid's seat, so that is cut again after them
+    return CHASSIS.tub(adds, cuts, finish=lambda body: soften(rounding.soften(body, ROUND, roots), loads, LOAD_REACH), seat="both")
 
 
 # ------------------------------------------------------------------------------------------------------------ lid
@@ -145,14 +131,11 @@ def picture(root=True, white=False):
 
 
 def lid(white=False):
-    tabs = [span(LID_HX - WALL, TUB_HX, y - w, y + w, LID_Z0, TUB_Z1)                 # carry the tongues in the shaft slots
-            for w in (MOTOR.collar_r + SHAFT_PLAY - CLEAR,) for y in (AXLE_Y, -AXLE_Y)]
-    if not white:
-        tabs.append(span(TAB_X - TAB_W / 2, TAB_X + TAB_W / 2, LID_HY - 1, FRONT_Y0 + TAB_OVER - 3 * CLEAR, LID_Z0, TUB_Z1))
+    tabs = [] if white else pair(span(TAB_X - TAB_W / 2, TAB_X + TAB_W / 2, LID_HY - 1, FRONT_Y0 + TAB_OVER - 3 * CLEAR, LID_Z0, TUB_Z1))
     cuts = [picture(False, white), _slot(), *(rod_along((x, y, LID_Z0), Z, SCREW_R, LID_T + 1, 1) for x, y in LID_SCREWS)]
     if white:
         cuts.append(span(-W_VENT_HX, W_VENT_HX, *W_VENT_Y, LID_Z0 - 1, TUB_Z1 + 1))
-    return CHASSIS.lid([t for tab in tabs for t in pair(tab)], cuts)
+    return CHASSIS.lid(tabs, cuts)
 
 
 # ---------------------------------------------------------------------------------------------------------- front

@@ -1,24 +1,12 @@
 """Every made part of Mini E as a build123d solid in robot coordinates (the wheel in its own axle frame)."""
 import build123d as bd
 
-from robot.cad.chassis import Chassis, Clamp, Cradle, Lid, MotorSeat, Post, Press, Rails, Shell, Stop
+from robot.cad.chassis import Chassis, Clamp, Lid, MotorSeat, Post, Press, Rails, Shell, Stop, SwitchPosts
 from robot.cad.clamshell import BASE, BOSS_R, CLEAR_D, CLEAR_D3, LOAD_REACH, ROUND, TAP_R, d_wheel, insert_bore, screw_line, soften_near
 from robot.cad.parts_lib import both, extrude_z, front_profile, rect, rod_along, span
 from robot.cad.rounding import near, soften
 
 from .params import *  # noqa: F401,F403
-
-
-class SunkLid(Lid):
-    """Lid whose lower edge is bevelled, and its seat rounded there."""
-
-    def plate(self):
-        plate = super().plate().solid()
-        return plate.chamfer(ROUND, None, plate.edges().group_by(bd.Axis.Z)[0])
-
-    def recess(self, top):
-        seat = super().recess(top).solid()
-        return seat.fillet(SEAT_R, seat.edges().group_by(bd.Axis.Z)[0])
 
 
 def _seat():
@@ -30,24 +18,17 @@ def _seat():
                      grip=up, walls=(back - RIB, face))
 
 
-def _switch_posts():
-    """Two posts carry the ends of the switch and grip them; its tags hang free between them."""
-    (x0, y0, _), (x1, y1, _), up = SWITCH_BOX.lo, SWITCH_BOX.hi, LID_Z - SWITCH_BOX.lo[2]
-    ends = tuple(Stop(s, (y1 - y0) / 2 + FIT + RIB, RIB, up, FIT) for s in (-1, 1))
-    return Cradle("switch", SWITCH_BOX, ((x0 - FIT, x0 + RIB), (x1 - RIB, x1 + FIT)), RIB, up, FIT, stops=ends)
-
-
 def _chassis():
     packs = {"battery": BATTERY_BOX, "receiver": ESC_BOX}
     front = tuple((x - BOSS_R, x + BOSS_R, FRONT_Y - SCREW_DEPTH, FRONT_Y) for x in (-SCREW_X, SCREW_X))
     return Chassis(
         Shell(room_plan(0), WALL, Z0, FLOOR_Z, Z1, tuple(Post(x, y, BOSS_R, square=True) for x, y in LID_SCREWS), front,
               corner_r=CORNER_R, notch_r=0),
-        SunkLid(room_plan(WALL), LID_Z, Z1, LID_PLAY),
+        Lid(room_plan(WALL), LID_Z, Z1, LID_PLAY, seat_r=SEAT_R, relief=(ROUND, ROUND), all_round=True),
         motors=(_seat(),),
-        bays=(*(Rails(n, b, FENCE_T, FENCE_UP, 2 * FIT, lap=FENCE_LAP) for n, b in packs.items()), _switch_posts()),
+        bays=(*(Rails(n, b, FENCE_T, FENCE_UP, 2 * FIT, lap=FENCE_LAP) for n, b in packs.items()), SwitchPosts("switch", SWITCH_BOX, RIB, FIT, RIB, SWITCH_SLOT)),
         presses=tuple(Press(n, b, PRESS_T, PRESS_L, FIT) for n, b in packs.items()),
-        clamp=Clamp(0, CLAMP_HALF, over=SHAFT_PLAY))
+        clamp=Clamp(0, CLAMP_HALF, over=SHAFT_PLAY, bridge=TONGUE_T, bridge_play=(LID_PLAY, FIT)))
 
 
 CHASSIS = _chassis()
@@ -85,12 +66,8 @@ def tub():
 
 
 def lid():
-    seat, (x0, x1, y0, y1), (x, y) = CHASSIS.motors[0], SWITCH_SLOT, SWITCH_AT
-    half = seat.slot_half - LID_PLAY
-    root = both(span(DRIVE.face_x - LID_PLAY - TONGUE_T, WELL_X0 - FIT, AXLE_Y - half, AXLE_Y + half, LID_Z, Z1))    # of the slot tongues
-    cuts = [span(x + x0, x + x1, y + y0, y + y1, LID_Z - 1, Z1 + 1)]
-    cuts += [rod_along((*at, LID_Z - 1), (0, 0, 1), CLEAR_D / 2, LID_T + 2) for at in LID_SCREWS]
-    return CHASSIS.lid([root], cuts, finish=lambda b: soften_near(b, SCREW_LOADS))
+    cuts = [rod_along((*at, LID_Z - 1), (0, 0, 1), CLEAR_D / 2, LID_T + 2) for at in LID_SCREWS]
+    return CHASSIS.lid(cuts=cuts, finish=lambda b: soften_near(b, SCREW_LOADS))
 
 
 def _beyond(at, normal, size=300.0):
