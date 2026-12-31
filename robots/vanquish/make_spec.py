@@ -87,7 +87,7 @@ for s, sx in (("r", 1), ("l", -1)):
                       joint=revolute(at, [1.0, 0.0, 0.0]),
                       label="white wheel core, D bore"))
     parts.append(made(w, "wheel", "tyre", material="rubber", process="molded", color=P.BLACK, tyre_of=b, parent=b, rotates_with=b, label="black tyre"))
-    parts.append(cots(m, "motor", P.MOTOR_ID, [sx * P.MOTOR_X, P.AXLE_Y, P.AXLE_Z], [0, 0, 0] if sx > 0 else [0, 0, 180], retained="clamp", exposed=True, exposed_reason="only the shaft end stands out through the wheel wall",
+    parts.append(cots(m, "motor", P.MOTOR_ID, [sx * P.MOTOR_X, P.AXLE_Y, P.AXLE_Z], P.MOTOR.spec_rot(sx), retained="clamp", exposed=True, exposed_reason="only the shaft end stands out through the wheel wall",
                       retained_reason="boxed by the outer wall, rear wall, front rib and end stop; the screwed lid closes it from above", rotates_with="fixed"))
     join(m, h, "interlock", "gearbox sits between the rear wall, front rib, outer wall and end stop, so the half takes the drive torque", mechanical_key=True)
     join(m, lid, "interlock", "the screwed lid sits 0.2 mm above the gearbox, so the motor cannot lift out", mechanical_key=True)
@@ -103,7 +103,7 @@ for i, (x, y) in enumerate(P.FLAP_SCREWS):
 join("half_r", "half_l", "interlock", "the halves lap over each other round the battery box and four M2 screws clamp the lap from above and below", mechanical_key=True)
 
 parts += [
-    cots("battery", "battery", P.BATTERY_ID, [0, P.BAT_Y, P.BAT_Z], [0, 0, 180], retained="pocket", retained_reason="walled box formed by the two lapped halves, end stops in both pods"),
+    cots("battery", "battery", P.BATTERY_ID, [0, P.BAT_Y, P.BAT_Z], P.BATTERY.spec_rot, retained="pocket", retained_reason="walled box formed by the two lapped halves, end stops in both pods"),
     cots("wesc", "esc", P.ESC_ID, [P.ESC_X, P.ESC_Y, P.ESC_Z], [90, 0, 180], retained="pocket", retained_reason="stands in a ribbed rack under the screwed lid"),
     cots("rx", "esc", P.RX_ID, [-P.RX_X, P.RX_Y, P.RX_Z], [0, 0, 0], retained="pocket", retained_reason="walled bay, ribs under the screwed lid"),
     cots("switch", "switch", P.SWITCH_ID, [P.SW_X, P.SW_Y, P.SW_Z], [180, 0, 0], tool_free=True, marked=True, label="POWER ON/OFF", off_dir=[1, 0, 0], retained="screws"),
@@ -155,4 +155,5 @@ spec = {
                {"id": "c_fit", "text": "fits the 150 mm square", "metric": "footprint_mm", "op": "<=", "value": 150.0}],
     "parts": parts, "fasteners": fasteners, "wires": wires, "connections": connections, "allow_overlap": overlaps,
 }
-write_spec(HERE, spec)
+if __name__ == "__main__":
+    write_spec(HERE, spec)

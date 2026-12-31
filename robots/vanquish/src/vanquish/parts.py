@@ -8,6 +8,7 @@ import tempfile
 import build123d as bd
 from scipy.spatial import ConvexHull
 
+from robot.cad.chassis import Chassis, Cradle, Lid, MotorSeat, Press, Rails, Shell, Stop
 from robot.cad.parts_lib import (
     mirrored as flip, one, plan_profile as plan, rod_x, rod_z, side_profile as side, span, Tyre,
 )
@@ -334,13 +335,36 @@ def corner(edge, faces):
 
 
 # ------------------------------------------------------------------------------------------------ halves
-def outline(inset=0.0):
-    """Pod plan outside the gusset; `inset` moves every wall inwards."""
-    i = inset
-    x, y = P.CORNER
-    k = i * math.tan(math.radians(22.5))
-    return [(P.X0_R + i, P.FRONT_Y - i), (x - k, P.FRONT_Y - i), (P.FORK_FACE - i, y - k), (P.FORK_FACE - i, P.FIN_Y1 + i),
-            (P.WHEEL_FACE - i, P.FIN_Y1 + i), (P.WHEEL_FACE - i, P.REAR_Y + i), (P.X0_R + i, P.REAR_Y + i)]
+def motor_seat(key):
+    """Pads under the motor, a wall in front of it up to the switch pocket or the receiver, and a stop at its back that also ends
+    the battery box; the wall behind it is the pod's own rear wall."""
+    face, top, wall_x0 = {"r": (P.SW_Y - P.SW_W / 2 - P.GAP, P.MOTOR_RIB_Z, P.FLAP_X1),
+                          "l": (P.RX_Y - P.RX_W / 2 - P.PACK_SLIP, P.LAP_Z - P.LAP_GAP / 2, P.BAT_HX)}[key]        # flush with what stands beside it
+    cheek, up = face - (P.AXLE_Y + P.MOTOR_HW + P.PACK_SLIP), top - (P.AXLE_Z - P.MOTOR_HH)
+    rear = P.REAR_Y + P.WALL - TINY
+    stop = Stop(-1, (face - rear) / 2, P.MOTOR_BACK - P.FIT - P.BAT_HX, up, P.FIT, (face + rear) / 2 - P.AXLE_Y)
+    pads = tuple((P.SW_X + s * P.PAD_X - P.PAD_W / 2, P.SW_X + s * P.PAD_X + P.PAD_W / 2) for s in (-1, 1))
+    return MotorSeat("drive motor", P.MOTOR, P.MOTOR_X, P.AXLE_Y, P.AXLE_Z, pads, cheek, P.PACK_SLIP, P.FIT, stop, P.SLOT_GAP, up,
+                     walls=(wall_x0, P.WHEEL_FACE - P.WALL + TINY), way=0.0, sides=(1,))
+
+
+# One bar in two halves. Each has its own fittings, drawn as the right one; the weapon bay in the middle stays out of the rooms.
+WEAPON_BAY = (-P.X0_R - P.WALL, P.X0_R + P.WALL, P.WEB_BACK, P.FRONT_Y)
+SHELL = Shell(P.TUB_PLAN, P.WALL, P.BELLY_Z, P.DECK_Z, P.LID_Z0, keep=(WEAPON_BAY,), corner_r=0, notch_r=0)
+PLATE = Lid(P.LID_PLAN, P.LID_Z0, P.TOP_Z)
+CHASSIS = {
+    # the pack goes in under the right half's roof from the side, and lifts out of the left half
+    "r": Chassis(SHELL, PLATE, (motor_seat("r"),),
+                 (Rails("battery", P.BAT_BOX, 0, 0, skip=("+x", "-x", "+y", "-y"), lifts=False), Cradle("weapon ESC", P.ESC_BOX, ())),
+                 (Press("weapon ESC", P.ESC_BOX.moved((P.SW_X + P.WALL - P.ESC_X, 0, 0)), 2 * P.WALL, P.ESC_H, P.FIT, P.ESC_RIB_DX / P.ESC_L),)),   # clear of the boss beside the switch
+    "l": Chassis(SHELL, PLATE, (motor_seat("l"),), (Cradle("battery", P.BAT_BOX, ()), Cradle("receiver", P.RX_BOX, ())),
+                 (Press("receiver", P.RX_BOX.moved((0, -P.RX_RIB_DY, 0)), 2 * P.WALL, 2 * P.RX_RIB_DY, P.FIT, P.RX_RIB_DX / P.RX_L),)),
+}
+
+
+def pod_plan(inset=0.0):
+    """Plan of one pod, without the battery box and what lies in front of it."""
+    return [(P.X0_R + inset, P.REAR_Y), *((x, y) for x, y, _ in P.TUB_PLAN.corners(inset)[2:len(P.TUB_PLAN.half)]), (P.X0_R + inset, P.FRONT_Y - inset)]
 
 
 def gusset(z0, z1, inset=0.0):
@@ -389,7 +413,7 @@ def lugs():
 def fork_boss():
     """Solid nose block: fork inserts from the side, front lid insert from above."""
     x0 = P.SW_X + P.SW_L / 2 + P.GAP + P.WALL        # flush with the end of the switch pocket
-    return span(x0, P.FORK_FACE, P.FIN_Y1 + P.WALL - P.EPS, P.FRONT_Y, P.DECK_Z - P.EPS, P.LID_Z0) & plan(outline(P.EPS), P.BELLY_Z, P.LID_Z0)
+    return span(x0, P.FORK_FACE, P.FIN_Y1 + P.WALL - P.EPS, P.FRONT_Y, P.DECK_Z - P.EPS, P.LID_Z0) & plan(pod_plan(P.EPS), P.BELLY_Z, P.LID_Z0)
 
 
 def lid_points(key):
@@ -416,21 +440,9 @@ def columns(key):
     return rear + inner
 
 
-def cradle(key):
-    """Motor: pads under it, a wall in front, a stop at its back that also ends the battery box; the pod's rear wall is behind it."""
-    z = P.AXLE_Z - P.MOTOR_HH - P.FIT
-    x1 = P.WHEEL_FACE - P.WALL + P.EPS
-    front, rear = P.AXLE_Y + P.MOTOR_HW + P.PACK_SLIP, P.REAR_Y + P.WALL - P.EPS
-    face = P.SW_Y - P.SW_W / 2 - P.GAP if key == "r" else P.RX_Y - P.RX_W / 2 - P.PACK_SLIP      # the switch pocket or the receiver starts here
-    top = P.MOTOR_RIB_Z if key == "r" else P.LAP_Z - P.LAP_GAP / 2         # flush with what stands beside it
-    body = span(P.FLAP_X1 if key == "r" else P.BAT_HX, x1, front, face, P.DECK_Z - P.EPS, top)
-    body += span(P.BAT_HX, P.MOTOR_BACK - P.FIT, rear, face, P.BELLY_Z, top)
-    if key == "r":
-        body -= span(P.BAT_HX - P.EPS, P.MOTOR_BACK, rear, P.AXLE_Y + P.LEAD_HW, P.LEAD_Z, top + P.EPS)
-    for s in (1, -1):
-        x = P.SW_X + s * P.PAD_X
-        body += span(x - P.WALL, x + P.WALL, rear, front - 2 * P.WALL, P.DECK_Z - P.EPS, z)
-    return body
+def lead_notch():
+    """Opening in the stop behind the right motor for its leads."""
+    return span(P.BAT_HX - P.EPS, P.MOTOR_BACK, P.REAR_Y + P.WALL, P.AXLE_Y + P.LEAD_HW, P.LEAD_Z, P.MOTOR_RIB_Z + P.EPS)
 
 
 def lane_turn(z0, z1, wall=0.0):
@@ -531,25 +543,24 @@ def flap_pits(lower):
     return [pit(P.INSERT_R, P.INSERT_L, (x, y, seat), (0, 0, -1 if lower else 1)) for x, y in P.FLAP_SCREWS]
 
 
-def pod_room():
-    """Inside of a pod."""
-    return plan(outline(P.WALL), P.DECK_Z, P.TOP_Z) + gusset(P.DECK_Z, P.LID_Z0, P.WALL)
+def outside():
+    """One pod with its part of the wire lane and the foot of the gusset, which has its own room."""
+    pod = plan(pod_plan(), P.BELLY_Z, P.LID_Z0) + gusset(P.BELLY_Z, P.LID_Z0) - gusset(P.DECK_Z, P.LID_Z0, P.WALL)
+    return pod + lane_turn(P.BELLY_Z, P.ROOF_Z1, P.WALL)
 
 
-def pod(key):
-    """Closed walls and floor of one pod, with the roof strip beside the upright."""
-    shell = plan(outline(), P.BELLY_Z, P.LID_Z0) + gusset(P.BELLY_Z, P.LID_Z0)
-    shell -= pod_room()
-    shell += lane_turn(P.BELLY_Z, P.ROOF_Z1, P.WALL)
-    shell += columns(key) + cradle(key) + fork_boss()
-    shell += span(P.FORK_FACE - P.EPS, P.FIN_X, P.FIN_Y1, P.FIN_Y0, P.BELLY_Z, P.LID_Z0)
+def fixtures(key):
+    """What the robot itself adds to a pod: screw bosses, nose block, fin, fixed roof, rail, upright and lugs."""
+    fin = span(P.FORK_FACE - P.EPS, P.FIN_X, P.FIN_Y1, P.FIN_Y0, P.BELLY_Z, P.LID_Z0)
     strip = plan(roof_plan(key, P.X0_R, P.BOX_Y0 + P.WALL, -P.RAIL_T / 2), P.ROOF_Z0, P.ROOF_Z1)
     if key == "r":          # the motor's tabs lift out past a narrower stretch
         strip -= span(P.FLAP_X1 - P.FIT, 2 * P.POST_X1, 2 * P.REAR_Y, P.AXLE_Y + P.MOTOR_HW + P.PACK_SLIP, P.ROOF_Z0 - P.EPS, P.ROOF_Z1 + P.EPS)
+        web = upright(P.X0_R, P.STRIP_X, P.X0_R + P.HEAD_R_T) + esc_stop()
     else:
         strip -= plan(lid_front(P.HEAD_L_OUT, 2 * P.ROOF_X1[key], P.FLAP_Y), P.LID_Z0, P.TOP_Z)
-    shell += strip
-    return shell
+        web = upright(P.X0_R, P.STRIP_X, P.HEAD_L_OUT, P.EAR_R_L)
+    nose = lugs() - gusset(P.DECK_Z, P.LID_Z0, P.WALL)
+    return [columns(key), fork_boss(), fin, strip, lane_turn(P.ROOF_Z0, P.ROOF_Z1, P.WALL), rail(), nose, web]
 
 
 def rail_back(x):
@@ -592,26 +603,29 @@ def pads(key):
             bump((P.WHEEL_X0 - P.PAD_A, front, P.RX_Z), (0, -1, 0), x, P.PAD_B, P.PAD_B, front - P.RX_Y - P.RX_W / 2 - P.FIT)]
 
 
-@functools.lru_cache(maxsize=None)
-def blank(key):
-    """A half before drilling, inside corners still sharp."""
+def lapped(key, body):
+    """The pod made into a half: room for the other half's layer of the battery box taken off, its own layer put on."""
     lower = key == "l"
-    x0 = P.X0_L if lower else P.X0_R
-    head = P.HEAD_L_OUT if lower else x0 + P.HEAD_R_T
-    body = pod(key) + rail() + (lugs() - pod_room()) + upright(P.X0_R, P.STRIP_X, head, P.EAR_R_L if lower else P.EAR_R)
-    if key == "r":
+    if not lower:
+        head = P.X0_R + P.HEAD_R_T
         body += upright(P.X0_R, head, head) & span(P.X0_R, head, -2 * P.AXIS_Z, 2 * P.AXIS_Z, P.HEAD_Z0, 2 * P.AXIS_Z)       # full thickness round the motor screws
-        body = switch_seat(body) + esc_rack() - rod_x(P.PHASE_R, 0, head + P.EPS, *P.PHASE_HOLE)
+        body = switch_seat(body - lead_notch()) - rod_x(P.PHASE_R, 0, head + P.EPS, *P.PHASE_HOLE)
     body -= box_gap(lower) + box_room(P.DECK_Z, P.ROOF_Z0) + lane_turn(P.DECK_Z, P.ROOF_Z0)
     body += flap_posts(lower)
     if lower:
         body -= span(0, P.HEAD_L_OUT, 2 * P.REAR_Y, P.WEB_BACK, P.TOP_Z, 2 * P.AXIS_Z)
         body += web_foot(0.0)
-        body -= span(0, x0, -2 * P.FORK_TIP_Y, 2 * P.FORK_TIP_Y, 0, 2 * P.AXIS_Z)
+        body -= span(0, P.X0_L, -2 * P.FORK_TIP_Y, 2 * P.FORK_TIP_Y, 0, 2 * P.AXIS_Z)
     box = box_part(lower, P.BAT_HX)
     for pad in pads(key):
         body += pad
     return one(body + (box if lower else box - flip(web_foot(P.SLIP))))
+
+
+@functools.lru_cache(maxsize=None)
+def blank(key):
+    """A half before drilling, inside corners still sharp."""
+    return CHASSIS[key].tub(fixtures(key), block=outside(), finish=functools.partial(lapped, key))
 
 
 def half(key, nudge=None):
@@ -626,25 +640,19 @@ def half(key, nudge=None):
         pins += [rod_x(r, P.X0_R, head, y, z) for y, z in base_holes()]
         pins += [rod_z(r, P.BELLY_Z, P.SW_SEAT + 2 * P.WALL, P.SW_X + s * P.SW_HOLE, P.SW_Y) for s in (1, -1)]
     cover = lid(key)
-    body = soften(blank(key), [mate, cover, fork(), *pins], [mate, cover, fork(), *contents(key)], nudge or P.NUDGE[key])
-    body -= bore(key, head)
-    if not lower:
-        for s in (1, -1):
-            body -= pit(P.M2_TAP / 2, P.SWITCH_SCREW_L, (P.SW_X + s * P.SW_HOLE, P.SW_Y, P.SW_SEAT), (0, 0, 1))
-    # wheel shaft drops in from the top
-    x_in, x_out = P.WHEEL_FACE - 2 * P.WALL, P.WHEEL_FACE + P.EPS
-    body -= rod_x(P.SLOT_HW, x_in, x_out, P.AXLE_Y, P.AXLE_Z)
-    body -= span(x_in, x_out, P.AXLE_Y - P.SLOT_HW, P.AXLE_Y + P.SLOT_HW, P.AXLE_Z, P.TOP_Z + P.EPS)
-    for y, z in P.FORK_SCREWS:
-        body -= pit(P.INSERT_R, P.INSERT_L, (P.FORK_FACE, y, z), (-1, 0, 0))
-    for x, y in lid_points(key):
-        body -= pit(P.INSERT_R, P.LID_PIT, (x, y, P.LID_Z0), (0, 0, -1))
-    for x in P.LUG_X:
-        body -= rod_x(P.LUG_HOLE, x - P.LUG_T, x + P.LUG_T, P.LUG_Y, P.LUG_Z)
-    body -= rod_x(P.PIN_R, 0, 2 * P.STRIP_X, *P.EAR)
-    for bore_hole in flap_pits(lower):
-        body -= bore_hole
-    return one(body)
+    near = [mate, cover, fork()]
+    return CHASSIS[key].tub(fixtures(key), drilled(key, head), outside(),
+                            finish=lambda body: soften(lapped(key, body), near + pins, near + contents(key), nudge or P.NUDGE[key]))
+
+
+def drilled(key, head):
+    """Every hole of a half but the drive shaft's slot."""
+    out = [bore(key, head), rod_x(P.PIN_R, 0, 2 * P.STRIP_X, *P.EAR), *flap_pits(key == "l")]
+    if key == "r":
+        out += [pit(P.M2_TAP / 2, P.SWITCH_SCREW_L, (P.SW_X + s * P.SW_HOLE, P.SW_Y, P.SW_SEAT), (0, 0, 1)) for s in (1, -1)]
+    out += [pit(P.INSERT_R, P.INSERT_L, (P.FORK_FACE, y, z), (-1, 0, 0)) for y, z in P.FORK_SCREWS]
+    out += [pit(P.INSERT_R, P.LID_PIT, (x, y, P.LID_Z0), (0, 0, -1)) for x, y in lid_points(key)]
+    return out + [rod_x(P.LUG_HOLE, x - P.LUG_T, x + P.LUG_T, P.LUG_Y, P.LUG_Z) for x in P.LUG_X]
 
 
 def bore(key, head):
@@ -674,42 +682,29 @@ def switch_seat(body):
     return body - span(x - bx, x + bx, P.AXLE_Y + P.MOTOR_HW + P.PACK_SLIP, P.SW_FRONT + P.EPS, P.SW_DIP_Z, roof + P.EPS)
 
 
-def esc_rack():
-    """The weapon ESC stands on edge between the switch pocket and this stop on the front wall; insert post and wheel wall end it."""
-    return span(P.ESC_X - P.ESC_L / 6, P.ESC_X + P.ESC_L / 6, P.ESC_Y + P.ESC_H / 2 + P.PACK_SLIP, P.FRONT_Y - P.WALL / 2, P.DECK_Z - P.EPS, P.ESC_RIB_Z)
+def esc_stop():
+    """The weapon ESC stands on edge between the switch pocket and this stop, which reaches into the room of the gusset."""
+    face = P.ESC_BOX.hi[1] + P.PACK_SLIP
+    return Stop(1, P.ESC_L / 6, P.FRONT_Y - P.WALL / 2 - face, P.ESC_RIB_Z - P.ESC_BOX.lo[2], P.PACK_SLIP, axis=1).block(P.ESC_BOX, P.DECK_Z).solid()
 
 
-def lid_ribs(key):
-    """Two ribs under the lid that hold the board of this pod down."""
-    if key == "r":
-        dx, dy, top = P.ESC_RIB_DX, P.ESC_H / 2, P.ESC_Z + P.ESC_W / 2
-        x, y = P.SW_X + P.WALL, P.ESC_Y          # clear of the boss beside the switch
-    else:
-        dx, dy, top = P.RX_RIB_DX, P.RX_RIB_DY, P.RX_Z + P.RX_H / 2
-        x, y = P.RX_X, P.RX_Y - dy
-    t = P.WALL
-    return [span(x + s * dx - t, x + s * dx + t, y - dy, y + dy, top + P.FIT, P.LID_Z0 + P.EPS) for s in (1, -1)]
+def lid_edge(key, body):
+    """The lid of one side: it laps over the fixed roof and the roof of the wire lane, and its front follows the rail."""
+    a, b, far = P.LID_X0, P.GUSSET_X + P.FIT, 2 * P.FIN_X
+    front = lid_front(a, b, -far, P.NOTCH_R)
+    body = body + plan(lid_front(a, b, 0, P.NOTCH_R), P.LID_Z0, P.TOP_Z)
+    body = body & plan([*front[:3], (b, far), (far, far), (far, -far)], 0, 2 * P.TOP_Z)
+    if key == "l":      # reaches over the inboard screw, ahead of the other half's roof flange
+        body += plan(lid_front(P.HEAD_L_OUT + P.FIT, a + P.EPS, P.FLAP_Y + P.SLIP, P.NOTCH_R), P.LID_Z0, P.TOP_Z)
+    return one(body)
 
 
 def lid(key):
-    x, y = P.CORNER
-    a, b = P.LID_X0, P.GUSSET_X + P.FIT          # laps over the fixed roof and the roof of the wire lane
-    pts = [(a, P.REAR_Y), *lid_front(a, b, P.REAR_Y, P.NOTCH_R)[1:3], (b, P.FRONT_Y), (x, P.FRONT_Y), (P.FORK_FACE, y), (P.FIN_X, P.FIN_Y0),
-           (P.FIN_X, P.FIN_Y1), (P.WHEEL_FACE, P.FIN_Y1), (P.WHEEL_FACE, P.REAR_Y)]
-    body = plan(pts, P.LID_Z0, P.TOP_Z)
-    if key == "l":      # reaches over the inboard screw, ahead of the other half's roof flange
-        inboard = P.HEAD_L_OUT + P.FIT
-        body += plan(lid_front(inboard, a + P.EPS, P.FLAP_Y + P.SLIP, P.NOTCH_R), P.LID_Z0, P.TOP_Z)
     rx, ry = P.LID_REAR
-    body += rod_z(P.BOSS, P.LID_Z0, P.TOP_Z, rx, ry) + span(rx - P.BOSS, rx + P.BOSS, ry, P.REAR_Y + P.EPS, P.LID_Z0, P.TOP_Z)
-    for rib in lid_ribs(key):
-        body += rib
-    body += bump(((P.MOTOR_BACK + P.WHEEL_FACE) / 2, P.AXLE_Y, P.LID_Z0), (0, 0, -1), (1, 0, 0), P.PAD_A, P.PAD_B, P.LID_Z0 - P.AXLE_Z - P.MOTOR_HH - P.FIT)
-    body = one(body)
-    body = soften(body, [blank(key)], [blank(key), *contents(key)])
-    for sx, sy in lid_points(key):
-        body -= rod_z(P.M2_CLEAR / 2, 0, P.TOP_Z + P.EPS, sx, sy)
-    return one(body)
+    adds = [rod_z(P.BOSS, P.LID_Z0, P.TOP_Z, rx, ry) + span(rx - P.BOSS, rx + P.BOSS, ry, P.REAR_Y + P.EPS, P.LID_Z0, P.TOP_Z),
+            bump(((P.MOTOR_BACK + P.WHEEL_FACE) / 2, P.AXLE_Y, P.LID_Z0), (0, 0, -1), (1, 0, 0), P.PAD_A, P.PAD_B, P.LID_Z0 - P.AXLE_Z - P.MOTOR_HH - P.FIT)]
+    holes = [rod_z(P.M2_CLEAR / 2, 0, P.TOP_Z + P.EPS, *at) for at in lid_points(key)]
+    return CHASSIS[key].lid(adds, holes, finish=lambda body: soften(lid_edge(key, body), [blank(key)], [blank(key), *contents(key)]))
 
 
 # ------------------------------------------------------------------------------------------------ weapon
@@ -753,8 +748,8 @@ def hub():
     """White wheel core, bowl open outboard, D bore. Axle frame, outboard = +X."""
     h = P.WHEEL_W / 2
     body = rod_x(P.HUB_R, -h, h) - rod_x(P.BOWL_R, -h + P.HUB_WEB, h + P.EPS)
-    r = P.DSHAFT_R - 0.02
-    return one(body - (rod_x(r, -h - 1, h + 1) & span(-h - 1, h + 1, -r, r, -r, P.FLAT_Z - 0.02)))
+    r = P.MOTOR.shaft_r - 0.02
+    return one(body - (rod_x(r, -h - 1, h + 1) & span(-h - 1, h + 1, -r, r, -r, P.MOTOR.flat - 0.02)))
 
 
 def tyre():
