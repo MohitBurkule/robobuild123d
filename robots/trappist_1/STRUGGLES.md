@@ -33,6 +33,11 @@ Agrees within about 1 mm: plate outline, plate screws, wheel places, side walls,
 Servo front, and the leads crossing the window ahead of the servo (the photo shows a white JST plug and a red lead there).
 They are declared `exposed` / `external` with that reason.
 
+## Chassis
+The tub comes from `robot.cad.chassis` (`CHASSIS` in `parts.py`): change a bought part by its id in `params.py`. The side walls, front lip,
+idler and panel posts are this robot's own. The generator's lid is the deck's strap over the servo, as the servo stands up through the
+carbon; so the generator does not test whether motors and packs stay under the carbon, only the verifier does.
+
 ## Traps
 - The old textured mask had lost the whole arm. The mask is now plain with a threshold (0.94 overlap with a hand trace).
 - `contain.line_of_sight` samples mesh vertices: a box-shaped pack counts as 8 points, so one bare corner is 12 %.

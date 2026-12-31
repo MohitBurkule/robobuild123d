@@ -5,6 +5,8 @@ import build123d as bd
 import numpy as np
 from scipy.spatial import ConvexHull
 
+from robot.cad.bay import Box3
+from robot.cad.chassis import Chassis, Lid, MotorSeat, Plan, Press, Rails, Shell, Stop
 from robot.cad.parts_lib import both, mirror_of as mirrored, one, rod_x, rod_z, span, Tyre
 
 from . import params as P
@@ -94,30 +96,12 @@ def post(x0, x1, y0, y1, z1):
 
 
 def drive_bay():
-    """Right side: wall that takes the gearbox face, ribs beside the gearbox, stop behind the motor, wheel well."""
-    wall = P.MOTOR_FACE_X + P.SEAT
-    half = P.MOTOR_W / 2 + P.POCKET
-    out = post(wall, P.WELL_X0, P.AXLE_Y - P.WELL_HY - P.WALL, P.AXLE_Y + P.WELL_HY + P.WALL, P.LID_Z0 - P.GAP)
+    """Right side: wall that takes the gearbox face, and the wheel well."""
+    out = post(P.MOTOR_FACE_X + P.SEAT, P.WELL_X0, P.AXLE_Y - P.WELL_HY - P.WALL, P.AXLE_Y + P.WELL_HY + P.WALL, P.LID_Z0 - P.GAP)
     for s in (1, -1):
-        y = P.AXLE_Y + s * half
-        out += post(wall - P.COL_R * 2, wall + P.EPS, y, y + s * P.RIB, P.AXLE_Z + P.MOTOR_H / 4)
         well = P.AXLE_Y + s * P.WELL_HY
         out += post(P.WELL_X0 - P.EPS, P.WELL_X1 + P.WALL, well, well + s * P.WALL, P.AXLE_Z)
-    out += post(P.WELL_X1, P.WELL_X1 + P.WALL, P.AXLE_Y - P.WELL_HY, P.AXLE_Y + P.WELL_HY, P.AXLE_Z)
-    out += post(P.MOTOR_BACK + P.RIB, wall - P.RIB, P.AXLE_Y - P.RIB, P.AXLE_Y + P.RIB, P.AXLE_Z - P.MOTOR_H / 2 - P.FIT)
-    return out
-
-
-def motor_stop():
-    """Upright between the backs of the two drive motors, under the servo; takes their inward thrust."""
-    half, y = P.MOTOR_BACK - P.SEAT, P.AXLE_Y
-    out = post(-half, half, y - P.SPACER_W / 2, y + P.SPACER_W / 2, P.SERVO_Z0 - P.FIT)
-    return out - plug_way(y + P.SPACER_W)
-
-
-def plug_way(y1):
-    """Path of the battery's plug, open at the top so the pack lifts out with its lead."""
-    return span(-P.PLUG_HW, P.PLUG_HW, P.REAR_TOP_Y, y1, P.PLUG_Z0, P.SERVO_TOP + P.RIM_T)
+    return out + post(P.WELL_X1, P.WELL_X1 + P.WALL, P.AXLE_Y - P.WELL_HY, P.AXLE_Y + P.WELL_HY, P.AXLE_Z)
 
 
 def lead_box(grow=0.0):
@@ -130,7 +114,7 @@ def lead_hood():
     """Cover behind and over the servo's lead, so nothing can reach it from above."""
     x0, x1, y0, y1 = lead_box()
     top, deep = P.SERVO_TOP + P.FIT + P.LIP, P.DECK_Z - P.EPS
-    plan = polygon((x0 - 4 * P.WALL, y1 - P.RIB), (x0 - 4 * P.WALL, y1), (x0, y1), (x0, y0), (x1, y0), (x1, y1),
+    plan = polygon((P.PLUG_HW, y1 - P.RIB), (P.PLUG_HW, y1), (x0, y1), (x0, y0), (x1, y0), (x1, y1),
                    (x1 + P.WALL, y1), (x1 + P.WALL, y0 - P.WALL), (x0 - P.WALL, y0 - P.WALL),
                    (x0 - P.WALL, y1 - P.RIB))
     corners = [v for v in plan.vertices() if min(math.dist((v.X, v.Y), c) for c in ((x0, y0), (x1, y0), (x0 - P.WALL, y1 - P.RIB))) < P.FIT]
@@ -142,11 +126,12 @@ def servo_seat():
     """Rear wall with a lip over the case, ledges under it, stop at the gear end."""
     x0, x1 = P.REAR_WALL
     y = P.SERVO_Y0 - P.FIT
-    out = post(x0, x1, y - P.RIB, y, P.SERVO_TOP + P.FIT + P.LIP)
-    out += span(x0, x1, y - P.EPS, P.SERVO_Y0 + P.LIP_REACH, P.SERVO_TOP + P.FIT, P.SERVO_TOP + P.FIT + P.LIP)
+    top = P.SERVO_TOP + P.FIT + P.LIP
+    out = post(x0, x1, y - P.RIB, y, top)
+    out += span(x0, x1, y - P.EPS, P.SERVO_Y0 + P.LIP_REACH, P.SERVO_TOP + P.FIT, top)
     out += post(x0, x1, y - P.EPS, P.SERVO_Y0 + P.RIB, P.SERVO_Z0)
     out -= span(x0 + P.COL_R, x1 - P.COL_R, y - 2 * P.RIB, y + P.EPS / 5, P.SERVO_Z0 + P.RUN, P.SERVO_TOP - 2 * P.RIB)
-    out -= plug_way(P.SERVO_Y0 + 2 * P.RIB)
+    out -= span(-P.PLUG_HW, P.PLUG_HW, y - 2 * P.RIB, P.SERVO_Y0 + 2 * P.RIB, P.DECK_Z, top)         # the pack lifts out with its plug
     edge = P.SERVO_FACE_X - P.FIT
     out += post(edge - P.RIB, edge, P.ESC_Y - P.BAT_H / 2, P.ESC_Y + P.BAT_H / 2, P.ARM_LOW_Z - P.RUN)
     out += post(edge - P.EPS, edge + P.RIB, P.ESC_Y - P.BAT_H / 2, P.ESC_Y + P.BAT_H / 2, P.SERVO_Z0)
@@ -154,17 +139,10 @@ def servo_seat():
     return out + post(ledge - P.RIB, ledge, P.ESC_Y - P.RIB, P.ESC_Y + P.BAT_H / 2, P.SERVO_Z0)
 
 
-def tray(x, y, length, width, z0, z1):
-    """Four corner posts that carry a board or pack at z0 and stop it sideways up to z1."""
-    out = None
-    for sx in (1, -1):
-        for sy in (1, -1):
-            cx, cy = x + sx * length / 2, y + sy * width / 2
-            out = post(cx - sx * P.RUN, cx + sx * P.POCKET, cy - sy * P.RIB, cy + sy * P.POCKET, z0) + out if out else \
-                post(cx - sx * P.RUN, cx + sx * P.POCKET, cy - sy * P.RIB, cy + sy * P.POCKET, z0)
-            out += post(cx + sx * P.FIT, cx + sx * (P.FIT + P.RIB), cy - sy * P.RIB * 2, cy + sy * (P.FIT + P.WALL), z1)
-            out += post(cx - sx * P.RIB * 2, cx + sx * (P.FIT + P.EPS), cy + sy * P.FIT, cy + sy * (P.FIT + P.WALL), z1)
-    return out
+def esc_pads():
+    """Four corner posts that carry the board over the battery's lead."""
+    x, y, z = P.ESC_BOX.hi[0], P.ESC_W / 2, P.ESC_BOX.lo[2]
+    return [post(s * (x - P.RUN), s * (x + P.POCKET), P.ESC_Y + t * (y - P.RIB), P.ESC_Y + t * (y + P.POCKET), z) for s in (1, -1) for t in (1, -1)]
 
 
 def switch_posts():
@@ -209,39 +187,64 @@ def fender():
     return (out + strip) - body_hull(P.WALL / 2, P.BELLY_Z, top + P.EPS)
 
 
-def tub_body():
-    """Tub before its inside corners are rounded and its screw pilots are cut."""
-    shell = body_hull() - cavity()
-    out = shell + both(fender())
-    # the front is low between the arms, where the photo looks down on the battery
-    out -= span(P.SLOT_X0, P.SLOT_X1, P.FRONT_Y - P.WALL - P.EPS, P.FRONT_Y + P.EPS, P.WINDOW_Z, P.LID_Z0 + P.EPS)
-    out += both(drive_bay()) + motor_stop() + servo_seat() + lead_hood()
-    out += tray(P.BAT_X, P.BAT_Y, P.BAT_L, P.BAT_W, P.BAT_Z - P.BAT_H / 2, P.BAT_Z)
-    out += tray(P.ESC_X, P.ESC_Y, P.ESC_L, P.ESC_W, P.ESC_Z - P.ESC_H / 2, P.ESC_Z)
-    inside = body_hull(P.WALL / 2, P.DECK_Z - P.EPS, P.LID_Z0)
-    cols = both(lid_column(*P.LID_SCREW_F, front=True) + lid_column(*P.LID_SCREW_R, front=False))
-    for x, y in P.FOOT_SCREWS:
-        cols += rod_z(P.COL_R, P.DECK_Z - P.EPS, P.FOOT_Z0, x, y)
-    cols += switch_posts()
-    out += cols & inside
-    # wheel openings and shaft slots
-    out -= both(span(P.WELL_X0, P.WELL_X1, P.AXLE_Y - P.WELL_HY, P.AXLE_Y + P.WELL_HY, 0, P.DECK_Z))
-    slot = span(P.MOTOR_FACE_X, P.WELL_X0 + P.EPS, P.AXLE_Y - P.SHAFT_SLOT / 2, P.AXLE_Y + P.SHAFT_SLOT / 2, P.AXLE_Z, P.LID_Z0)
-    out -= both(slot + rod_x(P.SHAFT_SLOT / 2, P.MOTOR_FACE_X, P.WELL_X0 + P.EPS, P.AXLE_Y, P.AXLE_Z))
-    return one(out)
+class WellSeat(MotorSeat):
+    """Motor against the wall of a wheel well inside the body: the shaft's slot ends in the well, the side of the body stays whole."""
+
+    def cuts(self, outside, top):
+        return super().cuts(P.WELL_X0, top)
+
+
+def lid_press(name, x0):
+    """Two ribs along a motor, from x0 at the lid's opening to short of the well's wall."""
+    x0, x1 = sorted((x0, math.copysign(P.MOTOR_FACE_X - P.RIB, x0)))
+    strips = [Box3((x0, y - P.WALL / 2, P.MOTOR_TOP - P.MOTOR_H), (x1, y + P.WALL / 2, P.MOTOR_TOP)) for y in (P.AXLE_Y - P.MOTOR_W / 4, P.AXLE_Y + P.MOTOR_W / 4)]
+    return [Press(name, b, (x1 - x0) / 2, P.WALL, P.FIT) for b in strips]        # its two halves meet in one rib
+
+
+def chassis():
+    """What the shared generator makes: shell, motor seats, corner guards of battery and board, the plate and its ribs."""
+    wall, back = P.MOTOR_FACE_X + P.SEAT, P.MOTOR_BACK
+    saddles = ((back + P.RIB, back + 2 * P.RIB), (wall - 2 * P.RIB, wall - P.RIB))
+    # upright between the backs of the motors, beside the battery's plug; it carries the servo too
+    stop = Stop(-1, P.SPACER_W / 2, back - P.SEAT - P.PLUG_HW, P.SERVO_Z0 - P.FIT - P.AXLE_Z + P.MOTOR_H / 2, P.SEAT)
+    motor = WellSeat("motor", P.MOT, P.MOTOR_X, P.AXLE_Y, P.AXLE_Z, saddles, P.RIB, P.POCKET, P.SEAT, stop, slot_gap=P.SHAFT_SLOT / 2 - P.MOT.collar_r,
+                     grip=P.MOTOR_H * 3 / 4, under=P.FIT, walls=(wall - 2 * P.COL_R, wall + P.EPS))
+    plug = Box3((-P.PLUG_HW, P.BAT_Y + P.BAT_PACK.drawn.lo[1], P.DECK_Z), (P.PLUG_HW, P.BAT_BOX.lo[1], P.ESC_BOX.lo[2]))
+    floor, top = (Plan(((body_x(y), y, 0), (P.FRONT_HW, P.FRONT_Y, 0))) for y in (P.REAR_LOW_Y, P.REAR_TOP_Y))
+    play = P.BLEND + P.FIT
+    return Chassis(
+        Shell(floor, P.WALL, P.BELLY_Z, P.DECK_Z, P.LID_Z0, corner_r=0.0, notch_r=0.0),
+        Lid(top, P.LID_Z0, P.TOP_Z),
+        motors=(motor,),
+        bays=(Rails("battery", P.BAT_BOX, P.GUARD_T, P.BAT_H / 2, P.FIT, lap=P.GUARD_LAP),
+              Rails("board", P.ESC_BOX, P.GUARD_T, P.ESC_Z - P.DECK_Z, P.FIT, lap=P.GUARD_LAP)),
+        presses=(*lid_press("motor right", P.SLOT_X1 + play), *lid_press("motor left", P.SLOT_X0 - play)),
+        loose=(("battery plug", plug),),
+    )
+
+
+def soften_fender_roots(body):
+    """Rounds the upright corner where each fender leaves the front wall, close to the front lid screws."""
+    root, tall = P.FRONT_HW - P.WALL, P.LID_Z0 - P.DECK_Z
+    return soften(body, [e for e in body.edges().filter_by(bd.Axis.Z) if e.length > tall and abs(abs(e.center().X) - root) < P.TINY
+                         and abs(e.center().Y - P.FRONT_Y) < P.TINY])
 
 
 def tub():
-    """Printed tub: floor, walls, drive bays, servo seat, trays, screw columns, fenders."""
-    out = tub_body()
-    sx, sy = P.SWITCH_XY
-    for x, y in lid_screws():
-        out -= rod_z(P.M2_TAP / 2, P.LID_Z0 - P.LID_SCREW_L, P.LID_Z0 + P.EPS, x, y)
+    """The generator's tub with this robot's own: sloped rear, fenders, wheel wells, servo seat, screw columns that hang from the walls."""
+    inside = body_hull(P.WALL / 2, P.DECK_Z - P.EPS, P.LID_Z0)
+    cols = both(lid_column(*P.LID_SCREW_F, front=True) + lid_column(*P.LID_SCREW_R, front=False)) + switch_posts()
     for x, y in P.FOOT_SCREWS:
-        out -= rod_z(P.M2_TAP / 2, P.FOOT_Z0 - P.BRACKET_SCREW_L, P.FOOT_Z0 + P.EPS, x, y)
-    for s in (1, -1):
-        out -= rod_z(P.M2_TAP / 2, P.SW_SEAT - P.SWITCH_SCREW_L, P.SW_SEAT + P.EPS, sx, sy + s * P.SW_HOLE)
-    return one(out)
+        cols += rod_z(P.COL_R, P.DECK_Z - P.EPS, P.FOOT_Z0, x, y)
+    adds = [both(fender()), both(drive_bay()), servo_seat(), lead_hood(), *esc_pads(), cols & inside]
+    # the front is low between the arms, where the photo looks down on the battery
+    cuts = [span(P.SLOT_X0, P.SLOT_X1, P.FRONT_Y - P.WALL - P.EPS, P.FRONT_Y + P.EPS, P.WINDOW_Z, P.LID_Z0 + P.EPS),
+            both(span(P.WELL_X0, P.WELL_X1, P.AXLE_Y - P.WELL_HY, P.AXLE_Y + P.WELL_HY, 0, P.DECK_Z))]
+    sx, sy = P.SWITCH_XY
+    pilots = [(x, y, P.LID_Z0, P.LID_SCREW_L) for x, y in lid_screws()] + [(x, y, P.FOOT_Z0, P.BRACKET_SCREW_L) for x, y in P.FOOT_SCREWS]
+    pilots += [(sx, sy + s * P.SW_HOLE, P.SW_SEAT, P.SWITCH_SCREW_L) for s in (1, -1)]
+    cuts += [rod_z(P.M2_TAP / 2, z - deep, z + P.EPS, x, y) for x, y, z, deep in pilots]
+    return soften_fender_roots(chassis().tub(adds, cuts, block=body_hull(), room=cavity()))
 
 
 # ------------------------------------------------------------------------------------------------ lid
@@ -250,33 +253,32 @@ def soften(solid, edges, r=P.BLEND):
     return solid.solids()[0].fillet(r, edges).solids()[0]
 
 
-def lid():
-    """U-shaped top plate round servo, arms and horn, with ribs that hold the gearboxes down."""
-    out = body_hull(0, P.LID_Z0 - P.EPS, P.TOP_Z) & span(-P.FRONT_HW, P.FRONT_HW, P.REAR_LOW_Y, P.FRONT_Y, P.LID_Z0, P.TOP_Z)
+def lid_opening():
+    """Plan of the opening round servo, arms and horn."""
     r = P.BLEND
     hx0, hx1, hy0, _ = lead_box(P.WALL + 2 * P.FIT)
     opening = polygon((P.SLOT_X0, P.FRONT_Y + P.RIB), (P.SLOT_X0, P.SLOT_Y0), (hx0, P.SLOT_Y0), (hx0, hy0), (hx1, hy0), (hx1, P.SLOT_Y0),
                       (P.SLOT_X1, P.SLOT_Y0), (P.SLOT_X1, P.FRONT_Y + P.RIB))
     xs = [v.X for v in opening.vertices()]
     opening = bd.fillet([v for v in opening.vertices() if v.Y < P.AXLE_Y and (v.Y < hy0 + P.TINY or v.X in (min(xs), max(xs)))], r)
-    out -= bd.Pos(0, 0, P.LID_Z0 - P.EPS) * bd.extrude(opening, 2 * P.LID_T)
-    corners = out.edges().filter_by(bd.Axis.Z).group_by(bd.Axis.Y)[-1]
-    out = soften(out, corners, 2 * r)
+    return bd.Pos(0, 0, P.LID_Z0 - P.EPS) * bd.extrude(opening, 2 * P.LID_T)
+
+
+def round_lid(body):
+    """Opens the plate, then rounds its front corners and the roots of its ribs."""
+    out = one(body - lid_opening())
+    out = soften(out, out.edges().filter_by(bd.Axis.Z).group_by(bd.Axis.Y)[-1], 2 * P.BLEND)
     x1 = P.MOTOR_FACE_X - P.RIB
-    ribs = []
-    for s, x0 in ((1, P.SLOT_X1), (-1, -P.SLOT_X0)):
-        for y in (P.AXLE_Y - P.MOTOR_W / 4, P.AXLE_Y + P.MOTOR_W / 4):
-            ribs.append(span(s * (x0 + P.BLEND + P.FIT), s * x1, y - P.WALL / 2, y + P.WALL / 2, P.MOTOR_TOP + P.FIT, P.LID_Z0 + P.EPS))
-    for rib in ribs:
-        out += rib
-    out = one(out)
-    roots = [e for e in out.edges() if abs(e.center().Z - P.LID_Z0) < P.FIT / 2 and x1 >= abs(e.center().X) and e.length < P.MOTOR_W
-             and abs(e.center().Y - P.AXLE_Y) < P.MOTOR_W / 2 and abs(e.center().X) > min(P.SLOT_X1, -P.SLOT_X0) + P.FIT]
-    out = soften(out, roots)
-    for x, y in lid_screws():
-        out -= rod_z(P.M2_CLEAR / 2, P.LID_Z0 - P.EPS, P.TOP_Z + P.EPS, x, y)
+    return soften(out, [e for e in out.edges() if abs(e.center().Z - P.LID_Z0) < P.FIT / 2 and x1 >= abs(e.center().X) and e.length < P.MOTOR_W
+                        and abs(e.center().Y - P.AXLE_Y) < P.MOTOR_W / 2 and abs(e.center().X) > min(P.SLOT_X1, -P.SLOT_X0) + P.FIT])
+
+
+def lid():
+    """U-shaped top plate round servo, arms and horn, with ribs that hold the gearboxes down."""
     x, y = P.SWITCH_XY
-    return one(out - bd.Pos(x, y, P.TOP_Z) * bd.extrude(bd.RectangleRounded(*P.SWITCH_SLOT, P.RUN), 2 * P.LID_T, both=True))
+    lever = bd.Pos(x, y, P.TOP_Z) * bd.extrude(bd.RectangleRounded(*P.SWITCH_SLOT, P.RUN), 2 * P.LID_T, both=True)
+    holes = [rod_z(P.M2_CLEAR / 2, P.LID_Z0 - P.EPS, P.TOP_Z + P.EPS, *at) for at in lid_screws()]
+    return chassis().lid(cuts=[*holes, lever], finish=round_lid)
 
 
 # ------------------------------------------------------------------------------------------------ servo bracket

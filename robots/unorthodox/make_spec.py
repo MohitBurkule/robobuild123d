@@ -153,4 +153,5 @@ spec = {
     "teardown": [{"parts": [f"motor_{s}", f"wheel_{s}"], "dir": UP,
                   "reason": "motor lifts out with its hub and tyre pressed on; the bay wall is slotted for the shaft"} for s in "rl"],
 }
-write_spec(HERE, spec)
+if __name__ == "__main__":
+    write_spec(HERE, spec)

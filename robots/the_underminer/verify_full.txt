@@ -1,77 +1,81 @@
-  [ran] integrity 0.68s
-  [ran] wiring 19.03s
-  [ran] mass 0.00s
-  [ran] interference 13.03s
-  [ran] connections 0.72s
-  [ran] internal 2.29s
-  [ran] ground 0.25s
-  [ran] legal 0.09s
-  [ran] fasteners 0.18s
+building 26 changed part solids on 4 processes
+Fontconfig warning: "/usr/share/fontconfig/conf.avail/05-reset-dirs-sample.conf", line 6: unknown element "reset-dirs"
+Fontconfig warning: "/usr/share/fontconfig/conf.avail/05-reset-dirs-sample.conf", line 6: unknown element "reset-dirs"
+Fontconfig warning: "/usr/share/fontconfig/conf.avail/05-reset-dirs-sample.conf", line 6: unknown element "reset-dirs"
+  [ran] integrity 3.17s
+  [ran] wiring 127.09s
+  [ran] mass 0.01s
+  [ran] interference 44.96s
+  [ran] connections 1.07s
+  [ran] internal 4.78s
+  [ran] ground 0.72s
+  [ran] legal 0.45s
+  [ran] fasteners 0.37s
   [ran] power 0.00s
-  [ran] mfg 0.72s
-  [ran] spinner 0.19s
-  [ran] kinematics 0.87s
+  [ran] mfg 5.63s
+  [ran] spinner 0.41s
+  [ran] kinematics 2.48s
   [ran] tension 0.00s
   [ran] gears 0.00s
-  [ran] targets 0.00s
-  [ran] craft 0.12s
+  [ran] targets 0.01s
+  [ran] craft 0.20s
   [ran] wobble 0.00s
-  [ran] fight 0.00s
-  [ran] shape 0.20s
-  [ran] dynamics 0.01s
-  [ran] strength 0.20s
-  [ran] printability 4.80s
-  [ran] process 0.01s
-  [ran] archetype 0.00s
-  [ran] architecture 0.73s
-  [ran] electrical 2.65s
-  [ran] combat 0.88s
-  [ran] physics 0.00s
+  [ran] fight 0.01s
+  [ran] shape 0.38s
+  [ran] dynamics 0.05s
+  [ran] strength 0.32s
+  [ran] printability 13.33s
+  [ran] process 0.02s
+  [ran] archetype 0.01s
+  [ran] architecture 2.15s
+  [ran] electrical 8.61s
+  [ran] combat 7.44s
+  [ran] physics 0.01s
   [ran] thermal 0.00s
   [ran] impact 0.00s
-  [ran] rest 0.00s
+  [ran] rest 6.79s
   [ran] clearance 0.00s
-  [ran] service 0.55s
-  [ran] assembly 15.25s
-  [ran] joints 1.04s
-  [ran] material 0.94s
+  [ran] service 1.00s
+  [ran] assembly 32.42s
+  [ran] joints 1.55s
+  [ran] material 1.41s
   [ran] plausibility 0.00s
-  [ran] intent 0.00s
+  [ran] intent 0.01s
   [ran] cots 0.00s
-  [ran] fit 1.22s
-  [ran] contain 10.52s
-  [ran] disasm 0.08s
-  [ran] coverage 0.44s
-  [ran] bom 0.32s
+  [ran] fit 1.70s
+  [ran] contain 173.59s
+  [ran] disasm 0.11s
+  [ran] coverage 0.81s
+  [ran] bom 0.36s
   [ran] support 0.00s
-  [ran] threat 2.98s
-  [ran] fastener_seat 0.79s
-  [ran] cots_fidelity 0.00s
-  [ran] wire_review 0.91s
+  [ran] threat 24.60s
+  [ran] fastener_seat 1.51s
+  [ran] cots_fidelity 0.01s
+  [ran] wire_review 7.34s
   [ran] fastener_record 0.00s
-  [ran] likeness 0.01s
+  [ran] likeness 0.03s
   [ran] photopose 0.00s
-  [ran] drive_recess 0.09s
-  [ran] belt_wrap 0.00s
-  [ran] print_orient 3.16s
-  [ran] retention 0.00s
+  [ran] drive_recess 0.19s
+  [ran] belt_wrap 0.01s
+  [ran] print_orient 4.99s
+  [ran] retention 0.01s
   [ran] sharp_corner 0.00s
   [ran] practice 0.00s
-  [ran] param 0.92s
+  [ran] param 1.83s
   [ran] waiver_audit 0.00s
-  [ran] geom 0.84s
-  [ran] dfm 0.40s
-  [ran] realworld 1.71s
-  [ran] harness 0.00s
+  [ran] geom 1.73s
+  [ran] dfm 0.87s
+  [ran] realworld 9.08s
+  [ran] harness 0.01s
   [ran] requirements 0.00s
-  [ran] engagement 1.03s
+  [ran] engagement 1.64s
   [ran] tool_access 0.00s
-  [ran] wire_care 0.00s
-  [ran] rf 0.00s
+  [ran] wire_care 0.02s
+  [ran] rf 0.01s
   [ran] traction 0.00s
   [ran] builder 0.00s
-The Underminer: 0 blockers, 293 warnings, 422 checks passed. ok=True
-check set revision 58 (engine build123d)
+The Underminer: 0 blockers, 289 warnings, 463 checks passed. ok=True
+check set revision 66 (engine build123d)
 gate: design (parity never decides ok), tier full
 parity vs reference: 1/1 checks passed (score 1.00), 0 parity blockers, 0 warnings, 0/0 parity groups clean [not gating]
 mass 149.7 g (range 130.7 to 168.7 g, limit 150)
@@ -84,7 +88,7 @@ footprint 135.9 mm square
     fix: Widen the channel at the corner or route it in a straighter line.
 [warning] mass.may_be_over - 149.7 g (range 130.7 to 168.7 g) against the 150 g limit; 4.7 g of the uncertainty is catalog estimates, weigh the real parts and set `scale_mass_g`.
     fix: Weigh real parts and set `scale_mass_g`, or remove mass until the upper bound fits.
-[warning] interference.blanket_allow - `allow_overlap` lets `horn` and `arm` overlap by up to 14 mm (the horn pushes the arm: it only turns while it lifts the arm, but the sweep turns the horn with the arm held down); anything up to that depth between them is never reported. parts: horn, arm
+[warning] interference.blanket_allow - `allow_overlap` lets `horn` and `arm` overlap by up to 14 mm (the horn pushes the arm: it only turns while it lifts the arm, but the sweep turns the horn with the arm held down); that depth is never reported while a joint moves, and 2 mm is the limit where the parts stand. parts: horn, arm
     fix: Model the real fit (bore, pocket, clearance hole) so the parts only touch, or keep the allowance to a press-fit depth.
 [warning] interference.wheel_clearance - `wheel_lb` turning about its axle comes within 0.00 mm of `motor_lb`; it needs 1.0 mm so tyre squash, flex and debris do not make it rub. parts: wheel_lb, motor_lb at (-45.3, -41.0, 11.3)
     fix: Open the wheel pocket so it clears the wheel by 1 mm on every side (radius and both faces).
@@ -106,7 +110,9 @@ footprint 135.9 mm square
 [warning] ground.wheel_exposed - `wheel_lb` reaches open air from 50% of its side and upward rays above the belly line (allowed 5%); a spinner or a wall hits the tyre first. parts: wheel_lb at (-39.9, -49.8, 5.7)
     fix: Pull the wheel inside the outline, or add a side wall or guard over the exposed tread.
 [warning] switch.too_deep - `switch` is 4.0 mm below the surface; a finger cannot move the slider without a tool. parts: switch at (22.0, 7.6, 8.4)
-[warning] mfg.thin_wall - `lid_right` has walls down to 0.80 mm near (17.8, -51.0, 17.5); fdm asa needs at least 0.9 mm. parts: lid_right at (17.8, -51.0, 17.5)
+[warning] mfg.thin_wall - `lid_right` has walls down to 0.80 mm near (36.0, 51.0, 16.8); fdm asa needs at least 0.9 mm. parts: lid_right at (36.0, 51.0, 16.8)
+    fix: Thicken that wall to a multiple of the nozzle width (0.8, 1.2, 1.6 mm) or merge it into a thicker feature.
+[warning] mfg.thin_wall - `lid_left` has walls down to 0.80 mm near (-36.0, -51.0, 16.2); fdm asa needs at least 0.9 mm. parts: lid_left at (-36.0, -51.0, 16.2)
     fix: Thicken that wall to a multiple of the nozzle width (0.8, 1.2, 1.6 mm) or merge it into a thicker feature.
 [warning] spinner.wire_exposed - Wire `w_m_lb` has a clear line to open air at this point; a hit or the weapon can cut it. parts: w_m_lb at (-12.3, -44.0, 10.9)
     fix: Route it through the chassis interior or add a wall on the open side.
@@ -116,7 +122,6 @@ footprint 135.9 mm square
     fix: Add e-clips/collars/shoulders each side (say so in the connection reason or set `retained`).
 [warning] kin.axial_retention - horn is free to move one way along its axis: no shoulder, clip, collar or nut is declared and nothing blocks a 0.8 mm slide. parts: horn
     fix: Add e-clips/collars/shoulders each side (say so in the connection reason or set `retained`).
-[warning] kin.sweep_rotating - `horn` (turning with horn) passes 0.10 mm from the volume arm+scoop sweeps (need 0.3 mm). parts: horn, arm, scoop at (-1.0, -4.4, 17.1)
 [warning] craft.sharp_edges - 98% of `tub`'s outside edge length is a sharp corner: it looks like a block out, and sharp corners crack and catch opponents' teeth. parts: tub
     fix: Fillet vertical outside corners (R >= 3 mm) and chamfer/fillet top edges (>= 1 mm).
 [warning] fight.sim_block - no `sim` block: forward, drive, weapon/lifter and danger arcs are all guessed. Add a `sim` block (robot/docs/FIGHT.md).
@@ -145,21 +150,23 @@ footprint 135.9 mm square
     fix: Turn the joint so the screw axis lies in the layer plane, or clamp through with a nut.
 [warning] arch.blade_root_support - `scoop` touches structure over 0 mm²; the bolts take all the bending. parts: scoop
     fix: Seat the blade root flat on the chassis or in a slot.
-[warning] arch.armor_span - `lid_right` (asa, ~1.4 mm) has an unsupported span of 25 mm: 300 N in the middle deflects 8.3 mm. parts: lid_right
+[warning] arch.armor_span - `lid_right` (asa, ~1.4 mm) has an unsupported span of 23 mm: 300 N in the middle deflects 7.5 mm. parts: lid_right
     fix: Add a rib/post under the middle, more bolts, or thicker sheet.
-[warning] arch.armor_span - `lid_left` (asa, ~1.3 mm) has an unsupported span of 27 mm: 300 N in the middle deflects 10.5 mm. parts: lid_left
+[warning] arch.armor_span - `lid_left` (asa, ~1.3 mm) has an unsupported span of 28 mm: 300 N in the middle deflects 11.1 mm. parts: lid_left
     fix: Add a rib/post under the middle, more bolts, or thicker sheet.
 [warning] arch.symmetry - `lid_left` mirrored differs from `lid_right` by 0.80 mm in extent and 1.5 % in volume. parts: lid_left, lid_right
     fix: Mirror one from the other, or list both in `asymmetric`.
 [warning] arch.symmetry_fasteners - `scr_left_3` mirrored is 45.20 mm from `scr_right_3` (M2x8 vs M2x8). parts: scr_left_3, scr_right_3
-[warning] electrical.esc_voltage - Could not evaluate (no cell rating for rx_esc).
-    fix: Add the rating to the catalog entry or a `ratings` table on the part.
+[warning] electrical.esc_drive_current - `rx_esc` burst 1.8 A vs stall 2.5 A per channel.
+    fix: Use an ESC whose burst rating covers the drive motor stall current.
 [warning] electrical.switch_rating - Could not evaluate (switch `switch` has no current rating (add `ratings.current_a`)).
     fix: Add the rating to the catalog entry or a `ratings` table on the part.
 [warning] electrical.indicator - Indicator `led_0` is hidden behind opaque parts.
     fix: Add an LED that shows power, visible from outside.
 [warning] electrical.wire_bend_radius - Tight bends: `w_m_lf` 2.1 mm radius (min 2.6); `w_m_lb` 2.3 mm radius (min 2.6).
     fix: Give the wires room to bend (>= 2x diameter).
+[warning] electrical.servo_supply - nothing says what powers `servo` (`rx_esc` sends pulses and has no regulator); it needs 7.4 V.
+    fix: Give the servo a `power` wire from a regulator or an ESC with a BEC (`bec_a`), or fit a high-voltage servo and wire it to the pack.
 [warning] combat.R008 - Highest edge gap at the RR corner is 6.40 mm (limit 5 mm).
     fix: Wrap the skirt round the corner or chamfer it down to the floor.
 [warning] combat.R009 - Highest edge gap at the RL corner is 6.40 mm (limit 5 mm).
@@ -325,7 +332,7 @@ footprint 135.9 mm square
     fix: Add a heat-set insert (`heatset_m2`) in `tub` and thread into that.
 [warning] joint.layer_tension - `scr_cover_1` self-taps into `tub` along its print direction (+z); the pull-out load is across layer lines (about half strength). parts: scr_cover_1, tub
     fix: Use a heat-set insert, a captive nut, or turn the screw (or the print) so the thread runs along the layers.
-[warning] joint.thin_wall - Only 25% of a 6.0 mm boss around `scr_cover_1` is material in `tub`; the wall will split. parts: scr_cover_1, tub
+[warning] joint.thin_wall - Only 17% of a 6.0 mm boss around `scr_cover_1` is material in `tub`; the wall will split. parts: scr_cover_1, tub
     fix: Give the hole a boss >= 6.0 mm OD (wall >= d).
 [warning] joint.head_bearing - `scr_cover_1` head bears 20 MPa on printed `cover` at ~150 N clamp; creep limit ~19 MPa. parts: scr_cover_1, cover
     fix: Add a washer (`"washer": true`), use a flange/button head, or a larger head.
@@ -405,17 +412,9 @@ footprint 135.9 mm square
     fix: Add a washer (`"washer": true`), use a flange/button head, or a larger head.
 [warning] joint.head_proud - The head of `scr_wedge_l1` stands 2.0 mm proud of `tub` on the outside; hits shear heads and opponents catch on them. parts: scr_wedge_l1, tub at (-35.8, 64.2, 3.3)
     fix: Counterbore the head flush or use a countersunk (`head: countersunk`) screw.
-[warning] fit.loose - `servo` has 1.92 mm total play along y: 0.32 mm to `tub`, 1.60 mm to `tub`; the printed fit band is 0.1-0.5 mm per side. parts: servo, tub, tub at (17.6, -14.9, 9.9)
+[warning] fit.loose - `servo` has 2.17 mm total play along y: 0.57 mm to `tub`, 1.60 mm to `tub`; the printed fit band is 0.1-0.5 mm per side. parts: servo, tub, tub at (17.6, -14.9, 9.9)
     fix: Close the pocket to the band, add a crush rib, or declare `retained` foam/tape with `fit: none`.
 [warning] fit.loose - `switch` has 2.10 mm total play along x: 1.05 mm to `tub`, 1.05 mm to `tub`; the printed fit band is 0.1-0.5 mm per side. parts: switch, tub, tub at (22.0, 7.6, 8.4)
-    fix: Close the pocket to the band, add a crush rib, or declare `retained` foam/tape with `fit: none`.
-[warning] fit.loose - `motor_rf` has 2.65 mm total play along z: 2.50 mm to `tub`, 0.15 mm to `lid_right`; the printed fit band is 0.1-0.5 mm per side. parts: motor_rf, tub, lid_right at (28.8, 41.0, 10.9)
-    fix: Close the pocket to the band, add a crush rib, or declare `retained` foam/tape with `fit: none`.
-[warning] fit.loose - `motor_rb` has 2.65 mm total play along z: 2.50 mm to `tub`, 0.15 mm to `lid_right`; the printed fit band is 0.1-0.5 mm per side. parts: motor_rb, tub, lid_right at (28.8, -41.0, 10.9)
-    fix: Close the pocket to the band, add a crush rib, or declare `retained` foam/tape with `fit: none`.
-[warning] fit.loose - `motor_lf` has 2.65 mm total play along z: 2.50 mm to `tub`, 0.15 mm to `lid_left`; the printed fit band is 0.1-0.5 mm per side. parts: motor_lf, tub, lid_left at (-28.8, 41.0, 10.9)
-    fix: Close the pocket to the band, add a crush rib, or declare `retained` foam/tape with `fit: none`.
-[warning] fit.loose - `motor_lb` has 2.65 mm total play along z: 2.50 mm to `tub`, 0.15 mm to `lid_left`; the printed fit band is 0.1-0.5 mm per side. parts: motor_lb, tub, lid_left at (-28.8, -41.0, 10.9)
     fix: Close the pocket to the band, add a crush rib, or declare `retained` foam/tape with `fit: none`.
 [warning] disasm.service_depth - `battery` needs 21 removals (limit 8): scr_cover_0, scr_cover_1, scr_cover_2, scr_left_0, scr_left_1, scr_left_2, scr_left_3, scr_right_0, scr_right_1, scr_right_2, scr_right_3, scr_right_4, scr_right_5, scr_switch_0, scr_switch_1, scr_wedge_l0, scr_wedge_l1, scr_wedge_r0, scr_wedge_r1, cover, tub. parts: battery
     fix: Give it its own hatch or move the screws that hold it to an outer face.
@@ -433,7 +432,7 @@ footprint 135.9 mm square
     fix: Thicker top over electronics, 0.5 mm Ti or polycarbonate lid, ribs to cut span.
 [warning] threat.CF-HA02 - Weak point: `battery` 0.4 mm under `cover` (1.71 J); `battery` 5.9 mm under `cover` (0.33 J); `battery` 5.9 mm under `cover` (0.55 J); `battery` 6.4 mm under `cover` (0.05 J). WHY: Damage path from top: what is within 10 mm below a thin region. FIX: Move electronics under ribs or add standoff.
     fix: Move electronics under ribs or add standoff.
-[warning] threat.CF-HA03 - Weak point: Wire `w_servo` passes 1.1 mm under the top surface. WHY: Saw dwells on top; any wire within top 3 mm cut. FIX: Route wires along floor, sleeve. (extends wiring.route)
+[warning] threat.CF-HA03 - Weak point: Wire `w_servo` passes 0.8 mm under the top surface. WHY: Saw dwells on top; any wire within top 3 mm cut. FIX: Route wires along floor, sleeve. (extends wiring.route)
     fix: Route wires along floor, sleeve.
 [warning] threat.CF-WL01 - Weak point: Front edge beats a 0.3 mm reference lip on 0% of bearings. WHY: Whoever is lower wins; compare edge gap distribution to reference opponents from taxonomy. FIX: Lower lip, metal edge, hinged skirt. (extends R001,R013)
     fix: Lower lip, metal edge, hinged skirt.
@@ -457,13 +456,13 @@ footprint 135.9 mm square
     fix: Re-orient print so layers run along impact face.
 [warning] threat.CF-ST02 - Weak point: Thin exposed walls (10th percentile): `led_0` 1.12 mm (needs 2.5); `led_1` 1.12 mm (needs 2.5); `letter_0` 1.12 mm (needs 2.5); `letter_1` 1.12 mm (needs 2.5); `letter_10` 1.12 mm (needs 2.5). WHY: Wall thickness < 2 mm fails on any spinner hit. FIX: Thicken. (extends R105)
     fix: Thicken.
-[warning] threat.CF-ST03 - Weak point: Sharp concave edges (dihedral < 120 deg, unfilleted): `tub` 1005 mm. WHY: Sharp internal corners crack. FIX: Fillet.
+[warning] threat.CF-ST03 - Weak point: Sharp concave edges (dihedral < 120 deg, unfilleted): `tub` 949 mm. WHY: Sharp internal corners crack. FIX: Fillet.
     fix: Fillet.
 [warning] threat.CF-ST04 - Weak point: Fastener `scr_switch_0` pull-out SF 1.11 at dynamic factor 3. WHY: Bosses in PLA tear out. FIX: Heat-set inserts, through-bolts. (extends strength.bolt_pullout)
     fix: Heat-set inserts, through-bolts.
 [warning] threat.CF-ST06 - Weak point: `tub` weakest side-side section at 38.5 mm: SF 0.31. WHY: Hits split the chassis at narrow cross-sections. FIX: Add ribs at narrow sections.
     fix: Add ribs at narrow sections.
-[warning] threat.CF-GD01 - Weak point: Drive survives 75% of 81 front/side hits. WHY: Remove 20 mm sphere at each hit-point; check if drive, weapon, power and radio subgraph remain connected. FIX: Move parts deeper, reroute wires, redundant links.
+[warning] threat.CF-GD01 - Weak point: Drive survives 69% of 81 front/side hits. WHY: Remove 20 mm sphere at each hit-point; check if drive, weapon, power and radio subgraph remain connected. FIX: Move parts deeper, reroute wires, redundant links.
     fix: Move parts deeper, reroute wires, redundant links.
 [warning] threat.CF-GD02 - Weak point: Main lead `w_bat_sw` passes 2.1 mm from the outer skin. WHY: One wire supplying everything near the skin. FIX: Route main leads centrally. (extends wiring.route)
     fix: Route main leads centrally.
@@ -495,49 +494,49 @@ footprint 135.9 mm square
     fix: Chamfer the overhangs for the declared orientation, or change `print_orientation`.
 [warning] print.orientation_declared - `wedge_l` printed build-up -z (as declared) leaves 500 mm² of overhang steeper than 45°; build-up -y would leave 38 mm². parts: wedge_l at (-35.1, 55.9, 14.5)
     fix: Chamfer the overhangs for the declared orientation, or change `print_orientation`.
-[warning] mfg.sharp_internal_corner - `tub` (fdm): 72 concave corner region(s) below r 0.5 mm: (32.8, 42.8, 3.4) r 0.00; (14.9, -2.8, 3.4) r 0.00; (15.1, 1.7, 3.4) r 0.00; (10.4, -2.8, 3.4) r 0.00; (5.8, -27.0, 3.4) r 0.00; (7.9, -43.0, 3.4) r 0.00; (15.1, -47.4, 3.4) r 0.00; (20.0, -46.8, 3.4) r 0.00 (+64 more). parts: tub at (32.8, 42.8, 3.4)
-    fix: Fillet the inside corner (PLA cracks from a sharp notch), or opt out with `sharp_ok: [{part, near, r_mm, reason}]` / part `sharp_corners_ok: "reason"`.
+[warning] mfg.sharp_internal_corner - `tub` (fdm): 54 concave corner region(s) below r 0.5 mm: (34.9, 22.1, 3.4) r 0.00; (31.9, 16.8, 3.4) r 0.00; (32.5, 12.5, 3.4) r 0.00; (15.1, 1.5, 3.4) r 0.00; (5.9, -26.8, 3.4) r 0.00; (6.8, -40.5, 3.4) r 0.00; (25.2, -47.4, 3.4) r 0.00; (36.0, -47.3, 3.4) r 0.00 (+46 more). parts: tub at (34.9, 22.1, 3.4)
+    fix: Round the inside corner to 0.5 mm or more: a print cracks from a sharp notch. In a JSON shape wrap the part: {"type": "round_inside", "shape": ..., "radius": 0.5, "axis": "z"}.
 [warning] mfg.sharp_internal_corner - `letter_0` (fdm): 1 concave corner region(s) below r 0.5 mm: (13.8, 15.5, 17.5) r 0.00. parts: letter_0 at (13.8, 15.5, 17.5)
-    fix: Fillet the inside corner (PLA cracks from a sharp notch), or opt out with `sharp_ok: [{part, near, r_mm, reason}]` / part `sharp_corners_ok: "reason"`.
+    fix: Round the inside corner to 0.5 mm or more: a print cracks from a sharp notch. In a JSON shape wrap the part: {"type": "round_inside", "shape": ..., "radius": 0.5, "axis": "z"}.
 [warning] mfg.sharp_internal_corner - `letter_2` (fdm): 2 concave corner region(s) below r 0.5 mm: (22.3, 20.0, 17.5) r 0.00; (22.3, 15.4, 17.5) r 0.00. parts: letter_2 at (22.3, 20.0, 17.5)
-    fix: Fillet the inside corner (PLA cracks from a sharp notch), or opt out with `sharp_ok: [{part, near, r_mm, reason}]` / part `sharp_corners_ok: "reason"`.
+    fix: Round the inside corner to 0.5 mm or more: a print cracks from a sharp notch. In a JSON shape wrap the part: {"type": "round_inside", "shape": ..., "radius": 0.5, "axis": "z"}.
 [warning] mfg.sharp_internal_corner - `letter_3` (fdm): 1 concave corner region(s) below r 0.5 mm: (28.6, 15.4, 17.5) r 0.00. parts: letter_3 at (28.6, 15.4, 17.5)
-    fix: Fillet the inside corner (PLA cracks from a sharp notch), or opt out with `sharp_ok: [{part, near, r_mm, reason}]` / part `sharp_corners_ok: "reason"`.
+    fix: Round the inside corner to 0.5 mm or more: a print cracks from a sharp notch. In a JSON shape wrap the part: {"type": "round_inside", "shape": ..., "radius": 0.5, "axis": "z"}.
 [warning] mfg.sharp_internal_corner - `letter_10` (fdm): 1 concave corner region(s) below r 0.5 mm: (28.3, 25.5, 17.5) r 0.45. parts: letter_10 at (28.3, 25.5, 17.5)
-    fix: Fillet the inside corner (PLA cracks from a sharp notch), or opt out with `sharp_ok: [{part, near, r_mm, reason}]` / part `sharp_corners_ok: "reason"`.
+    fix: Round the inside corner to 0.5 mm or more: a print cracks from a sharp notch. In a JSON shape wrap the part: {"type": "round_inside", "shape": ..., "radius": 0.5, "axis": "z"}.
 [warning] mfg.sharp_internal_corner - `arm` (fdm): 1 concave corner region(s) below r 0.5 mm: (-4.0, 53.0, 9.0) r 0.00. parts: arm at (-4.0, 53.0, 9.0)
-    fix: Fillet the inside corner (PLA cracks from a sharp notch), or opt out with `sharp_ok: [{part, near, r_mm, reason}]` / part `sharp_corners_ok: "reason"`.
+    fix: Round the inside corner to 0.5 mm or more: a print cracks from a sharp notch. In a JSON shape wrap the part: {"type": "round_inside", "shape": ..., "radius": 0.5, "axis": "z"}.
 [warning] mfg.sharp_internal_corner - `scoop` (fdm): 12 concave corner region(s) below r 0.5 mm: (-23.0, 52.0, 18.6) r 0.00; (-9.7, 52.0, 23.2) r 0.00; (9.7, 52.0, 23.2) r 0.00; (23.0, 52.0, 18.6) r 0.00; (10.4, 61.5, 16.0) r 0.00; (10.4, 63.9, 14.2) r 0.00; (10.4, 53.4, 1.6) r 0.00; (-9.0, 63.9, 14.2) r 0.00 (+4 more). parts: scoop at (-23.0, 52.0, 18.6)
-    fix: Fillet the inside corner (PLA cracks from a sharp notch), or opt out with `sharp_ok: [{part, near, r_mm, reason}]` / part `sharp_corners_ok: "reason"`.
+    fix: Round the inside corner to 0.5 mm or more: a print cracks from a sharp notch. In a JSON shape wrap the part: {"type": "round_inside", "shape": ..., "radius": 0.5, "axis": "z"}.
 [warning] mfg.sharp_internal_corner - `horn` (fdm): 1 concave corner region(s) below r 0.5 mm: (0.0, -16.8, 8.8) r 0.00. parts: horn at (0.0, -16.8, 8.8)
-    fix: Fillet the inside corner (PLA cracks from a sharp notch), or opt out with `sharp_ok: [{part, near, r_mm, reason}]` / part `sharp_corners_ok: "reason"`.
+    fix: Round the inside corner to 0.5 mm or more: a print cracks from a sharp notch. In a JSON shape wrap the part: {"type": "round_inside", "shape": ..., "radius": 0.5, "axis": "z"}.
 [warning] mfg.sharp_internal_corner - `wedge_r` (fdm): 8 concave corner region(s) below r 0.5 mm: (30.5, 58.0, 20.2) r 0.00; (33.3, 58.0, 20.2) r 0.00; (39.0, 58.0, 20.2) r 0.00; (47.6, 58.0, 20.2) r 0.00; (28.0, 58.5, 5.7) r 0.00; (28.0, 53.5, 14.5) r 0.00; (38.5, 53.5, 21.1) r 0.00; (28.2, 64.2, 5.8) r 0.01. parts: wedge_r at (30.5, 58.0, 20.2)
-    fix: Fillet the inside corner (PLA cracks from a sharp notch), or opt out with `sharp_ok: [{part, near, r_mm, reason}]` / part `sharp_corners_ok: "reason"`.
+    fix: Round the inside corner to 0.5 mm or more: a print cracks from a sharp notch. In a JSON shape wrap the part: {"type": "round_inside", "shape": ..., "radius": 0.5, "axis": "z"}.
 [warning] mfg.sharp_internal_corner - `hub_rf` (fdm): 2 concave corner region(s) below r 0.5 mm: (48.1, 47.9, 7.6) r 0.00; (46.7, 41.1, 7.7) r 0.00. parts: hub_rf at (48.1, 47.9, 7.6)
-    fix: Fillet the inside corner (PLA cracks from a sharp notch), or opt out with `sharp_ok: [{part, near, r_mm, reason}]` / part `sharp_corners_ok: "reason"`.
+    fix: Round the inside corner to 0.5 mm or more: a print cracks from a sharp notch. In a JSON shape wrap the part: {"type": "round_inside", "shape": ..., "radius": 0.5, "axis": "z"}.
 [warning] mfg.sharp_internal_corner - `wheel_rf` (molded): 1 concave corner region(s) below r 0.5 mm: (41.0, 40.3, 21.1) r 0.00. parts: wheel_rf at (41.0, 40.3, 21.1)
-    fix: Fillet the inside corner (PLA cracks from a sharp notch), or opt out with `sharp_ok: [{part, near, r_mm, reason}]` / part `sharp_corners_ok: "reason"`.
+    fix: Round the inside corner to 0.5 mm or more: a print cracks from a sharp notch. In a JSON shape wrap the part: {"type": "round_inside", "shape": ..., "radius": 0.5, "axis": "z"}.
 [warning] mfg.sharp_internal_corner - `hub_rb` (fdm): 2 concave corner region(s) below r 0.5 mm: (48.1, -46.4, 16.4) r 0.00; (46.7, -40.9, 7.7) r 0.00. parts: hub_rb at (48.1, -46.4, 16.4)
-    fix: Fillet the inside corner (PLA cracks from a sharp notch), or opt out with `sharp_ok: [{part, near, r_mm, reason}]` / part `sharp_corners_ok: "reason"`.
+    fix: Round the inside corner to 0.5 mm or more: a print cracks from a sharp notch. In a JSON shape wrap the part: {"type": "round_inside", "shape": ..., "radius": 0.5, "axis": "z"}.
 [warning] mfg.sharp_internal_corner - `wheel_rb` (molded): 1 concave corner region(s) below r 0.5 mm: (41.0, -41.7, 21.1) r 0.00. parts: wheel_rb at (41.0, -41.7, 21.1)
-    fix: Fillet the inside corner (PLA cracks from a sharp notch), or opt out with `sharp_ok: [{part, near, r_mm, reason}]` / part `sharp_corners_ok: "reason"`.
+    fix: Round the inside corner to 0.5 mm or more: a print cracks from a sharp notch. In a JSON shape wrap the part: {"type": "round_inside", "shape": ..., "radius": 0.5, "axis": "z"}.
 [warning] mfg.sharp_internal_corner - `wedge_l` (fdm): 8 concave corner region(s) below r 0.5 mm: (-33.3, 58.0, 20.2) r 0.00; (-39.0, 58.0, 20.2) r 0.00; (-29.0, 58.0, 20.2) r 0.00; (-47.6, 58.0, 20.2) r 0.00; (-28.0, 58.5, 5.7) r 0.00; (-28.0, 53.5, 14.5) r 0.00; (-38.5, 53.5, 21.1) r 0.00; (-28.2, 64.2, 5.8) r 0.01. parts: wedge_l at (-33.3, 58.0, 20.2)
-    fix: Fillet the inside corner (PLA cracks from a sharp notch), or opt out with `sharp_ok: [{part, near, r_mm, reason}]` / part `sharp_corners_ok: "reason"`.
+    fix: Round the inside corner to 0.5 mm or more: a print cracks from a sharp notch. In a JSON shape wrap the part: {"type": "round_inside", "shape": ..., "radius": 0.5, "axis": "z"}.
 [warning] mfg.sharp_internal_corner - `hub_lf` (fdm): 2 concave corner region(s) below r 0.5 mm: (-48.1, 47.9, 7.6) r 0.00; (-46.7, 41.1, 7.7) r 0.00. parts: hub_lf at (-48.1, 47.9, 7.6)
-    fix: Fillet the inside corner (PLA cracks from a sharp notch), or opt out with `sharp_ok: [{part, near, r_mm, reason}]` / part `sharp_corners_ok: "reason"`.
+    fix: Round the inside corner to 0.5 mm or more: a print cracks from a sharp notch. In a JSON shape wrap the part: {"type": "round_inside", "shape": ..., "radius": 0.5, "axis": "z"}.
 [warning] mfg.sharp_internal_corner - `wheel_lf` (molded): 1 concave corner region(s) below r 0.5 mm: (-47.9, 40.3, 21.1) r 0.00. parts: wheel_lf at (-47.9, 40.3, 21.1)
-    fix: Fillet the inside corner (PLA cracks from a sharp notch), or opt out with `sharp_ok: [{part, near, r_mm, reason}]` / part `sharp_corners_ok: "reason"`.
+    fix: Round the inside corner to 0.5 mm or more: a print cracks from a sharp notch. In a JSON shape wrap the part: {"type": "round_inside", "shape": ..., "radius": 0.5, "axis": "z"}.
 [warning] mfg.sharp_internal_corner - `hub_lb` (fdm): 2 concave corner region(s) below r 0.5 mm: (-48.1, -46.4, 16.4) r 0.00; (-46.7, -40.9, 7.7) r 0.00. parts: hub_lb at (-48.1, -46.4, 16.4)
-    fix: Fillet the inside corner (PLA cracks from a sharp notch), or opt out with `sharp_ok: [{part, near, r_mm, reason}]` / part `sharp_corners_ok: "reason"`.
+    fix: Round the inside corner to 0.5 mm or more: a print cracks from a sharp notch. In a JSON shape wrap the part: {"type": "round_inside", "shape": ..., "radius": 0.5, "axis": "z"}.
 [warning] mfg.sharp_internal_corner - `wheel_lb` (molded): 1 concave corner region(s) below r 0.5 mm: (-47.9, -41.7, 21.1) r 0.00. parts: wheel_lb at (-47.9, -41.7, 21.1)
-    fix: Fillet the inside corner (PLA cracks from a sharp notch), or opt out with `sharp_ok: [{part, near, r_mm, reason}]` / part `sharp_corners_ok: "reason"`.
-[warning] practice.blend_consistency - `tub`: stops at [6.8, -39.62, 3.4]: sharp for 2 sample(s) inside an R1.05 run; stops at [-28.15, 64.21, 3.3]: sharp for 2 sample(s) inside an R0.77 run; radius at [-18.53, -47.35, 16.05]: R0.43..R0.67 on one run; radius at [17.07, -47.35, 16.05]: R0.43..R0.67 on one run; radius at [-37.0, -36.2, 8.61]: R0.73..R1.10 on one run; radius at [-36.04, 34.81, 9.11]: R0.76..R1.15 on one run; stops at [30.9, 34.65, 16.05]: sharp for 4 sample(s) inside an R0.60 run; radius at [-37.0, 35.94, 13.87]: R0.89..R1.14 on one run; radius at [37.0, 35.94, 13.87]: R0.89..R1.14 on one run; radius at [36.04, 34.81, 9.11]: R0.76..R1.15 on one run ... (23) parts: tub
+    fix: Round the inside corner to 0.5 mm or more: a print cracks from a sharp notch. In a JSON shape wrap the part: {"type": "round_inside", "shape": ..., "radius": 0.5, "axis": "z"}.
+[warning] practice.blend_consistency - `tub`: stops at [35.65, -43.07, 3.4]: sharp for 4 sample(s) inside an R0.61 run; stops at [6.8, -39.67, 3.4]: sharp for 3 sample(s) inside an R1.05 run; stops at [35.95, 24.99, 3.4]: sharp for 9 sample(s) inside an R1.05 run; radius at [-35.65, 37.21, 3.4]: R0.52..R0.75 on one run; stops at [-28.15, 64.21, 3.3]: sharp for 2 sample(s) inside an R0.77 run; stops at [9.35, 17.5, 3.4]: sharp for 2 sample(s) inside an R0.98 run; radius at [-18.53, -47.35, 16.05]: R0.43..R0.67 on one run; radius at [17.07, -47.35, 16.05]: R0.43..R0.67 on one run; stops at [-34.41, 34.81, 3.93]: sharp for 2 sample(s) inside an R1.07 run; stops at [34.41, 34.81, 3.93]: sharp for 1 sample(s) inside an R1.07 run ... (24) parts: tub
     fix: Select the whole tangent edge chain for a blend (not edges by length) and give it one radius.
-[warning] practice.radius_palette - `tub`: R1.8 on 1 sample(s) (e.g. [11.25, 10.43, 5.88]) next to the part's common R2.06 (850) parts: tub
+[warning] practice.radius_palette - `tub`: R0.63 on 6 sample(s) (e.g. [-33.4, -47.0, 5.14]) next to the part's common R1.1 (4850); R0.75 on 95 sample(s) (e.g. [-23.14, 49.5, 16.05]) next to the part's common R1.1 (4850) parts: tub
     fix: Use the part's common radius, or name the odd one as its own param with the reason.
-[warning] practice.chamfer_corners - `tub`: square corner at [13.52, 1.43, 3.4] beside a chamfer ending at [14.84, 2.0, 3.46]; square corner at [36.73, -44.79, 3.4] beside a chamfer ending at [37.0, -45.8, 4.42]; square corner at [36.98, -35.73, 3.4] beside a chamfer ending at [36.35, -34.91, 3.76]; square corner at [35.86, 34.79, 3.4] beside a chamfer ending at [36.74, 35.22, 3.76]; square corner at [-35.95, 35.51, 3.4] beside a chamfer ending at [-36.77, 35.25, 3.79]; square corner at [-36.98, -35.73, 3.4] beside a chamfer ending at [-36.35, -34.91, 3.76]; square corner at [-36.73, -44.79, 3.4] beside a chamfer ending at [-36.98, -45.74, 4.07]; square corner at [-7.6, -41.94, 16.05] beside a chamfer ending at [-8.03, -42.75, 16.42]; square corner at [6.8, -41.94, 16.05] beside a chamfer ending at [7.23, -42.75, 16.42] parts: tub
+[warning] practice.chamfer_corners - `tub`: square corner at [15.1, 1.53, 3.4] beside a chamfer ending at [13.97, 2.07, 3.51]; square corner at [-32.95, -13.37, 3.4] beside a chamfer ending at [-33.53, -13.47, 3.57]; square corner at [-33.16, -35.0, 3.79] beside a chamfer ending at [-32.87, -35.22, 3.54]; square corner at [-35.86, -35.72, 3.4] beside a chamfer ending at [-35.25, -35.34, 3.48]; square corner at [-35.86, 34.92, 3.78] beside a chamfer ending at [-35.25, 35.34, 3.48]; square corner at [33.16, 35.0, 3.79] beside a chamfer ending at [32.87, 35.22, 3.54]; square corner at [35.86, 35.72, 3.4] beside a chamfer ending at [35.25, 35.34, 3.48]; square corner at [35.86, -34.92, 3.78] beside a chamfer ending at [35.25, -35.34, 3.48]; square corner at [6.8, -41.94, 16.05] beside a chamfer ending at [7.19, -42.72, 16.38]; square corner at [-7.61, -42.03, 16.05] beside a chamfer ending at [-8.29, -42.91, 16.67] ... (11) parts: tub
     fix: Run the chamfer round the corner (chamfer the whole loop, or the corner edge too).
-[warning] practice.radius_palette - `lid_left`: R1.05 on 4 sample(s) (e.g. [-12.65, -42.8, 16.55]) next to the part's common R1.15 (13) parts: lid_left
+[warning] practice.radius_palette - `lid_left`: R1.05 on 4 sample(s) (e.g. [-11.6, -41.75, 16.55]) next to the part's common R1.15 (13) parts: lid_left
     fix: Use the part's common radius, or name the odd one as its own param with the reason.
 [warning] practice.blend_consistency - `cover`: radius at [-35.13, -8.76, 18.58]: R1.00..R2.26 on one run; stops at [-38.4, 27.6, 19.55]: sharp for 3 sample(s) inside an R1.08 run parts: cover
     fix: Select the whole tangent edge chain for a blend (not edges by length) and give it one radius.
@@ -575,11 +574,9 @@ footprint 135.9 mm square
     fix: Use the part's common radius, or name the odd one as its own param with the reason.
 [warning] practice.chamfer_corners - `wedge_l`: square corner at [-29.52, 64.2, 5.7] beside a chamfer ending at [-28.52, 64.68, 5.7]; square corner at [-46.91, 64.2, 5.7] beside a chamfer ending at [-48.21, 64.2, 6.02] parts: wedge_l
     fix: Run the chamfer round the corner (chamfer the whole loop, or the corner edge too).
-[warning] param.duplicate - parts.py: 10 appears 7× (lines 85, 136, 412, 486, 489, 507, 549).
+[warning] param.duplicate - parts.py: 10 appears 7× (lines 58, 109, 359, 433, 436, 454, 496).
     fix: Make it one named param (or derive it from one).
-[warning] param.unlinked - parts.py: literal 1.1 (lines 344) equals `COVE`.
-    fix: Write the relation (`COVE`) instead of retyping its value.
-[warning] param.copied - params.py: 160 constants are bare decimals, not built from other params: L25 BODY_HW=38.5, L25 BODY_HL=51, L26 AXLE_F=41, L26 AXLE_R=-41, L27 WHEEL_D=21.8, L27 WHEEL_OUT=49.3, L28 SERVO_REAR_Y=-26.4, L29 SCREW_X=36, L30 SCREW_REAR_Y=-49, L30 SCREW_REAR2_Y=-32.6, L31 SCREW_FRONT_Y=49, L31 SCREW_FRONT2_Y=32.6 ...
+[warning] param.copied - params.py: 156 constants are bare decimals, not built from other params: L23 BODY_HW=38.5, L23 BODY_HL=51, L24 AXLE_F=41, L24 AXLE_R=-41, L25 WHEEL_D=21.8, L25 WHEEL_OUT=49.3, L26 SERVO_REAR_Y=-26.4, L27 SCREW_X=36, L28 SCREW_REAR_Y=-49, L28 SCREW_REAR2_Y=-32.6, L29 SCREW_FRONT_Y=49, L29 SCREW_FRONT2_Y=32.6 ...
     fix: Derive it from the masters (relation), or tag `# param: datasheet <source>` / `# param: organic <why>`.
 [warning] waiver.no_expiry - path=parts[1].split_cover_deviation kind=split_cover_deviation owner=lid_right key=split_cover_deviation expires=missing parts: lid_right
     fix: At `parts[1].split_cover_deviation` end the reason string with ` [expires YYYY-MM-DD]` (or, where the value is an object, add "expires": "YYYY-MM-DD"), a date by which the waiver is re-argued or removed.
@@ -615,9 +612,9 @@ footprint 135.9 mm square
     fix: Write for each waiver why THAT place is acceptable (what was measured, which reference part shows it), or fix the shared cause once and delete them.
 [warning] waiver.duplicate_reason - count=4 min=4 reason='drops between ribs; the screwed deck presses on it from above'; paths=parts[28].retained_reason,parts[31].retained_reason,parts[35].retained_reason,parts[38].retained_reason parts: motor_lb, motor_lf, motor_rb, motor_rf
     fix: Write for each waiver why THAT place is acceptable (what was measured, which reference part shows it), or fix the shared cause once and delete them.
-[warning] geom.tiny_edge - `tub`: 6 edge(s) shorter than 0.05 mm, shortest 0.0000 mm. World mm: [47.15, 67.0, 4.4] 0.0000 mm; [-29.45, 67.0, 4.4] 0.0000 mm; [-47.15, 67.0, 4.4] 0.0000 mm; [29.45, 67.0, 4.4] 0.0000 mm; [-35.93, 34.8, 3.4] 0.0423 mm (+1 more). parts: tub at (47.2, 67.0, 4.4)
+[warning] geom.tiny_edge - `tub`: 4 edge(s) shorter than 0.05 mm, shortest 0.0000 mm. World mm: [47.15, 67.0, 4.4] 0.0000 mm; [-29.45, 67.0, 4.4] 0.0000 mm; [-47.15, 67.0, 4.4] 0.0000 mm; [29.45, 67.0, 4.4] 0.0000 mm. parts: tub at (47.2, 67.0, 4.4)
     fix: Two feature boundaries miss each other by the edge length at each listed point. Drive both from ONE parameter or the same face / plane (not two numbers that should be equal), or extend the cutting / added body clear past the wall before the boolean, so the boundaries coincide or clearly cross.
-[warning] geom.near_coplanar_step - `tub`: 13 pair(s) of parallel faces stepped by less than 0.1 mm. World mm: [-10.79, 0.85, 3.65] step 0.0102 mm; [13.41, 17.05, 3.65] step 0.0125 mm; [16.39, 17.05, 3.65] step 0.0125 mm; [15.08, 1.42, 3.66] step 0.0173 mm; [13.52, 1.42, 3.66] step 0.0173 mm (+8 more). parts: tub at (-10.8, 0.9, 3.6)
+[warning] geom.near_coplanar_step - `tub`: 27 pair(s) of parallel faces stepped by less than 0.1 mm. World mm: [15.1, 1.64, 3.68] step 0.0025 mm; [31.65, 16.8, 3.65] step 0.0025 mm; [-33.81, -47.29, 3.97] step 0.0102 mm; [33.81, 47.29, 3.97] step 0.0102 mm; [-33.81, 47.29, 3.97] step 0.0102 mm (+22 more). parts: tub at (15.1, 1.6, 3.7)
     fix: The two faces were meant to be one plane. Build both features from the same datum (extrude `until` the existing face, or reuse its parameter) instead of two offsets that differ by the step; if the step is intended, make it >= the threshold or list it in the part's `geom_ok`.
 [warning] geom.tiny_edge - `letter_10`: 10 edge(s) shorter than 0.05 mm, shortest 0.0130 mm. World mm: [31.31, 25.68, 16.95] 0.0130 mm; [31.31, 25.68, 18.05] 0.0130 mm; [28.69, 25.68, 16.95] 0.0131 mm; [28.69, 25.68, 18.05] 0.0131 mm; [31.47, 24.37, 16.95] 0.0212 mm (+5 more). parts: letter_10 at (31.3, 25.7, 16.9)
     fix: Two feature boundaries miss each other by the edge length at each listed point. Drive both from ONE parameter or the same face / plane (not two numbers that should be equal), or extend the cutting / added body clear past the wall before the boolean, so the boundaries coincide or clearly cross.
@@ -649,7 +646,7 @@ footprint 135.9 mm square
     fix: Add `clearance_mm` (running fit: 0.1-0.2 per side) or `interference_mm` to the `horn`-`servo` connection and size the bore in `horn` from it.
 [warning] dfm.undeclared_tolerance - `arm`-`pin` (shaft): `pin` runs in printed `arm` but neither the connection nor either part declares a fit (fit, clearance_mm, pocket_clearance_mm, interference_mm); FDM holes come out 0.1-0.3 mm small, so the bore size is a guess. parts: arm, pin at (-0.4, -46.0, 19.2)
     fix: Add `clearance_mm` (running fit: 0.1-0.2 per side) or `interference_mm` to the `arm`-`pin` connection and size the bore in `arm` from it.
-[warning] wire.strain_relief - wire `w_sw_esc` leaves `switch` with nothing holding it (hole, channel, clip) within 15 mm; impacts flex the joint until it cracks. parts: w_sw_esc, switch at (22.5, 10.8, 14.3)
+[warning] wire.strain_relief - wire `w_bat_sw` leaves `battery` with nothing holding it (hole, channel, clip) within 15 mm; impacts flex the joint until it cracks. parts: w_bat_sw, battery at (-32.2, 2.0, 11.1)
     fix: Route it through a slot / clip near the part, or declare `strain_relief: "hot glue|heatshrink|zip tie"`.
 [warning] wire.strain_relief - wire `w_m_lf` leaves `rx_esc` with nothing holding it (hole, channel, clip) within 15 mm; impacts flex the joint until it cracks. parts: w_m_lf, rx_esc at (10.2, 20.9, 11.2)
     fix: Route it through a slot / clip near the part, or declare `strain_relief: "hot glue|heatshrink|zip tie"`.
@@ -679,7 +676,6 @@ NOT CHECKED (a pass says nothing about these):
   - Process geometry of `wheel_lf` (molded): draft/parting line not checked
   - Process geometry of `wheel_lb` (molded): draft/parting line not checked
   - Process: single-profile neck width (web inside one outline) and fdm overhangs per declared orientation are not checked here
-  - Electrical `esc_voltage`: no cell rating for rx_esc
   - Electrical `switch_rating`: switch `switch` has no current rating (add `ratings.current_a`)
   - combat.R073 Drive can spin the wheels: Motor torque, wheel size, mass or tyre grip not known.
   - combat.R017: Arena seam crossing at speed (dynamic bounce over a 1-2 mm step)
@@ -721,80 +717,81 @@ NOT CHECKED (a pass says nothing about these):
   - Joint `scr_wedge_l1`: `tub` has no assembly step, screw vs assembly direction not checked
   - threat.CFX-ANTENNA Antenna shear: No antenna modelled: route it internally or model it as a part.
   - wire.render_present: no `renders` dir declared, rendered wiring not checked
+  - wire.render_look: 2 render(s) made before records kept colours and boxes
   - connector.rating: battery connector not declared (`connector: "XT30"`)
   - harness.*: the wiring harness is not planned (set `harness.enabled` in the spec)
   - Requirements: the spec declares no requirements block
   - RF placement: no receiver in the spec (distance to noise sources and antenna exit not judged)
   - Builder: the spec declares no `builder` profile; machine fit, shelf materials, tools, budget and skill not judged
   - NOT RUN in this tier: 8 check groups (listed under `not_run`): reference, reference_ratios, reference_cad, ref_map, visual, sldprt_dump, asm_dump, robust
-groups run (72, 186.1 s of checks):
-  integrity        design  inner        0.7 s  ran     0 blockers, 0 warnings
-  wiring           design  full        19.0 s  ran     0 blockers, 3 warnings
+groups run (72, 989.1 s of checks):
+  integrity        design  inner        3.2 s  ran     0 blockers, 0 warnings
+  wiring           design  full       127.1 s  ran     0 blockers, 3 warnings
   mass             design  inner        0.0 s  ran     0 blockers, 1 warnings
-  interference     design  full        13.0 s  ran     0 blockers, 6 warnings
-  connections      design  inner        0.7 s  ran     0 blockers, 1 warnings
-  internal         design  full         2.3 s  ran     0 blockers, 0 warnings
-  ground           design  full         0.2 s  ran     0 blockers, 4 warnings
-  legal            design  inner        0.1 s  ran     0 blockers, 1 warnings
-  fasteners        design  inner        0.2 s  ran     0 blockers, 0 warnings
+  interference     design  full        45.0 s  ran     0 blockers, 6 warnings
+  connections      design  inner        1.1 s  ran     0 blockers, 1 warnings
+  internal         design  full         4.8 s  ran     0 blockers, 0 warnings
+  ground           design  full         0.7 s  ran     0 blockers, 4 warnings
+  legal            design  inner        0.4 s  ran     0 blockers, 1 warnings
+  fasteners        design  inner        0.4 s  ran     0 blockers, 0 warnings
   power            design  inner        0.0 s  ran     0 blockers, 0 warnings
-  mfg              design  full         0.7 s  ran     0 blockers, 1 warnings
-  spinner          design  full         0.2 s  ran     0 blockers, 2 warnings
-  kinematics       design  full         0.9 s  ran     0 blockers, 3 warnings
+  mfg              design  full         5.6 s  ran     0 blockers, 2 warnings
+  spinner          design  full         0.4 s  ran     0 blockers, 2 warnings
+  kinematics       design  full         2.5 s  ran     0 blockers, 2 warnings
   tension          design  inner        0.0 s  ran     0 blockers, 0 warnings
   gears            design  inner        0.0 s  ran     0 blockers, 0 warnings
   targets          design  inner        0.0 s  ran     0 blockers, 0 warnings
-  craft            design  inner        0.1 s  ran     0 blockers, 1 warnings
+  craft            design  inner        0.2 s  ran     0 blockers, 1 warnings
   wobble           design  full         0.0 s  ran     0 blockers, 0 warnings
   fight            design  inner        0.0 s  ran     0 blockers, 1 warnings
-  shape            design  inner        0.2 s  ran     0 blockers, 1 warnings
+  shape            design  inner        0.4 s  ran     0 blockers, 1 warnings
   dynamics         design  inner        0.0 s  ran     0 blockers, 1 warnings
-  strength         design  inner        0.2 s  ran     0 blockers, 0 warnings
-  printability     design  inner        4.8 s  ran     0 blockers, 6 warnings
+  strength         design  inner        0.3 s  ran     0 blockers, 0 warnings
+  printability     design  inner       13.3 s  ran     0 blockers, 6 warnings
   process          design  inner        0.0 s  ran     0 blockers, 0 warnings
   archetype        design  full         0.0 s  ran     0 blockers, 0 warnings
-  architecture     design  full         0.7 s  ran     0 blockers, 9 warnings
-  electrical       design  inner        2.7 s  ran     0 blockers, 4 warnings
-  combat           design  inner        0.9 s  ran     0 blockers, 17 warnings
+  architecture     design  full         2.1 s  ran     0 blockers, 9 warnings
+  electrical       design  inner        8.6 s  ran     0 blockers, 5 warnings
+  combat           design  inner        7.4 s  ran     0 blockers, 17 warnings
   physics          design  inner        0.0 s  ran     0 blockers, 2 warnings
   thermal          design  inner        0.0 s  ran     0 blockers, 1 warnings
   impact           design  inner        0.0 s  ran     0 blockers, 0 warnings
-  rest             design  inner        0.0 s  ran     0 blockers, 0 warnings
+  rest             design  inner        6.8 s  ran     0 blockers, 0 warnings
   clearance        design  inner        0.0 s  ran     0 blockers, 0 warnings
-  service          design  inner        0.6 s  ran     0 blockers, 3 warnings
-  assembly         design  full        15.3 s  ran     0 blockers, 0 warnings
-  joints           design  full         1.0 s  ran     0 blockers, 100 warnings
-  material         design  full         0.9 s  ran     0 blockers, 0 warnings
+  service          design  inner        1.0 s  ran     0 blockers, 3 warnings
+  assembly         design  full        32.4 s  ran     0 blockers, 0 warnings
+  joints           design  full         1.5 s  ran     0 blockers, 100 warnings
+  material         design  full         1.4 s  ran     0 blockers, 0 warnings
   plausibility     design  inner        0.0 s  ran     0 blockers, 0 warnings
   intent           design  full         0.0 s  ran     0 blockers, 0 warnings
   cots             design  inner        0.0 s  ran     0 blockers, 0 warnings
-  fit              design  inner        1.2 s  ran     0 blockers, 6 warnings
-  contain          design  full        10.5 s  ran     0 blockers, 0 warnings
+  fit              design  inner        1.7 s  ran     0 blockers, 2 warnings
+  contain          design  full       173.6 s  ran     0 blockers, 0 warnings
   disasm           design  full         0.1 s  ran     0 blockers, 1 warnings
-  coverage         design  full         0.4 s  ran     0 blockers, 1 warnings
-  bom              design  inner        0.3 s  ran     0 blockers, 0 warnings
-  support          design  full         7.6 s  ran     0 blockers, 0 warnings
-  threat           design  full         3.0 s  ran     0 blockers, 23 warnings
-  fastener_seat    design  full         0.8 s  ran     0 blockers, 0 warnings
+  coverage         design  full         0.8 s  ran     0 blockers, 1 warnings
+  bom              design  inner        0.4 s  ran     0 blockers, 0 warnings
+  support          design  full        21.0 s  ran     0 blockers, 0 warnings
+  threat           design  full        24.6 s  ran     0 blockers, 23 warnings
+  fastener_seat    design  full         1.5 s  ran     0 blockers, 0 warnings
   cots_fidelity    design  full         0.0 s  ran     0 blockers, 4 warnings
-  wire_review      design  inner        0.9 s  ran     0 blockers, 0 warnings
+  wire_review      design  inner        7.3 s  ran     0 blockers, 0 warnings
   fastener_record  design  inner        0.0 s  ran     0 blockers, 0 warnings
-  likeness         design  inner       21.7 s  ran     0 blockers, 0 warnings
+  likeness         design  inner      134.5 s  ran     0 blockers, 0 warnings
   photopose        design  inner        0.0 s  ran     0 blockers, 0 warnings
-  drive_recess     design  inner        0.1 s  ran     0 blockers, 0 warnings
+  drive_recess     design  inner        0.2 s  ran     0 blockers, 0 warnings
   belt_wrap        design  inner        0.0 s  ran     0 blockers, 0 warnings
-  print_orient     design  full         3.2 s  ran     0 blockers, 4 warnings
+  print_orient     design  full         5.0 s  ran     0 blockers, 4 warnings
   retention        design  inner        0.0 s  ran     0 blockers, 0 warnings
-  sharp_corner     design  full        18.3 s  ran     0 blockers, 18 warnings
-  practice         design  full        47.6 s  ran     0 blockers, 22 warnings
-  param            design  full         0.9 s  ran     0 blockers, 3 warnings
+  sharp_corner     design  full       134.2 s  ran     0 blockers, 18 warnings
+  practice         design  full       202.2 s  ran     0 blockers, 22 warnings
+  param            design  full         1.8 s  ran     0 blockers, 2 warnings
   waiver_audit     design  inner        0.0 s  ran     0 blockers, 17 warnings
-  geom             design  inner        0.8 s  ran     0 blockers, 5 warnings
-  dfm              design  inner        0.4 s  ran     0 blockers, 12 warnings
-  realworld        design  inner        1.7 s  ran     0 blockers, 9 warnings
+  geom             design  inner        1.7 s  ran     0 blockers, 5 warnings
+  dfm              design  inner        0.9 s  ran     0 blockers, 12 warnings
+  realworld        design  inner        9.1 s  ran     0 blockers, 9 warnings
   harness          design  full         0.0 s  ran     0 blockers, 0 warnings
   requirements     design  inner        0.0 s  ran     0 blockers, 0 warnings
-  engagement       design  inner        1.0 s  ran     0 blockers, 0 warnings
+  engagement       design  inner        1.6 s  ran     0 blockers, 0 warnings
   tool_access      design  inner        0.0 s  ran     0 blockers, 0 warnings
   wire_care        design  inner        0.0 s  ran     0 blockers, 0 warnings
   rf               design  inner        0.0 s  ran     0 blockers, 0 warnings
@@ -809,4 +806,4 @@ NOT RUN in this tier (8 groups; a pass says nothing about them):
   - sldprt_dump (parity, nightly): nightly-tier group, run with --tier nightly
   - asm_dump (parity, nightly): nightly-tier group, run with --tier nightly
   - robust (design, nightly): nightly-tier group, run with --tier nightly
-cache: distance 62 hit / 114 miss, group 0 hit / 76 miss, inside 305 hit / 2169 miss, min_gap 19 hit / 169 miss, overlap 415 hit / 4057 miss, part_check 2 hit / 54 miss, part_geom 7849 hit / 0 miss, ray 484 hit / 907 miss
+cache: distance 62 hit / 113 miss, group 0 hit / 76 miss, inside 136 hit / 2338 miss, min_gap 25 hit / 167 miss, overlap 396 hit / 4078 miss, part_check 2 hit / 54 miss, part_geom 7849 hit / 0 miss, ray 357 hit / 1036 miss

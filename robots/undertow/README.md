@@ -2,12 +2,12 @@
 
 ![Undertow (4WD invertible wedge / control bot)](renders/iso.png)
 
-Verifier (`aws2025`): ok=True — 0 blockers, 291 warnings, 367 checks passed. Mass 148.8 g (limit 150 g).
+Verifier (`aws2025`): passes. 0 blockers, 268 warnings, 375 checks passed. 57 items NOT CHECKED (see REPORT.md).
 
 Switch note: the archetype prefers a side-reachable switch; Undertow's switch is reachable from the top
 (sky hole in both plates) only, so `switch_access` stays a warning, not a blocker.
 
-Mass 140.4 g (range 129.8 to 151.0 g).
+Mass 147.6 g (range 137.2 to 158.1 g).
 
 | Top | Exploded | Section |
 |---|---|---|

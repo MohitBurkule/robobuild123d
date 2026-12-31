@@ -18,6 +18,7 @@ from build123d import (
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from robot.cad import fastener_catalog as FC  # noqa: E402
+from robot.cad.chassis import Chassis, Cradle, Gearmotor, Lid, MotorSeat, Pack, Plan, Post, Shell, Stop  # noqa: E402
 from robot.cad.holes import hole_plan  # noqa: E402
 from robot.cad.parts_lib import (  # noqa: E402
     both, mirrored as flip, plan_profile as pxy, polar, rod_x as cx, span as bx,
@@ -36,20 +37,27 @@ Y_NOSE = 57.6           # face the forks bolt to
 SLOT_X = 12.7           # half width of the weapon slot
 SLOT_Y1 = 54.4          # front end of the slot's recessed walls
 
-# drive: N10 gearmotor 12 x 10 x 22.5, dropped in from the top with its wheel on
+# bought parts, measured from their catalogue solids
+MOTOR, PACK, BOARD_YAW = "bbb_n10_1000rpm", "lipo_2s_180_turnabot", 90
+RX_ID, WESC_ID = "bbb_malenki_nano", "bbb_ant_esc"
+N10, BATTERY = Gearmotor.of(MOTOR), Pack.of(PACK).size
+RX_XY, WESC_XY, RX_TAPE, WESC_TAPE = (-32.6, 36.6), (30.0, 36.0), 0.2, 0.1      # both lie on foam tape on the pod floor
+
+# drive: gearmotor dropped in from the top with its wheel on
 AXLE_Y, AXLE_Z = 11.1, 11.0       # the gearbox top sits in a pocket under the lid, MOTOR_POCKET deep
 WHEEL_R, WHEEL_W = 14.6, 9.0
 WHEEL_X = 56.0
 WELL_X = 48.6           # tub side wall, outer face
 WELL_Y = 28.2           # rear face of the corner block
-N10_L, N10_W, N10_H = 22.5, 12.0, 10.0
-N10_BOSS_R, N10_SHAFT_R, N10_FLAT = 2.0, 1.5, 1.0
 MOTOR_FACE_X = 47.0
-MOTOR_X = MOTOR_FACE_X - N10_L / 2
+MOTOR_X = MOTOR_FACE_X - N10.face
 FLOOR_Z = AXLE_Z - WHEEL_R
 MOTOR_POCKET = 0.6
-CRADLE_T = 1.4          # cradle rib thickness
-STOP_Y, STOP_W = 5.8, 3.0   # end stops either side of the solder tabs
+CRADLE_T = 1.4          # saddles, cheeks and stop of the motor
+CRADLE_GAP = 0.5        # the cheeks end this far under the lid
+CHEEK_FROM = 2.0        # they grip the front half of the motor: from this far ahead of its middle to the side wall
+SADDLES = (3.8, 18.0)   # from the can's back to the middle of each saddle
+SLIP = 0.1              # clearance under and behind a bought part
 
 # weapon (BE1806 along x, stator on the right upright)
 WPN_Y, WPN_Z = 45.0, 29.6
@@ -119,8 +127,7 @@ FORK_LIP_Z = 2.4       # measured: the robot rests pitched about 4 deg nose-down
 PRONG = ((Y_NOSE - 1, ZT), (Y_NOSE + 2, ZT), (TIP_Y - 1.0, FORK_LIP_Z + 3), (TIP_Y, FORK_LIP_Z + 1.0), (TIP_Y, FORK_LIP_Z),
          (TIP_Y - 5.0, FORK_LIP_Z), (Y_NOSE - 1, 0))
 
-BATTERY = (36.0, 18.0, 11.0)
-PACK_STOPS_X, PACK_STOP_T, PACK_STOP_Z = (6.0, 12.0, 17.4), 1.2, 1.7    # low ribs, the leads pass over them
+PACK_STOPS_X, PACK_STOP_T, PACK_STOP_Z = (6.6, 12.6, 18.0), 1.2, 1.7    # low ribs, the leads pass over them
 # battery bay: behind the sweep of the weapon's long tail, its middle part stands out behind the pods
 BAY_X = 20.5                            # half width of the part that stands out
 BAY_REAR = Y_REAR - 3.3                 # level with the back of the wheels
@@ -188,9 +195,10 @@ SCREWS = {
 
 def derive():
     """What follows from the masters above. A sister robot that changes a master of its copy of this module calls it again."""
-    global Y_IN, BATTERY_AT, PACK_Y1, PACK_TOP, BAY_Y1, COVER_FRONT, SKIRT_REAR, LID_PLAN
+    global Y_IN, RX, WESC, BATTERY_AT, PACK_Y1, PACK_TOP, BAY_Y1, COVER_FRONT, SKIRT_REAR, LID_PLAN
     Y_IN = Y_NOSE - FORK_TAB_T - WALL    # inside face of the nose wall
-    BATTERY_AT = (0.0, BAY_REAR + WALL + PACK_GAP + BATTERY[1] / 2, FLOOR_T + BATTERY[2] / 2 + 0.1)
+    BATTERY_AT = (0.0, BAY_REAR + WALL + PACK_GAP + BATTERY[1] / 2, FLOOR_T + BATTERY[2] / 2 + SLIP)
+    RX, WESC = (Pack.of(i, BOARD_YAW).at(*xy, FLOOR_T + tape) for i, xy, tape in ((RX_ID, RX_XY, RX_TAPE), (WESC_ID, WESC_XY, WESC_TAPE)))
     PACK_Y1, PACK_TOP = (BATTERY_AT[k] + BATTERY[k] / 2 for k in (1, 2))
     BAY_Y1 = PACK_Y1 + LEAD_GAP + WALL
     COVER_FRONT = ((COVER_FACE_Y, COVER_LIP_Z), (COVER_FACE_Y, COVER_FACE_Z), (COVER_TOP_Y, ZT + LID_T))      # its front face, (y, z), clear of every weapon
@@ -236,17 +244,27 @@ SKIRT_X = SLOT_X + UP_T + CLEAR      # tub slot wall, the upright's skirt hangs 
 STEP_L = UP_TL - UP_T                # the left slot wall steps out by the thicker bearing upright
 
 
-def pod():
-    """One pod with its half of the battery bay, which stands out behind the pods to stay clear of the weapon."""
-    x1, y0, y1, xs = WELL_X - WALL, Y_REAR + WALL, BAY_Y1 - WALL, SKIRT_X + WALL
-    outer = pxy([(0, BAY_REAR), (BAY_X, BAY_REAR), (BAY_X, Y_REAR), (WELL_X, Y_REAR), (WELL_X, Y_NOSE), (SLOT_X, Y_NOSE),
-                 (SLOT_X, SLOT_Y1), (SKIRT_X, SLOT_Y1), (SKIRT_X, BAY_Y1), (0, BAY_Y1)], 0, ZT)
-    e = -2 * FIL
-    yb = BAY_REAR + WALL
-    cavity = rounded([(e, yb), (BAY_X - WALL, yb), (BAY_X - WALL, y0), (x1, y0), (x1, Y_IN), (xs, Y_IN),
-                      (xs, y1), (e, y1)], FIL)
-    # the bay's front wall stops short of the weapon
-    return outer - Pos(0, 0, FLOOR_T) * extrude(cavity, ZT, dir=(0, 0, 1)) - bx(-1, SLOT_X, y1 - 0.5, BAY_Y1 + 1, BAY_FRONT_Z, ZT + 1)
+def chassis():
+    """Two pods round the weapon slot and the battery bay between them, which stands out behind the pods to stay clear of the weapon.
+    Lids, forks, corner blocks and the left slot wall are the robot's own solids."""
+    plan = Plan(tuple((x, y, 0.0) for x, y in ((BAY_X, BAY_REAR), (BAY_X, Y_REAR), (WELL_X, Y_REAR), (WELL_X, Y_NOSE), (SLOT_X, Y_NOSE),
+                                              (SLOT_X, SLOT_Y1), (SKIRT_X, SLOT_Y1), (SKIRT_X, BAY_Y1))))
+    (fx, fy), (rx, ry) = LID_SCREWS
+    # the front post runs into the nose wall, which is thicker by the fork tab let into it
+    posts = [Post(s * x, y, r, min_gap=gap) for s in (1, -1)
+             for x, y, r, gap in ((fx, fy, LID_BOSS_FRONT_R, WALL + FORK_TAB_T), (rx, ry, LID_BOSS_R, WALL))]
+    end = BATTERY[0] / 2 + SNUG             # the rear lid posts and what joins them to the bay's side wall hold the pack's ends
+    keep = [(-WELL_X, WELL_X, Y_IN, Y_NOSE), *((*sorted((s * end, s * BAY_X)), BAY_REAR, ry + LID_BOSS_R) for s in (1, -1))]
+    shell = Shell(plan, WALL, 0.0, FLOOR_T, ZT, tuple(posts), tuple(keep), corner_r=FIL)
+    tail = MOTOR_X + N10.tail
+    ribs = tuple((tail + d - CRADLE_T / 2, tail + d + CRADLE_T / 2) for d in SADDLES)
+    under = AXLE_Z - N10.height / 2
+    seat = MotorSeat("motor", N10, MOTOR_X, AXLE_Y, AXLE_Z, ribs, CRADLE_T, SNUG, SLIP, slot_gap=CLEAR, grip=ZT - CRADLE_GAP - under,
+                     walls=(MOTOR_X + CHEEK_FROM, WELL_X), stop=Stop.behind(N10, CRADLE_T, 0.0, SLIP))
+    body = Pack.of(PACK).at(*BATTERY_AT[:2], FLOOR_T + SLIP)
+    low = [Stop(1, PACK_STOP_T / 2, LEAD_GAP, PACK_STOP_Z - body.lo[2], CLEAR, s * x, axis=1) for x in PACK_STOPS_X for s in (1, -1)]
+    lid = Lid(plan, ZT + MOTOR_POCKET, ZT + LID_T)      # the lids are lid_r and lid_l: this one says how high the motors may stand
+    return Chassis(shell, lid, (seat,), (Cradle("battery", body, (), stops=tuple(low)),), loose=(("receiver", RX), ("weapon esc", WESC)))
 
 
 def corner_block():
@@ -269,35 +287,6 @@ def wedge72(tip):
     return corner + loft([face, Vertex(*tip, 0)])
 
 
-def drive_cradle():
-    """Ribs both sides, two rails under, end stops clear of the solder tabs; the lid closes the top."""
-    x1, half = WELL_X - 0.5, N10_W / 2 + SNUG
-    s = None
-    for k in (-1, 1):
-        side = bx(MOTOR_X + 2, x1, *sorted((AXLE_Y + k * half, AXLE_Y + k * (half + CRADLE_T))), 0.5, ZT - 0.5)
-        rail = bx(MOTOR_X - N10_L / 3, x1, AXLE_Y + k * half / 2 - CRADLE_T / 2, AXLE_Y + k * half / 2 + CRADLE_T / 2, 0.5,
-                  AXLE_Z - N10_H / 2 - 0.1)
-        stop = bx(MOTOR_X - N10_L / 2 - SNUG - CRADLE_T, MOTOR_X - N10_L / 2 - SNUG, AXLE_Y + k * STOP_Y - STOP_W / 2,
-                  AXLE_Y + k * STOP_Y + STOP_W / 2, 0.5, ZT - 0.5)
-        s = side + rail + stop if s is None else s + side + rail + stop
-    return s
-
-
-def pack_stops():
-    x_end = BATTERY[0] / 2 + SNUG
-    s = bx(x_end, x_end + CRADLE_T, BAY_REAR + WALL - 0.5, Y_REAR + WALL + 0.5, 0.5, ZT - 2)
-    for x in PACK_STOPS_X:
-        s += bx(x, x + PACK_STOP_T, PACK_Y1 + CLEAR, BAY_Y1 - WALL + 0.5, 0.5, PACK_STOP_Z)
-    return s
-
-
-def lid_bosses():
-    (fx, fy), (rx, ry) = LID_SCREWS
-    r = LID_BOSS_FRONT_R
-    return (cz(r, fx, fy, 0.5, ZT) + bx(fx, WELL_X - 0.5, fy - r, Y_IN + 0.5, 0.5, ZT) + bx(fx - r, fx, fy, Y_IN + 0.5, 0.5, ZT)
-            + cz(LID_BOSS_R, rx, ry, 0, ZT))
-
-
 def skirt_boss(x, y, z, length=SKIRT_BOSS_L):
     """Boss behind the slot wall and a pad in front of it that the skirt clamps against."""
     r = SKIRT_BOSS_R
@@ -312,25 +301,24 @@ def tub_aws72():
     return tub_with(wedge72(WEDGE72_TIP_R) + flip(wedge72(WEDGE72_TIP_L)))
 
 
-def tub_with(corners):
-    side = pod() + drive_cradle() + pack_stops() + lid_bosses()
-    # fork tab recess in the nose, bolt holes, motor shaft slot open to the top
-    side -= bx(FORK_TAB_X[0] - SNUG, FORK_TAB_X[1] + SNUG, Y_NOSE - FORK_TAB_T, Y_NOSE + 1, -1, ZT + 1)
-    for x in FORK_BOLTS:
-        side -= cy(M3_CLR, x, Y_IN - 1, Y_NOSE, FORK_BOLT_Z)
-    slot = N10_BOSS_R + CLEAR
-    side -= cx(slot, WELL_X - 2, WELL_X + 1, AXLE_Y, AXLE_Z) + bx(WELL_X - 2, WELL_X + 1, AXLE_Y - slot, AXLE_Y + slot, AXLE_Z, ZT + 1)
-    for x, y in LID_SCREWS:
-        side -= cz(M2_TAP, x, y, ZT - SCREW_DEPTH, ZT + 1)
-    s = both(side) + corners
-    # left slot wall
-    xl = -SKIRT_X - STEP_L
-    s -= bx(xl, -SLOT_X, BAY_Y1, SLOT_Y1, -1, ZT + 1)
-    s += bx(xl - WALL, xl, BAY_Y1 - WALL, Y_IN + 0.5, 0, ZT)
+def slot_walls(body):
+    """The slot's left wall steps out by the thicker upright; both walls get the bosses of the skirt screws."""
+    x = SKIRT_X + STEP_L
+    body = body - bx(-x, -SLOT_X, BAY_Y1, SLOT_Y1, -1, ZT + 1) + bx(-x - WALL, -x, BAY_Y1 - WALL, Y_IN + 0.5, 0, ZT)
     for y, z in SKIRT_SCREWS:
-        s += skirt_boss(SKIRT_X, y, z) + flip(skirt_boss(-xl, y, z, SKIRT_BOSS_L - STEP_L))
-        s -= cx(M2_TAP, SLOT_X, SKIRT_X + SKIRT_BOSS_L + 1, y, z) + cx(M2_TAP, xl - SKIRT_BOSS_L - 1, -SLOT_X, y, z)
-    return s
+        body = body + skirt_boss(SKIRT_X, y, z) + flip(skirt_boss(x, y, z, SKIRT_BOSS_L - STEP_L))
+    return body
+
+
+def tub_with(corners):
+    reach = SKIRT_X + SKIRT_BOSS_L + 1
+    # the fork tabs' recess in the nose, bolt and screw holes; the bay's front wall stops short of the weapon
+    side = [bx(FORK_TAB_X[0] - SNUG, FORK_TAB_X[1] + SNUG, Y_NOSE - FORK_TAB_T, Y_NOSE + 1, -1, ZT + 1),
+            *(cy(M3_CLR, x, Y_IN - 1, Y_NOSE, FORK_BOLT_Z) for x in FORK_BOLTS),
+            *(cz(M2_TAP, x, y, ZT - SCREW_DEPTH, ZT + 1) for x, y in LID_SCREWS),
+            *(cx(M2_TAP, SLOT_X, reach, y, z) for y, z in SKIRT_SCREWS)]
+    cuts = [*side, *(flip(c) for c in side), bx(-SLOT_X, SLOT_X, BAY_Y1 - WALL - 0.5, BAY_Y1 + 1, BAY_FRONT_Z, ZT + 1)]
+    return chassis().tub(adds=[corners], cuts=cuts, finish=slot_walls)
 
 
 SCREW_DEPTH = 7.5
@@ -356,8 +344,8 @@ def lid_blank(x1):
     y0, y1 = HORN_HEEL_Y + 0.5, SKIRT_FRONT[1][0] + 0.5
     s += extrude(Plane((0, y0, 0), x_dir=(1, 0, 0), z_dir=(0, -1, 0)) * foot, y1 - y0, dir=(0, 1, 0))
     # pocket that holds the gearmotor down in its cradle
-    half = N10_W / 2 + CLEAR
-    s -= bx(MOTOR_X - N10_L / 2 - CLEAR, MOTOR_FACE_X + CLEAR, AXLE_Y - half, AXLE_Y + half, ZT - 1, ZT + MOTOR_POCKET)
+    half = N10.width / 2 + CLEAR
+    s -= bx(MOTOR_X + N10.tail - CLEAR, MOTOR_FACE_X + CLEAR, AXLE_Y - half, AXLE_Y + half, ZT - 1, ZT + MOTOR_POCKET)
     for x, y in LID_SCREWS:
         s += cz(LID_WASHER_R, x, y, ZT, ZT + LID_T)
         s -= cz(M2_CLR, x, y, ZT - 1, ZT + RIB_H)
@@ -482,8 +470,8 @@ def wheel():
     s = Rot(0, 90, 0) * extrude(c, WHEEL_W / 2, both=True)
     a, b = -WHEEL_W / 2 - 1, -WHEEL_W / 2 + DISH_T
     s -= cx(DISH_R, a, b, 0, 0) - cx(DISH_HUB_R, a, b, 0, 0)
-    r = N10_SHAFT_R
-    return s - (cx(r, -WHEEL_W, WHEEL_W, 0, 0) - bx(-WHEEL_W, WHEEL_W, -r, r, N10_FLAT, 2 * r))
+    r = N10.shaft_r
+    return s - (cx(r, -WHEEL_W, WHEEL_W, 0, 0) - bx(-WHEEL_W, WHEEL_W, -r, r, N10.flat, 2 * r))
 
 
 def cover():

@@ -69,7 +69,7 @@ parts = [
      "sharp_corners_ok": ("the flagged concave corners are where the lead slots and tap drills break through the rib / "
                           "pad faces: knife edges between two cuts in an open cavity, not load-bearing notches; every "
                           "structural wall is the full WALL 2.0 mm"),
-     "label": "printed nylon shell: hollow cavity, 4 motor spine ribs with lead slots, 6 bolt columns, 6 skirt pads, front pivot cheeks + nyloc boss"},
+     "label": "printed nylon shell: open frame with wheel wells, 4 motor seats with lead slots, 6 bolt posts, 6 skirt pads, front pivot cheeks + nyloc boss"},
     {"id": "top_plate", "kind": "structure", "material": P.PLATE_MATERIAL, "process": "waterjet",
      "secondary_ops": ["countersink"],
      "shape": model("top_plate"), "at": [0.0, 0.0, 0.0], "rot": [0.0, 0.0, 0.0], "rotates_with": "fixed",

@@ -1188,7 +1188,7 @@
    "retained": "clamp",
    "exposed": true,
    "exposed_reason": "as on the real robot (photo aws67): the bay is covered by the thick lid flipper, wires and motors show in the gap beside it",
-   "retained_reason": "front ear in a slotted post, case between ribs and under the screwed clamp"
+   "retained_reason": "front ear in a slotted post, case against a rib and under the screwed clamp"
   },
   {
    "id": "servo_clamp",
@@ -1274,7 +1274,7 @@
    "rot": [
     0.0,
     0.0,
-    -90.0
+    270.0
    ],
    "retained": "adhesive"
   },
@@ -2207,7 +2207,7 @@
    "a": "servo",
    "b": "tub",
    "method": "interlock",
-   "reason": "front ear in a slotted post and the case between ribs on the floor take the push of the horn",
+   "reason": "front ear in a slotted post and the case against a rib on the floor take the push of the horn",
    "mechanical_key": true
   },
   {

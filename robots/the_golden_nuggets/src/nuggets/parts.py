@@ -4,10 +4,13 @@ import math
 import build123d as bd
 
 from robot.cad import gears
+from robot.cad.bay import Face
+from robot.cad.chassis import Chassis, Lid, Plan, Rails, Shell
 from robot.cad.parts_lib import BlindBore
 from robot.cad.rounding import along
 
 from . import params as P
+from .seat import FrontEarSeat, LateRails
 from .solids import both, front_profile, hull, mirrored, one, rod_x, rod_z, round_inside, side_profile, soften, span
 
 
@@ -21,14 +24,12 @@ def pod():
                     (P.FOOT_X, P.FOOT_Y, z), (x, P.FOOT_Y, z))))
 
 
-def cavity():
-    """Inside of the tub: main bay, open at the top behind the pods, and the hollow of each pod under its roof."""
-    z0, top, depth = P.DECK_Z, P.RIM_Z + 1, P.SLOPE_WALL
-    main = span(-P.IN_X, P.IN_X, P.IN_REAR, P.NOTCH_Y, z0, top)
+def room():
+    """Where the tub may be hollow: open at the top behind the pods, under a roof inside them."""
+    z0, top, depth, x = P.DECK_Z, P.RIM_Z + 1, P.SLOPE_WALL, P.SIDE_X
     under = side_profile([(P.NOTCH_Y - P.ROOT, z0), (P.slope_y(z0, depth), z0), (P.slope_y(P.ROOF_Z, depth), P.ROOF_Z),
-                          (P.NOTCH_Y - P.ROOT, P.ROOF_Z)], P.CHANNEL_X + P.RIB, P.IN_X)
-    under += span(P.CHANNEL_X - P.ROOT, P.IN_X, P.NOTCH_Y - P.ROOT, P.FRONT_WALL_Y0, z0, P.ROOF_Z)
-    return main + both(under)
+                          (P.NOTCH_Y - P.ROOT, P.ROOF_Z)], -x, x)
+    return span(-x, x, P.REAR_Y, P.NOTCH_Y, z0, top) + under
 
 
 def channel():
@@ -43,9 +44,9 @@ def beams():
     """Blocks along both sides: they carry the axle screws, the plate inserts and box the gearbox in."""
     a, b = P.AXLE_M - P.MOTOR_BAY, P.AXLE_M + P.MOTOR_BAY
     x1, z0 = P.IN_X + P.ROOT, P.DECK_Z - P.ROOT
-    out = both(span(P.BEAM_X0, x1, P.IN_REAR - P.ROOT, a, z0, P.PLATE_Z0) + span(P.BEAM_X0, x1, b, P.BEAM_Y1, z0, P.PLATE_Z0))
-    pad = P.AXLE_Z - P.MOTOR_H / 2 - P.LIFT
-    return out + both(span(P.BEAM_X0, x1, a - P.ROOT, b + P.ROOT, z0, pad))
+    pad = P.DRIVE.body.lo[2] - P.LIFT
+    return [*(both(span(P.BEAM_X0, x1, *ys, z0, P.PLATE_Z0)) for ys in ((P.IN_REAR - P.ROOT, a), (b, P.BEAM_Y1))),
+            both(span(P.BEAM_X0, x1, a - P.ROOT, b + P.ROOT, z0, pad))]
 
 
 def cheek_root():
@@ -67,34 +68,21 @@ def knuckles():
     return both(rod_x(r, x0, x1, P.PIVOT_Y, P.PIVOT_Z) + web)
 
 
-def battery_bay():
-    """Block each side of the pack with the strap's inserts and a rest for the shut lid; rib in front of the pack."""
-    z0, gap = P.DECK_Z - P.ROOT, P.BAT_L / 2 + P.SNUG
-    back, front = P.IN_REAR - P.ROOT, P.BAT_Y + P.BAT_W / 2 + P.SNUG
-    rest = P.LID_REAR + P.RIB
-    out = both(span(gap, P.STRAP_X + P.BOSS_R, back, front, z0, P.STRAP_FOOT_Z))
-    out += both(span(gap, P.STRAP_X + P.BOSS_R, back, rest, z0, P.RIM_Z - P.LID_SIDE_T - P.EPS))
-    return out + span(-gap - P.ROOT, gap + P.ROOT, front, front + P.RIB, z0, P.BAT_RIB_Z)
+def battery_blocks():
+    """Block each side of the pack with the strap's inserts and a rest for the shut lid."""
+    z0, gap, back = P.DECK_Z - P.ROOT, P.BAT_L / 2 + P.SNUG, P.IN_REAR - P.ROOT
+    return [both(span(gap, P.STRAP_X + P.BOSS_R, back, y1, z0, top)) for y1, top in (
+        (P.BAT_Y + P.BAT_W / 2 + P.SNUG, P.STRAP_FOOT_Z), (P.LID_REAR + P.RIB, P.RIM_Z - P.LID_SIDE_T - P.EPS))]
 
 
-def servo_bay():
-    """Feet of the servo clamp, rib behind the case, fork round the front ear."""
-    z0, low = P.DECK_Z - P.ROOT, P.AXLE_Z - P.MOTOR_H / 2 - P.FIT
-    x0, x1 = P.SERVO_X - P.SERVO_H / 2 - P.SNUG, P.SERVO_FACE + P.SNUG
-    (sx, sy), (fx, fy) = P.CLAMP_SIDE, P.CLAMP_FRONT
-    front = P.SERVO_Y + P.SERVO_CASE / 2 + P.SNUG
-    e0, e1 = P.EAR_X - P.EAR_T / 2 - P.SNUG, P.EAR_X + P.EAR_T / 2 + P.SNUG
-    wall = P.FRONT_WALL_Y0 + P.ROOT
-    out = span(sx - P.BOSS_R, x0, sy - P.BOSS_R, sy + P.BOSS_R, z0, P.CLAMP_FOOT_Z)
-    out += span(fx - P.BOSS_R, e0, front, wall, z0, P.CLAMP_FOOT_Z) + span(e0 - 1, x1, front, wall, z0, P.FRONT_WALL_Z)
-    out += span(x0, e0, P.SERVO_Y - P.SERVO_CASE / 2 - P.SNUG - P.RIB, P.SERVO_Y - P.SERVO_CASE / 2 - P.SNUG, z0, low)
-    return out - span(e0, e1, front - 1, P.EAR_FRONT + P.SNUG, P.DECK_Z, P.RIM_Z)
-
-
-def fence(x, y, sx, sy, h, t, gap=P.FIT):
-    """Low frame on the floor round a flat component."""
-    ring = bd.Rectangle(sx + 2 * (gap + t), sy + 2 * (gap + t)) - bd.Rectangle(sx + 2 * gap, sy + 2 * gap)
-    return bd.extrude(bd.Pos(x, y, P.DECK_Z - P.ROOT) * ring, amount=h + P.ROOT)
+def clamp_feet():
+    """Blocks under the two feet of the servo clamp: beside the case, and from the front ear's post to the low front wall."""
+    z0, r, servo, ear = P.DECK_Z - P.ROOT, P.BOSS_R, CHASSIS.boxes()["servo"], CHASSIS.boxes()["servo ear high"]
+    (sx, sy), (fx, _) = P.CLAMP_SIDE, P.CLAMP_FRONT
+    front, tip, wall = servo.hi[1] + P.SNUG, ear.hi[1] + P.SNUG, P.FRONT_WALL_Y0 + P.ROOT
+    return [span(sx - r, servo.lo[0] - P.SNUG, sy - r, sy + r, z0, P.CLAMP_FOOT_Z),
+            span(fx - r, ear.lo[0] - P.SNUG, front, wall, z0, P.CLAMP_FOOT_Z),
+            span(ear.lo[0] - P.SNUG - P.ROOT, ear.hi[0] + P.SNUG + P.EAR_POST[1], tip, wall, z0, P.CLAMP_FOOT_Z)]
 
 
 def insert_bore(x, y, top):
@@ -119,36 +107,53 @@ def axle_seats():
 
 
 def axle_bores():
-    """Shaft holes of the motors, pilot holes for the axle and pivot screws."""
-    x1 = P.SIDE_X + 1
-    out = rod_x(P.SHAFT_HOLE_R, P.IN_X - 1, x1, P.AXLES["m"], P.AXLE_Z)
-    for k in ("f", "b"):
-        out += rod_x(P.PILOT[P.AXLE_D] / 2, P.BEAM_X0 - 1, x1, P.AXLES[k], P.AXLE_Z)
-        out += rod_x(P.PILOT[P.PIVOT_D] / 2, P.BEAM_X0 - 1, x1, P.IDLERS[k], P.AXLE_Z)
-    return both(out)
+    """Pilot holes for the axle and pivot screws."""
+    x0, x1 = P.BEAM_X0 - 1, P.SIDE_X + 1
+    return [both(rod_x(P.PILOT[d] / 2, x0, x1, ys[k], P.AXLE_Z)) for ys, d in ((P.AXLES, P.AXLE_D), (P.IDLERS, P.PIVOT_D)) for k in ("f", "b")]
+
+
+PLAN = Plan.rect(P.SIDE_X, P.REAR_Y, P.FOOT_Y)
+CHEEK = P.CHANNEL_X + P.RIB                 # inner wall of each pod; solid between the two ahead of the low front wall
+CHASSIS = Chassis(
+    Shell(PLAN, P.WALL, P.BELLY_Z, P.DECK_Z, P.RIM_Z, keep=((-CHEEK, CHEEK, P.FRONT_WALL_Y0, P.FOOT_Y),), corner_r=0.0, notch_r=0.0),
+    Lid(PLAN, P.RIM_Z, P.RIM_Z + P.LID_T),
+    motors=(P.DRIVE,),
+    bays=(FrontEarSeat("servo", P.SERVO, (P.SERVO_X, P.SERVO_Y, P.SERVO_Z), P.EAR_POST, P.CLAMP_FOOT_Z - P.DECK_Z - P.LIFT, P.SNUG, P.LIFT, rear=P.SERVO_STOP),
+          Rails("battery", P.BATTERY, P.RIB, P.BAT_RIB_Z - P.DECK_Z, P.SNUG, share=P.BAT_RIB_SHARE, skip=("-x", "+x", "-y"), lifts=False),
+          # these two go in under the roof of the right pod: the board from behind, the switch past the open rear of its fence
+          LateRails("board", P.BOARD, P.SW_FENCE_T, P.UNDER_MOTOR, P.FIT, share=P.FENCE_SHARE, skip=("+x", "+y"), lifts=False),
+          LateRails("switch", P.SWITCH, P.SW_FENCE_T, P.SW_FENCE_H, P.FIT, share=P.SW_FENCE_SHARE, skip=("-y",), lifts=False)),
+)
+
+
+def outside():
+    """The tub before its rooms: sloped nose, both pods, the lid's opening between them."""
+    y, rear, low = P.FOOT_Y, P.REAR_Y, P.BELLY_Z
+    skin = side_profile([(rear, low), (y, low), (y, P.LIP_Z), (P.EDGE_Y, P.RIM_Z), (rear, P.RIM_Z)], -P.SIDE_X, P.SIDE_X)
+    return one(skin - channel() + both(pod()) + both(cheek_root() & skin))
+
+
+def finished(body):
+    """Inside corners rounded, then the low fences, whose parts sit closer than that rounding, and the hubs' thrust faces."""
+    body = round_inside(one(body), "Z", lambda p: p.Z < P.RIM_Z - P.EPS)
+    fences = [s for bay in CHASSIS.bays if isinstance(bay, LateRails) for s in bay.walls(P.DECK_Z)]
+    around = P.SWITCH.grown(P.FIT + P.SW_FENCE_T)
+    pad = around.with_coord(Face(2, 1), P.SWITCH.lo[2]).with_coord(Face(2, -1), P.DECK_Z - P.ROOT)
+    return one(body + fences + [pad.solid()] + axle_seats())
+
+
+def switch_cuts():
+    """Slot for the slider through the belly and a thumb nail relief at its end."""
+    pad, (l, w), (rl, m), (sl, sw) = bd.Pos(P.SW_X, P.SW_Y, P.DECK_Z), (P.SW_L / 2, P.SW_W / 2), P.SW_RELIEF, P.SW_SLOT
+    under, over = -P.FLOOR_T - 1, P.SW_LIFT + 1
+    return [pad * span(-sl / 2, sl / 2, -sw / 2, sw / 2, under, over), pad * span(l + m - rl, l + m, -w - m, w + m, under, over)]
 
 
 def tub():
-    skin = span(-P.SIDE_X, P.SIDE_X, P.REAR_Y, P.NOTCH_Y + 1, P.BELLY_Z, P.RIM_Z)
-    skin += side_profile([(P.NOTCH_Y, P.BELLY_Z), (P.FOOT_Y, P.BELLY_Z), (P.FOOT_Y, P.LIP_Z), (P.EDGE_Y, P.RIM_Z), (P.NOTCH_Y, P.RIM_Z)], -P.SIDE_X, P.SIDE_X)
-    body = skin - cavity() - channel()
-    body += (beams() + battery_bay() + servo_bay()) & skin
-    body = one(body + both(pod()) + knuckles() + (both(cheek_root()) & skin))
-    body = round_inside(body, "Z", lambda p: p.Z < P.RIM_Z - P.EPS)
-    # board fence behind and on the inner side; the beam is the outer guide, the front stays open for the switch
-    body += fence(P.ESC_X, P.ESC_Y, P.ESC_W, P.ESC_L, P.ESC_H, P.SW_FENCE_T) & span(0, P.ESC_X + P.ESC_W / 4, P.IN_REAR, P.BEAM_Y1, 0, P.RIM_Z)
-    pad, (l, w), (rl, m), under = bd.Pos(P.SW_X, P.SW_Y, P.DECK_Z), (P.SW_L / 2, P.SW_W / 2), P.SW_RELIEF, -P.FLOOR_T - 1
-    body += pad * span(-l - 1, l + 1, -w - 1, w + 1, -P.ROOT, P.SW_LIFT)
-    # open to the rear: the switch slides out that way, the slope is close above it
-    body += fence(P.SW_X, P.SW_Y, P.SW_L, P.SW_W, P.SW_FENCE_H, P.SW_FENCE_T) - pad * span(-l - P.FIT, l + P.FIT, -P.FAR, -w + P.FIT, P.SW_LIFT, P.FAR)
-    body -= pad * span(-P.SW_SLOT[0] / 2, P.SW_SLOT[0] / 2, -P.SW_SLOT[1] / 2, P.SW_SLOT[1] / 2, under, P.SW_LIFT + 1)
-    body -= pad * span(l + m - rl, l + m, -w - m, w + m, under, P.SW_LIFT + 1)
-    body += axle_seats()
-    body -= axle_bores()
-    body -= both(rod_x(P.PIN_R - P.EPS / 2, P.KNUCKLE_X0 - 1, P.KNUCKLE_X1 + 1, P.PIVOT_Y, P.PIVOT_Z))
-    for _, x, y, z in tub_inserts():
-        body -= insert_bore(x, y, z)
-    return one(body)
+    pins = both(rod_x(P.PIN_R - P.EPS / 2, P.KNUCKLE_X0 - 1, P.KNUCKLE_X1 + 1, P.PIVOT_Y, P.PIVOT_Z))
+    bores = [insert_bore(x, y, z) for _, x, y, z in tub_inserts()]
+    return CHASSIS.tub([*beams(), *battery_blocks(), *clamp_feet(), knuckles()], [*switch_cuts(), *axle_bores(), pins, *bores],
+                       outside(), room(), finished)
 
 
 # ------------------------------------------------------------------------------------------------ top plates and clamps

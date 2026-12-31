@@ -86,7 +86,7 @@ for s, sx in (("r", 1), ("l", -1)):
                           label="printed hub, D bore"))
         parts.append(made(w, "wheel", "tyre", material="silicone", process="molded", color=P.TYRE, tyre_of=h, parent=h, rotates_with=h,
                           label="black rubber sleeve"))
-        parts.append(cots(m, "motor", P.MOTOR_ID, [sx * P.MOTOR_X, y, P.AXLE_Z], [0, 0, 0] if sx > 0 else [0, 0, 180],
+        parts.append(cots(m, "motor", P.MOTOR_ID, [sx * P.MOTOR_X, y, P.AXLE_Z], list(P.MOT.spec_rot(sx)),
                           retained="clamp", retained_reason="lies in a printed pocket; the screwed carbon plate closes it from above",
                           rotates_with="fixed"))
         join(m, "tub", "interlock", "gearbox sits between rib, bulkhead and end wall of its pocket, so the tub takes the drive torque", **KEYED)
@@ -97,12 +97,12 @@ for s, sx in (("r", 1), ("l", -1)):
                          "reason": "D bore pressed on the D shaft: the turning hub's flat passes the round side of the shaft in the sweep"})
 
 parts += [
-    cots("servo", "servo", P.SERVO_ID, [P.SERVO_X, P.SERVO_Y, P.SERVO_Z], [-90, 0, 90], retained="clamp",
+    cots("servo", "servo", P.SERVO_ID, [P.SERVO_X, P.SERVO_Y, P.SERVO_Z], list(P.SERVO.rot), retained="clamp",
          retained_reason="ears sit in slotted posts, the strap of the black deck holds the case down", exposed=True,
          exposed_reason="copy of a real robot: photo aws63 shows the front half of the servo open to the top"),
-    cots("battery", "battery", P.BATTERY_ID, [P.BAT_X, P.BAT_Y, P.BAT_Z], [0, 0, -90], retained="pocket",
+    cots("battery", "battery", P.BATTERY_ID, [P.BAT_X, P.BAT_Y, P.BAT_Z], list(P.BATTERY.spec_rot), retained="pocket",
          retained_reason="ribs on four sides, the carbon plate closes the bay"),
-    cots("rx_esc", "esc", P.ESC_ID, [P.ESC_X, P.ESC_Y, P.ESC_Z], [0, 0, 90], retained="tape",
+    cots("rx_esc", "esc", P.ESC_ID, [P.ESC_X, P.ESC_Y, P.ESC_Z], list(P.ESC.spec_rot), retained="tape",
          retained_reason="foam tape under the board, ribs on four sides"),
     cots("switch", "switch", P.SWITCH_ID, [P.SW_X, P.SW_Y, P.SW_Z], [180, 0, 0], tool_free=True, marked=True,
          label="POWER ON/OFF", off_dir=[1, 0, 0], retained="adhesive"),
