@@ -80,7 +80,7 @@ for tag, sx in (("r", 1), ("l", -1)):
              joint=revolute(at, [1.0, 0.0, 0.0])),
         made(w, "wheel", "tyre", material="rubber", process="molded", color="#17181a", tyre_of=h, parent=h, rotates_with=h,
              label="block-tread rubber tyre"),
-        cots(m, "motor", P.MOTOR_ID, [sx * P.MOTOR_X, P.AXLE_Y, P.AXLE_Z], [0, 0, 0] if sx > 0 else [0, 0, 180], rotates_with="fixed",
+        cots(m, "motor", P.MOTOR_ID, [sx * P.MOTOR_X, P.AXLE_Y, P.AXLE_Z], P.MOT.spec_rot(sx), rotates_with="fixed",
              exposed=True, exposed_reason="the real robot's box is open at the front; its motors can be seen in every photo"),
         made(b, "weapon", **STEEL, process="laser", color="#1b1c1f", **SWING, actuated_by="servo", weapon={"kind": "axe", "motor": "servo"},
              label="black jigsaw blade, teeth down"),
@@ -106,7 +106,7 @@ for tag, sx in (("r", 1), ("l", -1)):
                   "reason": "D bore pressed on the D shaft: the turning hub's flat passes the round side of the shaft in the sweep"}]
 
 parts += [
-    cots("servo", "servo", P.SERVO_ID, [P.SERVO_X, P.SERVO_Y, P.SERVO_Z], [-90, 0, 90], retained="clamp",
+    cots("servo", "servo", P.SERVO_ID, [P.SERVO_X, P.SERVO_Y, P.SERVO_Z], P.SERVO_ROT, retained="clamp",
          exposed=True, exposed_reason="photos aws62 and aws63 show the servo sitting open behind the front cross bar",
          retained_reason="case drops into the cross wall's notch, rear ear into a slotted rib; the screwed lid closes both"),
     cots("battery", "battery", P.BATTERY_ID, [P.BAT_X, P.BAT_Y, P.BAT_Z], [90, 90, 0], retained="pocket",

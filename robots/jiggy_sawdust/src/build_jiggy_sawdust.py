@@ -9,8 +9,8 @@ for _p in (ROOT, HERE):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-from jiggy_sawdust import parts  # noqa: E402
+from jiggy_sawdust import chassis, parts  # noqa: E402
 
 
 def build(part="tub", **_kw):
-    return parts.PARTS[part]()
+    return {**parts.PARTS, **chassis.PARTS}[part]()

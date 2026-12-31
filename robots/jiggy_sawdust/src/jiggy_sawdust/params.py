@@ -1,16 +1,18 @@
 """Jiggy Sawdust masters and relations (mm, deg). X robot right, Y forward, Z up, arena floor Z = 0.
 
 PHOTO numbers come from one camera fit (bundle adjustment, about 1.5 px residual) over 40 points seen in aws62 and aws63:
-both photos solve to the same robot. CAT numbers are read from robot/catalog.py. The rest is walls, fits and relations.
+both photos solve to the same robot. Bought parts are measured from the catalogue by robot.cad.chassis. The rest is walls, fits and relations.
+Swap a part by its catalogue id or move the box by its masters: tub, lid and spec follow (src/jiggy_sawdust/chassis.py).
 """
 import math
 
-from robot.catalog import find
-from robot.cad.parts_lib import catalog_size as size
+from robot.cad.chassis import Gearmotor, Pack, Servo
 
 # ------------------------------------------------------------------------------------------------ catalogue picks
 MOTOR_ID, SERVO_ID, BATTERY_ID = "bbb_n10_1000rpm", "servo_cs07", "lipo_2s_180_turnabot"
 ESC_ID, SWITCH_ID = "malenki_nano", "switch_bbb_ant_rvrn2"
+SERVO_ROT = (-90, 0, 90)                              # output to the robot's left, ears front and rear
+MOT, SERVO, BATTERY, ESC = Gearmotor.of(MOTOR_ID), Servo.of(SERVO_ID, SERVO_ROT), Pack.of(BATTERY_ID), Pack.of(ESC_ID)
 
 
 # ------------------------------------------------------------------------------------------------ photo masters
@@ -52,13 +54,12 @@ BULK_Y, BULK_T = 14.2, 1.4                            # cross wall: battery and 
 
 # ------------------------------------------------------------------------------------------------ drive
 AXLE_Z = WHEEL_D / 2
-SHAFT = find(MOTOR_ID).shaft
-MOTOR_X = INNER_HW - SHAFT["at"][0]             # gearbox face against the side wall
-MOTOR_HOLE = find(MOTOR_ID).props["mount_holes_mm"][0][1]   # M1.6 holes above and below the shaft
+MOTOR_X = INNER_HW - MOT.face                         # gearbox face against the side wall
+MOTOR_HOLE = MOT.mounts[0][0]                         # M1.6 holes ahead of and behind the shaft
 M16_CLEAR, M16_LEN = 1.9, 4.0
-COLLAR_R = 2.3                                        # U slot in the side wall, open downward: the motors go in from below
-MOTOR_L, MOTOR_W, MOTOR_H = size(MOTOR_ID)
-MOTOR_END = INNER_HW - SHAFT["at"][0] + find(MOTOR_ID).ports["terminals"][0]
+COLLAR_GAP = 0.3
+COLLAR_R = MOT.collar_r + COLLAR_GAP                  # U slot in the side wall, open downward: the motors go in from below
+MOTOR_END = MOTOR_X + MOT.back
 NOTCH_CORNER = 2.0
 MOTOR_NOTCH = GAP + FIT                               # room round the motor in the cross wall
 WHEEL_GAP = 1.6                                       # room for the M1.6 heads behind the wheel
@@ -66,16 +67,16 @@ WHEEL_X = BODY_HW + WHEEL_GAP + WHEEL_W / 2
 TYRE_T, TREAD_H, TREAD_N = 3.0, 0.8, 24
 HUB_R = WHEEL_D / 2 - TYRE_T
 RIM_T, BOSS_R, SPOKES, SPOKE_W = 1.6, 3.1, 4, 2.3
-SHAFT_R, FLAT_Z, BORE_FIT = SHAFT["dia"] / 2, 1.0, -0.02
+SHAFT_R, FLAT_Z, BORE_FIT = MOT.shaft_r, MOT.flat, -0.02
 
 # ------------------------------------------------------------------------------------------------ servo and yoke
-SERVO_L, SERVO_W, SERVO_H = size(SERVO_ID)            # L includes the ears
-SERVO_CASE, SERVO_EAR_Z, SERVO_EAR_T = 23.0, 6.9, 2.5 # CAT: case length, ear plane and thickness in the servo frame
+SERVO_H, SERVO_CASE, SERVO_W = SERVO.body.size        # as it lies in the robot: along X, Y and Z, without the ears
+SERVO_EAR = SERVO.ears[0]                             # the rear one, held in a slotted rib
 SERVO_FACE = -2.0                                     # output side
 SERVO_X = SERVO_FACE + SERVO_H / 2
 SERVO_Y = PIVOT_Y - (SERVO_CASE - SERVO_W) / 2
 SERVO_Z = PIVOT_Z
-EAR_X = SERVO_X - SERVO_EAR_Z
+EAR_X = SERVO_X + SERVO_EAR.center[0]
 EAR_Y1 = SERVO_Y - SERVO_CASE / 2 - FIT               # posts stop at the case
 WEB_X1 = SERVO_FACE - 0.4
 WEB_T, HUB_YOKE_R, SPLINE_R = 3.6, 5.0, 2.4
@@ -94,11 +95,11 @@ TEETH_R0, TOOTH_P, TOOTH_D, TOOTH_RAKE, GULLET_R = 23.0, 3.0, 1.7, 0.35, 0.3
 BLADE_NOSE = 3.0
 
 # ------------------------------------------------------------------------------------------------ packing
-BAT_L, BAT_W, BAT_H = size(BATTERY_ID)                # stands upright, as in the photos
+BAT_L, BAT_W, BAT_H = BATTERY.size                    # stands upright, as in the photos
 BAT_X, BAT_Z0 = -18.5, WALL_TOP - 0.3 - BAT_L
 BAT_Y = BULK_Y - POCKET - BAT_H / 2
 BAT_Z = BAT_Z0 + BAT_L / 2
-ESC_L, ESC_W, ESC_H = size(ESC_ID)
+ESC_L, ESC_W, ESC_H = ESC.size
 ESC_X, ESC_Z = 20.0, 31.0
 TAPE_T = 0.4
 ESC_Y = BULK_Y - TAPE_T - ESC_H / 2

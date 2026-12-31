@@ -87,9 +87,9 @@ def bought_parts():
                joint={"kind": "revolute", "axis": [0, 0, 1], "pivot": MOTOR_AT, "min": 0, "max": 360}),
         made("motor_shaft", "shaft", "steel", "cots", STEEL, "the motor's own 2 mm shaft, long version with a flat", stock="2 mm silver steel rod",
              shaft_of="motor", secondary_ops=["flat"], **riding("motor_shaft"), rot=FROM_MOTOR),
-        bought("battery", "battery", "lipo_2s_350", P.BATTERY_AT, "2S 350 mAh pack, lengthwise in the bottom of the box", retained="strap"),
-        bought("weapon_esc", "esc", "bbb_brushless_esc_20a", P.ESC_AT, "20 A brushless ESC on foam tape", (90, 0, 0), retained="adhesive"),
-        bought("rx", "receiver", "malenki_nano", P.RX_AT, "Malenki Nano, used as the receiver", retained="adhesive"),
+        bought("battery", "battery", P.BATTERY, P.BATTERY_AT, "2S 350 mAh pack, lengthwise in the bottom of the box", retained="strap"),
+        bought("weapon_esc", "esc", P.ESC, P.ESC_AT, "20 A brushless ESC on foam tape", (90, 0, 0), retained="adhesive"),
+        bought("rx", "receiver", P.RX, P.RX_AT, "Malenki Nano, used as the receiver", retained="adhesive"),
         bought("switch", "switch", "switch_bbb_ant_rvrn2", (sx, sy, P.Z1 - P.SWITCH_FLANGE_Z), "power switch in the top of the right pod",
                retained="screws", marked=True, tool_free=True),
     ]

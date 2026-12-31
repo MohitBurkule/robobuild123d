@@ -1,9 +1,10 @@
-"""Jiggy Sawdust parts, one function per made part, in world coordinates with the blades parked (wheels: axle frame)."""
+"""Jiggy Sawdust parts but the tub and its lid (chassis.py), one function per made part, in world
+coordinates with the blades parked (wheels: axle frame)."""
 import math
 
 import build123d as bd
 
-from robot.cad.parts_lib import both, front_profile, mirror_of as mirrored, one, rod_x, rod_z, side_profile, span, Tyre
+from robot.cad.parts_lib import both, mirror_of as mirrored, one, rod_x, rod_z, side_profile, span, Tyre
 
 from . import params as P
 
@@ -128,102 +129,13 @@ def under_nose():
     return body + bd.extrude(body.faces().sort_by(bd.Axis.Z)[0], P.NOSE_EDGE, dir=(0, 0, -1))     # upright rim: no feather edge
 
 
-# ------------------------------------------------------------------------------------------------ tub
-def rear_y(z, inset=0.0):
-    """Y of the sloping rear face at height z."""
-    (y0, z0), (y1, z1) = P.SIDE[0], P.SIDE[-1]
-    if z >= z1:
-        return y1 + inset
-    k = (y1 - y0) / (z1 - z0)
-    return y0 + k * (z - z0) + inset * math.hypot(1, k)
-
-
-def gusset(x0, x1, y1, z0, z1):
-    """Upright rib from the rear wall forward to y1."""
-    return side_profile([(rear_y(z0) + P.EPS, z0), (y1, z0), (y1, z1), (rear_y(z1) + P.EPS, z1),
-                         *([(P.REAR_TOP + P.EPS, P.SIDE[-1][1])] if z1 > P.SIDE[-1][1] else [])], x0, x1)
-
-
-def box():
-    """Side walls, front wall, sloping rear wall and cross wall."""
-    shell = side_profile(P.SIDE, -P.BODY_HW, P.BODY_HW)
-    k, back = P.WALL, P.REAR_WALL
-    high = P.SIDE[-1]
-    room = [(rear_y(0, back), 0), (P.FRONT_Y - k, 0), (P.FRONT_Y - k, P.FRONT_TOP), (P.BODY_HW, P.FRONT_TOP),
-            (P.BODY_HW, 2 * P.WALL_TOP), (high[0] + back, 2 * P.WALL_TOP), (high[0] + back, high[1])]
-    shell -= side_profile(room, -P.INNER_HW, P.INNER_HW)
-    cross = span(-P.INNER_HW - P.EPS, P.INNER_HW + P.EPS, P.BULK_Y, P.BULK_Y + P.BULK_T, 0, P.WALL_TOP)
-    return shell + cross + span(-P.SHELF_HX, P.SHELF_HX, P.BULK_Y + P.EPS, P.SHELF_Y1, P.SHELF_Z, P.SHELF_Z + P.SHELF_T)
-
-
-def lid_columns():
-    out = None
-    x0, x1, h = P.LID_SCREW_X - P.BOSS_W / 2, P.INNER_HW + P.EPS, P.LID_SCREW_L + P.RUN
-    for y0, y1 in P.LID_COLUMNS:
-        c = front_profile([(x1, P.WALL_TOP), (x0, P.WALL_TOP), (x0, P.WALL_TOP - h), (x1, P.WALL_TOP - h - (x1 - x0))], y0, y1)
-        out = c if out is None else out + c
-    return both(out) & side_profile(P.SIDE, -P.BODY_HW + P.EPS, P.BODY_HW - P.EPS)
-
-
-def notch_top():
-    """Top of the openings for the motors in the cross wall."""
-    return P.AXLE_Z + P.MOTOR_H / 2 + P.MOTOR_NOTCH + P.NOTCH_CORNER
-
-
-def cradles():
-    """Ribs that hold battery and servo."""
-    bx0, bx1 = P.BAT_X - P.BAT_W / 2 - P.POCKET, P.BAT_X + P.BAT_W / 2 + P.POCKET
-    back = P.BAT_Y - P.BAT_H / 2 - P.POCKET
-    mid, top = P.BAT_Z - P.BAT_L / 4, P.WALL_TOP
-    side_low, end = notch_top() + P.BLEND + P.FIT, P.BULK_Y - P.RUN
-    out = gusset(bx0 - P.RIB, bx0, P.BULK_Y + P.EPS, side_low, mid) + gusset(bx1, bx1 + P.RIB, P.BULK_Y + P.EPS, side_low, mid)
-    for x in (P.BAT_X - P.BAT_W / 8, P.BAT_X + P.BAT_W / 8):
-        seat = P.BAT_Z0 - P.FIT
-        low = P.AXLE_Z + P.MOTOR_H / 2 + P.EPS          # over the motor
-        out += side_profile([(rear_y(low) + P.EPS, low), (end, low), (end, seat), (back, seat), (back, top),
-                             (P.REAR_TOP + P.EPS, top), (P.REAR_TOP + P.EPS, P.SIDE[-1][1])], x - P.RIB / 2, x + P.RIB / 2)
-    half = P.SERVO_EAR_T / 2 + P.FIT
-    for x0, x1 in ((P.EAR_X - half - P.RIB, P.EAR_X - half), (P.EAR_X + half, P.EAR_X + half + P.RIB)):
-        z0 = P.PIVOT_Z - 2 * P.SERVO_W
-        out += gusset(x0, x1, P.EAR_Y1, z0, P.WALL_TOP)
-    return out
-
-
-def cross_wall_cuts():
-    w, z = P.POCKET, P.SERVO_Z - P.SERVO_W / 2 - P.FIT
-    y0, y1 = P.BULK_Y, P.BULK_Y + P.BULK_T + P.EPS
-    cut = span(P.SERVO_X - P.SERVO_H / 2 - w, P.SERVO_X + P.SERVO_H / 2 + w, y0, y1, z, P.WALL_TOP + P.EPS)
-    low = P.BELLY_Z - P.EPS
-
-    def arch(xa, xb, top, c):
-        """Opening from the floor up, corners cut at 45 degrees so it prints without support."""
-        return front_profile([(xa, low), (xb, low), (xb, top - c), (xb - c, top), (xa + c, top), (xa, top - c)], y0, y1)
-
-    for s in (1, -1):
-        xa, xb = sorted((s * P.POST_X1, s * P.INNER_HW))
-        cut += arch(xa, xb, notch_top(), P.NOTCH_CORNER)
-    return cut + arch(-P.WINDOW_HX, P.WINDOW_HX, P.WINDOW_Z1, P.WINDOW_HX / 2)
-
-
+# ------------------------------------------------------------------------------------------------ floor plate screws
 def hatch_screws():
     return [(s * x, y) for s in (1, -1) for x, y in P.HATCH_SCREWS]
 
 
 def skid_screws():
     return [(s * x, y) for x, y in P.SKID_SCREWS for s in ((1, -1) if x else (1,))]
-
-
-def hatch_seat():
-    """Blocks in the corners of the floor opening that take the hatch screws."""
-    z0, z1, half = P.DECK_Z - P.EPS, P.DECK_Z + P.HATCH_BOSS_H, P.HATCH_BOSS_HW
-    out = None
-    for x, y in hatch_screws():
-        if y < P.BULK_Y:
-            b = gusset(x - half, x + half, y + half, z0, z1)
-        else:                                                # as wide as the post it stands on
-            b = span(math.copysign(P.POST_X0, x), math.copysign(P.POST_X1, x), P.BULK_Y + P.EPS, y + half, z0, z1)
-        out = b if out is None else out + b
-    return out
 
 
 def plough_support():
@@ -252,31 +164,6 @@ def plough_pilots():
     return out
 
 
-def drive_cuts():
-    """U slot for the gearbox collar, open downward, and two gearbox screw holes in each side wall."""
-    x0, x1 = P.INNER_HW - P.EPS, P.BODY_HW + P.EPS
-    cut = rod_x(P.COLLAR_R, x0, x1, P.AXLE_Y, P.AXLE_Z) + span(x0, x1, P.AXLE_Y - P.COLLAR_R, P.AXLE_Y + P.COLLAR_R, 0, P.AXLE_Z)
-    for s in (1, -1):
-        cut += rod_x(P.M16_CLEAR / 2, x0, x1, P.AXLE_Y + s * P.MOTOR_HOLE, P.AXLE_Z)
-    return both(cut)
-
-
-def tub():
-    body = box() + lid_columns() + cradles() + plough_support() + hatch_seat()
-    body -= cross_wall_cuts()
-    body -= span(-P.BIG, P.BIG, -P.BIG, P.FRONT_Y - P.WALL, 0, P.DECK_Z)                    # the floor plate goes here
-    body += span(P.FIN_X0, P.FIN_X1, P.REAR_TOP, P.REAR_TOP + P.REAR_WALL, P.WALL_TOP - P.EPS, P.FIN_TOP)
-    body = blend(one(body))
-    body += both(rod_x(P.HUB_YOKE_R, P.INNER_HW - P.BOSS_T, P.INNER_HW + P.EPS, P.PIVOT_Y, P.PIVOT_Z))
-    body -= both(rod_x(P.PIN_RUN, P.INNER_HW - P.WALL, P.BODY_HW + P.EPS, P.PIVOT_Y, P.PIVOT_Z))
-    body -= drive_cuts()
-    for y in P.LID_SCREW_Y:
-        body -= both(rod_z(P.M25_TAP / 2, P.WALL_TOP - P.LID_SCREW_L, P.WALL_TOP + P.EPS, P.LID_SCREW_X, y))
-    for pilot in plough_pilots():
-        body -= pilot
-    return one(body)
-
-
 # ------------------------------------------------------------------------------------------------ floor plates
 def hatch():
     """Clear floor plate under the motors."""
@@ -296,22 +183,6 @@ def skid():
         head = P.BELLY_Z - P.SKID_T
         body -= bd.Pos(x, y, head + P.CSK_K / 2) * bd.Cone(P.CSK_R + P.FIT, P.CSK_R + P.FIT - P.CSK_K, P.CSK_K)
     return one(body)
-
-
-# ------------------------------------------------------------------------------------------------ lid
-def lid():
-    """Clear sheet: closes battery and electronics bay, holds servo and pack down."""
-    body = span(-P.BODY_HW, P.BODY_HW, P.LID_Y0, P.LID_Y1, P.WALL_TOP, P.WALL_TOP + P.LID_T)
-    body = body.solids()[0].fillet(P.LID_T, body.edges().filter_by(bd.Axis.Z))
-    z0, z1 = P.WALL_TOP - P.EPS, P.WALL_TOP + P.LID_T + P.EPS
-    notch = span(-P.BODY_HW - P.EPS, P.FIN_X1 + P.BLEND + P.GAP, P.LID_Y0 - P.EPS, P.REAR_TOP + P.REAR_WALL + P.BLEND + P.GAP, z0, z1)
-    body -= notch.solids()[0].fillet(P.GAP, notch.edges().filter_by(bd.Axis.Z))
-    for y in P.LID_SCREW_Y:
-        body -= both(rod_z(P.M25_CLEAR / 2, z0, z1, P.LID_SCREW_X, y))
-    for s in (1, -1):
-        body -= rod_z(P.M2_CLEAR / 2, z0, z1, P.SW_X + s * P.SW_HOLE, P.SW_Y)
-    slot = span(P.SW_X + P.SW_LEVER_X - P.SW_LEVER_HX - P.SW_TRAVEL, P.SW_X + P.SW_LEVER_X + P.SW_LEVER_HX, P.SW_Y - P.SW_LEVER_HX, P.SW_Y + P.SW_LEVER_HX, z0, z1)
-    return one(body - slot.solids()[0].fillet(P.RUN, slot.edges().filter_by(bd.Axis.Z)))
 
 
 # ------------------------------------------------------------------------------------------------ plough sheets
@@ -437,7 +308,7 @@ def tyre():
 
 
 PARTS = {
-    "tub": tub, "lid": lid, "hatch": hatch, "skid": skid, "nose": nose, "plate_alu": lambda: plate(ALU, P.ALU_OUTLINE, P.ALU_SCREWS),
+    "hatch": hatch, "skid": skid, "nose": nose, "plate_alu": lambda: plate(ALU, P.ALU_OUTLINE, P.ALU_SCREWS),
     "plate_clear": lambda: plate(CLEAR, P.PC_OUTLINE, P.PC_SCREWS), "yoke": yoke, "blade_r": blade_r, "blade_l": mirrored(blade_r),
     "pin_r": pin_r, "pin_l": mirrored(pin_r), "hub_r": hub_r, "hub_l": mirrored(hub_r), "tyre": tyre,
 }

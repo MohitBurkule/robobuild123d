@@ -2,7 +2,8 @@
 
 params.py   named sizes, each measured on the photos or given by a bought part, and the relations between them
 joints.py   every screw of the robot, once: where it sits, what it clamps, what it threads into
-frame.py    body, right arm, end plate, rear plate, floor, horns, feet (printed)
+tub.py      body and end plate (printed): a tub and its lid from robot.cad.chassis
+frame.py    right arm, rear plate, floor, horns, feet (printed)
 weapons.py  ring, bar (cut steel), bevel gears and pinion (printed)
 housing.py  the orange bridge over the motor, the shaft and its spacers
 Solids are built in world coordinates; joints.cut() then drills each part for the screws that touch it. Parts that turn are
@@ -27,11 +28,11 @@ def shaft_bore(part):
 
 
 def build(part="body", **options):
-    from . import frame, housing, joints, weapons
+    from . import frame, housing, joints, tub, weapons
 
     from . import params as P
 
-    parts = {**frame.PARTS, **weapons.PARTS, **housing.PARTS}
+    parts = {**tub.PARTS, **frame.PARTS, **weapons.PARTS, **housing.PARTS}
     solid = parts[part](**options)
     if part in PRINT_UP:
         solid = soften_closed(solid.solids()[0], P.CORNER_R, PRINT_UP[part])
