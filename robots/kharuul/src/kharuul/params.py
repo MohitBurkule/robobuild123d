@@ -2,9 +2,19 @@
 
 `photo` = solved from the AWS 67 photo (tools/photo_cal.py, pose/photo_cal.json; scale from the 32 x 7 mm wheels).
 Everything else is an engineering choice or derived from the masters.
+Swap a bought part by its catalogue id: tray, lid, hubs and the spec follow (robot/cad/chassis).
 """
 
 from math import cos, radians, sin
+
+from robot.cad.chassis import Gearmotor, Pack
+
+# ---- bought parts, by catalogue id
+MOTOR = "bbb_n10_1000rpm"
+BATTERY = "lipo_2s_180"
+ESC_ID = "bbb_malenki_nano"
+SWITCH = "switch_bbb_ant_rvrn2"
+MOT, PACK, BOARD = Gearmotor.of(MOTOR), Pack.of(BATTERY), Pack.of(ESC_ID)
 
 GAP = 0.25  # printed pocket clearance per side
 SLIP = 0.1  # sliding fit per side
@@ -23,7 +33,7 @@ SPOKES = 5
 SPOKE_W, SPOKE_T, SPOKE_R = 2.6, 3.0, 0.8
 BOSS_R = 3.4
 RIBS, RIB_DEPTH, RIB_CUT_W = 48, 0.5, 1.1  # tyre tread
-SHAFT_D, SHAFT_FLAT = 3.0, 1.0  # N10 D-shaft: dia, flat distance from the axis
+SHAFT_D, SHAFT_FLAT = 2 * MOT.shaft_r, MOT.flat  # D-shaft: dia, flat distance from the axis
 BORE_ALLOW = 0.05
 PRESS = 0.1
 
@@ -77,36 +87,30 @@ FLOOR_Z0, FLOOR_T = 4.0, 1.3
 FLOOR_Z = FLOOR_Z0 + FLOOR_T
 TRAY_HX = 36.0
 LID_T = 1.3
-MOT_H = 10.0
-LID_Z0 = WHEEL_R + MOT_H / 2 + SLIP  # the lid lies right on the motors
+PACK_Z = FLOOR_Z + SLIP / 2  # battery and receiver, half their play above the floor
+LID_Z0 = max(WHEEL_R + MOT.height / 2 + SLIP, PACK_Z + PACK.size[2] + SLIP / 2)  # the lid lies right on the motors
 LID_TOP = LID_Z0 + LID_T
 IN_X = TRAY_HX - WALL
 CORNER_R, SOFT_R = 1.5, 1.1
 EASE = (1.05, 0.6)  # inside corner radii, first one that fits
 
-# ---- N10 gearmotor (catalogue bbb_n10_1000rpm, shaft along +x, origin on the shaft axis)
-MOT_FACE, MOT_TAIL, MOT_SHAFT = 11.25, -11.25, 20.25
-MOT_W = 12.0
-MOT_COLLAR_R = 2.0
-MOT_X = IN_X - MOT_FACE - SLIP
-TAIL_X = MOT_X + MOT_TAIL
+# ---- drive motors: shaft along +x, origin on the shaft axis
+MOT_X = IN_X - MOT.face - SLIP
+TAIL_X = MOT_X + MOT.tail
 END_GAP = 0.65  # end wall to motor: the wall corner is rounded, the gearbox corner is square
-IN_Y = AXLE_Y + MOT_W / 2 + END_GAP
+IN_Y = AXLE_Y + MOT.width / 2 + END_GAP
 TRAY_HY = IN_Y + WALL
-CRADLE_X = (TAIL_X + 4.0, IN_X - 3.0)
-CRADLE_T = (2.0, 3.0)
-CRADLE_HY = MOT_W / 2 + GAP + 1.4
-SLOT_HW = MOT_COLLAR_R + GAP
+SADDLES = ((TAIL_X + 4.0, TAIL_X + 6.0), (IN_X - 3.0, IN_X))
+CHEEK = 1.4
 STOP_T, STOP_HY = 1.8, 1.4  # lid finger behind the motor tail
-POCKET_X = TAIL_X - STOP_T - 2 * SLIP  # inboard end of the motor pockets
+POCKET_X = TAIL_X - STOP_T - 2 * SLIP  # inboard end of the motors' room
 
-# ---- battery (lipo_2s_180) and receiver/ESC (bbb_malenki_nano), side by side on the floor
-BAT = (28.0, 18.0, 10.0)
-ESC = (32.0, 19.0, 2.5)
+# ---- battery and receiver/ESC, side by side on the floor
 RAIL_T, RAIL_H = 1.4, 4.0
 BAT_Y = -11.0
-ESC_Y = BAT_Y + (BAT[1] + ESC[1]) / 2 + RAIL_T + 2 * SLIP
-PRESS_X, PRESS_L = 7.0, 8.0  # lid ribs that hold both down
+ESC_Y = BAT_Y + (PACK.size[1] + BOARD.size[1]) / 2 + RAIL_T + 2 * SLIP
+BAT_BOX, ESC_BOX = PACK.at(0, BAT_Y, PACK_Z), BOARD.at(0, ESC_Y, PACK_Z)
+PRESS_X, PRESS_L = 7.7, 8.0  # lid ribs that hold both down: middle, length
 
 # ---- screws
 COL = 6.4  # screw column square
@@ -141,4 +145,3 @@ NOSE_TOP = LID_Z0
 
 COL_CARBON, COL_TI, COL_CLEAR, COL_BLACK, COL_TRAY = "#1b2724", "#8d8296", "#7fb596", "#17191a", "#2b2f31"
 COL_BLUE, COL_GREEN, COL_RED = "#4c86c4", "#1f9a45", "#c8372d"
-MOTOR, BATTERY, ESC_ID, SWITCH = "bbb_n10_1000rpm", "lipo_2s_180", "bbb_malenki_nano", "switch_bbb_ant_rvrn2"

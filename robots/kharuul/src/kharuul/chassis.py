@@ -1,11 +1,16 @@
-"""Printed tray (motor saddles, pockets, nose ribs) and the lid that clamps motors, battery and receiver."""
+"""Printed tray and the lid that clamps motors, battery and receiver.
+
+Tray, motor saddles, pockets, screw columns and lid ribs come from robot.cad.chassis; the ribbed nose, the posts under the
+shell and the switch boss are this robot's own."""
 
 from functools import partial
 
 import build123d as bd
 
 from robot.cad import rounding
-from robot.shapes import box as bx, one as solid, pair as both, rod_x, rod_z
+from robot.cad.chassis import Chassis, Lid, MotorSeat, Plan, Post, Press, Rails, Shell
+from robot.cad.parts_lib import extrude_z
+from robot.shapes import box as bx, one as solid, pair as both, rod_z
 
 from . import fasteners as F
 from . import params as P
@@ -14,34 +19,30 @@ from .shell import under
 ease = partial(rounding.ease, upright=rounding.AXIS_R, passes=2, checks=(rounding.no_new_slivers,))     # neighbours change after each fillet: look again
 
 AXLES = (-P.AXLE_Y, P.AXLE_Y)
+CRADLE_HY = P.MOT.width / 2 + P.GAP + P.CHEEK
 
 
-def _frame(size, y):
-    """Low rails round a box lying on the floor; the corners stay open for wires."""
-    hx, hy = size[0] / 2 + P.SLIP, size[1] / 2 + P.SLIP
-    z1 = P.FLOOR_Z + P.RAIL_H
-    side = both(bx(hx, hx + P.RAIL_T, y - hy / 2, y + hy / 2, P.FLOOR_Z, z1))
-    ends = [bx(-hx / 2, hx / 2, y + s * hy, y + s * (hy + P.RAIL_T), P.FLOOR_Z, z1) for s in (-1, 1)]
-    return side + ends
+PLAN = Plan(((P.TRAY_HX, -P.TRAY_HY, P.CORNER_R), (P.TRAY_HX, P.TRAY_HY, 0.0)))  # the nose grows out of the square front
+BAYS = (("battery", P.BAT_BOX), ("receiver", P.ESC_BOX))
+CHASSIS = Chassis(
+    # the finished parts are rounded all together, so the rooms leave their corners square
+    Shell(
+        Plan.rect(P.TRAY_HX, -P.TRAY_HY, P.TRAY_HY), P.WALL, P.FLOOR_Z0, P.FLOOR_Z, P.LID_Z0, corner_r=P.SOFT_R, notch_r=0.0,
+        posts=tuple(Post(x, y, r, square=True) for spots, r in ((P.LID_SCREWS, P.COL / 2), (P.TOP_SCREWS, P.POST_FOOT)) for x, y in spots),
+    ),
+    Lid(PLAN, P.LID_Z0, P.LID_TOP),
+    motors=tuple(MotorSeat(f"{n} motor", P.MOT, P.MOT_X, y, P.WHEEL_R, P.SADDLES, P.CHEEK, P.GAP, P.SLIP, way=0.0) for n, y in zip(("rear", "front"), AXLES)),
+    bays=tuple(Rails(n, b, P.RAIL_T, P.RAIL_H, P.SLIP) for n, b in BAYS),
+    presses=tuple(Press(n, b, P.RAIL_T, P.PRESS_L, P.SLIP / 2, P.PRESS_X / b.size[0]) for n, b in BAYS),
+)
 
 
-def _motor_pocket(y):
-    z = P.WHEEL_R
-    hy, hz = P.MOT_W / 2 + P.GAP, P.MOT_H / 2 + P.SLIP
-    top = P.LID_TOP + P.EPS
+def _end_room(y):
+    """Room beside a motor up to the end wall, with a round corner: no cheek stands between the two."""
     s = 1 if y > 0 else -1
-    pocket = bx(P.POCKET_X, P.IN_X, y - s * hy, s * P.IN_Y, z - hz, top)
-    corner = pocket.edges().filter_by(bd.Axis.Z).sort_by(lambda e: e.center().X + s * e.center().Y)[-1]
-    pocket = bd.fillet(corner, P.SOFT_R)
-    shaft = rod_x(P.SLOT_HW, P.IN_X - P.EPS, P.TRAY_HX + P.EPS, y, z)
-    slot = bx(P.IN_X - P.EPS, P.TRAY_HX + P.EPS, y - P.SLOT_HW, y + P.SLOT_HW, z, top)
-    return [pocket, shaft, slot]
-
-
-def _column(x, y, top, h=P.COL / 2):
-    """Screw column grown out of the side wall."""
-    s = 1 if x > 0 else -1
-    return bx(x - s * h, s * (P.TRAY_HX - P.EPS), y - h, y + h, P.FLOOR_Z, top)
+    room = bx(P.TAIL_X, P.IN_X, y, s * P.IN_Y, P.WHEEL_R - P.MOT.height / 2 - P.SLIP, P.LID_TOP)
+    corner = room.edges().filter_by(bd.Axis.Z).sort_by(lambda e: e.center().X + s * e.center().Y)[-1]
+    return bd.fillet(corner, P.SOFT_R)
 
 
 def _nose():
@@ -78,67 +79,47 @@ def _nose_boss(s):
     return bx(x - side * h, side * (P.NOSE_HX - P.WALL / 2), y - aft, y + fore, P.FLOOR_Z, P.NOSE_TOP)
 
 
-def build_tray():
-    outer = bx(-P.TRAY_HX, P.TRAY_HX, -P.TRAY_HY, P.TRAY_HY, P.FLOOR_Z0, P.LID_Z0)
-    outer = bd.fillet(outer.edges().filter_by(bd.Axis.Z).group_by(bd.Axis.Y)[0], P.CORNER_R)
-    inside = bx(-P.IN_X, P.IN_X, -P.IN_Y, P.IN_Y, P.FLOOR_Z, P.LID_TOP)
-    t = outer - bd.fillet(inside.edges().filter_by(bd.Axis.Z), P.SOFT_R)
-    t += _nose()
-    add = []
-    for y in AXLES:
-        for x, w in zip(P.CRADLE_X, P.CRADLE_T):
-            add += both(bx(x, x + w, y - P.CRADLE_HY, y + P.CRADLE_HY, P.FLOOR_Z, P.WHEEL_R))
-    add += [_column(x, y, P.LID_Z0) for x, y in P.LID_SCREWS]
-    add += _frame(P.BAT, P.BAT_Y) + _frame(P.ESC, P.ESC_Y)
-    for x, y in P.TOP_SCREWS:
-        add += [_column(x, y, P.LID_Z0, P.POST_FOOT), rod_z(P.POST_R, P.FLOOR_Z, P.TOP - P.SHELL_T, x, y)]
-    ear = P.SW_BOSS_L - P.TRAY_HY
-    for s in (-1, 1):
-        add.append(bx(0, s * P.SW_BOSS_X, -P.TRAY_HY + P.EPS, ear, P.FLOOR_Z, P.SW_Z + P.SW_BOSS_HZ))
-    t += add
-    for y in AXLES:
-        for c in _motor_pocket(y):
-            t -= both(c)
+def _switch():
+    """(boss on the rear wall, cutters for the switch body): no bridge over the body."""
+    ear, back = P.SW_BOSS_L - P.TRAY_HY, -P.TRAY_HY
+    boss = bx(-P.SW_BOSS_X, P.SW_BOSS_X, back + P.EPS, ear, P.FLOOR_Z, P.SW_Z + P.SW_BOSS_HZ)
     hx, hz = P.SW_BODY[0] / 2 + P.SW_GAP[0], P.SW_BODY[1] / 2 + P.SW_GAP[1]
-    window = bx(-hx, hx, -P.TRAY_HY - P.EPS, ear + P.EPS, P.SW_Z - hz, P.SW_Z + hz)
-    t -= bd.fillet(window.edges().filter_by(bd.Axis.Y), P.SOFT_R)
-    t -= bx(-hx, hx, -P.IN_Y, ear + P.EPS, P.SW_Z, P.LID_TOP)  # no bridge over the switch body
-    return solid(F.cut("tray", ease(solid(t), P.EASE, rounding.at_mid(lambda p: not _seat(p)))))
+    window = bx(-hx, hx, back - P.EPS, ear + P.EPS, P.SW_Z - hz, P.SW_Z + hz)
+    window = bd.fillet(window.edges().filter_by(bd.Axis.Y), P.SOFT_R)
+    return boss, [window, bx(-hx, hx, -P.IN_Y, ear + P.EPS, P.SW_Z, P.LID_TOP)]
+
+
+def build_tray():
+    boss, window = _switch()
+    posts = [rod_z(P.POST_R, P.FLOOR_Z, P.TOP - P.SHELL_T, x, y) for x, y in P.TOP_SCREWS]
+    cuts = [c for y in AXLES for c in both(_end_room(y))] + window
+    t = CHASSIS.tub([boss, *posts, _nose()], cuts, extrude_z(PLAN.sketch(), P.FLOOR_Z0, P.LID_Z0))
+    return solid(F.cut("tray", ease(t, P.EASE, rounding.at_mid(lambda at: not _seat(at)))))
 
 
 def _seat(at):
     """Edges the square motors, battery and receiver sit in stay sharp."""
-    if at.Z < P.FLOOR_Z + P.RAIL_H + P.SLIP and abs(at.X) < P.ESC[0] / 2 + 2 * P.RAIL_T and abs(at.Y) < P.AXLE_Y:
+    if at.Z < P.FLOOR_Z + P.RAIL_H + P.SLIP and abs(at.X) < P.ESC_BOX.hi[0] + 2 * P.RAIL_T and abs(at.Y) < P.AXLE_Y:
         return True
-    near = abs(abs(at.Y) - P.AXLE_Y) < P.CRADLE_HY and at.Z > P.WHEEL_R - P.MOT_H
+    near = abs(abs(at.Y) - P.AXLE_Y) < CRADLE_HY and at.Z > P.WHEEL_R - P.MOT.height
     return near and abs(at.X) > P.TAIL_X - P.EPS
+
+
+def _facing_motor(at):
+    return abs(at.X) > P.TAIL_X - 2 * P.SLIP and abs(abs(at.Y) - P.AXLE_Y) < CRADLE_HY
 
 
 def _motor_stop(y):
     """Finger behind the motor tail; it stands between the terminals."""
     x1 = P.TAIL_X - P.SLIP
-    return bx(x1 - P.STOP_T, x1, y - P.STOP_HY, y + P.STOP_HY, P.WHEEL_R, P.LID_Z0)
-
-
-def _facing_motor(at):
-    return abs(at.X) > P.TAIL_X - 2 * P.SLIP and abs(abs(at.Y) - P.AXLE_Y) < P.CRADLE_HY
+    return bx(x1 - P.STOP_T, x1, y - P.STOP_HY, y + P.STOP_HY, P.WHEEL_R, CHASSIS.lid_plate.root)
 
 
 def build_lid():
-    p = bx(-P.TRAY_HX, P.TRAY_HX, -P.TRAY_HY, P.TRAY_HY, P.LID_Z0, P.LID_TOP)
-    p = bd.fillet(p.edges().filter_by(bd.Axis.Z).group_by(bd.Axis.Y)[0], P.CORNER_R)
-    add = []
-    for y in AXLES:
-        add += both(_motor_stop(y))
-    for size, y in ((P.BAT, P.BAT_Y), (P.ESC, P.ESC_Y)):
-        z = P.FLOOR_Z + size[2] + P.SLIP
-        add += both(
-            bx(P.PRESS_X, P.PRESS_X + P.RAIL_T, y - P.PRESS_L / 2, y + P.PRESS_L / 2, z, P.LID_Z0)
-        )
-    p += add
+    notches = []
     for x, y in P.TOP_SCREWS:  # the shell posts stand through the lid
-        r = P.POST_FOOT
-        s = 1 if x > 0 else -1
-        p -= rod_z(r, P.LID_Z0 - P.EPS, P.LID_TOP + P.EPS, x, y)
-        p -= bx(x, s * (P.TRAY_HX + P.EPS), y - r, y + r, P.LID_Z0 - P.EPS, P.LID_TOP + P.EPS)
-    return solid(F.cut("lid", ease(solid(p), P.EASE, rounding.at_mid(lambda p: not _facing_motor(p)))))
+        r, s, z = P.POST_FOOT, 1 if x > 0 else -1, (P.LID_Z0 - P.EPS, P.LID_TOP + P.EPS)
+        notches += [rod_z(r, *z, x, y), bx(x, s * (P.TRAY_HX + P.EPS), y - r, y + r, *z)]
+    p = CHASSIS.lid([f for y in AXLES for f in both(_motor_stop(y))], notches)
+    p = rounding.soften_chains(p, P.EASE[0], rounding.at_mid(lambda at: not _facing_motor(at)), checks=(rounding.watertight,))
+    return solid(F.cut("lid", p))

@@ -32,7 +32,7 @@ def build_hub(y):
     h += bd.extrude(_plane(P.WHEEL_OUT - P.EPS - P.SPOKE_T, y) * web, P.SPOKE_T)
     start = P.TRAY_HX + 2 * P.GAP
     h += rod_x(P.BOSS_R, start, P.WHEEL_OUT + P.HUB_BOSS, y, P.WHEEL_R)
-    tip = P.MOT_X + P.MOT_SHAFT + P.GAP
+    tip = P.MOT_X + P.MOT.tip + P.GAP
     rb = P.SHAFT_D / 2 + P.BORE_ALLOW
     bore = rod_x(rb, start - P.EPS, tip, y, P.WHEEL_R)
     bore -= bx(start - P.EPS, tip, y - rb, y + rb, P.WHEEL_R + P.SHAFT_FLAT + P.BORE_ALLOW, P.WHEEL_R + 2 * rb)
