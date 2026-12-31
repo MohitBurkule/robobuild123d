@@ -9,7 +9,7 @@ import numpy as np
 from .. import xform
 from ..finding import BLOCKER, WARNING, fail, ok
 from . import rotor
-from .arm_sweep import SPIN_WEAPONS, is_arm
+from .arm_sweep import is_arm
 
 G = "power"
 
@@ -282,7 +282,7 @@ def runtime(ctx, bat_rp, cells, spinups):
         weapon_c += (fight / SPINUP_EVERY_S) * energy / (SPINUP_EFF * v)
         weapon_c += HOLD_FRAC * float(typ) * fight * (1.0 - WEAPON_COAST)
     for rp in r.parts:  # a weapon whose energy could not be computed is not in spinups
-        if rp.part.kind == "weapon" and rp.part.weapon is not None and rp.part.weapon.kind in SPIN_WEAPONS \
+        if rp.part.kind == "weapon" and rotor.spins(rp.part.weapon) \
                 and rp.part.id not in {s[0] for s in spinups} and rp.part.id not in unknown:
             unknown.append(rp.part.id)
     if unknown:
