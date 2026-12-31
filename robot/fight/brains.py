@@ -18,6 +18,8 @@ import math
 
 import numpy as np
 
+from ..sim.engine import ARMATURE
+
 
 def wrap(a):
     return (a + math.pi) % (2 * math.pi) - math.pi
@@ -29,6 +31,9 @@ class Brain:
         self.t_safe = 0.0
         self.state = "approach"
         self.fire_t = None
+        self.sent = []  # (time, (left, right)) commands still inside the reaction delay, stick -1..1
+        self.model = None  # drive model for the edge guard, built on the first step
+        self.z_rest = 0.0
 
     # ---- geometry helpers ---------------------------------------------
     def _bearing_in_opp(self, sim):
@@ -63,7 +68,7 @@ class Brain:
         if np.allclose(target_xy, sim.frame(self.opp)[0]):
             target_xy = np.asarray(target_xy) + sim.vel_xy(self.opp) * T
         d = np.asarray(target_xy) - mp
-        want = math.atan2(d[1], d[0])
+        want = self._way_round(sim, mp, math.atan2(d[1], d[0]), float(np.hypot(d[0], d[1])))
         err = wrap(want - mh)
         vmax = sim.profiles[self.me].drive_max
         if reverse_ok and abs(err) > 2.2:  # backing in is quicker than turning round
@@ -74,7 +79,53 @@ class Brain:
         kp = max(0.15, min(1.5, 0.8 / (self._khat * (T + 0.08))))
         turn = max(-1.0, min(1.0, kp * err))
         fwd = speed * max(0.0, math.cos(err)) ** 2
+        if self._inverted(sim):  # upside down the wheels roll the other way (the turn sense stays the same)
+            fwd = -fwd
         return vmax * (fwd - turn), vmax * (fwd + turn)
+
+    def _way_round(self, sim, mp, want, dist):
+        """The bearing nearest to `want` that does not run into a drop on the way; when the opponent has me with my back to
+        a drop (it only has to push), the bearing that gets me out from between them."""
+        ar = getattr(sim, "arena", None)
+        if ar is None:
+            return want
+        drops = self._drops(ar, sim.d.time + 0.5)
+        x, y = float(mp[0]), float(mp[1])
+        here = self._clear(drops, x, y)
+        if here > 0.5:
+            return want
+        need = self._size(sim) + 0.02
+        wall = ar.half - 0.5 * need
+        op = sim.frame(self.opp)[0]
+        back, gap = math.atan2(y - op[1], x - op[0]), math.hypot(x - op[0], y - op[1])
+
+        def run(a, reach):
+            """Least clearance along a bearing (from 4 cm out)."""
+            c, s = math.cos(a), math.sin(a)
+            return min(self._clear(drops, max(-wall, min(wall, x + c * r)) if abs(x) < wall else x + c * r,
+                                   max(-wall, min(wall, y + s * r)) if abs(y) < wall else y + s * r)
+                       for r in np.arange(0.04, max(reach, 0.05), 0.04))
+
+        bearings = [k * math.pi / 12 for k in range(24)]
+        if gap < 0.35 and min(self._clear(drops, x + math.cos(back) * r, y + math.sin(back) * r) for r in (0.05, 0.1, 0.15, 0.2)) < 0:
+            def score(a):  # away from the drop, not through the opponent, not further along its push
+                rel = wrap(a - back)
+                return min(run(a, 0.25), here) + self._clear(drops, x + 0.2 * math.cos(a), y + 0.2 * math.sin(a)) \
+                    - 0.25 * max(0.0, -math.cos(rel) - 0.5) - 0.25 * max(0.0, math.cos(rel))
+            return max(bearings, key=score)
+        reach = min(dist - 0.04, 0.35)
+        floor = min(need, here - 0.005)
+        if reach < 0.05 or run(want, reach) >= floor:
+            return want
+        ok = [a for a in bearings if run(a, reach) >= floor]
+        return min(ok, key=lambda a: abs(wrap(a - want))) if ok else want
+
+    def _size(self, sim):
+        lo, hi = sim.robots[self.me].bounds()
+        return 0.5 * float(max(hi[0] - lo[0], hi[1] - lo[1]))
+
+    def _inverted(self, sim):
+        return sim.frame(self.me)[2][2, 2] < 0
 
     def _orbit_point(self, sim, bearing, dist, safe):
         op, oh, _ = sim.frame(self.opp)
@@ -89,6 +140,12 @@ class Brain:
 
     # ---- policy ---------------------------------------------------------
     def act(self, sim, t, dt):
+        """What the brain wants (`plan`), with the wheel command passed through the edge guard: nothing drives unguarded."""
+        out = self.plan(sim, t, dt)
+        out["drive"] = self._edge_guard(sim, t, out["drive"])
+        return out
+
+    def plan(self, sim, t, dt):
         bearing, dist = self._bearing_in_opp(sim)
         safe = self._safe_bearing(sim)
         op, _, _ = sim.frame(self.opp)
@@ -101,62 +158,171 @@ class Brain:
             if dist > 0.3 and not self._touching(sim):
                 self.state, self.t_safe = "approach", 0.0
         if self.state == "approach" and dist < 0.5:
-            l, r = self._steer(sim, self._orbit_point(sim, bearing, dist, safe), 1.0)
-        else:
-            l, r = self._steer(sim, op, 1.0)
-        return {"drive": self._edge_guard(sim, t, (l, r))}
+            return {"drive": self._steer(sim, self._orbit_point(sim, bearing, dist, safe), 1.0)}
+        return {"drive": self._steer(sim, op, 1.0)}
+
+    # ---- edge guard -----------------------------------------------------
+    # Model the guard predicts with: a rigid body on a left and a right tyre, each pushing with Coulomb friction along its slip.
+    # Full stick spins the tyres far past the ground speed, so a robot goes on accelerating until its motors have turned them
+    # round; that and the reaction delay are what carry it over an edge. GRIP and DRAG (m/s^2: tyres, and the chassis sliding on
+    # the floor) are fitted to fight traces: over 0.24 s the median position error is 17 mm. STEP is the model's time step (s).
+    GRIP, DRAG, SLIP, STEP = 7.0, 1.0, 0.15, 0.008
+    STOP_GRIP = 5.0  # what the guard counts on for the final stop: worn or lifted tyres, a robot sliding on its back
+
+    def _plant(self, sim):
+        """Half track, tyres' distance ahead of the centre of mass, turning inertia / mass, rim acceleration at full stick
+        without load, top rim speed, rim-referred wheel mass / robot mass, and the wheel joints: from the CAD and motor data."""
+        model, prof = sim.robots[self.me], sim.profiles[self.me]
+        fwd = np.array([*prof.forward, 0.0])
+        lat = np.cross([0.0, 0.0, 1.0], fwd)
+        com = sum(g.mass * g.com for g in model.groups) / model.mass
+        lo, hi = model.bounds()
+        rows, joints, m_rim = [], [], 0.0
+        pl = sim.plant.get(self.me)
+        for g in model.wheels:
+            v = np.concatenate([p.verts for p in g.parts]) - g.pivot
+            r = max(0.004, float(np.linalg.norm(v - np.outer(v @ g.axis, g.axis), axis=1).max()))
+            mr = (ARMATURE + float(g.axis @ g.inertia @ g.axis)) / r ** 2
+            if pl:
+                mot = pl["motors"][g.name]
+                force, top = mot.ke * min(mot.i_max, 8.0 / mot.r20) / r, 8.0 / mot.ke * r
+            else:
+                force, top = prof.drive_torque / r, prof.drive_max * r
+            side = float(g.com @ lat)
+            rows.append((abs(side - float(com @ lat)), float((g.com - com) @ fwd), force / mr, top))
+            m_rim += mr
+            sgn = 1.0 if np.cross(g.axis, [0.0, 0.0, 1.0]) @ fwd > 0 else -1.0
+            joints.append((0 if side > 0 else 1, sgn * r, int(sim.m.joint(f"{self.me}/{g.name}_hinge").dofadr[0])))
+        if not rows:
+            return None
+        b, ahead, acc, top = (float(v) for v in np.mean(rows, axis=0))
+        k2 = float((hi[0] - lo[0]) ** 2 + (hi[1] - lo[1]) ** 2) / 12
+        return max(b, 0.02), ahead, k2, acc, max(top, 0.1), max(m_rim / model.mass, 0.2), joints
 
     @staticmethod
-    def _drop(ar, x, y, t):
-        """True where a robot would fall: an open pit, or past the arena edge where the wall has a gap (walled edges hold it in)."""
-        if any(abs(x - cx) < hx and abs(y - cy) < hy for cx, cy, hx, hy, _ in ar.open_pits(t)):
-            return True
+    def _drops(ar, t):
+        """Rectangles (x0, x1, y0, y1) a robot falls into: open pits, and outside the arena where the wall has a gap."""
+        out = [(cx - hx, cx + hx, cy - hy, cy + hy) for cx, cy, hx, hy, _ in ar.open_pits(t)]
+        h, far = ar.half, ar.half + 1.0
         for e, spans in ar.gaps.items():
-            along, out = {"n": (x, y), "s": (x, -y), "e": (y, x), "w": (y, -x)}[e]
-            if out > ar.half and any(a0 < along < a1 for a0, a1 in spans):
-                return True
-        return False
+            for a0, a1 in spans:
+                out.append({"n": (a0, a1, h, far), "s": (a0, a1, -far, -h), "e": (h, far, a0, a1), "w": (-far, -h, a0, a1)}[e])
+        return out
+
+    @staticmethod
+    def _clear(drops, x, y):
+        """Distance from a point to the nearest drop (negative inside one)."""
+        best = 9.0
+        for x0, x1, y0, y1 in drops:
+            dx, dy = max(x0 - x, x - x1), max(y0 - y, y - y1)
+            best = min(best, math.hypot(dx, dy) if dx > 0 and dy > 0 else max(dx, dy))
+        return best
+
+    def _roll(self, s, left, right, lim, grip=GRIP):
+        """One model step. s = [x, y, heading, vx, vy, yaw rate, left rim speed, right rim speed, air time left]; left / right:
+        stick -1..1, positive along the heading."""
+        x, y, h, vx, vy, w, ul, ur, air = s
+        half, ahead, k2, acc, top, rim, _ = self.model
+        dt = self.STEP
+        c, si = math.cos(h), math.sin(h)
+        vf, vl = vx * c + vy * si, vy * c - vx * si + w * ahead
+        ax = al = aw = 0.0
+        rims = []
+        for u, stick, arm in ((ul, left, -half), (ur, right, half)):
+            ground = vf + w * arm
+            push = 0.0
+            if air <= 0:
+                slip = u - ground
+                push = 0.5 * grip / max(math.hypot(slip, vl), self.SLIP)  # per m/s of slip
+                ax += push * slip
+                al -= push * vl
+                aw += push * slip * arm
+            k = 2 * push / rim
+            rims.append((u + dt * (acc * (max(-1.0, min(1.0, stick)) - u / top) + k * ground)) / (1 + dt * k))  # implicit: stiff
+        if air > 0:
+            air -= dt  # thrown: no grip until it lands
+        else:
+            w += (aw + al * ahead) / k2 * dt
+            vx, vy = vx + (ax * c - al * si) * dt, vy + (ax * si + al * c) * dt
+            keep = max(0.0, 1.0 - self.DRAG * dt / max(math.hypot(vx, vy), 1e-6))
+            vx, vy = vx * keep, vy * keep
+        x, y, h = x + vx * dt, y + vy * dt, h + w * dt
+        b, gaps = lim
+        if abs(x) > b and not any(a0 < y < a1 for a0, a1 in gaps.get("e" if x > 0 else "w", ())):  # walls stop it, gaps do not
+            x, vx = math.copysign(b, x), 0.0
+        if abs(y) > b and not any(a0 < x < a1 for a0, a1 in gaps.get("n" if y > 0 else "s", ())):
+            y, vy = math.copysign(b, y), 0.0
+        return [x, y, h, vx, vy, w, rims[0], rims[1], air]
 
     def _edge_guard(self, sim, t, cmd):
-        """Speed governor at a drop. A robot keeps accelerating through its reaction delay (7+ m/s^2) and brakes at only ~5 m/s^2
-        (tyre limited), so it must not go faster than it can still stop from, counting both."""
+        """Keep the robot off the drops. The driver knows which commands are still on their way (reaction delay), so the guard
+        first rolls the robot forward through those, then tries the wanted command followed by a full stop. If that comes too
+        close to a drop it takes the first gentler option that stays clear, or the one that ends furthest from the drop."""
         ar = getattr(sim, "arena", None)
         if ar is None:
             return cmd
-        mp, mh, _ = sim.frame(self.me)
-        lo, hi = sim.robots[self.me].bounds()
-        half = 0.5 * float(max(hi[0] - lo[0], hi[1] - lo[1]))
-        v = sim.vel_xy(self.me)
-        sp = float(np.hypot(v[0], v[1]))
-        T = getattr(sim, "reaction_s", {}).get(self.me, 0.15) + 0.05
-        AB, AA = 5.0, 7.0
-        hd = np.array([math.cos(mh), math.sin(mh)])
-        cmd_dir = 1.0 if cmd[0] + cmd[1] >= 0 else -1.0
-        dirs = ([v / sp] if sp > 0.15 else []) + [cmd_dir * hd]
-        D, direc = 1.5, dirs[0]
-        for dvec in dirs:
-            d = 0.02
-            while d < D:
-                if any(self._drop(ar, *(mp + dvec * d + side * half * 0.8 * np.array([-dvec[1], dvec[0]])), t) for side in (-1, 0, 1)):
-                    D, direc = d, dvec
-                    break
-                d += 0.02
-        if D >= 1.5:
+        if self.model is None:
+            self.model = self._plant(sim) or ()
+            self.z_rest = float(sim.com(self.me)[2])
+        if not self.model:
             return cmd
-        room = max(0.0, D - half - 0.02)
-        v_ok = max(0.0, AB * (-T + math.sqrt(T * T + 2 * room / AB))) - 0.5 * AA * T
         vmax = sim.profiles[self.me].drive_max
-        toward = 1.0 if float(direc @ hd) >= 0 else -1.0
-        if sp > v_ok + 0.15:  # too fast to stop: brake against the motion
-            return (-toward * vmax, -toward * vmax)
-        if sp + AA * T > v_ok:  # would pick up too much speed during the delay: coast
-            return (0.0, 0.0)
-        return cmd
+        T = getattr(sim, "reaction_s", {}).get(self.me, 0.15)
+        self.sent = [c for c in self.sent if c[0] > t - T - 0.004]
+        # stick positions that would drive the robot along its heading; upside down each wheel pushes the other way, on the other side
+        view = (lambda c: (-c[1], -c[0])) if self._inverted(sim) else (lambda c: c)  # its own inverse
+        out = view(self._guarded(sim, ar, t, T, view, view((cmd[0] / vmax, cmd[1] / vmax))))
+        self.sent.append((t, out))
+        return vmax * out[0], vmax * out[1]
+
+    def _guarded(self, sim, ar, t, T, view, want):
+        size = self._size(sim)
+        (x, y, z), v = (tuple(map(float, q)) for q in (sim.com(self.me), sim.vel(self.me)))
+        drops = self._drops(ar, t + 0.5)
+        need = size + 0.03
+        top = math.hypot(v[0], v[1]) + self.GRIP * (T + 0.1)
+        if not drops or self._clear(drops, x, y) - need > top * (T + 0.1) + top ** 2 / (2 * self.STOP_GRIP):
+            return want  # nothing within reach
+        hgt = max(0.0, z - self.z_rest - 0.02)
+        air = (v[2] + math.sqrt(v[2] ** 2 + 2 * 9.81 * hgt)) / 9.81 if hgt > 0 else 0.0
+        rims = [[], []]
+        for side, r, dof in self.model[6]:
+            rims[side].append(r * float(sim.d.qvel[dof]))
+        rims = view(tuple(sum(q) / len(q) if q else 0.0 for q in rims))
+        lim = (ar.half - 0.8 * size, ar.gaps)
+        s = [x, y, sim.frame(self.me)[1], v[0], v[1], sim.yaw_rate(self.me), *rims, air]
+        q, k = self.sent, 0
+        for i in range(int(round(T / self.STEP))):  # commands already on their way
+            while k + 1 < len(q) and q[k + 1][0] <= t - T + i * self.STEP:
+                k += 1
+            s = self._roll(s, *(view(q[k][1]) if q else (0.0, 0.0)), lim)
+        fwd, turn = (want[0] + want[1]) / 2, (want[1] - want[0]) / 2
+        best, pick = -99.0, (0.0, 0.0)
+        for f, tn in ((fwd, turn), (0.4 * fwd, turn), (0.0, turn), (-1.0, 0.0), (1.0, 0.0), (-0.4, turn), (0.4, turn)):
+            r, low = s, self._clear(drops, s[0], s[1])
+            for i in range(60):
+                if low < 0:  # gone; the later and the slower it goes over, the better the chance the model was too gloomy
+                    low = -1.0 + 0.01 * i - 0.2 * math.hypot(r[3], r[4])
+                    break
+                if i < 5:
+                    r = self._roll(r, f - tn, f + tn, lim)
+                else:  # then stop as hard as it can
+                    if math.hypot(r[3], r[4]) < 0.15:
+                        break
+                    brake = max(-1.0, min(1.0, -4.0 * (r[3] * math.cos(r[2]) + r[4] * math.sin(r[2]))))
+                    r = self._roll(r, brake, brake, lim, self.STOP_GRIP)
+                low = min(low, self._clear(drops, r[0], r[1]))
+            if low >= need:
+                return f - tn, f + tn
+            score = low + (0.5 * self._clear(drops, r[0], r[1]) if low >= 0 else 0.0)
+            if score > best:  # already too close: least bad way out
+                best, pick = score, (f - tn, f + tn)
+        return pick
 
 
 class SpinnerBrain(Brain):
-    def act(self, sim, t, dt):
-        out = super().act(sim, t, dt)
+    def plan(self, sim, t, dt):
+        out = super().plan(sim, t, dt)
         prof = sim.profiles[self.me]
         out["weapon"] = prof.weapon_omega
         if t < 0.6:  # spin up before engaging
@@ -171,8 +337,8 @@ class SpinnerBrain(Brain):
 
 
 class LifterBrain(Brain):
-    def act(self, sim, t, dt):
-        out = super().act(sim, t, dt)
+    def plan(self, sim, t, dt):
+        out = super().plan(sim, t, dt)
         lf = sim.profiles[self.me].lifter
         if lf is None:  # servo lead cut: no flipper any more
             return out
@@ -205,11 +371,11 @@ class LifterBrain(Brain):
 class PusherBrain(Brain):
     """Shove the opponent into the nearest pit / off the nearest open edge."""
 
-    def act(self, sim, t, dt):
+    def plan(self, sim, t, dt):
         ar = getattr(sim, "arena", None)
         pts = ar.hazards(t) if ar is not None else []
         if not pts:
-            return super().act(sim, t, dt)
+            return super().plan(sim, t, dt)
         op = sim.frame(self.opp)[0]
         mp = sim.frame(self.me)[0]
         hz = min(pts, key=lambda p: float(np.linalg.norm(p - op)))
@@ -229,7 +395,7 @@ class PusherBrain(Brain):
             if self._danger(sim, bearing, dist) and dist < 0.2:
                 back = mp + 0.1 * (mp - op) / (dist or 1.0) + 0.1 * side
             l, r = self._steer(sim, back, 1.0, reverse_ok=True)
-        return {"drive": self._edge_guard(sim, t, (l, r))}
+        return {"drive": (l, r)}
 
 
 BRAINS = {"spinner": SpinnerBrain, "lifter": LifterBrain, "pusher": PusherBrain, "flanker": Brain}

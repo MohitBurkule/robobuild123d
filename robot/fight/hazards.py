@@ -112,13 +112,10 @@ class Hazards:
         for w in sim.welds:
             if w.broken_at is None or (w.robot, w.part) in self.debris_live:
                 continue
-            bid = m.body(f"{w.robot}/{w.part}").id
-            cb = m.body(f"{w.robot}/chassis").id
-            rel = d.xmat[cb].reshape(3, 3).T @ (d.xipos[bid] - d.xpos[cb])
-            # only once it has left its own robot's envelope: switching collisions on while it still overlaps its old
-            # pocket would fire it out with a huge contact force (and blow up the solver)
+            # only once the whole part (not just its centre) has left its own robot's envelope: switching collisions on while it
+            # still overlaps the robot fires both apart with thousands of newtons, enough to throw the robot out of the arena
             lo, hi = self.bounds[w.robot]
-            if np.all((rel > lo - 0.002) & (rel < hi + 0.002)):
+            if any(self._box_gap(w.robot, d.geom_xpos[gi], lo, hi) < m.geom_rbound[gi] + 0.002 for gi in w.ghosts):
                 continue
             for gi, o in self.owner.items():
                 if gi in w.ghosts:
@@ -198,6 +195,11 @@ class Hazards:
             if why is not None and r in sim.plant:
                 for gname in sim.plant[r]["duty"]:
                     sim.plant[r]["duty"][gname] = 0.0
+
+    def _box_gap(self, r, p, lo, hi):
+        """Distance from a world point to the robot's bounding box (0 inside it)."""
+        q = self._local(r, p)
+        return float(np.linalg.norm(np.maximum(0.0, np.maximum(lo - q, q - hi))))
 
     def _local(self, r, p):
         cb = self.sim.m.body(f"{r}/chassis").id

@@ -350,13 +350,23 @@ class FightSim(Sim):
     def tilt(self, robot):
         return self.up_tilt_deg(robot)
 
+    def _omega(self, robot):
+        """Angular velocity of the chassis in the world frame (a free joint stores it in the body frame)."""
+        a = self.m.joint(f"{robot}/free").dofadr[0]
+        return self.pose(robot)[1] @ self.d.qvel[a + 3:a + 6]
+
     def yaw_rate(self, robot):
-        j = self.m.joint(f"{robot}/free")
-        return float(self.d.qvel[j.dofadr[0] + 5])
+        """Turn rate about world up (right for a robot running upside down too)."""
+        return float(self._omega(robot)[2])
+
+    def vel(self, robot):
+        """World velocity of the centre of mass. The free joint's own velocity is that of the CAD origin, which can lie well
+        away from the centre of mass and swings round it when the robot spins."""
+        a = self.m.joint(f"{robot}/free").dofadr[0]
+        return self.d.qvel[a:a + 3] + np.cross(self._omega(robot), self.com(robot) - self.pose(robot)[0])
 
     def vel_xy(self, robot):
-        j = self.m.joint(f"{robot}/free")
-        return np.array(self.d.qvel[j.dofadr[0]:j.dofadr[0] + 2])
+        return self.vel(robot)[:2]
 
     def frame(self, robot):
         """(xy position, heading of the robot's forward axis in world, R) of a robot's chassis."""
