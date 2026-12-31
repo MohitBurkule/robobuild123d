@@ -115,7 +115,7 @@
     "type": "model",
     "file": "src/build_corsac.py",
     "params": {
-     "part": "arm"
+     "part": "arm_plain"
     }
    },
    "at": [
@@ -190,7 +190,7 @@
     "type": "model",
     "file": "src/build_corsac.py",
     "params": {
-     "part": "print_white"
+     "part": "print_white_plain"
     }
    },
    "at": [
@@ -220,7 +220,7 @@
     "type": "model",
     "file": "src/build_corsac.py",
     "params": {
-     "part": "print_cream"
+     "part": "print_cream_plain"
     }
    },
    "at": [
@@ -250,7 +250,7 @@
     "type": "model",
     "file": "src/build_corsac.py",
     "params": {
-     "part": "print_grey"
+     "part": "print_grey_plain"
     }
    },
    "at": [
@@ -280,7 +280,7 @@
     "type": "model",
     "file": "src/build_corsac.py",
     "params": {
-     "part": "print_ink"
+     "part": "print_ink_plain"
     }
    },
    "at": [

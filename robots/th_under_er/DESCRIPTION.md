@@ -1,6 +1,6 @@
 # Th'UNDER'er: full rebuild description from the reference photos
 
-> The model no longer uses the size estimates or the +Y = forward frame below. Solved sizes are in `src/th_params.py`, notes in `STRUGGLES.md`.
+> The model no longer uses the size estimates or the +Y = forward frame below. Solved sizes are in `src/th_under_er/params.py`, notes in `STRUGGLES.md`.
 
 Source photos (three):
 - `robots/th_under_er/reference/th_under_er.aws71.webp` (2047 × 1489 px): AWS 71. Cut out onto white with a **green cast** on dark parts. The camera is at the **front-right, high** (about 40° down). The straight front edge and the blade face the lower middle; the pointed rear rises to the top right.

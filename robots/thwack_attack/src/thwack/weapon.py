@@ -54,7 +54,7 @@ def build_pinion():
     x0, y, z = P.ARM_X0, P.AM_Y, P.AM_Z
     g = gear_x(x0, P.ARM_X1, y, z, P.PINION_TEETH, P.GEAR_M, P.CONTACT + 180)     # half the arm's pitch fits a quarter turn: teeth and gaps swap between the poses
     g = g + rod_x(P.PINION_HUB_R, P.ARM_X1, P.PINION_X1, y, z)
-    tip = P.AM_FACE_X - P.N10_SHAFT - 2 * P.FIT
+    tip = P.AM_FACE_X - (P.ARM_MOTOR.tip - P.ARM_MOTOR.face) - 2 * P.FIT
     flat = span((-P.FAR, P.FAR), (y - z, y + z), (0, z + P.D_FLAT))
     return solid(g - (rod_x(P.AXLE_D / 2, tip, P.FAR, y, z) & flat))
 

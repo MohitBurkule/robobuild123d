@@ -24,7 +24,8 @@ The bare weapon motor gives it: a 23 mm bell and a 12 mm bolt circle are a BE180
 thicknesses, so the model is drawn 5 % smaller. The bought parts keep their real size.
 
 ## Differences from the photos
-- The flat sides of the real rings are blackened and only the rim is bright, so they blend with the drum; the model has one colour per part.
+- The flat sides of the real rings are black and only the rim is bright. The model draws that as thin paint patches on the tooth and the lobe.
+  Turn the drum to the photo's tooth angle before comparing: at the pose drawn (aws74) the teeth of aws76 look too tall, at its own angle they match.
 - The two narrow windows inside each ring are a guess that balances it.
 - The front wall of the tub is 5 mm further back than solved, so that the turning teeth clear it by 1.3 mm.
 - The skirt's front screw is a guess; the lip hides how the real one is held.

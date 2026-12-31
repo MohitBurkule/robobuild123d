@@ -212,7 +212,7 @@ def tub():
     bores = [rod_z(P.INSERT_BORE_R, 0, P.LID_Z + 1, x, y) for x, y in screw_spots()]
     pin = rod_x(P.PIN_R, -P.HALF_W, P.HALF_W, P.HINGE_Y, P.HINGE_Z)
     cuts = [switch_slot(), pin, *bores, *ink_on("tub")]
-    return CHASSIS.tub([*pair(bearing_plate()), *pair(stop_foot())], cuts, body(), cavity(), finished_tub)
+    return CHASSIS.tub([*pair(bearing_plate()), *pair(stop_foot())], cuts, body(), cavity(), finished_tub, trims=True)
 
 
 # ---- lid

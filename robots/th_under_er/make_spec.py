@@ -1,11 +1,11 @@
-"""Writes spec.json from src/th_params.py. Run: python3 robots/th_under_er/make_spec.py"""
+"""Writes spec.json from src/th_under_er/params.py. Run: python3 robots/th_under_er/make_spec.py"""
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE / "src"), str(HERE.parents[1])]
-import parts as G  # noqa: E402
-import th_params as P  # noqa: E402
+from th_under_er import params as P  # noqa: E402
+from th_under_er import parts as G  # noqa: E402
 from robot.cad.holes import hole_plan  # noqa: E402
 from robot.specgen import buyer, connector, maker, tidy, write_spec  # noqa: E402
 
@@ -28,7 +28,7 @@ def screw(fid, at, axis, size, through, into, grip, tool="torx6", cut=None, **kw
             holes.setdefault(p, []).append([list(at), list(axis), size, {**args, "side": "head"}])
 
 
-made = maker("src/parts.py", "part", "material", "color", "orient", "side", "process",
+made = maker("src/build_th_under_er.py", "part", "material", "color", "orient", "side", "process",
              order="id kind material process color shape at rot print_orientation *", into=parts, param_fields=("side",),
              at_as=tidy, rot_as=tidy, side=1, process="fdm")
 bought = buyer("at", "rot", into=parts, at_as=list, rot_as=tidy)
@@ -45,7 +45,7 @@ for s, n in ((1, "r"), (-1, "l")):
     made(f"hub_{n}", "wheel_hub", "hub", "petg", BLUE, "+x" if s < 0 else "-x", side=s, rotates_with=f"wheel_{n}", label="printed dished hub, D bore")
     made(f"wheel_{n}", "wheel", "tyre", "tpu", TYRE, "+x", side=s, tyre_of=f"hub_{n}", rotates_with=f"wheel_{n}",
          label="ribbed TPU tyre")
-    bought(f"motor_{n}", "motor", "bbb_n10_1000rpm", (s * P.GM_X, 0, 0), (0, 0, 0 if s > 0 else 180), rotates_with="fixed")
+    bought(f"motor_{n}", "motor", P.MOTOR, (s * P.GM_X, 0, 0), P.MOT.spec_rot(s), rotates_with="fixed")
     join(f"motor_{n}", f"hub_{n}", "press_fit", "hub D bore pressed on the 3 mm gearmotor D shaft: the flat carries the torque, "
          "the interference holds the hub axially", interference_mm=2 * P.BORE_FIT, mechanical_key=True)
     join(f"motor_{n}", "tub", "interlock", "gearmotor drops into a printed pocket closed on all sides; the deck closes the top")
@@ -53,9 +53,9 @@ for s, n in ((1, "r"), (-1, "l")):
          interference_mm=0.1, mechanical_key=True)
 
 # ---------------------------------------------------------------- weapon
-bought("weapon_motor_stator", "weapon_motor", "bbb_be1806_2300kv__fixed", (0, 0, P.MOTOR_Z), (0, 90, 180), rotates_with="fixed",
+bought("weapon_motor_stator", "weapon_motor", P.WEAPON_MOTOR + "__fixed", (0, 0, P.MOTOR_Z), (0, 90, 180), rotates_with="fixed",
        ports={"phases": [-P.LEAD_UP, *G.polar(-P.LEAD_R, P.LEAD_EXIT)[::-1]]}, label="BE1806, base up under the cap, bell down")
-bought("weapon_motor_can", "other", "bbb_be1806_2300kv__bell", (0, 0, P.MOTOR_Z - P.BLADE_Z), (0, 90, 180), parent="blade", role="rotor",
+bought("weapon_motor_can", "other", P.WEAPON_MOTOR + "__bell", (0, 0, P.MOTOR_Z - P.BLADE_Z), (0, 90, 180), parent="blade", role="rotor",
        label="BE1806 bell, turns with the blade")
 made("blade", "weapon", "blade", "steel", STEEL, None, process="waterjet", secondary_ops=["countersink"], at=[0, 0, P.BLADE_Z], rotates_with="blade",
      label="2.5 mm steel hooked undercutter blade", joint={"kind": "revolute", "axis": [0, 0, 1], "pivot": [0, 0, P.BLADE_Z],
@@ -70,11 +70,10 @@ join("weapon_motor_stator", "weapon_shaft", "shaft", "the motor's own two ball b
 join("blade", "weapon_shaft", "shaft", "the shaft stub passes through the blade's centre hole; the four countersunk M2 screws into the bell centre it and carry the torque")
 
 # ---------------------------------------------------------------- electronics
-z_floor = P.CAV_BOT
-bought("battery", "battery", "c_typical_2s_300mah_lipo_lihv_betafpv_tbs_", (*P.BAT_AT, P.BAT_FLOOR + P.BAT_H / 2 + 0.05), (0, 0, 180), retained="pocket")
-bought("rx_esc", "esc", "malenki_nano", (*P.MAL_AT, z_floor + 2.5), retained="adhesive", label="Malenki Nano: receiver + 2 drive ESCs")
-bought("weapon_esc", "esc", "bbb_ant_esc", (*P.WESC_AT, z_floor + 2.0), (0, 0, 180), retained="adhesive")
-bought("switch", "switch", "switch_slide_12x4", (*P.SWITCH_AT, P.DECK_TOP - 2.0 - P.SWITCH_SINK), (0, 0, 90), tool_free=True, marked=True,
+bought("battery", "battery", P.BATTERY, P.BATTERY_BOX.center, P.BATTERY_PACK.spec_rot, retained="pocket")
+bought("rx_esc", "esc", P.RECEIVER, P.RECEIVER_BOX.center, retained="adhesive", label="Malenki Nano: receiver + 2 drive ESCs")
+bought("weapon_esc", "esc", P.WEAPON_ESC, P.WESC_BOX.center, P.WESC_PACK.spec_rot, retained="adhesive")
+bought("switch", "switch", P.SWITCH, P.SWITCH_BOX.center, P.SWITCH_PACK.spec_rot, tool_free=True, marked=True,
        retained="adhesive", label="ON / OFF painted on the deck", off_dir=[0, -1, 0])
 for e, host in (("rx_esc", "tub"), ("weapon_esc", "tub"), ("switch", "deck")):
     join(e, host, "glue", "bonded with a full-face neoprene glue pad ; walls and ribs beside it take the sideways load in a hit")
@@ -141,5 +140,6 @@ spec = {
     "claims": [{"id": "c_mass", "text": "150 g or less", "metric": "mass_total_g", "op": "<=", "value": 150.0},
                {"id": "c_fit", "text": "fits the 150 mm square", "metric": "footprint_mm", "op": "<=", "value": 150.0}],
 }
-write_spec(HERE, spec)
-print("wrote spec.json:", len(parts), "parts", len(fasteners), "screws")
+if __name__ == "__main__":
+    write_spec(HERE, spec)
+    print("wrote spec.json:", len(parts), "parts", len(fasteners), "screws")

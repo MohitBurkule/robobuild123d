@@ -39,7 +39,7 @@ SLOT_GAP, TONGUE_GAP = 0.2, 0.9    # round the shaft's collar: slot in the wall,
 FENCE_UP = 3.0
 BATTERY = Pack.of(BATTERY_ID)
 BATTERY_Y = sum(AXLES) / 2         # midway between the axles
-ESC = Pack.of(ESC_ID)              # stands on its long edge behind the front wall
+ESC = Pack.of(ESC_ID, on_edge=True)     # stands on its long edge behind the front wall
 ESC_Y = 14.5
 SWITCH = Pack.of(SWITCH_ID, 90)    # right under the lid's slot
 SWITCH_AT = (20.0, -11.4)

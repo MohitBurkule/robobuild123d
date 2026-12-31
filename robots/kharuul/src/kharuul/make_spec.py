@@ -93,8 +93,8 @@ def parts():
             "wedge",
             "polycarbonate",
             "laser",
-            P.COL_CLEAR,
-            label=f"{P.LIP_T:g} mm clear polycarbonate leading edge (tinted here: the green floor shows through it)",
+            P.COL_LIP,
+            label=f"{P.LIP_T:g} mm green polycarbonate leading edge",
         ),
     ]
     for k, col in STICKER.items():

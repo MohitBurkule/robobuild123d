@@ -692,6 +692,28 @@ channel, the pods as `block`), divebomb (motors at opposite corners), dragoon (b
 diplomatic_embargo (one chassis for two bodies with wheels in wells), antic (a wall that stays closed over the shaft:
 `MotorSeat(out=, rise=)` slides the motor in and up a groove), boss_baby (two pods with a wheel in a well of each), burning_tiger (sunk lid with a
 round seat: `Lid(seat_r=, relief=)`), brisk (wheel trays as `block=`).
+Less usual tubs, all options of the same classes:
+- **Sunk lid**: `Lid(plan.inset(WALL), bottom, top, play, seat_r=, relief=, all_round=True)` rounds the foot of its seat on all four
+  sides; `relief` is the plate's (in, up) bevel, or one radius. `Clamp(bridge=)` joins the tongues in the shaft slots to such a lid.
+  If the fillers of `finish` run up into the seat, `.tub(seat="last")` cuts it after them, `"both"` before and after.
+- **Sloped lid**: `Lid(..., tilt=8, pivot=y)` rises towards +Y by 8 degrees and is at `bottom` at `pivot`; the walls, posts and lid
+  ribs end at it by themselves (give the shell a `top` over its highest point), `rim=` lets the walls stand up beside it.
+- **Motors**: `MotorSeat(exit="-y")` slides out through the rear, so an arm channel may stay over it; `wall_x=` puts a `MotorSeat` or
+  `MotorFace` on a bulkhead (wheel well, gear tower) and leaves the side of the tub whole.
+- **Boards on edge**: `Pack.of(id, on_edge=True)`, or any `rot=` of quarter turns; `spec_rot` is what the spec needs.
+- **Posts**: a `Post` or `Bracket.at_wall` at a point outside the plan becomes an ear on the outside of the wall; `Post(corner_r=)`
+  rounds the free corners of a square one.
+- **Rails**: `sides=(RailSide("+x", gap=, up=, t=, share=, at=),)` for one wall unlike the others. `Press(ribs=((offset, t, length), ...),
+  axis=)` for lid ribs of your own. `SwitchPosts` carries a slide switch under its slot in the lid.
+- **Servos**: `ServoSeat` also takes one with its ear plate level (it rests on the posts), `hold=(1,)` leaves out a post;
+  `ServoFrame` holds one that stands on end, screwed on by both ears.
+- **Other fronts**: `Stance("+x")` turns solids, boxes and spec poses for a robot that looks along X, `Stance(inverted=True, level=z)` for
+  one whose lid is its belly.
+- **Spec records**: `robot.cad.chassis.records.records(CHASSIS, LidScrews(...), Drive(wheel_x), {"battery": Held(PACK, ...), ...})` writes the
+  motors, wheels, packs, inserts, screws and wires from the chassis itself; `inserts(...)` does the same for screws on any face.
+An outline that crosses itself, or has no room inside its wall, is a `ChassisUnfit`. A `finish` whose fillet silently takes the rim or the
+floor of the tub with it (the kernel calls that a success) raises `FilletLost` with the mm; one that cuts the tub lower on purpose says
+`.tub(trims=True)`.
 `.tub(finish=)` and `.lid(finish=)` take a function that rounds the inside corners before the cuts, usually
 `soften`; give the shell `corner_r=0, notch_r=0` then. A tub that is a sculpture (my_first_bot: tilted lid, wheels in wells
 inside the body; infernal: facets on slanted planes round such wells; io: a rounded bumper round a flat floor, no walls; jiggy_sawdust:
@@ -1081,5 +1103,7 @@ Monocular depth (Depth Anything V2 small, ONNX CPU, auto-downloaded) + silhouett
 Writes `<robot>/pose/<photo>.pose.json` (camera az/el/roll, distance, fx/fy/cx/cy, robot-in-camera 4x4, scores, runner-ups,
 `confidence`), `.depth.png` and a side-by-side `.overlay.png`. `view_string` ("az,el!") feeds `robot render --view`.
 Evidence is photo mask + depth only; the declared REFERENCE.json view is reported, not used. Robot assumed flat on floor.
+REFERENCE.json `crop`, `pose` and `build` count as in the likeness check; intrinsics are always in full-photo pixels.
+`confidence` is "low" under IoU 0.85, "ambiguous" when another viewpoint fits nearly as well, else "high".
 `robot part-pose SPEC [SEGDIR]`: per partseg part, median metric depth, 3D centroid / normal / extent in the robot frame and
 pairwise offsets (`part_pose.json` in the segments folder). Needs pose-photo + partseg export; trust only if `calibration.r` is high.

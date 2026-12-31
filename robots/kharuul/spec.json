@@ -120,7 +120,7 @@
    "kind": "wedge",
    "material": "polycarbonate",
    "process": "laser",
-   "color": "#7fb596",
+   "color": "#62b074",
    "at": [
     0,
     0,
@@ -138,7 +138,7 @@
      "part": "lip"
     }
    },
-   "label": "0.5 mm clear polycarbonate leading edge (tinted here: the green floor shows through it)"
+   "label": "0.5 mm green polycarbonate leading edge"
   },
   {
    "id": "sticker_blue",

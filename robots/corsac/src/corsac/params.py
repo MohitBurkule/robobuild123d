@@ -52,7 +52,8 @@ SIDE_TEETH = [mm(*p) for p in ((30.6, 30.0), (34.5, 30.8), (31.0, 33.6), (33.7, 
 TEETH_TIP_X = [mm(x) for x in (23.0, 14.5, 6.6, -6.6, -14.5, -23.0)]              # PHOTO
 TEETH_TIP_Y = [mm(y) for y in (48.6, 51.2, 48.3, 48.3, 51.2, 48.6)]             # PHOTO
 TEETH_RIDGE_X = (24.7, 16.4, 7.3, -7.3, -16.4, -24.7)      # PHOTO, AWS 76: every tooth has a sharp ridge that starts here on the chin line (mm)
-FACE_SCREWS = (mm(18.3, 7.2), mm(18.4, 12.6))           # PHOTO: (|x|, slope distance)
+FACE_SCREWS_PLAIN = (mm(18.3, 7.2), mm(18.4, 12.6))     # PHOTO: (|x|, slope distance); AWS 72 has both screws in each ear
+FACE_SCREWS = FACE_SCREWS_PLAIN[1:]                     # PHOTO: AWS 74 has only the lower one
 # --- paws
 PAW_REAR, PAW_REAR_R = mm(40.0, 2.5, -3.6), mm(6.0)     # PHOTO
 PAW_FRONT, PAW_FRONT_R = mm(39.6, 15.5, -2.8), mm(8.2)  # PHOTO
@@ -209,7 +210,7 @@ LID_REAR_Y = STEP_Y + POST_GAP                  # PHOTO -9.2: rear edge of the d
 CAP_GAP, FLANGE_IN = FIL, 2.2                   # the block's inside corners are rounded by this much
 BAT_Z = FLOOR_FRONT_Z + BAT_H
 POINT_R = 0.7                                   # side teeth end blunt
-WORLD_PARTS = ("arm", "hinge_pin")
+WORLD_PARTS = ("arm", "arm_plain", "hinge_pin")
 
 
 def unworld(p):

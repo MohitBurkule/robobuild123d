@@ -200,9 +200,9 @@ def test_servo_seat_holds_the_ears_and_lets_the_servo_out(rot, end):
     assert max(b.hi[long] for b in blocks) == near(16 + 0.2 + end)
 
 
-def test_servo_seat_needs_an_upright_ear_plate():
-    with pytest.raises(ValueError, match="upright"):
-        ServoSeat("servo", Servo.of(SERVO), (0, 0, SERVO_Z), (2, 2), 9, 0.2, 0.2).blocks(FLOOR)
+def test_servo_seat_needs_its_ears_beside_the_servo():
+    with pytest.raises(ValueError, match="stands on end"):
+        ServoSeat("servo", Servo.of(SERVO, (0, 90, 0)), (0, 0, SERVO_Z), (2, 2), 9, 0.2, 0.2).blocks(FLOOR)
 
 
 @pytest.mark.parametrize("gap", [0.25, 0.35])
