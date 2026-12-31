@@ -52,11 +52,11 @@ parts += [
     made("hinge_pin", "pin", **STEEL, process="cots", stock="2 mm steel rod", color=P.STEEL, label="arm hinge pin"),
     made("horn", "other", **PRINT, print_orientation="+x", color=P.BLACK, rotates_with="horn",
          joint=turn([P.HORN_X0, P.SERVO_OUT_Y, P.SERVO_Z], 0.0, P.HORN_TRAVEL), label="servo horn, its round end slides under the arm's leg"),
-    cots("servo", "servo", P.SERVO_ID, [P.SERVO_X, P.SERVO_Y, P.SERVO_Z], [90, 0, 90], retained="clamp",
+    cots("servo", "servo", P.SERVO_ID, [P.SERVO_X, P.SERVO_Y, P.SERVO_Z], list(P.SERVO.rot), retained="clamp",
          retained_reason="ears sit in slotted posts and are strapped down"),
-    cots("battery", "battery", P.BATTERY_ID, [P.BAT_X, P.BAT_Y, P.BAT_Z], [0, 0, 0], retained="pocket",
+    cots("battery", "battery", P.BATTERY_ID, [P.BAT_X, P.BAT_Y, P.BAT_Z], list(P.BATTERY.spec_rot), retained="pocket",
          retained_reason="walled bay, the screwed lid closes it from above"),
-    cots("rx_esc", "esc", P.ESC_ID, [P.ESC_X, P.ESC_Y, P.ESC_Z], [0, 0, 0], retained="pocket",
+    cots("rx_esc", "esc", P.ESC_ID, [P.ESC_X, P.ESC_Y, P.ESC_Z], list(P.ESC.spec_rot), retained="pocket",
          retained_reason="sits on two end posts with lips, the lid closes it from above"),
     cots("switch", "switch", P.SWITCH_ID, [P.SWITCH_X, P.SWITCH_Y, P.SW_Z], [0, 0, 0], tool_free=True, marked=True,
          label="POWER ON/OFF", off_dir=[1, 0, 0], retained="screws"),
@@ -105,7 +105,7 @@ for s, sx in SIDES:
         made(h, "pulley", h, at, **PRINT, print_orientation="+x", color=P.BLACK, rotates_with=h,
              joint={**turn(at, 0, 360), "default": 0}, label="printed 3-spoke hub, D bore"),
         made(w, "wheel", "tyre", material="rubber", process="molded", color=P.TYRE, tyre_of=h, parent=h, rotates_with=h, label="ribbed grey tyre"),
-        cots(m, "motor", P.MOTOR_ID, [sx * P.MOTOR_X, P.AXLE_Y, P.AXLE_Z], [0, 0, 0 if sx > 0 else 180], retained="clamp",
+        cots(m, "motor", P.MOTOR_ID, [sx * P.MOTOR_X, P.AXLE_Y, P.AXLE_Z], list(P.MOTOR.spec_rot(sx)), retained="clamp",
              retained_reason="drops between the tub's ribs; the screwed lid presses on it from above", rotates_with="fixed"),
     ]
     join(m, "tub", "interlock", "gearbox sits between the wheel-well wall, a rear post, a front wall and an end stop", mechanical_key=True)
@@ -140,4 +140,5 @@ spec = {
                {"id": "c_fit", "text": "fits the 150 mm square", "metric": "footprint_mm", "op": "<=", "value": 150.0}],
     "parts": parts, "fasteners": fasteners, "wires": wires, "connections": connections, "allow_overlap": overlaps,
 }
-write_spec(HERE, spec)
+if __name__ == "__main__":
+    write_spec(HERE, spec)

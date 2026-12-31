@@ -18,3 +18,5 @@ robot fits the 150 mm square. The rear, the underside and everything inside are 
 Left out: the grooves on the arm's flanks and the engraved triangles on the ramps.
 
 Rebuild: `python3 robots/whopper_bvm/make_spec.py` writes `spec.json`; sizes live in `src/whopper_bvm/params.py`.
+Tub and lids come from `robot.cad.chassis`; the masters are at the top of `params.py` (motor, battery, body width). Try a change with
+`python3 -m robot.cad.chassis.variant robots/whopper_bvm BODY_HW=73`.
