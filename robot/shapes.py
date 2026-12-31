@@ -397,14 +397,27 @@ def _model(s, base_dir):
         path = (base_dir or Path.cwd()) / path
     if not path.is_file():
         raise ShapeError(f"model file {path} not found")
+    from . import isolate
+
+    if not isolate.wanted():
+        return run_model(path, s.get("params") or {})
+    try:
+        return isolate.solid(path, s.get("params"))
+    except isolate.ChildError as e:
+        raise ShapeError(str(e)) from e
+
+
+def run_model(path: Path, params: dict):
+    """Execute a model file in this process and return the solid of its `build(**params)`; the judge asks `isolate.solid`."""
     from . import params_override
+
     params_override.install()  # overridden masters re-derive in the model and everything it imports
     spec = importlib.util.spec_from_file_location(f"robot_model_{hashlib.sha1(str(path).encode()).hexdigest()[:8]}", path)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     if not hasattr(mod, "build"):
         raise ShapeError(f"{path} has no build(**params) function")
-    out = mod.build(**(s.get("params") or {}))
+    out = mod.build(**params)
     if hasattr(out, "part"):  # BuildPart context
         out = out.part
     return _solid(out)

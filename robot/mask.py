@@ -12,6 +12,12 @@ import numpy as np
 THR = 40.0
 
 
+def crop_box(size, crop=None):
+    """(x0, y0, x1, y1) in pixels of a REFERENCE.json `crop` (fractions 0..1) for a photo of `size` = (width, height)."""
+    W, H = size
+    return tuple(int(float(v) * n) for v, n in zip(crop or (0, 0, 1, 1), (W, H, W, H)))
+
+
 def load(path, max_px: int = 900, crop=None, others=()):
     """(photo as (h, w, 3) floats, mask of `others`) after the crop, at most max_px long. `others`: polygons round
     things that are not the robot, in fractions 0..1 of the whole photo."""
@@ -21,7 +27,7 @@ def load(path, max_px: int = 900, crop=None, others=()):
 
     im = Image.open(path).convert("RGB")
     W, H = im.size
-    x0, y0, x1, y1 = (int(float(v) * n) for v, n in zip(crop or (0, 0, 1, 1), (W, H, W, H)))
+    x0, y0, x1, y1 = crop_box(im.size, crop)
     im = im.crop((x0, y0, x1, y1))
     w, h = im.size
     im.thumbnail((max_px, max_px))

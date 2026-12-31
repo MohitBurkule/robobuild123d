@@ -8,6 +8,7 @@ from .. import catalog, meshq
 from ..finding import BLOCKER, WARNING, fail, ok
 from ..spec import ELECTRONIC
 from . import one_print
+from .waiver import reasoned
 
 G = "mfg"
 MAX_SAMPLES = 150_000  # a fin of 4 x 4 mm on a 140 mm tub still gets dozens of rays
@@ -142,7 +143,7 @@ def run(ctx):
             big = patch >= PATCH_MM2 or int(weak.sum()) >= 8 and float(weak.sum()) * mm2 >= SPREAD * float(body.mesh.area)
             sev = BLOCKER if weak.any() and big else WARNING
             why = str(p._extra.get("thin_wall_deviation") or "").strip()   # reasoned: the reference part is this thin too
-            if why:
+            if reasoned(why):
                 sev = WARNING
             out.append(fail("mfg.thin_wall", G, sev, "Wall too thin to make",
                             f"`{p.id}` has walls down to {tw:.2f} mm near ({at[0]:.1f}, {at[1]:.1f}, {at[2]:.1f}); "

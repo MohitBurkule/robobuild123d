@@ -35,6 +35,7 @@ from pathlib import Path
 import numpy as np
 
 from ..finding import BLOCKER, WARNING, fail, ok
+from .waiver import reasoned
 
 G = "practice"
 # Rollout: practice reports WARNINGs until every part has practice_ok reasons or tuned thresholds; set True to gate.
@@ -53,7 +54,6 @@ PALETTE_NEAR_MM = 0.5
 CHAMFER_TURN = (30.0, 60.0)
 CORNER_MM = 1.5
 DEFAULT_KINDS = ("structure", "plate", "fork", "armor", "wedge", "other", "weapon", "spacer")
-MIN_REASON = 20
 
 
 # ------------------------------------------------------------------------------------------------ opt-out
@@ -61,7 +61,7 @@ def opted(p, check):
     """Reason string when part `p` opts this check out with a usable reason, else None."""
     ok_ = (getattr(p, "_extra", {}) or {}).get("practice_ok") or {}
     why = str(ok_.get(check) or "").strip() if isinstance(ok_, dict) else ""
-    return why if len(why) >= MIN_REASON else None
+    return why if reasoned(why) else None
 
 
 # ------------------------------------------------------------------------------------------------ point tables (code)

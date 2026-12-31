@@ -220,6 +220,8 @@ def pod_solid(d=0.0):
     x0, x1 = (0 if d else P.POD_X0), P.POD_X1 - d
     taper = [(x - d, y - (d if i == len(P.POD_TAPER) - 1 else 0)) for i, (y, x) in enumerate(P.POD_TAPER)]
     p = plan([(x0, P.POD_REAR + d), (x1, P.POD_REAR + d)] + taper + [(x0, taper[-1][1])], -1, P.FAR)
+    corner = [e for e in p.edges().filter_by(bd.Axis.Z) if (e.center() - bd.Vector(x1, P.POD_REAR + d, e.center().Z)).length < P.EPS]
+    p = p.solids()[0].fillet(P.POD_REAR_R - d, corner)
     f = bd.make_face(bd.Polyline(*P.POD_TOP, *P.POD_NOSE, *P.POD_BOT, close=True))
     if d:
         far, back = 2 * P.FAR, P.POD_REAR + d
@@ -228,17 +230,19 @@ def pod_solid(d=0.0):
         f += bd.Pos((P.POD_OPEN_Y + back) / 2, P.POD_FILL_Z / 2) * bd.Rectangle(P.POD_OPEN_Y - back, P.POD_FILL_Z + 2)
         f = bd.offset(bd.offset(f, -P.UPRIGHT_R), P.UPRIGHT_R)
     p &= bd.extrude(bd.Plane.YZ * bd.Sketch(f.faces()), P.FAR)
-    for (w, h), edge, up in ((P.POD_CH_TOP, P.pod_top, 1), (P.POD_CH_BOT, lambda y: P.POD_BOT[-1][1], -1)):
-        p -= long_bevel(w, h, P.POD_X1 - d, lambda y: edge(y) - up * d, up)
+    for (w, h), rear, edge, up in ((P.POD_CH_TOP, 1, P.pod_top, 1), (P.POD_CH_BOT, P.POD_CH_BOT_REAR, lambda y: P.POD_BOT[-1][1], -1)):
+        p -= long_bevel(w, h, rear, P.POD_X1 - d, lambda y: edge(y) - up * d, up)
     return p
 
 
-def long_bevel(w, h, x, edge, up):
-    """Wedge that cuts the edge where the outer face x meets the top (up = 1) or bottom (-1) line edge(y): w across, h down."""
-    ends = []
+def long_bevel(w, h, rear, x, edge, up):
+    """Wedge that cuts the edge where the outer face x meets the top (up = 1) or bottom (-1) line edge(y): w across, h down
+    at the nose tip, `rear` times that at the rear end."""
+    ends, nose = [], P.POD_TAPER[-1][0]
     for y in (P.POD_REAR - 1, P.FAR):
-        z = edge(y)
-        tri = [(x + w, y, z - up * 2 * h), (x + w, y, z + up * 2 * h), (x - 2 * w, y, z + up * h)]
+        z, share = edge(y), 1 + (rear - 1) * (nose - y) / (nose - P.POD_REAR)
+        a, b = share * w, share * h
+        tri = [(x + a, y, z - up * 2 * b), (x + a, y, z + up * 2 * b), (x - 2 * a, y, z + up * b)]
         ends.append(bd.Wire.make_polygon([bd.Vector(*q) for q in tri], close=True))
     return bd.Solid.make_loft(ends, True)
 
@@ -324,6 +328,12 @@ def spacer():
     return cyl_x(P.SPACER_R, x0, x1, 0, 0) - cyl_x(P.AXLE_R + P.GAP, x0 - 1, x1 + 1, 0, 0)
 
 
+def band():
+    """Label: a strip wrapped once round the motor bell."""
+    r, (x0, x1) = P.BELL_R + P.GAP / 2, P.BAND_X
+    return cyl_x(r + P.BAND_T, x0, x1, 0, 0) - cyl_x(r, x0 - 1, x1 + 1, 0, 0) - cbox(x0 - 1, x1 + 1, 0, 2 * r, -P.BAND_SEAM / 2, P.BAND_SEAM / 2)
+
+
 def bearing():
     b, x1 = P.BEARING, -P.CHEEK_IN
     x0 = x1 - b["w"]
@@ -331,7 +341,7 @@ def bearing():
 
 
 PARTS = {
-    "body": body, "lid": lid, "beater": beater, "axle": axle, "spacer": spacer, "bearing": bearing,
+    "body": body, "lid": lid, "beater": beater, "axle": axle, "spacer": spacer, "band": band, "bearing": bearing,
     "cheek_r": lambda: cheek(1, "cheek_r"), "cheek_l": lambda: cheek(-1, "cheek_l"),
     "pod_r": lambda: pod(1, "pod_r"), "pod_l": lambda: pod(-1, "pod_l"),
     "hub_r": hub, "hub_l": lambda: for_side(-1, hub()), "wheel_r": tyre, "wheel_l": lambda: for_side(-1, tyre()),

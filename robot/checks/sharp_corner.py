@@ -36,6 +36,7 @@ import numpy as np
 from .. import catalog
 from ..finding import BLOCKER, INFO, WARNING, fail, note, ok
 from . import one_print
+from .waiver import reasoned
 
 G = "mfg"
 CID = "mfg.sharp_internal_corner"
@@ -381,7 +382,7 @@ def ref_rounder_shown(m, ref, p, t, r_ours, r_ref, turn):
 
 # ---------------------------------------------------------------- spec helpers
 def _reason(x):
-    return isinstance(x, str) and bool(x.strip())
+    return isinstance(x, str) and reasoned(x)
 
 
 def optouts(raw, parts):
@@ -394,8 +395,8 @@ def optouts(raw, parts):
                 whole[p.id] = v
             else:
                 bad.append(fail("mfg.sharp_ok_reason", G, BLOCKER, "Sharp-corner opt-out has no reason",
-                                f"`{p.id}`: `sharp_corners_ok` needs a non-empty reason string; the opt-out is ignored.")
-                           .on(p.id).fix('Write why the sharp corner is fine, e.g. "sharp_corners_ok": "TPU, flexes"'))
+                                f"`{p.id}`: `sharp_corners_ok` needs a sentence that says why; the opt-out is ignored.")
+                           .on(p.id).fix('Write why the sharp corner is fine, e.g. "sharp_corners_ok": "TPU guard, it flexes and carries no load"'))
     for e in (raw or {}).get("sharp_ok") or []:
         if _reason(e.get("reason")) and e.get("part") and e.get("near") is not None:
             local.append(e)

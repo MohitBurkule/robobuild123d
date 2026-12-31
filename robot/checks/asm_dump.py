@@ -275,8 +275,7 @@ def run(ctx):
 
 def rig_pairs(ctx):
     """{frozenset(parent, child)} of our assembly mates: the Rig named by `asm_dump.rig` plus spec `mate` parts."""
-    import importlib
-    import sys
+    from .. import isolate
 
     spec = ctx.r.spec
     pairs = set()
@@ -286,13 +285,8 @@ def rig_pairs(ctx):
     ref = ((spec.raw or {}).get("asm_dump") or {}).get("rig")
     if ref:
         mod, _, attr = ref.partition(":")
-        src = str(Path(getattr(spec, "base_dir", ".") or ".") / "src")
-        if src not in sys.path:
-            sys.path.insert(0, src)
-        rig = getattr(importlib.import_module(mod), attr or "RIG")
-        rig = rig() if callable(rig) else rig
-        for m in getattr(rig, "_mates", []):
-            pairs.add(frozenset((m[0], m[2])))
+        src = Path(getattr(spec, "base_dir", ".") or ".") / "src"
+        pairs |= {frozenset(m) for m in isolate.rig_mates(src.resolve(), mod, attr or "RIG")}
     return pairs
 
 

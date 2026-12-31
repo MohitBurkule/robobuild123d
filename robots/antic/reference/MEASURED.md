@@ -29,6 +29,9 @@ Photos fix proportions, not size. The size is **assumed**: everything is scaled 
 also makes a standard N10 gearmotor, a 26 mm tank and M2 screws fit where the photos show them.
 
 ## Read from the photos, and guessed
-- Read: wheel positions, gear between the wheels, rail outline and its four screws, plate and titanium outline with six screws, UHMW skirt,
+- Read: wheel positions, gear between the wheels, rail outline and its four screws, plate and titanium outline with six screws, frosted clear skirt with a green-tinted edge
+  (modelled as 1 mm polycarbonate),
   tank across the robot in ring walls, blue hex fill valve, open battery deck, sloping rear flap.
-- Guessed (not visible): ram size and mount, 3-way valve, ESC, switch place, tank volume and wall, all inside ribs and screw posts.
+- Guessed (not visible): ram size and mount, 3-way valve, ESC, switch and battery place, tank volume and wall, all inside ribs and screw posts.
+- Battery: the photo shows leads, a red plug and the top of the tank through the open bay, and no pack. Where the real pack sits cannot be seen.
+  Ours fills the rear bay because nothing else in our layout holds a 2S 180 pack; it is in black heat-shrink, so it does not stand out.

@@ -421,6 +421,34 @@
    "parent": "beater"
   },
   {
+   "id": "band",
+   "kind": "other",
+   "material": "tape",
+   "process": "sheet_bent",
+   "color": "#1c1d20",
+   "label": "black printed label, a strip wrapped round the magenta motor bell",
+   "shape": {
+    "type": "model",
+    "file": "src/build_griffin.py",
+    "params": {
+     "part": "band"
+    }
+   },
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "rotates_with": "beater",
+   "retained": "adhesive",
+   "parent": "beater"
+  },
+  {
    "id": "drive_r",
    "kind": "motor",
    "catalog": "bbb_n10_1000rpm",
@@ -2009,6 +2037,12 @@
    "b": "body",
    "method": "interlock",
    "reason": "tongue slides through a slot in the front wall and lies flat on the tub's side wall, three screws clamp it"
+  },
+  {
+   "a": "band",
+   "b": "wmotor_bell",
+   "method": "tape",
+   "reason": "self-adhesive film round the bell, as the motor is sold; decoration, carries no load"
   },
   {
    "a": "beater",

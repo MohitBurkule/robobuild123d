@@ -56,6 +56,8 @@
     "bar",
     "eye_r",
     "eye_l",
+    "iris_r",
+    "iris_l",
     "glint_r",
     "glint_l",
     "nostril_r",
@@ -531,11 +533,11 @@
    "catalog": "heatset_m2",
    "at": [
     29.8,
-    37.2935,
-    27.1312
+    37.1389,
+    27.0252
    ],
    "rot": [
-    -33.7332,
+    -36.2485,
     0.0,
     0.0
    ],
@@ -575,11 +577,11 @@
    "catalog": "heatset_m2",
    "at": [
     -29.8,
-    37.2935,
-    27.1312
+    37.1389,
+    27.0252
    ],
    "rot": [
-    -33.7332,
+    -36.2485,
     0.0,
     0.0
    ],
@@ -603,7 +605,7 @@
    "material": "tape",
    "process": "laser",
    "retained": "adhesive",
-   "color": "#b9d36a",
+   "color": "#a9b98c",
    "parent": "plate",
    "rotates_with": "plate",
    "label": "green ring of the dragon's eye, vinyl sticker",
@@ -631,7 +633,7 @@
    "material": "tape",
    "process": "laser",
    "retained": "adhesive",
-   "color": "#b9d36a",
+   "color": "#a9b98c",
    "parent": "plate",
    "rotates_with": "plate",
    "label": "green ring of the dragon's eye, vinyl sticker",
@@ -640,6 +642,62 @@
     "file": "src/build_alpha.py",
     "params": {
      "part": "eye_l"
+    }
+   }
+  },
+  {
+   "id": "iris_r",
+   "kind": "other",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "tape",
+   "process": "laser",
+   "retained": "adhesive",
+   "color": "#e0df9a",
+   "parent": "plate",
+   "rotates_with": "plate",
+   "label": "bright inner edge of the eye round its pupil, vinyl sticker",
+   "shape": {
+    "type": "model",
+    "file": "src/build_alpha.py",
+    "params": {
+     "part": "iris_r"
+    }
+   }
+  },
+  {
+   "id": "iris_l",
+   "kind": "other",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "material": "tape",
+   "process": "laser",
+   "retained": "adhesive",
+   "color": "#e0df9a",
+   "parent": "plate",
+   "rotates_with": "plate",
+   "label": "bright inner edge of the eye round its pupil, vinyl sticker",
+   "shape": {
+    "type": "model",
+    "file": "src/build_alpha.py",
+    "params": {
+     "part": "iris_l"
     }
    }
   },
@@ -1021,7 +1079,7 @@
    "catalog": "lipo_2s_180",
    "at": [
     13.7,
-    38.0,
+    37.2,
     9.2
    ],
    "rot": [
@@ -1237,13 +1295,13 @@
    "material": "steel",
    "at": [
     29.8,
-    38.9595,
-    29.6261
+    38.9128,
+    29.4445
    ],
    "dir": [
     0.0,
-    -0.5553,
-    -0.8316
+    -0.5913,
+    -0.8065
    ],
    "through": [
     "plate",
@@ -1272,13 +1330,13 @@
    "material": "steel",
    "at": [
     -29.8,
-    38.9595,
-    29.6261
+    38.9128,
+    29.4445
    ],
    "dir": [
     0.0,
-    -0.5553,
-    -0.8316
+    -0.5913,
+    -0.8065
    ],
    "through": [
     "plate",
@@ -1564,6 +1622,18 @@
   },
   {
    "a": "eye_l",
+   "b": "plate",
+   "method": "tape",
+   "reason": "self-adhesive vinyl sticker, stuck flat on the plate; decoration, carries no load"
+  },
+  {
+   "a": "iris_r",
+   "b": "plate",
+   "method": "tape",
+   "reason": "self-adhesive vinyl sticker, stuck flat on the plate; decoration, carries no load"
+  },
+  {
+   "a": "iris_l",
    "b": "plate",
    "method": "tape",
    "reason": "self-adhesive vinyl sticker, stuck flat on the plate; decoration, carries no load"

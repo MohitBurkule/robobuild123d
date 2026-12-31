@@ -10,6 +10,7 @@ from scipy import ndimage
 from .. import catalog, geom, measure, xform
 from .. import world as world_mod
 from ..finding import BLOCKER, WARNING, fail, note, ok
+from ..spec import ELECTRONIC, STRUCTURAL
 from . import gears
 from .arm_sweep import SPIN_WEAPONS
 from .waiver import valid
@@ -44,7 +45,7 @@ def allowed_depth(r, a, b, moving=False) -> float:
         for x, y in ((pa, pb), (pb, pa)):
             if x.belt is not None and y.id in (x.belt.pulleys or []):
                 allow = max(allow, 0.8)
-            if x.weapon is not None and (x.weapon.motor == y.id or x.weapon.locking_bar == y.id):
+            if x.weapon is not None and (x.weapon.motor == y.id and _drives(r, y) or x.weapon.locking_bar == y.id and y.kind == "locking_bar"):
                 allow = max(allow, 1.0e3)
     for x, y in ((a, b), (b, a)):
         if x.fastener:
@@ -52,6 +53,15 @@ def allowed_depth(r, a, b, moving=False) -> float:
             if f is not None and f.threads_into == y.id:
                 return INF  # fastener_seat.pilot_open judges whether the pilot is there
     return allow
+
+
+def _drives(r, p) -> bool:
+    """`p` can turn or push a weapon: a motor, a servo, or a catalogue part of another kind (a ram). A battery named as
+    `weapon.motor` may not overlap the weapon."""
+    if p.kind in ("motor", "weapon_motor", "weapon_motor_stator", "servo"):
+        return True
+    rp = next((x for x in r.parts if x.part.id == p.id), None)
+    return rp is not None and rp.cat is not None and p.kind not in ELECTRONIC | STRUCTURAL
 
 
 def _listed(r, a, b):

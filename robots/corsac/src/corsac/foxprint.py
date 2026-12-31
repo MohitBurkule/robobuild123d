@@ -73,12 +73,12 @@ def round_corners(area):
 
 
 @cache
-def areas():
+def areas(screws=P.FACE_SCREWS):
     """Colour -> polygons. Every colour takes what the ones before it have left, so nothing is printed twice; the fills end
     under the pen lines. The sheet is the plate's outline without the teeth, open round the screw heads."""
     half = [*P.FACE_TOP, P.FACE_CHIN]
     paper = Polygon(half + [(-x, y) for x, y in reversed(half)])
-    holes = both(unary_union([Point(p).buffer(P.BTN_D / 2 + P.GAP, quad_segs=P.HOLE_STEPS) for p in P.FACE_SCREWS]))
+    holes = both(unary_union([Point(p).buffer(P.BTN_D / 2 + P.GAP, quad_segs=P.HOLE_STEPS) for p in screws]))
     inner, core, inmost = (paper.buffer(-P.PAPER_RIM - k * P.PEN_W / 2, join_style="mitre") for k in range(3))
     fur, ear, eye, tuft = CHEEK_LINE + TUFT_BACK + TUFT_LOW, Polygon(EAR), Polygon(EYE), Polygon(EAR_FUR)
     cheek = Polygon([*fur, (fur[-1][0], P.BIG), (0.0, P.BIG)])
@@ -94,12 +94,12 @@ def areas():
     return out
 
 
-def printed(name):
+def printed(name, screws=P.FACE_SCREWS):
     """One colour of the print, lying on the front of the face plate, in the plate's frame."""
     def face(ring):
         return bd.make_face(bd.Polyline(*ring.coords[:-1], close=True))
     solids = []
-    for g in areas()[name]:
+    for g in areas(screws)[name]:
         piece = bd.extrude(face(g.exterior), amount=P.PAPER_T, dir=(0, 0, 1))
         for hole in g.interiors:
             piece -= bd.extrude(face(hole), amount=P.PAPER_T, dir=(0, 0, 1))

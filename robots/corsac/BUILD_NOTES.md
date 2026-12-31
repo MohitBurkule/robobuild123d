@@ -24,6 +24,7 @@ All sizes marked PHOTO come from one pinhole solve over the three photos (`refer
 ## Differs from the real robot
 
 - A rib under the face and a trough in the deck for it. A plain 3 mm plate would bend at 88 MPa under the 300 N tip load; with the rib it is 21 MPa (printed polycarbonate: 30). Both are hidden by the face.
+- `spec.json` holds the face with one screw per ear, as AWS 74 shows; `spec_plain.json` has two per ear, as AWS 72 shows. AWS 76 (toothed face, paper torn) has two again. The real screws are black; the viewer draws every screw silver.
 - The rear guard screw sits about 1.2 mm further from the plate's edge, for a 2 mm web.
 - Servo and motors stay open from above, as in all three photos (`exposed`, `proven_design`).
 - No fox print on the face.

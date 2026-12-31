@@ -41,8 +41,6 @@ ART_TOP = 1.0          # PHOTO: upper edge of the print, along the slope from th
 PLATE_GAP = 0.6        # PHOTO: PC starts just below the nose line
 LIP_GAP = 0.4          # GUESS: lip height off the floor
 BACK_LEN = 34.0        # PHOTO: printed backing ends where the clear lip starts
-LIP_DEG = 24.0         # PHOTO (AWS 72): the free lip is bent flatter than the plate
-LIP_BEND_R = 2.0       # STD: cold bend radius of 1 mm PC
 PLATE_SCREW_X = 24.0   # PHOTO
 PLATE_SCREW_S = (4.0, 17.5, 30.0)   # PHOTO: along the slope from the nose
 LIFT_DEG = 45.0        # GUESS: lifter travel
@@ -137,9 +135,7 @@ RECESS = WASHER_T + NUT_T
 PRESS = 0.0  # nominal bore; FDM shrink gives the press
 FLANGE_R = 6.4
 
-BEND_S = BACK_LEN + 0.8                    # bend line of the lip, just past the backing
-LIP_LEN = (slope_pt(BEND_S, ART_T)[1] - LIP_GAP) / math.sin(math.radians(LIP_DEG))
-LIP_C, LIP_S = math.cos(math.radians(LIP_DEG)), math.sin(math.radians(LIP_DEG))
+PLATE_LEN = (slope_pt(0, ART_T)[1] - LIP_GAP) / SL_S     # flat to its edge (AWS 76), which stops LIP_GAP above the floor
 PAD_T = 4.4                   # lifter depth under the plate screws
 PAD_X = PLATE_SCREW_X - 3.2                # its inner edge
 
