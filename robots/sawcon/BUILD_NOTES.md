@@ -36,7 +36,7 @@ arm with its gear, spool and motor cup, loop blade on the motor bell, orange spo
 - A wire lane needs about 1.4 mm more width than the wire.
 - The groove between the inner lid post and the servo post was too narrow to round, so the two are one block now.
 
-**Tub:** made by `robot.cad.chassis` from the plan and seats in `chassis.py` (`_seats`). Try another size or motor with
+**Tub and lids:** made by `robot.cad.chassis` from the plans, seats and lid ribs in `chassis.py` (`_seats`, `_lid_plan`). Try another size or motor with
 `python -m robot.cad.chassis.variant robots/sawcon Y_REAR=-45.0 MOTOR=bbb_n10_1000rpm --tier full`.
 
 Regenerate the spec: `python3 robots/sawcon/src/build_sawcon.py`.

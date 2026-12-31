@@ -6,7 +6,8 @@ import math
 
 import build123d as bd
 
-from robot.cad.chassis import Chassis, Lid, MotorSeat, Plan, Rails, Shell, Stop
+from robot.cad.bay import Box3
+from robot.cad.chassis import Chassis, Lid, MotorSeat, Plan, Press, Rails, Shell, Stop
 from robot.cad.rounding import at_mid, blend, rounded
 
 from . import params as P
@@ -35,6 +36,12 @@ def _pod(side):
             + span(_sx(side, P.CHANNEL_X, P.SLOT_X + 1), (P.STEP_Y, P.Y_FRONT), (P.Z_BELLY, P.Z_DECK)))
 
 
+def _lid_plan():
+    """Both lids as one plate: narrow beside the wheels, wide over the bulges. `build_lid` rounds its corners with those of the lugs."""
+    (b0, b1), y1 = P.BULGE_TOP_Y, P.Y_FRONT - P.LID_INSET
+    return Plan(tuple((x, y, 0) for x, y in ((P.POD_X, P.Y_REAR), (P.POD_X, b0), (P.BULGE_TOP_X, b0), (P.BULGE_TOP_X, b1), (P.POD_X, b1), (P.POD_X, y1))))
+
+
 def _seats():
     """The two pods on their floor: the rooms between their walls, and the seats of the motors, the pack and the boards."""
     w, f, up, half, far = P.WALL, P.FIT, P.FENCE_Z - P.Z_FLOOR, P.STUB_HALF, P.POD_X + P.FAR
@@ -53,9 +60,16 @@ def _seats():
         ends = half / hy if pack is not P.PACK else 1 - P.FENCE_TRIM / hy
         return Rails(name, pack.at(*at[:2], P.Z_FLOOR + P.SEAT_GAP), w, up, f, (ends, 1 - P.FENCE_TRIM / hx), skip=skip)
     servo = P.SWING_SERVO.at(P.SERVO_X, P.SERVO_Y, P.SERVO_Z)
-    return Chassis(Shell(plan, w, P.Z_BELLY, P.Z_FLOOR, P.Z_DECK, (), tuple(keep), P.ROOT_R, P.ROOT_R, P.ROOT_R), Lid(plan, P.Z_DECK, P.Z_TOP),
-                   (motor,), bays=(fence("receiver", P.RX_BOARD, P.RX_AT, ("+x", "+y")), fence("saw ESC", P.ESC_BOARD, P.ESC_AT, ("+y", "-x", "+x")),
-                                   fence("battery", P.PACK, P.BAT_AT)),
+    bays = (fence("receiver", P.RX_BOARD, P.RX_AT, ("+x", "+y")), fence("saw ESC", P.ESC_BOARD, P.ESC_AT, ("+y", "-x", "+x")),
+            fence("battery", P.PACK, P.BAT_AT))
+
+    def press(name, body, **kw):
+        return Press(name, body, P.PAD_T, P.PAD_L, P.SEAT_GAP, **kw)
+    left = Box3((-motor.body.hi[0], *motor.body.lo[1:]), (-motor.body.lo[0], *motor.body.hi[1:]))
+    presses = (press("motor right", motor.body), press("motor left", left), press("servo", servo[""]),
+               *(press(b.name, b.body, spread=0.0) for b in bays))        # one rib in the middle of a board or the pack
+    return Chassis(Shell(plan, w, P.Z_BELLY, P.Z_FLOOR, P.Z_DECK, (), tuple(keep), P.ROOT_R, P.ROOT_R, P.ROOT_R), Lid(_lid_plan(), P.Z_DECK, P.Z_TOP),
+                   (motor,), bays=bays, presses=presses,
                    loose=(*((f"servo{n}", b) for n, b in servo.items()), *P.PACK.leads("battery", P.PACK.at(*P.BAT_AT[:2], P.Z_FLOOR))))
 
 
@@ -253,45 +267,24 @@ def build_tub():
     return solid(SEATS.tub(adds, _openings(), _outside()))
 
 
-def lid_outline(side):
-    """(x, y) of one lid: narrow beside the wheels, wide over the bulge, stepped round the ear."""
-    x0, x1, x2 = P.SLOT_X, P.POD_X, P.BULGE_TOP_X
-    (b0, b1), g = P.BULGE_TOP_Y, P.LID_INSET
-    pts = [(x0, P.Y_REAR), (x1, P.Y_REAR), (x1, b0), (x2, b0), (x2, b1), (x1, b1), (x1, P.Y_FRONT - g), (P.LID_INNER_X, P.Y_FRONT - g)]
+def _beside_lid(side):
+    """What is cut off the plate for the lid of one pod: the other pod, the channel, and the room of the pivot ear."""
+    steps = [(P.SLOT_X, -P.FAR, P.LID_EAR_Y), (P.LID_INNER_X, P.LID_EAR_Y, P.FAR)]
     if side > 0:                             # covers the servo right up to the thin part of the ear
-        y1, x3 = P.SERVO_Y + P.SERVO_HALF_L - g, P.CHANNEL_X + P.WALL + g
-        pts += [(P.LID_INNER_X, y1), (x3, y1), (x3, P.LID_EAR_Y), (x0, P.LID_EAR_Y)]
-    else:
-        pts += [(P.LID_INNER_X, P.LID_EAR_Y), (x0, P.LID_EAR_Y)]
-    return [(side * x, y) for x, y in pts]
-
-
-def _pads():
-    """Ribs under the lids that press the loose parts down: (side, x range, y range, height they reach down to)."""
-    r = P.PAD_T
-    motor_top = P.WHEEL_R + P.MOTOR_HALF_Z + P.SEAT_GAP
-    out = [(s, (P.MOTOR_X + dx, P.MOTOR_X + dx + r), (P.REAR_Y - P.PAD_HALF, P.REAR_Y + P.PAD_HALF), motor_top) for s in SIDES for dx in P.MOTOR_PADS]
-    out += [(1, (P.SERVO_X + dx, P.SERVO_X + dx + r), (P.SERVO_Y - P.PAD_HALF, P.SERVO_Y + P.PAD_HALF), P.SERVO_Z + P.SERVO_HALF_T + P.SEAT_GAP) for dx in P.SERVO_PADS]
-    for at, half in ((P.RX_AT, P.RX_HALF), (P.ESC_AT, P.ESC_HALF), (P.BAT_AT, P.BAT_HALF)):
-        s = 1 if at[0] > 0 else -1
-        out.append((s, (abs(at[0]) - r / 2, abs(at[0]) + r / 2), (at[1] - P.PAD_HALF, at[1] + P.PAD_HALF), at[2] + half[2] + P.SEAT_GAP))
-    return out
+        y1 = P.SERVO_Y + P.SERVO_HALF_L - P.LID_INSET
+        steps[1:] = [(P.CHANNEL_X + P.WALL + P.LID_INSET, P.LID_EAR_Y, y1), (P.LID_INNER_X, y1, P.FAR)]
+    return [span(_sx(side, -P.FAR, x), (y0, y1), (0, P.FAR)) for x, y0, y1 in steps]
 
 
 def build_lid(side):
-    face = bd.Face(bd.Wire.make_polygon([bd.Vector(x, y, P.Z_DECK) for x, y in lid_outline(side)], close=True))
-    lid = bd.Solid.extrude(face, bd.Vector(0, 0, P.LID_T))
-    for x, y in P.LID_SCREWS:
-        lid = lid + (_lug(side, x, y, P.Z_DECK, P.Z_TOP) if y < P.REAR_Y else rod_z(P.LUG_R, side * x, y, P.Z_DECK, P.Z_TOP))
-    if side < 0:
-        lid = lid - span(*P.LEVER_SLOT, (0, P.FAR))
-    lid = blend(solid(lid), P.LID_CORNER_R, at_mid(lambda c: abs(c.Z - (P.Z_DECK + P.Z_TOP) / 2) < P.RUN))
-    if side < 0:
-        lid = lid - _peg()
-    for s, x, y, z in _pads():
-        if s == side:
-            lid = lid + span(_sx(s, *x), y, (z, P.Z_DECK))
-    return solid(lid)
+    """One pod's lid from the generator's plate and ribs, with lugs round its screws."""
+    lugs = [_lug(side, x, y, P.Z_DECK, P.Z_TOP) if y < P.REAR_Y else rod_z(P.LUG_R, side * x, y, P.Z_DECK, P.Z_TOP) for x, y in P.LID_SCREWS]
+    lever = [span(*P.LEVER_SLOT, (0, P.FAR))] if side < 0 else []
+
+    def finish(both):
+        lid = solid(both - _beside_lid(side) - lever)
+        return blend(lid, P.LID_CORNER_R, at_mid(lambda c: abs(c.Z - (P.Z_DECK + P.Z_TOP) / 2) < P.RUN))
+    return solid(SEATS.lid(lugs, [_peg()] if side < 0 else (), finish))
 
 
 def _plough_flat():
