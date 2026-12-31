@@ -240,7 +240,7 @@ def tip():
 
 
 def skirt():
-    """1 mm UHMW sheet, bent once, dragging on the floor in front."""
+    """1 mm frosted clear polycarbonate sheet, bent once, dragging on the floor in front."""
     v = -P.PLATE_T - P.TIP_T
     knee = P.slope_at_z(P.SKIRT_BEND_Z, v)
     line = bd.Polyline(*[(0, *p) for p in (P.slope(P.SKIRT_U0, v), knee, (P.SKIRT_Y1, P.SKIRT_LIFT + P.SKIRT_T))])

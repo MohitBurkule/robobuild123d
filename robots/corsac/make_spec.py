@@ -87,6 +87,7 @@ def build(plain):
     for table in (parts, fasteners, connections, overlaps):
         table.clear()
     drop = P.rest_angle() if plain else 0.0
+    face_screws, variant = (P.FACE_SCREWS_PLAIN, "_plain") if plain else (P.FACE_SCREWS, "")
 
     pivot = W((0.0, P.HINGE_Y, P.HINGE_Z))
 
@@ -102,17 +103,17 @@ def build(plain):
     # -------------------------------------------------------------------------------------------- made parts
     made("tub", "structure", "black printed tub with paws, claws, rear beam and motor brackets", "+z", BLACK)
     made("lid", "armor", "black deck lid, its tongue holds the servo down", "-z", BLACK)
-    made("arm", "weapon", "lifter arm: two legs, rails and the notched cross plate", "-z", BLACK, at=arm_at, rot=(drop, 0, 0),
+    made("arm", "weapon", "lifter arm: two legs, rails and the notched cross plate", "-z", BLACK, part=f"arm{variant}", at=arm_at, rot=(drop, 0, 0),
          actuated_by="servo", weapon={"kind": "lifter", "motor": "servo"},
          joint=revolute(pivot, [1.0, 0.0, 0.0], low=0.0, high=P.LIFT_MAX_DEG, default=0.0))
     on_arm = {"parent": "arm", "rotates_with": "arm"}
     face_label = "black printed face plate, plain chin (AWS 72)" if plain else "black printed face plate, saw teeth along the chin in one print with it (AWS 74, AWS 76)"
     on_face = {"at": W(P.face_pt(0, 0)), "rot": [-P.PITCH_DEG - P.FACE_DEG, 0.0, 0.0], **on_arm}
-    made("face", "armor", face_label, "-z", BLACK, "pc", part="face_plain" if plain else "face", **on_face)
+    made("face", "armor", face_label, "-z", BLACK, "pc", part=f"face{variant}", **on_face)
     for name, color in foxprint.COLORS.items():
-        pieces = len(foxprint.areas()[name])
+        pieces = len(foxprint.areas(face_screws)[name])
         several = {"solids": pieces, "solids_reason": "separate colour areas of one printed sheet"} if pieces > 1 else {}
-        made(f"print_{name}", "other", f"fox face print on paper, {name}", None, color, "tape", "laser", retained="adhesive", **several, **on_face)
+        made(f"print_{name}", "other", f"fox face print on paper, {name}", None, color, "tape", "laser", part=f"print_{name}{variant}", retained="adhesive", **several, **on_face)
         connect(f"print_{name}", "face", "tape", "paper print glued flat on the face plate over its whole area; decoration, carries no load")
     made("hinge_pin", "pin", "3 mm steel dowel, idler side of the arm hinge", None, SILVER, "steel", "cots", stock="3 mm dowel pin",
          retained="press_fit", at=(0, 0, 0), rot=(0, 0, 0), parent="arm")
@@ -156,7 +157,7 @@ def build(plain):
             inward = (-float(side), 0.0, 0.0)
             screw(f"bolt_guard_{tag}{i}", W((side * P.GUARD_X1, y, z)), inward, [f"guard_{tag}"], f"insert_guard_{tag}{i}", 5, P.GUARD_T)
             insert(f"insert_guard_{tag}{i}", W((side * (P.GUARD_X1 - P.GUARD_T), y, z)), inward, "tub")
-        for i, (x, s) in enumerate(P.FACE_SCREWS):
+        for i, (x, s) in enumerate(face_screws):
             screw(f"bolt_face_{tag}{i}", aw(P.face_pt(side * x, s)), ad(P.FACE_IN), ["face"], f"insert_face_{tag}{i}", 6, P.FACE_T)
             insert(f"insert_face_{tag}{i}", W(P.face_pt(side * x, s, P.FACE_T)), D(P.FACE_IN), "arm", **on_arm)
     x, y = P.TAIL_SCREW

@@ -305,9 +305,13 @@ def smooth(outline):
     return [bd.ThreePointArc(*(whole.position_at(u) for u in (a, (a + b) / 2, b))) for a, b in zip(at, at[1:])]
 
 
+def ring_outline(inset=0.0):
+    curves = (smooth([(a, r - inset) for a, r in line]) for line in (P.RING_FRONT, P.RING_BACK))
+    return bd.make_face([bd.Plane.YZ * w for c in curves for w in c])
+
+
 def ring_face():
-    wire = smooth(P.RING_FRONT) + smooth(P.RING_BACK)
-    f = bd.make_face([bd.Plane.YZ * w for w in wire])
+    f = ring_outline()
     for w in windows(P.RING_WINDOWS, P.RING_WINDOW_R, P.RING_WINDOW_FILLET):
         f -= w
     return (f - bd.Plane.YZ * bd.Circle(P.AXLE_CORE_R + P.GAP)).faces()[0]
@@ -316,6 +320,13 @@ def ring_face():
 def ring(x, pid):
     r = bd.Pos(x[0], 0, 0) * bd.extrude(ring_face(), x[1] - x[0], dir=(1, 0, 0))
     return local(drill(on_axis(r), pid))
+
+
+def paint(x, side):
+    """Black paint on one flat side of the ring that spans x: side 1 faces the motor, -1 the left arm. Two patches, tooth and lobe."""
+    patches = ring_outline(P.PAINT_RIM) - bd.Plane.YZ * bd.Circle(P.PAINT_R0)
+    x0 = (x[1] if side > 0 else x[0]) + side * P.GAP / 2
+    return bd.Pos(x0, 0, 0) * bd.extrude(patches, P.PAINT_T, dir=(side, 0, 0))
 
 
 def drum():
@@ -349,10 +360,12 @@ def bearing():
     return s - cyl_x(b["bore"] / 2, x0 - 5, x1 + 1, P.AXIS_Y, P.AXIS_Z)
 
 
+PATCHES = {f"paint_{r}{n}": 2 for r in "rl" for n in "rl"}       # parts made of loose patches, with their number
 PARTS = {
     "sigil": sigil, "sigil_rim": sigil_rim, "sigil_star": sigil_star, "switch_label": switch_label,
     "tub": tub, "plate": plate, "guard": guard, "drum": drum, "cup": cup, "axle": axle, "bearing": bearing,
     "ring_r": lambda: ring(P.RING_R_X, "ring_r"), "ring_l": lambda: ring(P.RING_L_X, "ring_l"),
+    **{f"paint_{r}{'rl'[side < 0]}": (lambda x=x, side=side: paint(x, side)) for r, x in (("r", P.RING_R_X), ("l", P.RING_L_X)) for side in (1, -1)},
     **{f"arm_{n}": (lambda s=s, n=n: arm(s, f"arm_{n}")) for s, n in SIDES},
     **{f"spike_{n}": (lambda s=s, n=n: spike(s, f"spike_{n}")) for s, n in SIDES},
     "hub_r": hub, "hub_l": lambda: for_side(-1, hub()), "wheel_r": tyre, "wheel_l": lambda: for_side(-1, tyre()),

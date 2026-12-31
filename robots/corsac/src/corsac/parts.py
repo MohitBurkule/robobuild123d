@@ -271,7 +271,7 @@ def rail_z(y):
     return P.RAIL_Z + (y - P.RAIL_Y) * P.RAIL_SLOPE
 
 
-def arm():
+def arm(screws=P.FACE_SCREWS):
     """Two legs from the hinge up to the ridge, two rails forward to the face, and the notched plate between them."""
     x0, x1, t = P.ARM_X0, P.ARM_X1, P.RAIL_T
     back = P.FACE_Z0 - P.FACE_T / math.cos(P.FT)        # back plane of the face at y = 0
@@ -293,7 +293,7 @@ def arm():
     a = soften(a, P.FIL, somewhere(loaded))
     a += x_rod(P.HUB_X, x0 + 1, HINGE, P.HUB_R)                                        # horn boss on the servo spline
     a -= x_rod(-x0 + 1, -P.PIN_ROOT, HINGE, P.PIN_D / 2 - P.SHAFT_FIT)
-    for x, s in P.FACE_SCREWS:
+    for x, s in screws:
         a -= both(blind(P.face_pt(x, s, P.FACE_T), P.FACE_IN))
     return a - rod(P.ROD_AT, rod_dir(), P.ROD_D / 2 - P.SHAFT_FIT, P.ROD_IN, back=P.ROD_IN)
 
@@ -312,7 +312,7 @@ def side_rod():
 
 
 # ------------------------------------------------------------------------------------------------------------ face
-def face(teeth=True):
+def face(teeth=True, screws=P.FACE_SCREWS):
     """Fox head plate in its own frame: X right, Y down the slope, Z = 0 the front surface."""
     top = P.FACE_TOP
     side = P.SIDE_TEETH if teeth else []
@@ -325,7 +325,7 @@ def face(teeth=True):
     p = soften(p + (jaw_pad(0.0, P.FACE_CHIN[0]) if teeth else jaw_pad(P.rest_angle(), P.PAD_HALF)), P.FIL, somewhere(loaded))
     if teeth:
         p += jaw()
-    for x, s in P.FACE_SCREWS:
+    for x, s in screws:
         p -= both(rod((x, s, -BIG), UP, P.CLEAR_D / 2, 2 * BIG))
     return p
 
@@ -406,9 +406,10 @@ def local(name):
 
 
 PARTS = {
-    "tub": tub, "lid": lid, "arm": arm, "hinge_pin": hinge_pin, "side_rod": side_rod,
-    "face": face, "face_plain": lambda: face(False),
+    "tub": tub, "lid": lid, "arm": arm, "arm_plain": partial(arm, P.FACE_SCREWS_PLAIN), "hinge_pin": hinge_pin, "side_rod": side_rod,
+    "face": face, "face_plain": partial(face, False, P.FACE_SCREWS_PLAIN),
     "cap_r": lambda: cap(1), "cap_l": lambda: cap(-1), "guard_r": lambda: guard(1), "guard_l": lambda: guard(-1),
     "wheel_r": lambda: wheel(1), "wheel_l": lambda: wheel(-1),
     **{f"print_{name}": partial(foxprint.printed, name) for name in foxprint.COLORS},
+    **{f"print_{name}_plain": partial(foxprint.printed, name, P.FACE_SCREWS_PLAIN) for name in foxprint.COLORS},
 }

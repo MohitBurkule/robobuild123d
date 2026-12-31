@@ -1,4 +1,4 @@
-"""Everything seen from above: carbon shell, titanium plate, clear lip, tapes and the team sticker."""
+"""Everything seen from above: carbon shell, titanium plate, green lip, tapes and the team sticker."""
 
 from math import cos, radians, sin
 

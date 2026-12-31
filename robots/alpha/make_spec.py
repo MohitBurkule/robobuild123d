@@ -38,7 +38,7 @@ for s, sx in SIDES:
     x, d = P.PLATE_SCREW
     rig.insert_screw(f"plate_{s}", "frame", [sx * x, *P.on_plate(d, P.PLATE_T)], [0, -P.SIN, -P.COS], ["plate", "frame"], 5.0, P.PLATE_T, **MOVES)
 join("frame", "plate", "screw", "one M2 screw per arm through the plate's top corners into inserts, as on the real robot")
-for name, color, label in (("eye", P.EYE_GREEN, "green ring of the dragon's eye"), ("glint", P.WHITE, "white glint in the pupil"), ("nostril", P.BLUE, "blue stroke of the nostril")):
+for name, color, label in (("eye", P.EYE_GREEN, "green ring of the dragon's eye"), ("iris", P.IRIS, "bright inner edge of the eye round its pupil"), ("glint", P.WHITE, "white glint in the pupil"), ("nostril", P.BLUE, "blue stroke of the nostril")):
     for s, _ in SIDES:
         made(f"{name}_{s}", "other", material="tape", process="laser", retained="adhesive", color=color, **MOVES, label=f"{label}, vinyl sticker")
         join(f"{name}_{s}", "plate", "tape", "self-adhesive vinyl sticker, stuck flat on the plate; decoration, carries no load")
@@ -73,5 +73,5 @@ for screw in rig.fasteners:
 
 write_spec(HERE, rig.spec("alpha", "lifter", ("Alpha", "AWS 72 photo in reference/"), ["alpha.aws72"], "plate", 90, first=[
     *[{"parts": [f"pin_{s}"], "dir": [sx, 0, 0], "reason": "drifted out sideways over the wheel"} for s, sx in SIDES],
-    {"parts": ["plate", "frame", "bar", *(f"{name}_{s}" for name in ("eye", "glint", "nostril") for s in "rl")], "path": [[*OFF], [0, 0, 1]], "reason": "the open slot slides off the horn's pin"},
+    {"parts": ["plate", "frame", "bar", *(f"{name}_{s}" for name in ("eye", "iris", "glint", "nostril") for s in "rl")], "path": [[*OFF], [0, 0, 1]], "reason": "the open slot slides off the horn's pin"},
     {"parts": ["rx_esc"], "path": [[0, 0, 3.2], [-4.6, 0, 0], [0, 0, 1]], "reason": "lifts over its stops and out from under the side skirt, once the pack is out"}]), end="\n")
