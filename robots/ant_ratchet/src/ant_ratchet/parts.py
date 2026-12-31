@@ -301,16 +301,9 @@ def lifter():
 
 
 def lifter_plate():
-    """Clear PC face on the art print; its free lower edge is bent flatter and is the lip."""
-    y1, z1 = slope_pt(BEND_S)
-    tip = (y1 + LIP_LEN * LIP_C, z1 - LIP_LEN * LIP_S)
-    half = PLATE_T * math.tan(math.radians((SLOPE - LIP_DEG) / 2))
-    pts = [slope_pt(PLATE_GAP), (y1, z1), tip, (tip[0] + PLATE_T * LIP_S, tip[1] + PLATE_T * LIP_C),
-           slope_pt(BEND_S - half, PLATE_T), slope_pt(PLATE_GAP, PLATE_T)]
-    p = yz(pts, -LIFTER_X, LIFTER_X)
-    for (y, z), r in (((y1, z1), LIP_BEND_R + PLATE_T), (slope_pt(BEND_S - half, PLATE_T), LIP_BEND_R)):
-        edge = min(p.edges().filter_by(bd.Axis.X), key=lambda e: math.dist((e.center().Y, e.center().Z), (y, z)))
-        p = p.fillet(r, [edge])
+    """Flat clear PC face on the art print; its lower edge runs on past the printed backing and is the lip."""
+    p = yz([slope_pt(s, n) for s, n in ((PLATE_GAP, 0), (PLATE_LEN, 0), (PLATE_LEN, PLATE_T), (PLATE_GAP, PLATE_T))],
+           -LIFTER_X, LIFTER_X)
     for at in plate_screws():
         p -= drill(at, PLATE_IN, CLEAR_D / 2, -2 * PLATE_T, PLATE_T)
     return one(bd.Pos(0, ART_T * SL_S, ART_T * SL_C) * p)

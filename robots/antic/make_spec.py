@@ -16,7 +16,7 @@ from antic import parts as G  # noqa: E402
 from robot.specgen import MODEL_FIRST, buyer, connector, maker, revolute, rounded, write_spec  # noqa: E402
 
 BLACK, SHEET, PINK, GREEN = "#24262a", "#3a3c40", "#c67aa8", "#4f7a4a"
-MILK, RED, SILVER = "#dfe3e6", "#a8485a", "#c0c4c8"
+FROST, RED, SILVER = "#dfe8e4", "#a8485a", "#c0c4c8"
 AT0 = {"at": [0.0, 0.0, 0.0], "rot": [0.0, 0.0, 0.0]}
 parts, fasteners, connections, overlaps, gears, teardown = [], [], [], [], [], []
 EXPIRES = "[expires 2028-12-31]"
@@ -62,7 +62,7 @@ made("plate", "weapon", "black printed flipper plate, four screws", "-z", SHEET,
      joint={"kind": "revolute", "axis": [1.0, 0.0, 0.0], "pivot": [0.0, P.HINGE_Y, P.HINGE_Z], "min": 0.0, "max": P.FLIP_DEG, "default": 0.0})
 made("arms", "structure", "two hinge arms and the cross bar the ram pushes", "+z", BLACK, material="nylon", parent="plate", rotates_with="plate")
 made("tip", "wedge", "0.8 mm titanium flipper front", None, PINK, "titanium", "laser", parent="plate", rotates_with="plate")
-made("skirt", "wedge", "1 mm UHMW skirt, bent once, drags on the floor", None, MILK, "uhmw", "sheet_bent", parent="plate", rotates_with="plate")
+made("skirt", "wedge", "1 mm frosted clear polycarbonate skirt, bent once, drags on the floor", None, FROST, "pc", "sheet_bent", parent="plate", rotates_with="plate")
 made("hinge_pin", "pin", "3 mm aluminium hinge pin", None, SILVER, "aluminium", "cots", stock="3 mm round bar", retained="press_fit")
 connect("hinge_pin", "deck", "press_fit", "3 mm pin pressed through both hinge cheeks of the deck", interference_mm=0.05)
 connect("arms", "hinge_pin", "shaft", "both hinge eyes turn on the pin between the deck cheeks and carry the flip load", clearance_mm=0.1)
@@ -122,7 +122,7 @@ screw("bolt_ram", (P.EAR_HEAD, py, pz), (-1.0, 0.0, 0.0), ["deck", "ram"], "inse
       reason="cross pin of the ram's rear clevis", access_before=["fill_valve", "tub", "plate"])
 connect("ram", "deck", "pin", "M2 cross screw through the rear clevis between two printed ears takes the full push of the ram", clearance_mm=0.1)
 bought("valve", "other", P.VALVE_ID, [P.VALVE_X, P.VALVE_Y, P.FLOOR + P.VALVE.size[2] / 2 + P.BED], [0, 0, 0], "3-way air valve", retained="adhesive")
-bought("battery", "battery", P.BATTERY_ID, [0.0, P.BAT_Y, P.BAT_Z + P.BATTERY.size[2] / 2 + P.BAT_PAD], [0, 0, 0], "2S 180 mAh LiPo", retained="strap", exposed=True,
+bought("battery", "battery", P.BATTERY_ID, [0.0, P.BAT_Y, P.BAT_Z + P.BATTERY.size[2] / 2 + P.BAT_PAD], [0, 0, 0], "2S 180 mAh LiPo in black heat-shrink", color=BLACK, retained="strap", exposed=True,
        exposed_reason="the photos show the pack leads and plug in an open deck")
 bought("esc", "esc", P.ESC_ID, [P.ESC_X, P.ESC_Y, P.FLOOR + P.ESC.size[2] / 2 + P.BED], [0, 0, 0], "Malenki Nano: receiver, two drive outputs, valve output",
        retained="adhesive")
