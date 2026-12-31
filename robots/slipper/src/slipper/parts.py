@@ -5,9 +5,15 @@ import build123d as bd
 
 from robot import shapes, xform
 from robot.catalog import find
+from robot.cad.bay import Box3, Face
+from robot.cad.chassis import Chassis, Cradle, Lid, MotorSeat, Plan, Post, Press, Shell, Stop
 from robot.cad.parts_lib import both, one, plan_profile, rod_x, rod_z, side_profile, span, Tyre
+from robot.cad.rounding import sound
 
 from . import params as P
+
+X_SIDE = P.WHEEL_IN - P.RUN                         # inner side of the wheels
+X_ESC = P.ESC_X + P.ESC_H / 2
 
 FLAP_PLANE = bd.Plane(origin=(0, *P.on_flap(0)), x_dir=(1, 0, 0),
                       z_dir=(0, math.sin(math.radians(P.SLOPE)), math.cos(math.radians(P.SLOPE))))
@@ -46,7 +52,7 @@ def round_off(solid, edges, r):
         return solid
     try:
         out = solid.fillet(r, edges)
-        if out.is_valid and len(out.solids()) == 1:
+        if out.is_valid and len(out.solids()) == 1 and sound(out):
             return out.solids()[0]
     except (ValueError, RuntimeError):
         pass
@@ -372,61 +378,94 @@ def switch_pocket():
     return cut
 
 
-def tray():
-    """White block screwed to the floor: motor cradles, battery and ESC bays, servo posts, switch block."""
-    x_side = P.WHEEL_IN - P.RUN                     # inner side of the wheels
-    x_esc = P.ESC_X + P.ESC_H / 2
-    x_bay = x_esc + P.POCKET + P.SIDE_RIB
+def stop(body, face, lo, hi, t, up, play=P.POCKET):
+    """Chassis stop at one face of a bought part, from `lo` to `hi` along that face."""
+    f = Face.parse(face)
+    return Stop(f.sign, (hi - lo) / 2, t, up, play, (lo + hi) / 2 - body.center[1 - f.axis], f.axis)
+
+
+def motor_seat():
+    """Cradle ribs before and behind the gearbox, and half of the divider between the two motors."""
+    m, floor = P.MOTOR, P.AXLE_Z - P.MOTOR_H / 2
+    y0, y1 = P.MOTOR_REAR + P.RIB, P.AXLE_Y + P.RIB
+    divider = Stop(-1, (y1 - y0) / 2, P.DIVIDER / 2, P.MOTOR_H / 2, m.tail - m.back + P.FIT, (y0 + y1) / 2 - P.AXLE_Y)
+    return MotorSeat("motor", m, P.MOTOR_X, P.AXLE_Y, P.AXLE_Z, ((X_SIDE - P.MOTOR_LEN / 2, X_SIDE),), P.RIB, P.POCKET, P.FIT, divider,
+                     slot_gap=P.COLLAR_SLOT / 2 - m.collar_r, grip=P.CRADLE_Z - floor, under=floor - P.BASE_Z, way=0.0)
+
+
+def bays():
+    """Battery and ESC side by side, each between stops; the ESC stands on edge against the battery."""
+    z0, pack, half = P.BASE_Z + P.LIFT, P.BATTERY.at(P.BAT_X, P.BAT_Y, P.BASE_Z + P.LIFT), P.BAT_H / 2
+    esc = Box3((P.ESC_X0, P.BAT_Y0, z0), (X_ESC, P.BAT_Y0 + P.ESC_L, z0 + P.ESC_W))
+    sx, low = switch_half()[0], P.ESC_STOP - P.LIFT
+    round_pack = (stop(pack, "-x", P.BAT_Y0, P.BAT_Y - P.POCKET, P.RIB, half),
+                  stop(pack, "+y", P.SW_X - sx, P.SW_X + sx, P.RIB, half),              # as wide as the switch block it joins
+                  stop(pack, "-y", P.BAT_X0 + 2 * P.RIB, P.BAT_X - 2 * P.RIB, P.RIB, half))
+    round_esc = (stop(esc, "+x", P.BAT_Y0 + P.POST, P.ESC_Y + P.POCKET, P.SIDE_RIB, P.BAT_H),
+                 stop(esc, "+y", P.ESC_X0 - P.POCKET, X_ESC, P.RIB, low),
+                 stop(esc, "-y", P.ESC_X0, X_ESC, P.RIB, low))
+    return Cradle("battery", pack, (), stops=round_pack), Cradle("ESC", esc, (), stops=round_esc)
+
+
+def hold_down(name, body, half):
+    """Rib of the strap across a part: two halves that meet in its middle."""
+    return Press(name, body, half, P.RIB, P.FIT, half / 2 / body.size[0])
+
+
+def chassis():
+    """Tray and strap as tub and lid. The plan is the silver body's, so whatever would touch its wall is reported; the tray
+    itself has no walls. `blend` rounds the corners, so the plan leaves them square."""
+    plan = Plan(tuple((P.half_width(y), y, 0.0) for y in (P.REAR_Y, P.TOE_BACK)))
+    posts = tuple(Post(x, y, P.POST / 2, square=True, min_gap=0.0) for x, y in P.STRAP_SCREWS)
+    shell = Shell(plan, P.WALL, P.FLOOR_Z, P.BASE_Z, P.STRAP_POST_Z, posts, corner_r=0.0, notch_r=0.0)
+    seat, (battery, esc) = motor_seat(), bays()
+    right = seat.body
+    left = Box3((-right.hi[0], *right.lo[1:]), (-right.lo[0], *right.hi[1:]))
+    presses = [hold_down("motor", b, P.POST) for b in (right, left)] + [hold_down("battery", battery.body, P.POST)]
+    flat = Plan.rect(X_SIDE, P.STRAP_REAR, cover_profile()[2][0])
+    return Chassis(shell, Lid(flat, P.STRAP_Z, P.STRAP_Z + P.STRAP_T), (seat,), (battery, esc), tuple(presses))
+
+
+def tray_outline():
+    """What the tray covers in plan, up to the top of its posts: the chassis hollows it out down to the base."""
+    x_bay = X_ESC + P.POCKET + P.SIDE_RIB
     ye = P.ESC_Y + P.ESC_L / 2 + P.POCKET
     y_bay = P.BAT_Y + P.BAT_L / 2 + P.POCKET + P.RIB
-    base = span(-x_side, x_side, P.MOTOR_REAR - P.RIB, P.MOTOR_FRONT + P.RIB, P.FLOOR_Z, P.BASE_Z)
-    base += span(P.EAR_X0 - P.EAR_POST_T, x_side, P.MOTOR_FRONT, P.BAT_Y0, P.FLOOR_Z, P.BASE_Z)
-    base += span(P.EAR_X0 - P.EAR_POST_T, P.ESC_X0, P.MOTOR_FRONT, y_bay, P.FLOOR_Z, P.BASE_Z)
+    z = P.FLOOR_Z, P.STRAP_POST_Z
+    out = span(-X_SIDE, X_SIDE, P.MOTOR_REAR - P.RIB, P.MOTOR_FRONT + P.RIB, *z)
+    out += span(P.EAR_X0 - P.EAR_POST_T, X_SIDE, P.MOTOR_FRONT, P.BAT_Y0, *z)
+    out += span(P.EAR_X0 - P.EAR_POST_T, P.ESC_X0, P.MOTOR_FRONT, y_bay, *z)
     # beside the ESC the base narrows with the body; low enough to pass under the round of the wheel
     y_wheel, y_side = P.WHEEL_CLEAR_Y - P.RUN, P.ESC_Y + P.POCKET
-    base += span(0, x_bay + P.TOE_ROOM, y_wheel, y_side + P.TOE_ROOM, P.FLOOR_Z, P.BASE_Z)
-    base += span(0, x_esc, y_wheel, ye + P.RIB + P.TOE_ROOM, P.FLOOR_Z, P.BASE_Z)
+    out += span(0, x_bay + P.TOE_ROOM, y_wheel, y_side + P.TOE_ROOM, *z)
+    out += span(0, X_ESC, y_wheel, ye + P.RIB + P.TOE_ROOM, *z)
     sx, sy = switch_half()
     hx = sx + P.TOE_ROOM
-    base += span(P.SW_X - hx, P.SW_X + hx, y_bay - P.RIB, P.SW_Y + sy + P.TOE_ROOM, P.FLOOR_Z, P.BASE_Z)
-    out = base + switch_block()
-    # motor cradles: ribs before and behind, end walls with a slot for the gearbox collar, divider
-    for y0, y1 in ((P.MOTOR_REAR - P.RIB, P.MOTOR_REAR), (P.MOTOR_FRONT, P.MOTOR_FRONT + P.RIB)):
-        out += both(wall(x_side - P.MOTOR_LEN / 2, x_side, y0, y1, P.CRADLE_Z))
-    # each stands free of the ribs: a rounded corner would foul the square gearbox
-    end = wall(P.GEARBOX_FACE + P.FIT, x_side, P.MOTOR_REAR + P.TWO_FEET, P.MOTOR_FRONT - P.TWO_FEET, P.CRADLE_Z)
-    end -= span(0, P.LENGTH, P.AXLE_Y - P.COLLAR_SLOT / 2, P.AXLE_Y + P.COLLAR_SLOT / 2, P.AXLE_Z, P.LENGTH)
-    end -= rod_x(P.COLLAR_SLOT / 2, 0, P.LENGTH, P.AXLE_Y, P.AXLE_Z)
-    out += both(end)
-    out += wall(-P.DIVIDER / 2, P.DIVIDER / 2, P.MOTOR_REAR + P.RIB, P.AXLE_Y + P.RIB, P.AXLE_Z)
+    out += span(P.SW_X - hx, P.SW_X + hx, y_bay - P.RIB, P.SW_Y + sy + P.TOE_ROOM, *z)
     for x, y in P.STRAP_SCREWS:
         out += post(x, y, P.STRAP_POST_Z)
-        if y < P.AXLE_Y:
-            out += wall(x - P.POST / 2, x + P.POST / 2, y, P.MOTOR_REAR, P.AXLE_Z)
-    # bays: battery and ESC stand side by side behind one front stop
-    xb = P.BAT_X0 - P.POCKET
-    out += wall(xb - P.RIB, xb, P.BAT_Y0, P.BAT_Y - P.POCKET, P.BAT_Z)
-    out += wall(P.SW_X - sx, P.SW_X + sx, y_bay - P.RIB, y_bay, P.BAT_Z)           # as wide as the switch block it joins
-    rear = P.BAT_Y0 - P.POCKET
-    out += wall(P.BAT_X0 + 2 * P.RIB, P.BAT_X - 2 * P.RIB, rear - P.RIB, rear, P.BAT_Z)
-    out += wall(x_bay - P.SIDE_RIB, x_bay, P.BAT_Y0 + P.POST, y_side, P.BAT_TOP)
-    out += wall(P.ESC_X0 - P.POCKET, x_esc, ye, ye + P.RIB, P.BASE_Z + P.ESC_STOP)
-    back = P.BAT_Y0 - P.POCKET
-    out += wall(P.ESC_X0, x_esc, back - P.RIB, back, P.BASE_Z + P.ESC_STOP)
-    out += servo_posts()
-    out -= servo_box(P.POCKET, False)
+    return out
+
+
+def tray_adds():
+    """This robot's own: switch block, servo posts, end walls of the motor cradles, pads under battery and ESC."""
+    # each end wall stands free of the ribs: a rounded corner would foul the square gearbox
+    end = wall(P.GEARBOX_FACE + P.FIT, X_SIDE, P.MOTOR_REAR + P.TWO_FEET, P.MOTOR_FRONT - P.TWO_FEET, P.CRADLE_Z)
+    out = [switch_block(), servo_posts(), both(end)]
     for y in (P.BAT_Y0 + P.POST / 2, P.BAT_Y + P.BAT_L / 2 - P.POST / 2):
-        out += pad(P.BAT_X, y, P.POST, P.RIB)
-        out += pad(P.ESC_X, y, P.ESC_PAD, P.RIB) if y < P.ESC_Y else pad(P.ESC_X, P.ESC_Y + P.ESC_L / 2 - P.POST / 2, P.ESC_PAD, P.RIB)
-    out = blend(one(out))
-    out -= switch_pocket()
-    for x, y in P.TRAY_SCREWS:
-        out -= floor_screw(x, y, P.M2_TAP / 2, P.FLOOR_SCREW_L - P.FLOOR_T + P.EPS)
-    for x, y in P.STRAP_SCREWS:
-        out -= rod_z(P.M2_TAP / 2, P.STRAP_Z - P.STRAP_SCREW_L, P.LENGTH, x, y)
-    for y, z in servo_screws():
-        out -= rod_x(P.M2_TAP / 2, P.EAR_X0 - P.EAR_POST_T - P.EPS, P.EAR_X0 + P.EPS, y, z)
-    return one(out)
+        out.append(pad(P.BAT_X, y, P.POST, P.RIB))
+    for y in (P.BAT_Y0 + P.POST / 2, P.ESC_Y + P.ESC_L / 2 - P.POST / 2):
+        out.append(pad(P.ESC_X, y, P.ESC_PAD, P.RIB))
+    return out
+
+
+def tray():
+    """White block screwed to the floor: motor cradles, battery and ESC bays, servo posts, switch block."""
+    cuts = [switch_pocket()]
+    cuts += [floor_screw(x, y, P.M2_TAP / 2, P.FLOOR_SCREW_L - P.FLOOR_T + P.EPS) for x, y in P.TRAY_SCREWS]
+    cuts += [rod_z(P.M2_TAP / 2, P.STRAP_Z - P.STRAP_SCREW_L, P.LENGTH, x, y) for x, y in P.STRAP_SCREWS]
+    cuts += [rod_x(P.M2_TAP / 2, P.EAR_X0 - P.EAR_POST_T - P.EPS, P.EAR_X0 + P.EPS, y, z) for y, z in servo_screws()]
+    return chassis().tub(tray_adds(), cuts, tray_outline(), finish=lambda body: blend(one(body - servo_box(P.POCKET, False))))
 
 
 def cover_profile():
@@ -444,15 +483,13 @@ def cover_profile():
     return [(P.STRAP_REAR, z0), (P.STRAP_REAR, z0 + t), (y0, z0 + t), (end, P.top(end) + drop), (end, P.top(end) + drop - thick), (y1, z0)]
 
 
-def strap():
-    """White cover over motors, battery, ESC and switch; prints standing on one side."""
-    x_side, x_bay = P.WHEEL_IN - P.RUN, P.ESC_X + P.ESC_H / 2
+def strap_trim(out):
+    """The strap's outline in plan, cut round servo, horn, wheels, the shell's columns and the motor leads."""
     motors, ahead = P.MOTOR_FRONT - P.POCKET, P.ROLL_Y + P.ROLL_R + P.RUN
-    out = side_profile(cover_profile(), -x_side, x_bay)
     low, high = P.STRAP_Z - P.HEEL_R, P.LENGTH
-    out -= span(-x_side - P.EPS, P.HORN_X0 + P.HORN_T + P.RUN, motors, ahead, low, high)     # servo and horn
-    out -= span(-x_side - P.EPS, P.WING_X, ahead - P.EPS, P.LENGTH, low, high)
-    out -= span(x_side, P.LENGTH, P.STRAP_REAR - P.EPS, P.WHEEL_CLEAR_Y, low, high)           # wheel
+    out -= span(-X_SIDE - P.EPS, P.HORN_X0 + P.HORN_T + P.RUN, motors, ahead, low, high)      # servo and horn
+    out -= span(-X_SIDE - P.EPS, P.WING_X, ahead - P.EPS, P.LENGTH, low, high)
+    out -= span(X_SIDE, P.LENGTH, P.STRAP_REAR - P.EPS, P.WHEEL_CLEAR_Y, low, high)           # wheel
     out -= span(P.ESC_X0, P.LENGTH, P.ESC_Y + P.ESC_L / 2 + P.RUN, P.LENGTH, low, high)
     x, y = P.SHELL_REAR                                                                       # the shell's screw columns lift out past it
     half = P.COLUMN / 2 + P.RUN
@@ -462,15 +499,15 @@ def strap():
     edge = P.SLOT_HW - 2 * P.RUN                              # the cover stays whole over the switch
     beside = plan_profile([(edge, P.LENGTH), (edge, y0 + P.SLOT_HW - edge), (P.HEEL_HW, y0 - wide), (P.HEEL_HW, P.LENGTH)], 0, P.LENGTH)
     out -= beside.fillet(P.POST, beside.edges().filter_by(bd.Axis.Z).group_by(bd.Axis.X)[0].sort_by(bd.Axis.Y)[:1])
-    z1 = P.STRAP_Z + P.STRAP_T
-    out += both(span(P.MOTOR_X - P.POST, P.MOTOR_X + P.POST, P.AXLE_Y - P.RIB / 2, P.AXLE_Y + P.RIB / 2, P.MOTOR_TOP + P.FIT, z1))
-    y = P.BAT_Y
-    out += span(P.BAT_X - P.POST, P.BAT_X + P.POST, y - P.RIB / 2, y + P.RIB / 2, P.BAT_TOP + P.FIT, z1)
-    out -= span(-P.POST / 2, P.POST / 2, P.AXLE_Y - P.POST / 2, P.MOTOR_FRONT + P.EPS, 0, P.LENGTH)                 # motor leads
-    out = blend(one(out))
-    for x, y in P.STRAP_SCREWS:
-        out -= rod_z(P.M2_CLEAR / 2, 0, P.LENGTH, x, y)
-    return one(out)
+    return out - span(-P.POST / 2, P.POST / 2, P.AXLE_Y - P.POST / 2, P.MOTOR_FRONT + P.EPS, 0, P.LENGTH)           # motor leads
+
+
+def strap():
+    """White cover over motors, battery, ESC and switch; prints standing on one side. The chassis lid is its flat part with
+    the ribs, the slope under the flap is added."""
+    cuts = [rod_z(P.M2_CLEAR / 2, 0, P.LENGTH, x, y) for x, y in P.STRAP_SCREWS]
+    slope = side_profile(cover_profile(), -X_SIDE, X_ESC)
+    return chassis().lid([slope], cuts, finish=lambda body: blend(one(strap_trim(body))))
 
 
 # ------------------------------------------------------------------------------------------------ horn and wheels

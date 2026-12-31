@@ -114,7 +114,7 @@ for s, sx in (("r", 1), ("l", -1)):
                       joint=hinge(at, 360.0), label="white printed hub, D bore"))
     parts.append(made(w, "wheel", "tyre", material="rubber", process="molded", color=P.BLACK, tyre_of=h, parent=h, rotates_with=h,
                       label="rubber tyre"))
-    parts.append(cots(m, "motor", P.MOTOR_ID, [sx * P.MOTOR_X, P.AXLE_Y, P.AXLE_Z], [90, 0, 0] if sx > 0 else [90, 0, 180],
+    parts.append(cots(m, "motor", P.MOTOR_ID, [sx * P.MOTOR_X, P.AXLE_Y, P.AXLE_Z], [P.MOTOR.roll, 0, 0] if sx > 0 else [P.MOTOR.roll, 0, 180],
                       retained="clamp", retained_reason="drops into the cradle; the screwed strap closes it from above", rotates_with="fixed"))
     hold(m, "tray", "interlock", "gearbox sits between two ribs, the end wall and the middle divider, so the tray takes the drive torque", mechanical_key=True)
     hold(m, "strap", "interlock", "a rib of the screwed strap sits 0.15 mm above the gearbox, so the motor cannot lift out", mechanical_key=True)
