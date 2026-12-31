@@ -43,6 +43,7 @@ class Profile:
 
 
 DIR = Path(__file__).parent / "profiles"
+COMPETITION = ("aws2025", "strict")  # only these can pass a robot; any other is for the work before that
 META = ("description",)  # keys that are documentation, not Profile fields
 
 
@@ -57,7 +58,7 @@ def description(name: str) -> str:
 
 def _load(name: str) -> dict:
     f = DIR / f"{name}.json"
-    if not f.exists():
+    if name not in available():  # a path such as ../../robots/x/rules is no profile either
         raise ValueError(f"unknown rules profile `{name}`; available: {', '.join(available())}")
     return json.loads(f.read_text())
 

@@ -9,6 +9,7 @@ import numpy as np
 
 from .. import catalog, measure, xform
 from ..finding import BLOCKER, WARNING, fail, note, ok
+from .waiver import reasoned
 
 G = "connections"
 METHODS = ["screw", "shaft", "pin", "press_fit", "glue", "tape", "snap", "interlock", "velcro", "none"]
@@ -382,7 +383,7 @@ def cover_retention(r):
             good += 1
             continue
         why = str(p._extra.get("cover_fasteners_deviation") or "").strip()
-        if why and n >= 1:   # a written, reasoned deviation (e.g. the reference clamps it) with at least one real screw
+        if reasoned(why) and n >= 1:   # a written, reasoned deviation (e.g. the reference clamps it) with at least one real screw
             out.append(fail("connection.cover_fasteners", G, WARNING, "Panel held by fewer screws (reasoned deviation)",
                             f"`{p.id}` is held by {n} fastener(s), fewer than {COVER_MIN_FASTENERS}; declared deviation: {why}")
                        .on(p.id))
@@ -432,8 +433,8 @@ def split_cover(r, w):
         pids = [p.id for p, _, _ in g]
         z_avg = sum(zc for _, zc, _ in g) / len(g)
         whys = [str(p._extra.get("split_cover_deviation") or "").strip() for p, _, _ in g]
-        valid_why = next((why for why in whys if len(why) >= 20), None)
-        if valid_why and all(len(why) >= 20 for why in whys):
+        valid_why = next((why for why in whys if reasoned(why)), None)
+        if valid_why and all(reasoned(why) for why in whys):
             out.append(fail("connection.split_cover", G, WARNING, "Horizontal cover panel split (reasoned deviation)",
                             f"Coplanar cover panels {', '.join(f'`{i}`' for i in pids)} share z={z_avg:.1f} mm; declared deviation: {valid_why}")
                        .on(*pids))

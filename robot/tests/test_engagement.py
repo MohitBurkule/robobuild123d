@@ -3,6 +3,7 @@
 from types import SimpleNamespace
 
 import numpy as np
+import pytest
 
 from robot.checks import engagement
 from robot.spec import Spec
@@ -75,11 +76,12 @@ def test_marginal_pct_in_metal_host_is_fine():
     assert [f.id for f in out] == ["engagement.ok"]
 
 
-def test_plastic_band_is_tunable():
+@pytest.mark.parametrize("depth, x_d, says", [(2.5, 1.0, "engagement.ok"), (1, 0.4, "engagement.pct_low")])
+def test_plastic_band_is_tunable_down_to_half(depth, x_d, says):
     parts = [{"id": "plate", "kind": "structure", "process": "fdm", "_aabb": [[-5, -5, 0], [5, 5, 2]]},
-             {"id": "boss", "kind": "structure", "process": "fdm", "_aabb": [[-5, -5, -1], [5, 5, 0]]}]
-    ctx = _ctx([SCREW], parts, review={"engagement": {"plastic_x_d": 0.4, "reason": "nylon-carbon, strong threads"}})
-    assert [f.id for f in engagement.run(ctx)] == ["engagement.ok"]
+             {"id": "boss", "kind": "structure", "process": "fdm", "_aabb": [[-5, -5, -depth], [5, 5, 0]]}]
+    ctx = _ctx([SCREW], parts, review={"engagement": {"plastic_x_d": x_d, "reason": "nylon-carbon, strong threads"}})
+    assert [f.id for f in engagement.run(ctx)] == [says]
 
 
 def test_unparseable_designation_is_not_checked():
