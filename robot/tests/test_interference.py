@@ -74,7 +74,7 @@ def test_battery_retention_must_be_declared():
     assert f and f[0].severity == "blocker"
 
 
-def test_loose_ok_waiver_bounded_one_direction():
+def test_loose_ok_waiver_bounded_one_direction(reference_files):
     # motor in a pocket with 2 mm of inboard (+x) play, as the RVRN N10 in RV01: wall w2 inner face at x 9, motor face at 7
     walls = [box("floor", (0, 0, -6), (30, 30, 2)), box("w1", (-8, 0, 0), (2, 30, 10)), box("w2", (10, 0, 0), (2, 30, 10)),
              box("w3", (0, -8, 0), (30, 2, 10)), box("w4", (0, 8, 0), (30, 2, 10)), box("lid", (0, 0, 6), (30, 30, 2))]

@@ -14,13 +14,20 @@ def x(o, k, default=None):
     return v if v is not None else default
 
 
-# Per-threshold bounds a spec override is clamped to (lo, hi); None = unbounded on that side.
+# Per-threshold bounds a spec override is clamped to (lo, hi); None = unbounded on that side. Others: `_around` the default.
 BOUNDS = {
     "param": {"max_literals": (0, 10), "dup_min": (2, 6)},
     "sharp_corner": {"min_r_mm": (0.3, None), "load_min_r_mm": (0.6, None), "load_dist_mm": (1.0, None),
                      "ref_tol_mm": (0.0, 0.5), "window_mm": (1.0, 8.0), "grid_mm": (0.5, 3.0), "link_mm": (0.5, 5.0),
                      "min_turn_deg": (10.0, 90.0)},
 }
+
+
+def _around(v):
+    """Bounds of a threshold nobody bounded: half to twice its default. A spec tunes a check, it does not switch it off."""
+    if isinstance(v, bool) or not isinstance(v, (int, float)) or not v:
+        return None, None
+    return tuple(sorted((v / 2, v * 2)))
 
 
 def resolve(section, defaults, bounds=None):
@@ -35,7 +42,7 @@ def resolve(section, defaults, bounds=None):
         return dict(defaults), [f"overrides {got} have no `reason`; ignored"], {}
     merged, probs = dict(defaults), []
     for k, v in got.items():
-        lo, hi = (bounds or {}).get(k, (None, None))
+        lo, hi = (bounds or {}).get(k) or _around(defaults[k])
         if isinstance(v, (int, float)) and not isinstance(v, bool):
             c = v if lo is None else max(lo, v)
             c = c if hi is None else min(hi, c)
