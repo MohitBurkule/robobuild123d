@@ -4,899 +4,895 @@
    "build": "robot/templates/hspin_bar.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robot/templates/vspin_drisk.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robot/templates/wedge_2wd.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/ablation/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/ablation/spec_aws76.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/alpha/spec.json",
-   "blockers": {
-    "contain.line_of_sight": 2
-   },
-   "examples": {
-    "contain.line_of_sight": "`motor_r`: 10 % of its surface has a clear straight line out along (-0.6, -0.6, +0.6) (29 % from some direction); nothing armours it there."
-   },
-   "revision": 67
+   "blockers": {},
+   "examples": {},
+   "revision": 68
   },
   {
    "build": "robots/ant_ratchet/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/antic/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/antomic/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/auger_the_top/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/baby_boomer/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/baphomet/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/beater_griffin/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/blue_terror/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/bolt/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/boss_baby/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/brisk/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/burning_tiger/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/burning_tiger/spec_wedges.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/buzzkill/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/bzwroink/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/corsac/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/corsac/spec_plain.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/counterinsurgency/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/dantomthor/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/delta_v/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/delta_v/spec_aws74.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/delta_v/spec_aws76.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/diplomatic_embargo/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/diplomatic_embargo_aws72/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/disector/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/divebomb/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/do_you_dream_of_being_an_ambul/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/doubletap/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/dragoon/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/dragoon/spec_aws74.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/dragoon/spec_aws76.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/duck/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/duck/spec_fork.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/elevron_red/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/elevron_red/spec_aws72.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/expandabot/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/expandabot_classic/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/expandabot_classic/spec_lifted.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/expandabot_classic/spec_stowed.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/failure_to_launch/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/flik/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/flik/spec_tabs.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/flippant/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/for_box_sake/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/gargantua/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/gnc/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/goobers/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/grandmaster_smash/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/gyronino/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/gyronino/spec_aws72.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/hot_flip/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/i_never_asked_for_this/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/i_saw_that/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/ice_breaker_junior/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/iceberg/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/immovable_object/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/infernal/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/io/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/jiggy_sawdust/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/kharuul/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/liftoff/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/limpet_xxt/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/look_what_you_ve_done_to_our_b/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/mini_e/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/mutant/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/my_first_bot/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/my_first_bot/spec_blade.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/nightwish/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/orion/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/p_s_t_f_u/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/pantherk/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/pantherk/spec_nameplate.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/pingu/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/pla_st_is_a_perfectly_legitima/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/push_comes_to_shove/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/pyro/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/queen_sarah_denning/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/rammstein/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/rbmk/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/recycler/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/refined_for_the_roboteers_plea/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/refined_for_the_roboteers_plea/spec_axe.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/relativity/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/revron/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/ripper_remix/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/ripsaw/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/road_runner/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/runtime_exception/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/runtime_exception/spec_forks.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/sawcon/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/scythe/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/scythe_classic/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/shark_attack/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/shark_attack/spec_barb.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/shoveron/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/slice_and_dice/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/slice_and_dice_aws64/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/slice_and_dice_rb/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/slipper/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/smart_ant_5/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/smashie_tip/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/speed_demon/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/stack_overflow/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/stagnant/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/step_up/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/steve/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/stronghold/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/stronghold/spec_aws72.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/surprisefuthermucker/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/team_phyte_s_little_sytes/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/termite_alsoran/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/termite_cluster/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/th_under_er/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/the_golden_nuggets/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/the_underminer/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/the_undertaker/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/thwack_attack/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/time_for_crab/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/tip_and_pit/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/tip_and_pit_tip/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/trapdoor/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/trappist_1/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/tritongue/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/undertow/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/unorthodox/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/unstoppable_force/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/unstoppable_force/spec_aws69.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/upgraded_for_the_roboteers_ple/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/valkyrie/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/vampire/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/vampire/spec_aws74.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/vampire/spec_aws76.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/vanquish/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/vector/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/verty_big_secret/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/verty_big_secret/spec_aws74.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/verty_big_secret_aws72/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/verty_little_secret/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/verty_little_secret/spec_aws72.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/wedge_2wd/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/wendsleydale/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/whopper_bvm/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   },
   {
    "build": "robots/zero/spec.json",
    "blockers": {},
    "examples": {},
-   "revision": 67
+   "revision": 68
   }
  ]
 }
